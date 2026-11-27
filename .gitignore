@@ -1,0 +1,28 @@
+# dependencies
+/node_modules
+
+# next.js
+/.next/
+/out/
+/build
+next-env.d.ts
+
+# tests and reports
+/coverage
+/.reports
+*.tsbuildinfo
+
+# environment (the committed template is .env.example)
+.env*
+!.env.example
+!.env.test
+
+# logs
+*.log
+
+# os
+.DS_Store
+
+# infrastructure program
+/infra/node_modules
+/infra/.pulumi

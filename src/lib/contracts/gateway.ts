@@ -1,0 +1,31 @@
+import { z } from "zod"
+
+// IF-7: the agent runtime asks the action gateway to perform an action.
+export const performActionRequest = z.object({
+  runToken: z.string().min(1),
+  app: z.string().min(1),
+  action: z.string().min(1),
+  arguments: z.record(z.string(), z.unknown()),
+  idempotencyKey: z.string().min(1),
+})
+export type PerformActionRequest = z.infer<
+  typeof performActionRequest
+>
+
+// A credential is never returned; a refusal names its reason.
+export const performActionResponse = z.discriminatedUnion(
+  "status",
+  [
+    z.object({
+      status: z.literal("performed"),
+      result: z.unknown(),
+    }),
+    z.object({
+      status: z.literal("refused"),
+      reason: z.string().min(1),
+    }),
+  ]
+)
+export type PerformActionResponse = z.infer<
+  typeof performActionResponse
+>

@@ -1,0 +1,5 @@
+# generated or tool-owned: never hand-format
+pnpm-lock.yaml
+.next
+.reports
+infra/node_modules

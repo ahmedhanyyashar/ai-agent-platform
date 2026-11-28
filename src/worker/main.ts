@@ -1,0 +1,37 @@
+import { loadConfig } from "@/lib/config"
+import { createDatabase } from "@/lib/data-access"
+import { createLogger } from "@/lib/telemetry"
+
+import { claimLoop } from "./claim-loop"
+import { createHealthServer } from "./health"
+import { createRunExecutor } from "./run-executor"
+
+const { env } = loadConfig("worker")
+const log = createLogger(
+  { app: "worker", workerId: env.WORKER_ID },
+  env.LOG_LEVEL
+)
+const { db, pool } = createDatabase(env.DATABASE_URL)
+const health = createHealthServer().listen(env.PORT)
+const stop = new AbortController()
+
+for (const signal of ["SIGTERM", "SIGINT"] as const) {
+  process.on(signal, () => stop.abort())
+}
+
+log.info("worker started", { port: env.PORT })
+await claimLoop({
+  db,
+  workerId: env.WORKER_ID,
+  execute: createRunExecutor({
+    db,
+    gatewayUrl: env.GATEWAY_URL,
+    workerId: env.WORKER_ID,
+  }),
+  signal: stop.signal,
+  onError: (error) =>
+    log.error("claim failed", { error: String(error) }),
+})
+health.close()
+await pool.end()
+log.info("worker stopped")

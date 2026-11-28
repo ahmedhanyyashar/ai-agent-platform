@@ -4,6 +4,13 @@ import { loadConfig } from "./index"
 
 const valid = {
   NEXT_PUBLIC_APP_URL: "http://localhost:3000",
+  DATABASE_URL:
+    "postgres://root:password@localhost:5432/db",
+}
+
+const worker = {
+  DATABASE_URL: valid.DATABASE_URL,
+  GATEWAY_URL: "http://localhost:4002",
 }
 
 describe("loadConfig", () => {
@@ -19,6 +26,16 @@ describe("loadConfig", () => {
 
   it("refuses a missing value", () => {
     expect(() => loadConfig("web", {})).toThrow()
+    expect(() =>
+      loadConfig("web", {
+        NEXT_PUBLIC_APP_URL: valid.NEXT_PUBLIC_APP_URL,
+      })
+    ).toThrow()
+    expect(() =>
+      loadConfig("worker", {
+        DATABASE_URL: valid.DATABASE_URL,
+      })
+    ).toThrow()
   })
 
   it("refuses a malformed value", () => {
@@ -27,17 +44,19 @@ describe("loadConfig", () => {
     ).toThrow()
     expect(() =>
       loadConfig("web", {
-        NEXT_PUBLIC_APP_URL: "not a url",
+        ...valid,
+        NEXT_PUBLIC_APP_URL: "no",
       })
+    ).toThrow()
+    expect(() =>
+      loadConfig("gateway", { PORT: "http" })
     ).toThrow()
   })
 
-  it("needs nothing public for the worker and the gateway", () => {
-    expect(loadConfig("worker", {}).env.LOG_LEVEL).toBe(
-      "info"
-    )
-    expect(loadConfig("gateway", {}).env.LOG_LEVEL).toBe(
-      "info"
-    )
+  it("gives each application only its own variables", () => {
+    const { env } = loadConfig("worker", worker)
+    expect(env.PORT).toBe(4001)
+    expect(env.WORKER_ID).toMatch(/^worker-/)
+    expect(loadConfig("gateway", {}).env.PORT).toBe(4002)
   })
 })

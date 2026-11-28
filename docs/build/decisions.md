@@ -25,3 +25,27 @@ Context: tests of three kinds run with different environments.
 Decision: three Vitest projects: `unit` (`*.test.ts`, Node), `component` (`*.test.tsx`, a DOM environment, shared setup file) and `integration` (`*.integration.test.ts`, Node, needs the test database). `pnpm test` runs unit and component; `pnpm test:integration` runs integration.
 
 Reason: the default test command needs no database, and a test's kind is visible from its name.
+
+## BD-4 PostgreSQL driver and bundling of the two services
+
+Context: SL-1 chooses the driver and the build step that produces the worker and gateway deployables (AD-17).
+
+Decision: `pg` with `drizzle-orm`; migrations are applied by `pnpm db:migrate` (`scripts/migrate.ts`) from the `drizzle/migrations` journal, hand-written migrations included. `esbuild` bundles `src/worker/main.ts` and `src/gateway/main.ts` with their dependencies into `dist/worker/main.mjs` and `dist/gateway/main.mjs`; a test lists the gateway bundle's inputs and fails on any web code, framework or module.
+
+Reason: the most widely used driver, supported by the ORM; a bundle that lists its inputs makes the gateway boundary checkable.
+
+## BD-5 One fixed account stands in for the session
+
+Context: sign-in arrives with SL-5, but the skeleton run needs an account and an agent.
+
+Decision: `src/server/context.ts` acts for one fixed account that owns one fixed agent, created on first use. SL-5 replaces it with the session's account context.
+
+Reason: the request path already takes its account from a context, never from client input.
+
+## BD-6 Listening ports
+
+Context: the worker serves a health endpoint and the gateway serves actions; the three applications run side by side locally.
+
+Decision: `PORT` in the worker and gateway environments, defaulting to 4001 and 4002; the web application keeps the Next.js port.
+
+Reason: no collision between the local processes, and a platform can set the port.

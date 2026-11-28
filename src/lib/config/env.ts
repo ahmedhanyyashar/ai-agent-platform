@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto"
+
 import { createEnv } from "@t3-oss/env-nextjs"
 import { z } from "zod"
 
@@ -6,16 +8,28 @@ type Source = Record<string, string | undefined>
 const logLevel = z
   .enum(["debug", "info", "warn", "error"])
   .default("info")
+const databaseUrl = z.url()
+const port = (fallback: number) =>
+  z.coerce
+    .number()
+    .int()
+    .min(1)
+    .max(65535)
+    .default(fallback)
 
 // Validated once at startup: a missing or malformed variable fails the boot
 // with a readable error instead of surfacing later as a runtime bug. Every
 // variable an application reads is declared here and nowhere else.
 export function webEnv(source: Source = process.env) {
   return createEnv({
-    server: { LOG_LEVEL: logLevel },
+    server: {
+      LOG_LEVEL: logLevel,
+      DATABASE_URL: databaseUrl,
+    },
     client: { NEXT_PUBLIC_APP_URL: z.url() },
     runtimeEnv: {
       LOG_LEVEL: source.LOG_LEVEL,
+      DATABASE_URL: source.DATABASE_URL,
       NEXT_PUBLIC_APP_URL: source.NEXT_PUBLIC_APP_URL,
     },
     emptyStringAsUndefined: true,
@@ -24,18 +38,48 @@ export function webEnv(source: Source = process.env) {
 
 export function workerEnv(source: Source = process.env) {
   return createEnv({
-    server: { LOG_LEVEL: logLevel },
+    server: {
+      LOG_LEVEL: logLevel,
+      DATABASE_URL: databaseUrl,
+      GATEWAY_URL: z.url(),
+      WORKER_ID: z
+        .string()
+        .min(1)
+        .default(
+          () => `worker-${randomUUID().slice(0, 8)}`
+        ),
+      PORT: port(4001),
+    },
     client: {},
-    runtimeEnv: { LOG_LEVEL: source.LOG_LEVEL },
+    runtimeEnv: {
+      LOG_LEVEL: source.LOG_LEVEL,
+      DATABASE_URL: source.DATABASE_URL,
+      GATEWAY_URL: source.GATEWAY_URL,
+      WORKER_ID: source.WORKER_ID,
+      PORT: source.PORT,
+    },
     emptyStringAsUndefined: true,
   })
 }
 
 export function gatewayEnv(source: Source = process.env) {
   return createEnv({
-    server: { LOG_LEVEL: logLevel },
+    server: { LOG_LEVEL: logLevel, PORT: port(4002) },
     client: {},
-    runtimeEnv: { LOG_LEVEL: source.LOG_LEVEL },
+    runtimeEnv: {
+      LOG_LEVEL: source.LOG_LEVEL,
+      PORT: source.PORT,
+    },
+    emptyStringAsUndefined: true,
+  })
+}
+
+// Command-line tools that only reach the store (migrations).
+export function migrateEnv(source: Source = process.env) {
+  return createEnv({
+    server: { DATABASE_URL: databaseUrl },
+    client: {},
+    runtimeEnv: { DATABASE_URL: source.DATABASE_URL },
     emptyStringAsUndefined: true,
   })
 }

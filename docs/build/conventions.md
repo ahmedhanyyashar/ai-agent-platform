@@ -26,4 +26,4 @@ Root scripts.
 
 ## Pipeline stages
 
-Install, typecheck, lint, test, build, secret scan, apply migrations to staging, deploy, end-to-end and accessibility tests, release suites, credential scan of the logs. The stages are provider-neutral; the service that runs them is chosen in SL-2.
+Install, typecheck, lint, test, integration test, build, secret scan, apply migrations to staging, deploy, end-to-end and accessibility tests, release suites, credential scan of the logs. The stages are provider-neutral; the service that runs them is chosen in SL-2.

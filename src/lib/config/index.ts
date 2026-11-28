@@ -1,10 +1,16 @@
-import { gatewayEnv, webEnv, workerEnv } from "./env"
+import {
+  gatewayEnv,
+  migrateEnv,
+  webEnv,
+  workerEnv,
+} from "./env"
 import { parameters } from "./parameters"
 
 const environments = {
   web: webEnv,
   worker: workerEnv,
   gateway: gatewayEnv,
+  migrate: migrateEnv,
 }
 
 export type AppName = keyof typeof environments

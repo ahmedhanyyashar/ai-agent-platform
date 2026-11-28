@@ -63,6 +63,28 @@ jobs:
       - uses: ./.github/actions/setup
       - run: pnpm test
 
+  integration:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      database-test:
+        image: postgres:18-alpine
+        ports:
+          - 5433:5432
+        env:
+          POSTGRES_DB: ai_agent_platform_test
+          POSTGRES_USER: root
+          POSTGRES_PASSWORD: password
+        options: >-
+          --health-cmd "pg_isready -U root -d ai_agent_platform_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - run: pnpm test:integration
+
   build:
     needs: changes
     if: needs.changes.outputs.code == 'true'

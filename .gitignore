@@ -26,3 +26,6 @@ next-env.d.ts
 # infrastructure program
 /infra/node_modules
 /infra/.pulumi
+
+# bundled worker and gateway
+/dist

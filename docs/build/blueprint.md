@@ -115,7 +115,7 @@ Purpose: access to the secret and key management capability, with envelope encry
 Implements: COMP-16, AD-8.
 Owns: storing, reading and destroying connection credentials; run token keys.
 Exports: `storeCredential`, `readCredential`, `destroyCredential`, `signRunToken`, `verifyRunToken`.
-Files: `src/lib/secrets/index.ts` (with the run token functions); `src/lib/secrets/vault.ts` (interface and the operations each identity may call); `src/lib/secrets/envelope.ts`; `src/lib/secrets/local.ts` (development implementation); `src/lib/secrets/provider.ts` (the chosen provider's adapter, written once SP-11 is decided). The gateway issues run tokens when the worker asks, so the runtime never holds key material (AD-5).
+Files: `src/lib/secrets/index.ts` (with the run token functions); `src/lib/secrets/vault.ts` (interface and the operations each identity may call); `src/lib/secrets/envelope.ts`; `src/lib/secrets/local.ts` (development implementation); `src/lib/secrets/provider.ts` (the chosen provider's adapter, CP-38). The gateway issues run tokens when the worker asks, so the runtime never holds key material (AD-5).
 Imports: MOD-1.
 Seams: a stored credential is readable only through the gateway identity; destroying a connection destroys its key.
 Created by: SL-2. Extended by: SL-21, SL-27.
@@ -282,7 +282,7 @@ Purpose: pipeline, environments, infrastructure and runbooks.
 Implements: AD-15, AD-20.
 Owns: the pipeline stages and gates, environment configuration, infrastructure for the chosen provider, runbooks.
 Exports: none.
-Files: `ops/pipeline/stages.json`; `ops/pipeline/gates/` (`secret-scan.ts`, `endpoint-scan.ts`; later the credential scan and audits); `ops/environments/development.json` and `staging.json` (per application, the fixed variables and the names supplied at start-up); `ops/infra/` (provider-dependent, chosen in SP-11); `ops/runbooks/*.md`.
+Files: `ops/pipeline/stages.json`; `ops/pipeline/gates/` (`secret-scan.ts`, `endpoint-scan.ts`; later the credential scan and audits); `ops/environments/development.json` and `staging.json` (per application, the fixed variables and the names supplied at start-up); `ops/infra/` (provider-dependent, CP-38); `ops/runbooks/*.md`.
 Imports: none.
 Seams: the pipeline fails on a secret in source and on a failing gate.
 Created by: SL-1. Extended by: SL-2, SL-36, SL-42.
@@ -326,9 +326,9 @@ Message: SL-4: correlation ids, structured logs, observability library.
 Slice: SL-4.
 Touches: MOD-3, MOD-18, MOD-19, MOD-20.
 
-## CP-5 SL-2 Environments, secrets and pipeline gates
+## CP-5 SL-2 Vault, environments and pipeline gates
 
-Message: SL-2: staging environment, vault access, pipeline gates.
+Message: SL-2: vault access, run tokens, environment files, pipeline gates.
 Slice: SL-2.
 Touches: MOD-6, MOD-21.
 Tag: inc-1.
@@ -528,75 +528,83 @@ Message: SL-32: planted-instruction suite.
 Slice: SL-32.
 Touches: MOD-5, MOD-22.
 
-## CP-38 SL-33 Load and burst test
+## CP-38 SL-2 Hosting provider and staging
+
+Message: SL-2: provider vault adapter, infrastructure, staging deployment.
+Slice: SL-2.
+Touches: MOD-6, MOD-21.
+
+Contents: `src/lib/secrets/provider.ts`, `ops/infra/`, the staging stages of `ops/pipeline/stages.json` (apply migrations, deploy, endpoint scan) and the no-op run shown on staging. Placed after the provider is chosen (SP-11), before the first checkpoint that needs a hosted environment (SL-33 runs against staging).
+
+## CP-39 SL-33 Load and burst test
 
 Message: SL-33: planned-scale and round-time burst runs.
 Slice: SL-33.
 Touches: MOD-22.
 
-## CP-39 SL-34 Draft evaluation set
+## CP-40 SL-34 Draft evaluation set
 
 Message: SL-34: reference prompt evaluation.
 Slice: SL-34.
 Touches: MOD-5.
 
-## CP-40 SL-35 Briefing faithfulness check
+## CP-41 SL-35 Briefing faithfulness check
 
 Message: SL-35: briefing statements checked against records.
 Slice: SL-35.
 Touches: MOD-5.
 
-## CP-41 SL-36 Availability and recovery drills
+## CP-42 SL-36 Availability and recovery drills
 
 Message: SL-36: failover, restore and crash drills.
 Slice: SL-36.
 Touches: MOD-21, MOD-22.
 
-## CP-42 SL-37 Accessibility audit
+## CP-43 SL-37 Accessibility audit
 
 Message: SL-37: automated audit and manual passes.
 Slice: SL-37.
 Touches: MOD-22.
 
-## CP-43 SL-38 Browser and narrow-screen matrix
+## CP-44 SL-38 Browser and narrow-screen matrix
 
 Message: SL-38: browser and narrow-width journeys.
 Slice: SL-38.
 Touches: MOD-22.
 
-## CP-44 SL-40 Cost measurement
+## CP-45 SL-40 Cost measurement
 
 Message: SL-40: cost per run measured, budgets tuned.
 Slice: SL-40.
 Touches: MOD-12.
 Tag: inc-5.
 
-## CP-45 SL-50 Privacy notice and terms
+## CP-46 SL-50 Privacy notice and terms
 
 Message: SL-50: privacy notice and terms pages.
 Slice: SL-50.
 Touches: MOD-20.
 
-## CP-46 SL-42 Operational readiness
+## CP-47 SL-42 Operational readiness
 
 Message: SL-42: runbooks and alerts.
 Slice: SL-42.
 Touches: MOD-21.
 Tag: inc-6.
 
-## CP-47 SL-45 Browsing sandbox
+## CP-48 SL-45 Browsing sandbox
 
 Message: SL-45: browsing for agents behind a switch.
 Slice: SL-45.
 Touches: MOD-14, MOD-18.
 
-## CP-48 SL-51 Google and Outlook adapters
+## CP-49 SL-51 Google and Outlook adapters
 
 Message: SL-51: the release 2 adapters.
 Slice: SL-51.
 Touches: MOD-10.
 
-## CP-49 SL-46 Release 2 suites
+## CP-50 SL-46 Release 2 suites
 
 Message: SL-46: adversarial and credential suites extended to browsing.
 Slice: SL-46.

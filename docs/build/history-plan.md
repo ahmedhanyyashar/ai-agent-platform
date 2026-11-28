@@ -96,7 +96,7 @@ Adds:
 
 Changes: `package.json` (scripts `dev` for the three applications, `db:generate`, `db:migrate`; dependencies `drizzle-orm`, `drizzle-kit`, a PostgreSQL driver); `.env.example` and `.env.test` gain `DATABASE_URL`, `GATEWAY_URL`, `WORKER_ID`; `src/lib/config/env.ts` gains the matching entries per application.
 
-Checks: the five common checks; the staging deployment of SL-1's acceptance is demonstrated in CP-5, since the staging environment is created there. Test includes the cross-module test (an integration test against the database of `docker/compose.test.yaml`, run with `pnpm test:integration`): a run created through the web application is claimed by the worker, calls the fake adapter through the gateway, writes events to the store, and the events stream to a subscriber. Build produces the three deployables, and the gateway bundle imports nothing from the web code.
+Checks: the five common checks; the staging deployment of SL-1's acceptance is demonstrated in CP-38, where the staging environment is created. Test includes the cross-module test (an integration test against the database of `docker/compose.test.yaml`, run with `pnpm test:integration`): a run created through the web application is claimed by the worker, calls the fake adapter through the gateway, writes events to the store, and the events stream to a subscriber. Build produces the three deployables, and the gateway bundle imports nothing from the web code.
 
 Does not include: account-scoped access and row policies (CP-3); correlation ids, redaction and the observability library (CP-4); the secret vault, environments and staging deployment (CP-5); sign-in, guards, quota, scheduler, watchdog, purge, partitions.
 
@@ -155,14 +155,14 @@ Checks: the five common checks. Test includes the redaction and correlation test
 
 Does not include: the dashboards, alerts and service-level signals of operational readiness (SL-42); audit records; the log scan of the release suites (SL-31).
 
-## CP-5 environments, secrets and pipeline gates
+## CP-5 vault, environments and pipeline gates
 
 Message:
 
 ```
 feat(secrets): add vault access, environments and pipeline gates
 
-SL-2: staging environment, vault access, pipeline gates.
+SL-2: vault access, run tokens, environment files, pipeline gates.
 ```
 
 Units: MOD-6, MOD-21. Tag: `inc-1`.
@@ -175,18 +175,16 @@ Adds:
 | `src/lib/secrets/vault.ts`                                                                                                                | MOD-6  |
 | `src/lib/secrets/envelope.ts`                                                                                                             | MOD-6  |
 | `src/lib/secrets/local.ts`                                                                                                                | MOD-6  |
-| `src/lib/secrets/provider.ts` (the provider chosen in SP-11)                                                                              | MOD-6  |
 | `src/lib/secrets/*.test.ts` (a stored credential is readable only through the gateway identity; destroying a connection destroys its key) | MOD-6  |
 | `ops/environments/development.*`, `ops/environments/staging.*`                                                                            | MOD-21 |
 | `ops/pipeline/gates/` (secret scan)                                                                                                       | MOD-21 |
-| `ops/infra/` (provider-dependent)                                                                                                         | MOD-21 |
 
-Changes: `ops/pipeline/stages.json` (secret scan, apply migrations to staging, deploy, endpoint scan); `.github/workflows/ci.yml` (the pipeline stages run in CI); `.env.example` and `src/lib/config/env.ts` (`SECRETS_BACKEND`, `KEY_ID`, `RUN_TOKEN_KEY_ID`); `package.json` (the secret-management client of the chosen provider).
+Changes: `ops/pipeline/stages.json` (secret scan, endpoint scan); `.github/workflows/ci.yml` (the pipeline stages run in CI); `.env.example` and `src/lib/config/env.ts` (`SECRETS_BACKEND`, `KEY_ID`, `RUN_TOKEN_KEY_ID`);
 
-Checks: the five common checks, plus the pipeline secret scan, which fails on a secret planted in source and passes on the commit; the endpoint scan, which finds only encrypted connections on public endpoints; one pipeline run that builds, tests and deploys the three applications to staging, showing the no-op run live in the browser (the exit criteria of the increment).
+Checks: the five common checks, plus the pipeline secret scan, which fails on a secret planted in source and passes on the commit; the endpoint scan, which finds only encrypted connections on public endpoints. The staging deployment, the provider adapter and the infrastructure belong to CP-38, placed before the first release once the provider is chosen.
 
 Does not include: credentials for any real app, the connection lifecycle that stores and destroys them (SL-21, SL-27); the gateway's use of run tokens (SL-7); production environment; runbooks and recovery drills (SL-36, SL-42).
 
 ## Choices left to the slices
 
-The PostgreSQL driver (CP-2), the observability library (CP-4) and the secrets provider and hosting (SP-11, CP-5) are decided inside their slices and recorded in [decisions](decisions.md) when made.
+The PostgreSQL driver (CP-2), the observability library (CP-4) and the secrets provider and hosting (SP-11, CP-38) are decided inside their slices and recorded in [decisions](decisions.md) when made.

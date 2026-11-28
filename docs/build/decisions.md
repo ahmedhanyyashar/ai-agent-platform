@@ -73,3 +73,11 @@ Context: AD-8 asks for envelope encryption and distinct access identities; the d
 Decision: `src/lib/secrets` wraps a vault interface with two identities, `connections` (store, destroy) and `gateway` (read, key); a call outside an identity's operations throws. A credential is sealed with AES-256-GCM under its own data key, wrapped by the key encryption key named by `KEY_ID`, with the connection id as authenticated context; destroying the entry destroys its data key. The development backend keeps these files under `.vault/`, which is never committed. `SECRETS_BACKEND=provider` selects the provider adapter, which is written once the provider is chosen. Run tokens are HMAC-signed claims (run, account, expiry) with the key `RUN_TOKEN_KEY_ID`. `ops/environments/*.json` list per application the fixed variables and the names supplied at start-up; a test loads each through `loadConfig`. `pnpm scan:secrets` fails on credential patterns in any tracked or untracked file outside the local stack and the tests; `pnpm scan:endpoints <address>` fails on a public address that is not https or that serves plain http.
 
 Reason: access limits are checked in one place, and the gates run without a provider.
+
+## BD-10 Provider-dependent work of SL-2 is placed before the load test, the first step that needs a hosted environment
+
+Context: the hosting provider (SP-11) is not chosen, and the provider adapter, infrastructure and staging deployment depend on it.
+
+Decision: CP-5 holds the vault, run tokens, environment files, secret and endpoint scans and pipeline gates, and closes inc-1. The provider adapter (`src/lib/secrets/provider.ts`), `ops/infra/`, the staging stages and the staged no-op run form CP-38, placed before the load test, the first step that needs a hosted environment.
+
+Reason: the provider-free part is complete and testable now, and the choice stays open until staging is needed.

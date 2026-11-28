@@ -63,7 +63,7 @@ const draft = {
   objective: "Summarise pull requests",
   instructions: "List merged pull requests",
   outputFormat: "A short list",
-  schedule: "daily at 08:00",
+  schedule: { kind: "daily", time: "08:00" },
   skills: [
     {
       app: "github",
@@ -149,7 +149,10 @@ describe("creation", () => {
     expect(body.draft.unsupportedApps).toEqual([
       "calendarx",
     ])
-    expect(body.draft.schedule).toBe("daily at 08:00")
+    expect(body.draft.schedule).toEqual({
+      kind: "daily",
+      time: "08:00",
+    })
   })
 
   it("FR-12: an invalid draft is never returned", async () => {

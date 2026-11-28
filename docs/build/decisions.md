@@ -233,3 +233,11 @@ Status: proposed
 Decision: the templates are Inbox digest, Meeting notes, Channel digest and Weekly report, each a prepared prompt with a reference draft over the sample apps; choosing one starts a creation session with its prompt at once. The repository-watch template of the experience notes is replaced by the channel digest, because GitHub is not on the sample workspace and FR-97 asks each template to run there.
 
 Reason: every template must complete on the sample workspace without a connection, and only the sample apps offer that.
+
+## BD-27 Schedules are structured, stored in the configuration version and evaluated by one library
+
+Status: proposed
+
+Decision: a schedule is manual, once (a local date and time), or daily, weekly (days, Monday as 0) or monthly (a day) at a time, stored as JSON in the configuration version with the setting account's timezone; setting or clearing it saves a new version. Validation and due-time evaluation live in `src/lib/schedule` so the agent save, the draft save and the scheduler share them. A one-time schedule in the past, a recurrence without its time, days or day, and an unknown timezone are refused with the field named; a monthly schedule on a day the month lacks runs on its last day; a local time the clocks skip moves to the next valid time. The create and edit forms use a schedule picker that restates the choice and previews the next five due times; the agent page shows the next due time. Drafts carry the structured schedule.
+
+Reason: one definition of a schedule serves entry, validation, display and the scheduler, and the due times are computed from wall-clock rules in the user's zone.

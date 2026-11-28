@@ -1,6 +1,6 @@
 import { z } from "zod"
 
-import { agentInput } from "@/lib/contracts"
+import { agentInput, scheduleInput } from "@/lib/contracts"
 import type { CatalogEntry } from "@/modules/connections"
 
 const required = z.string().trim().min(1)
@@ -14,7 +14,7 @@ export const modelDraft = z.object({
   objective: required,
   instructions: required,
   outputFormat: required,
-  schedule: z.string().trim().min(1).default("manual"),
+  schedule: scheduleInput,
   skills: z
     .array(
       z.object({
@@ -68,7 +68,7 @@ export function draftPrompt(catalog: CatalogEntry[]) {
         `${adapter.app}: ${adapter.actions.map((a) => `${a.id} (${a.kind})`).join(", ")}`
     )
     .join("\n")
-  return `Write an agent draft as JSON with the keys name, image, description, objective, instructions, outputFormat, schedule ("manual" unless the prompt gives timing), skills ([{app, actions}]), assumptions (strings), unsupportedApps (apps the prompt needs that are not listed). Use only these apps and actions:\n${apps}`
+  return `Write an agent draft as JSON with the keys name, image, description, objective, instructions, outputFormat, schedule ({"kind":"manual"} unless the prompt gives timing; otherwise {"kind":"daily","time":"08:00"}, {"kind":"weekly","days":[0,2],"time":"09:00"} with Monday as 0, {"kind":"monthly","day":1,"time":"09:00"} or {"kind":"once","at":"2026-12-01T09:00"}), skills ([{app, actions}]), assumptions (strings), unsupportedApps (apps the prompt needs that are not listed). Use only these apps and actions:\n${apps}`
 }
 
 // The draft as the agent configuration it becomes when saved.

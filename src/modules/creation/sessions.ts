@@ -4,6 +4,7 @@ import {
   countAgents,
   createCreationSession,
   deleteCreationSession,
+  getAccountTimezone,
   getCreationSession,
   saveAgentVersion,
   updateCreationSession,
@@ -11,6 +12,7 @@ import {
   type Database,
   type SessionRow,
 } from "@/lib/data-access"
+import { validateSchedule } from "@/lib/schedule"
 import { quotaMessage } from "@/modules/agents"
 import type { CatalogEntry } from "@/modules/connections"
 import {
@@ -308,6 +310,18 @@ export async function saveDraft(
         ok: false,
         reason: "quota",
         message: quotaMessage,
+      } as const
+    }
+    if (
+      !validateSchedule(
+        rest.schedule,
+        await getAccountTimezone(scope)
+      ).ok
+    ) {
+      return {
+        ok: false,
+        reason: "invalid",
+        fields: ["schedule"],
       } as const
     }
     const saved = await saveAgentVersion(scope, null, {

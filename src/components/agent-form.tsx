@@ -8,6 +8,9 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
+import type { Schedule } from "@/lib/contracts"
+
+import { SchedulePicker } from "./schedule-picker"
 
 export type AgentValues = {
   name: string
@@ -15,7 +18,7 @@ export type AgentValues = {
   objective: string
   instructions: string
   outputFormat: string
-  schedule: string
+  schedule: Schedule
   skills: { app: string; actions: string[] }[]
 }
 
@@ -37,7 +40,6 @@ const labels: Record<string, string> = {
   objective: "Objective",
   instructions: "Instructions",
   outputFormat: "Output format",
-  schedule: "Schedule",
 }
 
 // The fields of an agent, for a draft under review (SRF-4) and for editing a
@@ -107,7 +109,7 @@ export function AgentForm({
   }
 
   const field = (
-    name: keyof Omit<AgentValues, "skills">,
+    name: keyof Omit<AgentValues, "skills" | "schedule">,
     multiline = false
   ) => {
     const bad = invalid.includes(name)
@@ -156,7 +158,13 @@ export function AgentForm({
       {field("objective", true)}
       {field("instructions", true)}
       {field("outputFormat", true)}
-      {field("schedule")}
+      <SchedulePicker
+        value={values.schedule}
+        onChange={(schedule) =>
+          setValues({ ...values, schedule })
+        }
+        problems={invalid}
+      />
       <h3>Skills</h3>
       <ul className="flex flex-col gap-2">
         {values.skills.map((skill) => (

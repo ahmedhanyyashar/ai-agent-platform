@@ -1,3 +1,5 @@
+import type { Schedule } from "@/lib/contracts"
+
 // FR-96, D-21: four ready-made prompts that start a creation session. Each
 // runs on the sample workspace, so a visitor can create, run and read a
 // result without connecting anything (FR-97). `reference` is the draft the
@@ -12,7 +14,7 @@ export type Template = {
     objective: string
     instructions: string
     outputFormat: string
-    schedule: string
+    schedule: Schedule
     skills: { app: string; actions: string[] }[]
   }
 }
@@ -31,7 +33,7 @@ export const templates: Template[] = [
       instructions:
         "Read the inbox, summarise it, and list the messages that need a reply or action.",
       outputFormat: "Summary: text\nNeeds attention: list",
-      schedule: "daily at 08:00",
+      schedule: { kind: "daily", time: "08:00" },
       skills: [{ app: "mail", actions: ["read_mail"] }],
     },
   },
@@ -49,7 +51,7 @@ export const templates: Template[] = [
       instructions:
         "Find the meeting notes among the documents, read them, and list the decisions and the action items.",
       outputFormat: "Decisions: list\nAction items: list",
-      schedule: "manual",
+      schedule: { kind: "manual" },
       skills: [
         {
           app: "documents",
@@ -71,7 +73,7 @@ export const templates: Template[] = [
       instructions:
         "Read the channel messages, summarise them, and list what needs my reply.",
       outputFormat: "Summary: text\nTo reply: list",
-      schedule: "daily at 16:00",
+      schedule: { kind: "daily", time: "16:00" },
       skills: [{ app: "chat", actions: ["read_messages"] }],
     },
   },
@@ -87,7 +89,11 @@ export const templates: Template[] = [
       instructions:
         "Read the inbox and the roadmap document, write the report, and create a document with it.",
       outputFormat: "Report: text\nHighlights: list",
-      schedule: "weekly on Friday at 16:00",
+      schedule: {
+        kind: "weekly",
+        days: [4],
+        time: "16:00",
+      },
       skills: [
         { app: "mail", actions: ["read_mail"] },
         {

@@ -1,7 +1,9 @@
 import { and, asc, desc, eq } from "drizzle-orm"
 
+import type { Schedule } from "@/lib/contracts"
+
 import type { AccountScope } from "../context"
-import { agents, agentVersions } from "../tables"
+import { accounts, agents, agentVersions } from "../tables"
 
 export type AgentConfiguration = {
   name: string
@@ -11,7 +13,7 @@ export type AgentConfiguration = {
   instructions: string
   outputFormat: string
   skills: { app: string; actions: string[] }[]
-  schedule: string
+  schedule: Schedule
 }
 
 // Writes the next configuration version and points the agent at it. The
@@ -45,8 +47,24 @@ export async function saveAgentVersion(
     .for("update")
   if (!agent) return null
   const version = agent.currentVersion + 1
+  // a schedule keeps the timezone of the account that set it (FR-33)
+  const [account] = await scope.tx
+    .select({ timezone: accounts.timezone })
+    .from(accounts)
+    .where(eq(accounts.id, scope.accountId))
+  const schedule =
+    config.schedule.kind === "manual"
+      ? config.schedule
+      : {
+          ...config.schedule,
+          timezone:
+            config.schedule.timezone ??
+            account?.timezone ??
+            "UTC",
+        }
   await scope.tx.insert(agentVersions).values({
     ...config,
+    schedule: JSON.stringify(schedule),
     accountId: scope.accountId,
     agentId: id,
     version,
@@ -102,4 +120,14 @@ export async function getAgentVersion(
       )
     )
   return row ?? null
+}
+
+export async function getAccountTimezone(
+  scope: AccountScope
+) {
+  const [row] = await scope.tx
+    .select({ timezone: accounts.timezone })
+    .from(accounts)
+    .where(eq(accounts.id, scope.accountId))
+  return row?.timezone ?? "UTC"
 }

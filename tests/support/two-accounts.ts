@@ -59,7 +59,7 @@ export async function twoAccounts(db: Database) {
           instructions: "i",
           outputFormat: "f",
           skills: [],
-          schedule: "manual",
+          schedule: { kind: "manual" },
         })
         await createCreationSession(scope, "seed prompt")
         await recordUsage(scope, {

@@ -137,7 +137,7 @@ describe("sample workspace and demo accounts", () => {
         objective: "o",
         instructions: "i",
         outputFormat: "f",
-        schedule: "manual",
+        schedule: { kind: "manual" },
         skills: [
           { app: "mail", actions: ["read_mail", "nope"] },
         ],

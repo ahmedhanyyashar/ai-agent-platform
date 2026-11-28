@@ -1,5 +1,7 @@
 import { z } from "zod"
 
+import { scheduleInput } from "./schedule"
+
 const required = (field: string) =>
   z
     .string({ error: `${field} is required.` })
@@ -23,6 +25,6 @@ export const agentInput = z.object({
     )
     .default([]),
   // "manual" until scheduling gives it a structure (SL-15)
-  schedule: z.string().trim().min(1).default("manual"),
+  schedule: scheduleInput,
 })
 export type AgentInput = z.infer<typeof agentInput>

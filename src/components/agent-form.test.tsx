@@ -14,7 +14,7 @@ const initial: AgentValues = {
   objective: "",
   instructions: "List pull requests",
   outputFormat: "A list",
-  schedule: "manual",
+  schedule: { kind: "manual" },
   skills: [{ app: "github", actions: ["list_issues"] }],
 }
 

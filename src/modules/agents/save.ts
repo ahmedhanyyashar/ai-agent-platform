@@ -2,10 +2,12 @@ import { parameters } from "@/lib/config"
 import { agentInput } from "@/lib/contracts"
 import {
   countAgents,
+  getAccountTimezone,
   saveAgentVersion,
   withAccount,
   type Database,
 } from "@/lib/data-access"
+import { validateSchedule } from "@/lib/schedule"
 
 export const quotaMessage = `The agents quota is ${parameters.agentsQuota}. Delete an agent to create another.`
 
@@ -50,12 +52,28 @@ export async function saveAgent(
       ) {
         return "quota" as const
       }
+      // FR-34: a schedule that cannot be kept is refused
+      if (
+        !validateSchedule(
+          rest.schedule,
+          await getAccountTimezone(scope)
+        ).ok
+      ) {
+        return "schedule" as const
+      }
       return saveAgentVersion(scope, agentId, {
         ...rest,
         image: image ?? null,
       })
     }
   )
+  if (saved === "schedule") {
+    return {
+      ok: false,
+      reason: "invalid",
+      fields: ["schedule"],
+    }
+  }
   if (saved === "quota") {
     return {
       ok: false,

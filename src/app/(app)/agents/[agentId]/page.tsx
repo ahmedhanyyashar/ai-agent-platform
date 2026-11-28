@@ -9,6 +9,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
+import { parseStoredSchedule } from "@/lib/contracts"
+import { describeSchedule, dueTimes } from "@/lib/schedule"
 import { getAgent, versionsOf } from "@/modules/agents"
 import { sessionContext } from "@/server/context"
 import { sessionCookie } from "@/server/session"
@@ -34,6 +36,15 @@ export default async function AgentPage({
     agentId
   )
   const c = agent.configuration
+  const schedule = parseStoredSchedule(c.schedule)
+  const timeZone =
+    ("timezone" in schedule && schedule.timezone) || "UTC"
+  const nextDue = dueTimes(
+    schedule,
+    timeZone,
+    new Date(),
+    1
+  )[0]
   return (
     <main className="flex flex-col gap-6">
       <h1>{c.name}</h1>
@@ -43,6 +54,24 @@ export default async function AgentPage({
         </Badge>{" "}
         Version {agent.version}
       </p>
+      <Card>
+        <CardHeader>
+          <CardTitle>
+            <h2>Schedule</h2>
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-1">
+          <p>{describeSchedule(schedule)}</p>
+          <p className="text-muted-foreground">
+            {nextDue
+              ? `Next due: ${nextDue.toLocaleString("en-GB", { timeZone, dateStyle: "medium", timeStyle: "short" })} (${timeZone})`
+              : "No run is due."}
+          </p>
+          <p className="text-muted-foreground">
+            Last scheduled run: none yet.
+          </p>
+        </CardContent>
+      </Card>
       <Card>
         <CardHeader>
           <CardTitle>
@@ -58,7 +87,7 @@ export default async function AgentPage({
               objective: c.objective,
               instructions: c.instructions,
               outputFormat: c.outputFormat,
-              schedule: c.schedule,
+              schedule: parseStoredSchedule(c.schedule),
               skills: c.skills,
             }}
           />

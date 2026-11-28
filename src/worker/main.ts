@@ -7,6 +7,7 @@ import { reapStuckRuns } from "@/modules/runs"
 import { claimLoop } from "./claim-loop"
 import { createHealthServer } from "./health"
 import { createRunExecutor } from "./run-executor"
+import { schedulerLoop } from "./scheduler-loop"
 
 const { env } = loadConfig("worker")
 const log = createLogger(
@@ -34,6 +35,14 @@ for (const signal of ["SIGTERM", "SIGINT"] as const) {
 }
 
 log.info("worker started", { port: env.PORT })
+const scheduling = schedulerLoop({
+  db,
+  signal: stop.signal,
+  onError: (error) =>
+    log.error("scheduler failed", { error: String(error) }),
+  onGaps: (gaps) =>
+    log.error("schedule reconciliation gaps", { gaps }),
+})
 await claimLoop({
   db,
   workerId: env.WORKER_ID,
@@ -49,6 +58,7 @@ await claimLoop({
   onError: (error) =>
     log.error("claim failed", { error: String(error) }),
 })
+await scheduling
 health.close()
 await pool.end()
 await stopMetrics()

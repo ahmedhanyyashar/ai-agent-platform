@@ -2,9 +2,11 @@ import {
   and,
   count,
   eq,
+  gt,
   gte,
   inArray,
   lt,
+  lte,
   ne,
   sql,
 } from "drizzle-orm"
@@ -15,7 +17,12 @@ import {
 } from "@/lib/contracts"
 
 import type { AccountScope, SystemScope } from "../context"
-import { accounts, agentVersions, runs } from "../tables"
+import {
+  accounts,
+  agents,
+  agentVersions,
+  runs,
+} from "../tables"
 import { getAgent } from "./agents"
 
 export type RunRow = typeof runs.$inferSelect
@@ -245,4 +252,125 @@ export async function isDemoAccount(scope: AccountScope) {
     .from(accounts)
     .where(eq(accounts.id, scope.accountId))
   return row?.demo === true
+}
+
+// SL-16: every agent whose current configuration has a schedule.
+export async function listScheduledAgents(
+  scope: SystemScope
+) {
+  return scope.tx
+    .select({
+      accountId: agents.accountId,
+      agentId: agents.id,
+    })
+    .from(agents)
+    .innerJoin(
+      agentVersions,
+      and(
+        eq(agentVersions.agentId, agents.id),
+        eq(agentVersions.version, agents.currentVersion)
+      )
+    )
+    .where(ne(agentVersions.schedule, "manual"))
+}
+
+// The agent and its current configuration, the agent row locked so two
+// schedulers take turns. Null when another holds it or it has no schedule.
+export async function lockScheduledAgent(
+  scope: AccountScope,
+  agentId: string
+) {
+  const [agent] = await scope.tx
+    .select()
+    .from(agents)
+    .where(
+      and(
+        eq(agents.accountId, scope.accountId),
+        eq(agents.id, agentId)
+      )
+    )
+    .for("update", { skipLocked: true })
+  if (!agent) return null
+  const [version] = await scope.tx
+    .select()
+    .from(agentVersions)
+    .where(
+      and(
+        eq(agentVersions.agentId, agent.id),
+        eq(agentVersions.version, agent.currentVersion)
+      )
+    )
+  return version ? { agent, version } : null
+}
+
+// FR-35, FR-36, FR-37: the run that answers a due time, queued or skipped
+// with its reason. Null when the due time already has its run.
+export async function createScheduledRun(
+  scope: AccountScope,
+  input: {
+    agentId: string
+    agentVersion: number
+    dueAt: Date
+    permissionSnapshot: string[]
+    skipReason: string | null
+  },
+  now: Date
+) {
+  const [row] = await scope.tx
+    .insert(runs)
+    .values({
+      accountId: scope.accountId,
+      agentId: input.agentId,
+      agentVersion: input.agentVersion,
+      dueAt: input.dueAt,
+      permissionSnapshot: input.permissionSnapshot,
+      queuedAt: now,
+      ...(input.skipReason
+        ? {
+            status: "skipped" as const,
+            skipReason: input.skipReason,
+            endedAt: now,
+          }
+        : {}),
+    })
+    .onConflictDoNothing()
+    .returning()
+  return row ?? null
+}
+
+export async function setScheduleCursor(
+  scope: AccountScope,
+  agentId: string,
+  cursor: Date
+) {
+  await scope.tx
+    .update(agents)
+    .set({ scheduleCursor: cursor })
+    .where(
+      and(
+        eq(agents.accountId, scope.accountId),
+        eq(agents.id, agentId)
+      )
+    )
+}
+
+// The due times of an agent that have a run, within a window.
+export async function listDueTimesWithRuns(
+  scope: AccountScope,
+  agentId: string,
+  from: Date,
+  to: Date
+) {
+  const rows = await scope.tx
+    .select({ dueAt: runs.dueAt })
+    .from(runs)
+    .where(
+      and(
+        eq(runs.accountId, scope.accountId),
+        eq(runs.agentId, agentId),
+        gt(runs.dueAt, from),
+        lte(runs.dueAt, to)
+      )
+    )
+  return rows.map((r) => r.dueAt!.getTime())
 }

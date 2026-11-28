@@ -27,6 +27,10 @@ export const agents = pgTable(
     currentVersion: integer("current_version")
       .notNull()
       .default(0),
+    // the last due time the scheduler has answered (SL-16)
+    scheduleCursor: timestamp("schedule_cursor", {
+      withTimezone: true,
+    }),
     createdAt: timestamp("created_at", {
       withTimezone: true,
     })

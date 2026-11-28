@@ -104,7 +104,7 @@ Reason: the provider-free part is complete and testable now, and the choice stay
 
 ## BD-11 OpenID Connect through openid-client, sessions kept in the store
 
-Status: proposed
+Status: accepted
 
 Context: SL-5 needs external sign-in (IF-1) and server-side revocable sessions (SP-7).
 
@@ -114,7 +114,7 @@ Reason: a maintained client covers the flow checks, the store keeps revocation i
 
 ## BD-12 Agent versions are an append-only table, skills and schedule follow later
 
-Status: proposed
+Status: accepted
 
 Decision: `agent_versions` holds one immutable row per saved configuration (name, image, description, objective, instructions, output format); the agent row keeps the current version number, name, image and status. An account may read and add version rows, never change or delete them. A save locks the agent row and writes the next number. Skills and a schedule description join the version with creation (SL-10); the schedule takes a structure in SL-15, and a run records the version in SL-11.
 
@@ -122,7 +122,7 @@ Reason: immutability is enforced by grants, and the lock makes concurrent saves 
 
 ## BD-13 The agent list and edit screens are built with creation
 
-Status: proposed
+Status: accepted
 
 Decision: SRF-5 and SRF-6 are delivered in the SL-10 checkpoint (CP-11), with a browser check of create and edit; the SL-9 checkpoint (CP-7) holds the API and its cross-module test.
 
@@ -130,7 +130,7 @@ Reason: the draft review of creation saves into the same form, so one build serv
 
 ## BD-14 The first adapter is GitHub over OAuth, public repositories only
 
-Status: proposed
+Status: accepted
 
 Decision: the GitHub adapter declares read and write actions with a permission each; reading public data needs no scope and writing needs `public_repo`, because the provider has no read-only scope for private repositories. The authorization flow keeps its state in a short-lived HttpOnly cookie. A connection row holds the app, permissions and status; the credential goes to the vault under the connection id in the same transaction, so a vault failure leaves no connection. An app whose client credentials are not configured is listed as unavailable. Connecting without named actions requests the read actions only.
 
@@ -138,7 +138,7 @@ Reason: least privilege (BR-26) with the narrowest scope the provider offers, an
 
 ## BD-15 The gateway journals every action attempt and issues run tokens from the store
 
-Status: proposed
+Status: accepted
 
 Decision: the gateway connects to the store as its own role (`platform_gateway`: read runs, read and append run events). A worker asks `POST /run-tokens` for a token when a run starts; the gateway issues one only for a run that is running, signs it with the key only the gateway identity reads, and sets its expiry to the run time limit. `POST /actions` checks the signature and expiry, that the run is still running and belongs to the token's account, that `app.action` is in the run's permission snapshot (`runs.permission_snapshot`, fixed at request time) and that a read-only run does not write; it then journals started and the outcome, and a refusal is journaled as `refused`. The worker journals only a failure to reach the gateway. Until skills exist the snapshot is `fake.noop`. Adapters in the gateway are linked from `src/gateway`, because its bundle may not import `src/modules`; the GitHub adapter joins there when a real action is performed.
 
@@ -148,7 +148,7 @@ Reason: one place enforces and records what a run did, and the run no longer car
 
 ## BD-16 The model gateway ships with a fake provider; the candidate waits for the owner's key
 
-Status: proposed
+Status: accepted
 
 Decision: `generate` redacts prompts, checks the run and account-day token budgets before each attempt, aborts a call at its time limit, treats a timeout or provider error as transient, retries once (unparseable output too), and writes one `model_usage` record per attempt holding counts and the outcome only. The provider is an interface; only a scripted fake exists. Budgets are parameters P-22 (20,000 tokens per run) and P-23 (200,000 per account per UTC day), tuned in SL-40. The real candidate (SP-6, SP-10) and the daily run cap (P-16) need the owner's model key and are set when it exists.
 
@@ -156,7 +156,7 @@ Reason: the enforcement is testable without a key, and the provider adapter is t
 
 ## BD-17 Creation sessions live in the store and the model drives clarification
 
-Status: proposed
+Status: accepted
 
 Decision: a creation session is a `creation_sessions` row (prompt, steps with question, options and answer, draft, status). Each start or answer asks the model whether to ask one more question (JSON with options) or to write the draft; at the clarification limit (P-3) it writes the draft. Draft JSON must parse with every required field non-empty, or the session is `failed` with prompt and answers kept and a retry. Skills naming an app or action outside the catalog are dropped and the app is listed as unsupported. Saving validates the edited configuration, checks the agents quota (P-7) and creates the agent and closes the session in one transaction; the agent API enforces the same quota. A session older than P-4 days is deleted when read; the purge (SL-29) sweeps the rest. Cancel in the browser aborts the request. Without an installed reasoning service the creation routes answer 503.
 
@@ -172,7 +172,7 @@ Reason: one stock component set carries the documented roles and states, and a r
 
 ## BD-19 Run guards, derived usage count and request keys
 
-Status: proposed
+Status: accepted
 
 Decision: `requestRun` checks, in order, a suspended account (`accounts.suspended_at`, set by SL-26), a paused agent, an app of the agent's skills without a connected connection, an open run, and the monthly runs quota (P-8); the first failure refuses with 409 and its condition name. The month's usage is the count of the account's runs queued since the start of the UTC month that are not skipped, so a retry (part of its run) and a skip never count and no separate counter can drift. A run records the agent version and takes its permission snapshot from that version's skills. An `Idempotency-Key` header makes a repeated request return the run it made. The request locks the account row first, so concurrent requests of one account decide one at a time. After the quota, the daily run cap (P-16, `parameters.dailyRunCap`, null until the model key's limit is known) refuses with `run_cap`; the platform-wide count is a SQL function owned by a role that reads only the status and queue time of runs, and requests of different accounts are not serialized against the cap, so the cap can be overshot by the number of simultaneous requests.
 
@@ -180,7 +180,7 @@ Reason: one transaction decides and queues, and the count follows from the runs 
 
 ## BD-20 Run execution: model loop, time limit by race and watchdog, finality by trigger
 
-Status: proposed
+Status: accepted
 
 Decision: a run of an agent with a saved version loops: the model, through the model gateway, requests actions from the run's snapshot, the gateway performs and journals each, and the run completes when the model answers without requesting one; ten steps without an answer fail it with invalid_result, a model or budget failure with service_error. The skeleton agent keeps the single no-op action. The worker races the run against the time limit (P-1) and records timed_out; the abandoned work cannot act, because the gateway refuses a finished run. A watchdog before each claim fails running runs past the limit with timed_out and those with a lapsed lease with service_error. Database triggers refuse any update of a finished run, any update of an event, and any event added to a finished run; deletion stays possible for retention and account deletion.
 
@@ -188,7 +188,7 @@ Reason: the limit holds even when a worker hangs or dies, and finality is enforc
 
 ## BD-21 The adapter perform path is its own checkpoint before the sample workspace
 
-Status: proposed
+Status: accepted
 
 Decision: the gateway's perform path (adapter `perform`, the credential read through the gateway identity, the adapters linked into its bundle) is CP-16 in increment 2, before the sample workspace and demo accounts (CP-17). Increment 2's exit criterion has the visitor run an agent on the sample apps and the owner connect GitHub; the sample apps are adapters of the same contract and need the path, a real GitHub action is not needed to close the increment.
 
@@ -196,7 +196,7 @@ Reason: the first slice that performs actions through an adapter is the sample w
 
 ## BD-22 The output format is typed sections written one per line, results are written once
 
-Status: proposed
+Status: accepted
 
 Decision: an agent's output format text lists sections as `Name: type` lines with the type text, list, table or links; text with no such line is one text section. The run's final answer is JSON keyed by section name (plus optional `references` of app, title and link), validated against those types; a missing or mistyped section fails the run with invalid_result and stores nothing. A valid result is inserted in the transaction that completes the run, into a table the account may only read and a trigger keeps unchanged. The run page reads it from `GET /api/v1/runs/[id]` and renders each type, collapsing long sections.
 
@@ -204,7 +204,7 @@ Reason: the format stays the free text field of BR-5 while validation, storage a
 
 ## BD-23 The failure panel offers reconnecting or running again
 
-Status: proposed
+Status: accepted
 
 Decision: a failed run shows its stored explanation with one primary action: a link to the apps page when the reason is connection_invalid, otherwise Run again, which requests a new run of the same agent through the guards. The page announces an interrupted stream in a status region and resumes from the last event; the viewer can stop automatic scrolling of the events.
 
@@ -212,7 +212,7 @@ Reason: the reason code decides the one next step, and a repeated run goes throu
 
 ## BD-24 The gateway performs adapter actions with the credential it reads itself
 
-Status: proposed
+Status: accepted
 
 Decision: an adapter declares `perform` and whether it needs a credential. For a permitted action the gateway looks up the account's connection (its own read-only role), reads the credential from the vault with the gateway identity, calls the adapter with it and returns only the adapter's result; a missing, expired or unreadable connection, or a credential the app rejects, answers `failed` with connection_invalid. GitHub's answers map to connection_invalid (401), service_error (5xx, 429, unreachable) and app_error (other refusals); results carry selected fields only. A failed action ends the run with its reason, a refused one goes back to the model. The gateway bundle may import the adapter contract and adapter files from the modules, nothing else.
 
@@ -220,7 +220,7 @@ Reason: the credential never leaves the gateway, and one mapping turns every app
 
 ## BD-25 Sample apps are catalog entries of every account; Try the demo makes a flagged account
 
-Status: proposed
+Status: accepted
 
 Decision: the mail, documents and chat sample apps are adapters of the same contract with static seeded data, no network call and no credential; they sit after the real apps in every catalog, count as connected without a connection row, and the gateway links them. Their write actions only confirm. Try the demo (`POST /api/v1/auth/demo`) inserts an account flagged `demo` with no identity and starts a session; the workspace is the sample apps themselves. A demo account's connection start is refused with the demo message and creates nothing. Try the demo is unauthenticated, so it is limited: P-24 sign-ins per client address an hour (the address the trusted proxy appended to `x-forwarded-for`, counted `TRUSTED_PROXY_HOPS` entries from the right so entries the client supplies are ignored, kept only as a hash; with no trusted proxy or header all visitors share one bucket) and P-25 live demo accounts platform-wide, serialized by an advisory lock; either limit refuses with a plain message. A demo account's runs count against the daily run cap like any other. The sign-up pause (FR-91, FR-92) and the 24-hour deletion (FR-89) belong to the operator slice (SL-28) and SL-48.
 
@@ -228,7 +228,7 @@ Reason: one adapter path serves real and sample apps, and the flag on the accoun
 
 ## BD-26 The four templates run on the sample apps
 
-Status: proposed
+Status: accepted
 
 Decision: the templates are Inbox digest, Meeting notes, Channel digest and Weekly report, each a prepared prompt with a reference draft over the sample apps; choosing one starts a creation session with its prompt at once. The repository-watch template of the experience notes is replaced by the channel digest, because GitHub is not on the sample workspace and FR-97 asks each template to run there.
 
@@ -236,8 +236,16 @@ Reason: every template must complete on the sample workspace without a connectio
 
 ## BD-27 Schedules are structured, stored in the configuration version and evaluated by one library
 
-Status: proposed
+Status: accepted
 
 Decision: a schedule is manual, once (a local date and time), or daily, weekly (days, Monday as 0) or monthly (a day) at a time, stored as JSON in the configuration version with the setting account's timezone; setting or clearing it saves a new version. Validation and due-time evaluation live in `src/lib/schedule` so the agent save, the draft save and the scheduler share them. A one-time schedule in the past, a recurrence without its time, days or day, and an unknown timezone are refused with the field named; a monthly schedule on a day the month lacks runs on its last day; a local time the clocks skip moves to the next valid time. The create and edit forms use a schedule picker that restates the choice and previews the next five due times; the agent page shows the next due time. Drafts carry the structured schedule.
 
 Reason: one definition of a schedule serves entry, validation, display and the scheduler, and the due times are computed from wall-clock rules in the user's zone.
+
+## BD-28 The scheduler answers each due time once, with a cursor on the agent
+
+Status: proposed
+
+Decision: the scheduler tick locks the agent row, answers every due time after the agent's cursor (the later of its last answered due time and its current version's creation) as a queued run or a skipped run with a reason, and moves the cursor. A unique index on agent and due time makes a duplicate impossible. Reconciliation compares the current schedule's due times of the last day with the runs recorded.
+
+Reason: one run per due time holds across crashes and two instances without a lease table.

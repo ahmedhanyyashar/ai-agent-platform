@@ -5,6 +5,7 @@ import {
   isUniqueViolation,
   lockAccount,
   withAccount,
+  type AccountScope,
   type Database,
   type RunRow,
 } from "@/lib/data-access"
@@ -23,6 +24,23 @@ export type RequestResult =
 // Until the skeleton agent is replaced, a run of agent version 0 may
 // perform the no-op action only.
 const skeletonSnapshot = ["fake.noop"]
+
+// BR-3: the "app.action" pairs a run of the agent may perform.
+export async function permissionSnapshot(
+  scope: AccountScope,
+  agent: { id: string; currentVersion: number }
+) {
+  const config = await getAgentVersion(
+    scope,
+    agent.id,
+    agent.currentVersion
+  )
+  return config
+    ? config.skills.flatMap((s) =>
+        s.actions.map((a) => `${s.app}.${a}`)
+      )
+    : skeletonSnapshot
+}
 
 // FR-41, FR-84, FR-51: queues a run when every guard holds, otherwise
 // refuses naming the condition. Null when the agent is not the account's.
@@ -65,16 +83,7 @@ export function requestRun(
     if (!checked) return null
     if (checked.condition) return refuse(checked.condition)
     const { agent } = checked
-    const config = await getAgentVersion(
-      scope,
-      agent.id,
-      agent.currentVersion
-    )
-    const snapshot = config
-      ? config.skills.flatMap((s) =>
-          s.actions.map((a) => `${s.app}.${a}`)
-        )
-      : skeletonSnapshot
+    const snapshot = await permissionSnapshot(scope, agent)
     try {
       // a savepoint keeps the transaction usable when a concurrent request
       // won the one open run of the agent

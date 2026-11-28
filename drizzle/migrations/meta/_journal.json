@@ -120,6 +120,13 @@
       "when": 1795881591800,
       "tag": "0016_demo_limits",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1795905508164,
+      "tag": "0017_scheduler",
+      "breakpoints": true
     }
   ]
 }

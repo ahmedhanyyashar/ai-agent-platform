@@ -49,6 +49,10 @@ export const runs = pgTable(
     mode: text("mode", { enum: ["run", "read_only"] })
       .notNull()
       .default("run"),
+    // set for a scheduled run: the due time it answers (FR-35); a skipped
+    // run keeps the reason it did not start (FR-36, FR-37)
+    dueAt: timestamp("due_at", { withTimezone: true }),
+    skipReason: text("skip_reason"),
     failureReason: text("failure_reason"),
     failureExplanation: text("failure_explanation"),
     queuedAt: timestamp("queued_at", { withTimezone: true })
@@ -73,6 +77,10 @@ export const runs = pgTable(
     uniqueIndex("runs_request_key")
       .on(table.accountId, table.requestKey)
       .where(sql`${table.requestKey} is not null`),
+    // one run per due time, so two schedulers cannot both answer it
+    uniqueIndex("runs_one_per_due_time")
+      .on(table.agentId, table.dueAt)
+      .where(sql`${table.dueAt} is not null`),
     uniqueIndex("runs_one_open_per_agent")
       .on(table.agentId)
       .where(sql`${table.status} in ('queued', 'running')`),

@@ -265,3 +265,11 @@ Status: accepted
 Decision: disconnecting destroys the vault entry and deletes the connection row, so agents that use the app need a connection again; connecting again creates a fresh connection, and one connection per app is a unique key. A credential the app rejects makes the gateway mark the connection expired, and reauthorizing restores it. Revoking the platform's access at the app (FR-83) is not built: the credential is readable only by the gateway identity, so the revocation call needs a gateway endpoint and an adapter revoke action, which the GitHub adapter would also need the OAuth client secret for.
 
 Reason: deleting keeps the credential's whole life inside the vault rules (AD-8); the revocation call belongs to the gateway and is a Should that can follow without changing this.
+
+## BD-31 End-to-end journeys run in Playwright against the development stack
+
+Status: proposed
+
+Decision: `pnpm test:e2e` runs Playwright (Chromium) specs in `tests/e2e/journeys/` against the web application, worker and gateway on the development database; servers already running are reused, otherwise the configuration starts them. Each journey starts without demo accounts and signs in with Try the demo, because the stack has no identity provider. What the stack cannot make without a reasoning service (an agent with a configuration, a run in a given state) is seeded straight in the database; the creation journey checks the plain answer when the service is absent. Every slice whose verification says end-to-end writes its journey in its own checkpoint.
+
+Reason: the journeys exercise the real screens, routes, worker and gateway together; provider sign-in and model-driven creation stay covered by the integration tests until the stack has those services.

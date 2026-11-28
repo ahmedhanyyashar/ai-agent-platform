@@ -1,0 +1,95 @@
+import { createDatabase } from "@/lib/data-access"
+import { saveAgent } from "@/modules/agents"
+
+// The journeys seed what the stack cannot make without a reasoning service
+// (an agent with a saved configuration, a run in a given state) straight in
+// the development database, then drive everything else through the browser.
+try {
+  process.loadEnvFile(".env")
+} catch {
+  // the variables may already be set
+}
+
+export const { db, pool } = createDatabase(
+  process.env.DATABASE_URL!
+)
+
+// The newest demo account, which is the visitor the last demo sign-in made.
+export async function demoAccountId() {
+  const { rows } = await pool.query(
+    "select id from accounts where demo order by created_at desc limit 1"
+  )
+  return rows[0].id as string
+}
+
+export async function seedAgent(
+  accountId: string,
+  name: string,
+  skills: { app: string; actions: string[] }[] = []
+) {
+  const saved = await saveAgent(db, accountId, {
+    name,
+    objective: "Summarise the inbox",
+    instructions: "Read the inbox and summarise it.",
+    outputFormat: "Summary: text",
+    skills,
+  })
+  if (!saved.ok) throw new Error(saved.reason)
+  return saved.id
+}
+
+// A run that is already running, held by a lease far in the future so the
+// watchdog leaves it alone.
+export async function seedRunningRun(
+  accountId: string,
+  agentId: string
+) {
+  const { rows } = await pool.query(
+    `insert into runs (account_id, agent_id, status, started_at, lease_owner, lease_expires_at)
+     values ($1, $2, 'running', now(), 'e2e', now() + interval '1 hour')
+     returning id`,
+    [accountId, agentId]
+  )
+  return rows[0].id as string
+}
+
+export async function addEvent(
+  accountId: string,
+  runId: string,
+  sequence: number,
+  step: string
+) {
+  await pool.query(
+    `insert into run_events (account_id, run_id, sequence, step, outcome)
+     values ($1, $2, $3, $4, 'succeeded')`,
+    [accountId, runId, sequence, step]
+  )
+}
+
+// children before their parents
+const first = [
+  "notifications",
+  "results",
+  "run_events",
+  "runs",
+  "agent_versions",
+  "agents",
+]
+
+// Demo sign-ins are limited per address and hour, so every journey starts
+// without the demo accounts earlier journeys made.
+export async function clearDemoAccounts() {
+  const { rows } = await pool.query<{ t: string }>(
+    `select table_name as t from information_schema.columns
+     where table_schema = 'public' and column_name = 'account_id'`
+  )
+  const others = rows
+    .map((r) => r.t)
+    .filter((t) => !first.includes(t))
+  for (const table of [...first, ...others]) {
+    await pool.query(
+      `delete from ${table} where account_id in (select id from accounts where demo)`
+    )
+  }
+  await pool.query("delete from accounts where demo")
+}

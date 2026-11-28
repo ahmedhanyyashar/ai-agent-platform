@@ -21,7 +21,7 @@ export default defineConfig({
           exclude: [
             "**/node_modules/**",
             "**/*.integration.test.ts",
-            "e2e/**",
+            "tests/e2e/**",
           ],
         },
       },
@@ -31,7 +31,7 @@ export default defineConfig({
           name: "component",
           environment: "jsdom",
           include: ["**/*.test.tsx"],
-          exclude: ["**/node_modules/**", "e2e/**"],
+          exclude: ["**/node_modules/**", "tests/e2e/**"],
           setupFiles: ["./src/test/vitest.setup.ts"],
         },
       },

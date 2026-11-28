@@ -32,3 +32,7 @@ next-env.d.ts
 
 # development vault
 /.vault
+
+# end-to-end runs
+/test-results
+/playwright-report

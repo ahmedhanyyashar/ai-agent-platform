@@ -54,7 +54,7 @@ The entry points (the web application, the worker, the gateway) import modules; 
 
 Purpose: validated environment and configuration shared by every application.
 Implements: AD-17.
-Owns: environment parsing per application; configuration defaults named after the behavioral parameters (P-1 to P-23) and the budgets and windows left to configuration.
+Owns: environment parsing per application; configuration defaults named after the behavioral parameters (P-1 to P-25) and the budgets and windows left to configuration.
 Exports: `loadConfig(app)`, typed parameter defaults.
 Files: `src/lib/config/index.ts`; `src/lib/config/env.ts` (validation per application); `src/lib/config/parameters.ts` (defaults).
 Imports: none.
@@ -160,7 +160,7 @@ Purpose: the connector contract, the catalog of actions and one adapter per app.
 Implements: IF-2, QS-10, QS-14.
 Owns: action definitions marked read or write with the permission each needs, the scope calculator, the conformance kit, the adapters of the initial catalog.
 Exports: `Adapter`, `catalog`, `scopesFor(skills)`, `runConformanceKit(adapter)`.
-Files: `src/modules/adapters/contract.ts`; `src/modules/adapters/catalog.ts`; `src/modules/adapters/permissions.ts`; `src/modules/adapters/kit/*.ts`; `src/modules/adapters/adapters/github.ts` (first, confirmed by SP-5); `slack.ts` and `notion.ts` (SL-41); `src/modules/adapters/sample/mail.ts`, `documents.ts`, `chat.ts` and `seed.ts` (simulated apps over seeded data, SL-47); release 2: `gmail.ts`, `outlook.ts`, `google-calendar.ts`, `google-docs.ts`, `reddit.ts` (SL-51).
+Files: `src/modules/adapters/contract.ts`; `src/modules/adapters/catalog.ts`; `src/modules/adapters/permissions.ts`; `src/modules/adapters/kit/*.ts`; `src/modules/adapters/adapters/github.ts` (first, confirmed by SP-5); `slack.ts` and `notion.ts` (SL-41); `src/modules/adapters/sample/mail.ts`, `documents.ts`, `chat.ts`, `seed.ts`, `define.ts` and `index.ts` (simulated apps over seeded data, SL-47); release 2: `gmail.ts`, `outlook.ts`, `google-calendar.ts`, `google-docs.ts`, `reddit.ts` (SL-51).
 Imports: MOD-1, MOD-2.
 Seams: every adapter passes the same kit; requested permissions equal those derived from skills.
 Created by: SL-6. Extended by: SL-41, SL-47, SL-51.

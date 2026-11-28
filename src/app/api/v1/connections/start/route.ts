@@ -1,4 +1,8 @@
 import { loadConfig } from "@/lib/config"
+import {
+  isDemoAccount,
+  withAccount,
+} from "@/lib/data-access"
 import { catalog } from "@/modules/adapters"
 import { startAuthorization } from "@/modules/connections"
 import { requestContext } from "@/server/context"
@@ -10,6 +14,16 @@ export const GET = withRequestContext(async (request) => {
   const context = await requestContext(request)
   if (!context) return unauthenticated()
   const base = loadConfig("web").env.NEXT_PUBLIC_APP_URL
+  // FR-99, BR-34: a demo account uses the sample apps only
+  if (
+    await withAccount(
+      context.db,
+      context.accountId,
+      isDemoAccount
+    )
+  ) {
+    return redirect(new URL("/apps?failed=demo", base))
+  }
   const query = new URL(request.url).searchParams
   const result = startAuthorization({
     catalog: catalog(),

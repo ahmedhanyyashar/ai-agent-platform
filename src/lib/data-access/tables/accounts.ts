@@ -1,4 +1,5 @@
 import {
+  boolean,
   pgTable,
   text,
   timestamp,
@@ -13,6 +14,12 @@ export const accounts = pgTable("accounts", {
   suspendedAt: timestamp("suspended_at", {
     withTimezone: true,
   }),
+  // a throwaway account made by Try the demo (D-33); deleted after P-18
+  // hours (SL-48)
+  demo: boolean("demo").notNull().default(false),
+  // a hash of the client address that made a demo account, for the rate
+  // limit; never the address itself
+  demoOrigin: text("demo_origin"),
   plan: text("plan").notNull().default("default"),
   createdAt: timestamp("created_at", { withTimezone: true })
     .notNull()

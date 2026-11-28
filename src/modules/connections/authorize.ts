@@ -1,5 +1,6 @@
 import { randomBytes } from "node:crypto"
 
+import { isSampleApp } from "@/lib/contracts"
 import {
   listConnections,
   recordConnection,
@@ -28,6 +29,7 @@ export type AuthorizationFailure =
   | "unknown_app"
   | "unavailable"
   | "unknown_action"
+  | "demo"
   | "denied"
   | "failed"
 
@@ -38,6 +40,7 @@ export const authorizationMessages: Record<
   unknown_app: "That app is not in the catalog.",
   unavailable: "That app is not available right now.",
   unknown_action: "That action does not exist for the app.",
+  demo: "Demo accounts use the sample apps and cannot connect real apps.",
   denied: "Access was denied, so nothing was connected.",
   failed:
     "The app could not be connected. Try again later.",
@@ -160,8 +163,12 @@ export function listApps(
         name: adapter.name,
         available,
         actions: adapter.actions,
-        status:
-          connection?.status ?? ("not_connected" as const),
+        // sample apps need no connection and always count as connected
+        status: isSampleApp(adapter.app)
+          ? ("connected" as const)
+          : (connection?.status ??
+            ("not_connected" as const)),
+        sample: isSampleApp(adapter.app),
         permissions: connection?.permissions ?? [],
       }
     })

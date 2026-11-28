@@ -12,6 +12,7 @@ import {
 import type { Vault } from "@/lib/secrets"
 import { githubAdapter } from "@/modules/adapters/adapters/github"
 import type { Adapter } from "@/modules/adapters/contract"
+import { sampleAdapters } from "@/modules/adapters/sample"
 
 import type { TokenAuthority } from "./auth"
 import { fakeAdapter } from "./fake-adapter"
@@ -28,6 +29,7 @@ type GatewayAdapter = Pick<
 const adapters: GatewayAdapter[] = [
   fakeAdapter,
   githubAdapter({ clientId: "", clientSecret: "" }),
+  ...sampleAdapters,
 ]
 
 export type GatewayDeps = {

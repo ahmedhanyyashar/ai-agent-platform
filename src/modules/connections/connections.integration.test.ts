@@ -96,6 +96,15 @@ function callback(
 describe("authorization", () => {
   it("FR-26, NFR-10: requests only the scopes the actions need, for every action of every app", () => {
     for (const { adapter } of entries) {
+      // a sample app has no authorization and asks for no scope
+      if (!adapter.authorization) {
+        for (const action of adapter.actions) {
+          expect(scopesFor(adapter, [action.id])).toEqual(
+            []
+          )
+        }
+        continue
+      }
       for (const action of adapter.actions) {
         const result = startAuthorization({
           catalog: entries,

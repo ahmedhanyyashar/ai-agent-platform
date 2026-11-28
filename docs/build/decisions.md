@@ -217,3 +217,11 @@ Status: proposed
 Decision: an adapter declares `perform` and whether it needs a credential. For a permitted action the gateway looks up the account's connection (its own read-only role), reads the credential from the vault with the gateway identity, calls the adapter with it and returns only the adapter's result; a missing, expired or unreadable connection, or a credential the app rejects, answers `failed` with connection_invalid. GitHub's answers map to connection_invalid (401), service_error (5xx, 429, unreachable) and app_error (other refusals); results carry selected fields only. A failed action ends the run with its reason, a refused one goes back to the model. The gateway bundle may import the adapter contract and adapter files from the modules, nothing else.
 
 Reason: the credential never leaves the gateway, and one mapping turns every app failure into the five reason codes.
+
+## BD-25 Sample apps are catalog entries of every account; Try the demo makes a flagged account
+
+Status: proposed
+
+Decision: the mail, documents and chat sample apps are adapters of the same contract with static seeded data, no network call and no credential; they sit after the real apps in every catalog, count as connected without a connection row, and the gateway links them. Their write actions only confirm. Try the demo (`POST /api/v1/auth/demo`) inserts an account flagged `demo` with no identity and starts a session; the workspace is the sample apps themselves. A demo account's connection start is refused with the demo message and creates nothing. Try the demo is unauthenticated, so it is limited: P-24 sign-ins per client address an hour (the address the trusted proxy appended to `x-forwarded-for`, counted `TRUSTED_PROXY_HOPS` entries from the right so entries the client supplies are ignored, kept only as a hash; with no trusted proxy or header all visitors share one bucket) and P-25 live demo accounts platform-wide, serialized by an advisory lock; either limit refuses with a plain message. A demo account's runs count against the daily run cap like any other. The sign-up pause (FR-91, FR-92) and the 24-hour deletion (FR-89) belong to the operator slice (SL-28) and SL-48.
+
+Reason: one adapter path serves real and sample apps, and the flag on the account is all a demo needs to be restricted and later deleted.

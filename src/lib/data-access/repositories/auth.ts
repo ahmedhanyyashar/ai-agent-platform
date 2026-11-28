@@ -1,4 +1,11 @@
-import { and, eq, isNull } from "drizzle-orm"
+import {
+  and,
+  count,
+  eq,
+  gte,
+  isNull,
+  sql,
+} from "drizzle-orm"
 
 import type { SystemScope } from "../context"
 import { accounts, identities, sessions } from "../tables"
@@ -101,4 +108,60 @@ export async function revokeAccountSessions(
         isNull(sessions.revokedAt)
       )
     )
+}
+
+// FR-88: a throwaway account for a visitor, with no identity attached.
+// Demo creation is serialized, and refused when the address has made P-24
+// accounts within the hour or P-25 demo accounts are live (the account of
+// a demo lives P-18 hours).
+export async function createDemoAccount(
+  scope: SystemScope,
+  input: {
+    origin: string
+    now: Date
+    perAddressPerHour: number
+    liveCap: number
+    lifetimeHours: number
+  }
+): Promise<
+  | { ok: true; accountId: string }
+  | { ok: false; reason: "rate_limited" | "demo_full" }
+> {
+  await scope.tx.execute(
+    sql`select pg_advisory_xact_lock(hashtext('demo-accounts'))`
+  )
+  const hourAgo = new Date(input.now.getTime() - 3_600_000)
+  const liveSince = new Date(
+    input.now.getTime() - input.lifetimeHours * 3_600_000
+  )
+  const [recent] = await scope.tx
+    .select({ n: count() })
+    .from(accounts)
+    .where(
+      and(
+        eq(accounts.demo, true),
+        eq(accounts.demoOrigin, input.origin),
+        gte(accounts.createdAt, hourAgo)
+      )
+    )
+  if (recent.n >= input.perAddressPerHour) {
+    return { ok: false, reason: "rate_limited" }
+  }
+  const [live] = await scope.tx
+    .select({ n: count() })
+    .from(accounts)
+    .where(
+      and(
+        eq(accounts.demo, true),
+        gte(accounts.createdAt, liveSince)
+      )
+    )
+  if (live.n >= input.liveCap) {
+    return { ok: false, reason: "demo_full" }
+  }
+  const [account] = await scope.tx
+    .insert(accounts)
+    .values({ demo: true, demoOrigin: input.origin })
+    .returning({ id: accounts.id })
+  return { ok: true, accountId: account.id }
 }

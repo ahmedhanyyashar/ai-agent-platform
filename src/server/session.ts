@@ -56,9 +56,9 @@ export function connectionVault() {
   })
 }
 
-export function redirect(to: URL | string) {
+export function redirect(to: URL | string, status = 302) {
   return new Response(null, {
-    status: 302,
+    status,
     headers: { location: String(to) },
   })
 }

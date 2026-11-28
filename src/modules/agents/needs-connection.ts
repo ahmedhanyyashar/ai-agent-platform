@@ -1,3 +1,4 @@
+import { isSampleApp } from "@/lib/contracts"
 import {
   getAgentVersion,
   listConnections,
@@ -16,8 +17,11 @@ export async function missingApps(
     agentId,
     version
   )
+  // sample apps need no connection (D-33)
   const needed = new Set(
-    (config?.skills ?? []).map((skill) => skill.app)
+    (config?.skills ?? [])
+      .map((skill) => skill.app)
+      .filter((app) => !isSampleApp(app))
   )
   if (needed.size === 0) return []
   const connected = new Set(

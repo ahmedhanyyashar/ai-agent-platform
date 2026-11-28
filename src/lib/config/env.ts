@@ -74,6 +74,14 @@ export function webEnv(source: Source = process.env) {
       KEY_ID: keyId("local-1"),
       AUTH_PROVIDERS: authProviders,
       ALLOWED_IDENTITIES: allowedIdentities,
+      // proxies in front of the web application that each append the
+      // address they saw to x-forwarded-for; 0 means none
+      TRUSTED_PROXY_HOPS: z.coerce
+        .number()
+        .int()
+        .min(0)
+        .max(5)
+        .default(1),
       GITHUB_CLIENT_ID: z.string().min(1).optional(),
       GITHUB_CLIENT_SECRET: z.string().min(1).optional(),
     },
@@ -86,6 +94,7 @@ export function webEnv(source: Source = process.env) {
       KEY_ID: source.KEY_ID,
       AUTH_PROVIDERS: source.AUTH_PROVIDERS,
       ALLOWED_IDENTITIES: source.ALLOWED_IDENTITIES,
+      TRUSTED_PROXY_HOPS: source.TRUSTED_PROXY_HOPS,
       GITHUB_CLIENT_ID: source.GITHUB_CLIENT_ID,
       GITHUB_CLIENT_SECRET: source.GITHUB_CLIENT_SECRET,
       NEXT_PUBLIC_APP_URL: source.NEXT_PUBLIC_APP_URL,

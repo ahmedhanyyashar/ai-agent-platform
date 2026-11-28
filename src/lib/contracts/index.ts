@@ -1,4 +1,5 @@
 export * from "./agents"
+export * from "./apps"
 export * from "./errors"
 export * from "./events"
 export * from "./gateway"

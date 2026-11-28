@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import { githubAdapter } from "@/modules/adapters/adapters/github"
 import type { Adapter } from "@/modules/adapters/contract"
+import { sampleAdapters } from "@/modules/adapters/sample"
 
 import { fakeAdapter } from "./fake-adapter"
 
@@ -16,6 +17,7 @@ type Checked = Pick<
 const adapters: Checked[] = [
   fakeAdapter,
   githubAdapter({ clientId: "", clientSecret: "" }),
+  ...sampleAdapters,
 ]
 
 describe.each(adapters)("adapter $app", (adapter) => {

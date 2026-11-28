@@ -72,11 +72,13 @@ export default async function AppsPage({
                 </CardTitle>
                 <CardAction className="flex items-center gap-2">
                   <Badge variant="secondary">
-                    {app.available
-                      ? statusText[app.status]
-                      : "Not available"}
+                    {app.sample
+                      ? "Sample app, connected"
+                      : app.available
+                        ? statusText[app.status]
+                        : "Not available"}
                   </Badge>
-                  {app.available ? (
+                  {app.available && !app.sample ? (
                     <Button asChild variant="outline">
                       <a
                         href={`/api/v1/connections/start?app=${encodeURIComponent(app.app)}`}

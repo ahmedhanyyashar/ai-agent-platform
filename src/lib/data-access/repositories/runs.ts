@@ -238,3 +238,11 @@ export async function failStuckRuns(
   }
   return ended
 }
+
+export async function isDemoAccount(scope: AccountScope) {
+  const [row] = await scope.tx
+    .select({ demo: accounts.demo })
+    .from(accounts)
+    .where(eq(accounts.id, scope.accountId))
+  return row?.demo === true
+}

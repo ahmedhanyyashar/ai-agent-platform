@@ -5,6 +5,7 @@ import { loadConfig } from "@/lib/config"
 import {
   issueRunTokenRequest,
   performActionRequest,
+  revokeConnectionRequest,
 } from "@/lib/contracts"
 import {
   newRequestId,
@@ -17,6 +18,7 @@ import { health } from "./health"
 import {
   issueRunToken,
   performAction,
+  revokeConnection,
   type GatewayDeps,
 } from "./perform"
 
@@ -101,6 +103,30 @@ export function createGatewayServer(
             status: response.status,
           })
           return send(200, response)
+        }
+        if (
+          req.method === "POST" &&
+          req.url === "/connections/revoke"
+        ) {
+          const parsed = revokeConnectionRequest.safeParse(
+            await readJson(req)
+          )
+          if (!parsed.success) {
+            return send(400, {
+              reason: "invalid_request",
+              message:
+                "The revocation request is malformed.",
+            })
+          }
+          const revoked = await revokeConnection(
+            deps,
+            parsed.data
+          )
+          log.info("revocation handled", {
+            app: parsed.data.app,
+            revoked,
+          })
+          return send(200, { revoked })
         }
         if (
           req.method === "POST" &&

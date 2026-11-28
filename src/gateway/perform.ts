@@ -34,6 +34,8 @@ const adapters: GatewayAdapter[] = [
 ]
 
 export type GatewayDeps = {
+  // the OAuth client of the apps, needed to revoke a grant
+  githubClient?: { clientId: string; clientSecret: string }
   db: Database
   tokens: TokenAuthority
   // what a worker presents to be issued run tokens
@@ -177,6 +179,45 @@ function classifyTransient(
           "The app did not confirm this change, so it was not repeated.",
       }
     : { ...outcome, retryable: true }
+}
+
+// FR-83: withdraws the platform access at the app of a connection that the
+// account is disconnecting. Only a connection in that state is touched, and
+// the credential is read here, by the gateway identity alone. False when
+// the app has no revocation or does not confirm it.
+export async function revokeConnection(
+  deps: GatewayDeps,
+  input: { accountId: string; app: string }
+) {
+  const adapter =
+    input.app === "github"
+      ? githubAdapter(
+          deps.githubClient ?? {
+            clientId: "",
+            clientSecret: "",
+          }
+        )
+      : undefined
+  if (!adapter?.revoke) return false
+  const connection = await withSystem(
+    deps.db,
+    "gateway",
+    (scope) =>
+      getConnectionForGateway(
+        scope,
+        input.accountId,
+        input.app
+      )
+  )
+  if (connection?.status !== "disconnecting") return false
+  try {
+    return await adapter.revoke({
+      credential: await deps.vault.read(connection.id),
+      fetch: deps.fetch ?? fetch,
+    })
+  } catch {
+    return false
+  }
 }
 
 // The credential of the account's connection to the app, read from the

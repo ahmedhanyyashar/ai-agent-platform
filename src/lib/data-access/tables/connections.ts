@@ -19,7 +19,12 @@ export const connections = pgTable(
     app: text("app").notNull(),
     permissions: text("permissions").array().notNull(),
     status: text("status", {
-      enum: ["connected", "expired", "revoked"],
+      enum: [
+        "connected",
+        "expired",
+        "revoked",
+        "disconnecting",
+      ],
     })
       .notNull()
       .default("connected"),

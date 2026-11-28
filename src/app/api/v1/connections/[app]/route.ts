@@ -1,3 +1,6 @@
+import { loadConfig } from "@/lib/config"
+import { revokeConnectionResponse } from "@/lib/contracts"
+import { catalog } from "@/modules/adapters"
 import { disconnectApp } from "@/modules/connections"
 import { requestContext } from "@/server/context"
 import {
@@ -16,14 +19,38 @@ export const DELETE = withRequestContext(
     const context = await requestContext(request)
     if (!context) return unauthenticated()
     const { app } = await ctx.params
+    const gatewayUrl = loadConfig("web").env.GATEWAY_URL
+    const supported = catalog().find(
+      (e) => e.adapter.app === app
+    )?.adapter.revoke
     const done = await disconnectApp(
       context.db,
       connectionVault(),
       context.accountId,
-      app
+      app,
+      supported && gatewayUrl
+        ? async () =>
+            revokeConnectionResponse.parse(
+              await (
+                await fetch(
+                  new URL(
+                    "/connections/revoke",
+                    gatewayUrl
+                  ),
+                  {
+                    method: "POST",
+                    body: JSON.stringify({
+                      accountId: context.accountId,
+                      app,
+                    }),
+                  }
+                )
+              ).json()
+            ).revoked
+        : undefined
     )
     return done
-      ? new Response(null, { status: 204 })
+      ? Response.json(done)
       : errorResponse(
           404,
           "not_found",

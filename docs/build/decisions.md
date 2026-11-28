@@ -273,3 +273,11 @@ Status: proposed
 Decision: `pnpm test:e2e` runs Playwright (Chromium) specs in `tests/e2e/journeys/` against the web application, worker and gateway on the development database; servers already running are reused, otherwise the configuration starts them. Each journey starts without demo accounts and signs in with Try the demo, because the stack has no identity provider. What the stack cannot make without a reasoning service (an agent with a configuration, a run in a given state) is seeded straight in the database; the creation journey checks the plain answer when the service is absent. Every slice whose verification says end-to-end writes its journey in its own checkpoint.
 
 Reason: the journeys exercise the real screens, routes, worker and gateway together; provider sign-in and model-driven creation stay covered by the integration tests until the stack has those services.
+
+## BD-32 Revocation at the app is asked of the gateway for a connection marked disconnecting
+
+Status: proposed
+
+Decision: when the app supports revocation, disconnecting marks the connection disconnecting, which stops runs from using it, and the web application asks the gateway (`POST /connections/revoke`) to withdraw the platform's access; the gateway acts only on a connection in that state, reads the credential itself and calls the adapter's revoke action, then the credential is destroyed and the connection deleted whether or not the app confirmed. The answer says whether the app confirmed. The gateway holds the OAuth client of the apps for this, and the web application needs `GATEWAY_URL`.
+
+Reason: only the gateway identity may read a credential, and the state set by the signed-in disconnect is what authorizes the call, so the endpoint needs no credential of its own and cannot revoke a connection the user did not disconnect.

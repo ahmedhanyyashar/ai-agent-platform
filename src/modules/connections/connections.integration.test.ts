@@ -325,7 +325,7 @@ describe("connection lifecycle", () => {
         accountId,
         "github"
       )
-    ).toBe(true)
+    ).toEqual({ revoked: false })
     expect(
       await disconnectApp(
         store.db,
@@ -333,7 +333,7 @@ describe("connection lifecycle", () => {
         accountId,
         "github"
       )
-    ).toBe(false)
+    ).toBeNull()
     const rows = await store.pool.query(
       "select count(*)::int n from connections"
     )

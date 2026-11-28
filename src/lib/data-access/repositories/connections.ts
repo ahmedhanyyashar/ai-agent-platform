@@ -69,6 +69,22 @@ export async function deleteConnection(
   return row?.id ?? null
 }
 
+export async function setConnectionStatus(
+  scope: AccountScope,
+  app: string,
+  status: "disconnecting"
+) {
+  await scope.tx
+    .update(connections)
+    .set({ status })
+    .where(
+      and(
+        eq(connections.accountId, scope.accountId),
+        eq(connections.app, app)
+      )
+    )
+}
+
 // FR-86: the app rejected the credential, so the connection is expired and
 // dependent agents need a connection again (BR-12).
 export async function expireConnection(

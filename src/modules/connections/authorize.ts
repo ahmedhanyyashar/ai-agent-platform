@@ -5,6 +5,7 @@ import {
   deleteConnection,
   listConnections,
   recordConnection,
+  setConnectionStatus,
   withAccount,
   type Database,
 } from "@/lib/data-access"
@@ -176,7 +177,10 @@ export function listApps(
   })
 }
 
-// FR-29, BR-19: disconnecting destroys the stored credential and removes the
+// FR-29, FR-83, BR-19: disconnecting first withdraws the platform access
+// at the app when the app supports it, by marking the connection
+// disconnecting (which stops runs from using it) and asking the gateway to
+// revoke; then it destroys the stored credential and removes the
 // connection, so dependent agents need a connection again (BR-12). The
 // credential goes first: if the vault fails the connection stays and the
 // disconnect can be repeated. False when the account has no connection to
@@ -185,15 +189,21 @@ export function disconnectApp(
   db: Database,
   vault: Vault,
   accountId: string,
-  app: string
-) {
+  app: string,
+  revoke?: () => Promise<boolean>
+): Promise<{ revoked: boolean } | null> {
   return withAccount(db, accountId, async (scope) => {
     const connection = (await listConnections(scope)).find(
       (c) => c.app === app
     )
-    if (!connection) return false
+    if (!connection) return null
+    let revoked = false
+    if (revoke) {
+      await setConnectionStatus(scope, app, "disconnecting")
+      revoked = await revoke().catch(() => false)
+    }
     await vault.destroy(connection.id)
     await deleteConnection(scope, app)
-    return true
+    return { revoked }
   })
 }

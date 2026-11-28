@@ -194,6 +194,27 @@ export function githubAdapter(credentials: {
     ],
     requiresCredential: true,
     perform,
+    // FR-83: deletes the grant the application holds for this user
+    async revoke({ credential, fetch }) {
+      const basic = Buffer.from(
+        `${credentials.clientId}:${credentials.clientSecret}`
+      ).toString("base64")
+      const response = await fetch(
+        `${api}/applications/${credentials.clientId}/grant`,
+        {
+          method: "DELETE",
+          headers: {
+            accept: "application/vnd.github+json",
+            "content-type": "application/json",
+            authorization: `Basic ${basic}`,
+          },
+          body: JSON.stringify({
+            access_token: credential,
+          }),
+        }
+      )
+      return response.status === 204
+    },
     scopesFor: (permission) => scopes[permission] ?? [],
     authorization: {
       authorizeUrl({ redirectUri, state, scopes }) {

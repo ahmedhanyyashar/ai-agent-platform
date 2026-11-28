@@ -58,4 +58,10 @@ export type Adapter = {
   // Scopes of the app for each permission; some permissions need none.
   scopesFor(permission: string): string[]
   authorization: Authorization | null
+  // Withdraws the platform access at the app; true when the app confirms.
+  // An app without it keeps the grant until the user removes it there.
+  revoke?(input: {
+    credential: string
+    fetch: typeof fetch
+  }): Promise<boolean>
 }

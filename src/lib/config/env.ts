@@ -84,6 +84,8 @@ export function webEnv(source: Source = process.env) {
         .default(1),
       GITHUB_CLIENT_ID: z.string().min(1).optional(),
       GITHUB_CLIENT_SECRET: z.string().min(1).optional(),
+      // where the web application asks the gateway to revoke a connection
+      GATEWAY_URL: z.url().optional(),
     },
     client: { NEXT_PUBLIC_APP_URL: z.url() },
     runtimeEnv: {
@@ -97,6 +99,7 @@ export function webEnv(source: Source = process.env) {
       TRUSTED_PROXY_HOPS: source.TRUSTED_PROXY_HOPS,
       GITHUB_CLIENT_ID: source.GITHUB_CLIENT_ID,
       GITHUB_CLIENT_SECRET: source.GITHUB_CLIENT_SECRET,
+      GATEWAY_URL: source.GATEWAY_URL,
       NEXT_PUBLIC_APP_URL: source.NEXT_PUBLIC_APP_URL,
     },
     emptyStringAsUndefined: true,
@@ -153,9 +156,14 @@ export function gatewayEnv(source: Source = process.env) {
       WORKER_CREDENTIAL_KEY_ID: keyId(
         "worker-credential-1"
       ),
+      // the OAuth client of the apps, for revoking a grant (FR-83)
+      GITHUB_CLIENT_ID: z.string().min(1).optional(),
+      GITHUB_CLIENT_SECRET: z.string().min(1).optional(),
     },
     client: {},
     runtimeEnv: {
+      GITHUB_CLIENT_ID: source.GITHUB_CLIENT_ID,
+      GITHUB_CLIENT_SECRET: source.GITHUB_CLIENT_SECRET,
       LOG_LEVEL: source.LOG_LEVEL,
       PORT: source.PORT,
       DATABASE_URL: source.DATABASE_URL,

@@ -56,6 +56,7 @@ const server = createGatewayServer(
     workerCredential,
     vault: vault.gateway,
     fetch: transport,
+    githubClient: { clientId: "cid", clientSecret: "sec" },
   }
 ).listen(0)
 const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`
@@ -282,5 +283,42 @@ describe("connection expiry", () => {
       "select status from connections"
     )
     expect(rows[0].status).toBe("expired")
+  })
+})
+
+describe("revocation at the app", () => {
+  it("FR-83: a connection being disconnected has its grant revoked with the credential, any other is left alone", async () => {
+    await connect()
+    expect(
+      await post("/connections/revoke", {
+        accountId,
+        app: "github",
+      })
+    ).toEqual({ revoked: false })
+    expect(seen).toEqual([])
+
+    await store.pool.query(
+      "update connections set status = 'disconnecting'"
+    )
+    answer = () => new Response(null, { status: 204 })
+    expect(
+      await post("/connections/revoke", {
+        accountId,
+        app: "github",
+      })
+    ).toEqual({ revoked: true })
+    expect(seen).toHaveLength(1)
+    expect(seen[0].url).toContain("/applications/cid/grant")
+    expect(seen[0].authorization).toBe(
+      `Basic ${Buffer.from("cid:sec").toString("base64")}`
+    )
+
+    answer = () => new Response("{}", { status: 404 })
+    expect(
+      await post("/connections/revoke", {
+        accountId,
+        app: "github",
+      })
+    ).toEqual({ revoked: false })
   })
 })

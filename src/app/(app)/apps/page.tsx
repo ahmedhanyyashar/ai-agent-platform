@@ -28,6 +28,7 @@ const statusText = {
   connected: "Connected",
   expired: "Expired",
   revoked: "Revoked",
+  disconnecting: "Disconnecting",
   not_connected: "Not connected",
 }
 

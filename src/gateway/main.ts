@@ -24,6 +24,13 @@ const server = createGatewayServer(log, {
     await vault.key(env.RUN_TOKEN_KEY_ID)
   ),
   vault,
+  githubClient:
+    env.GITHUB_CLIENT_ID && env.GITHUB_CLIENT_SECRET
+      ? {
+          clientId: env.GITHUB_CLIENT_ID,
+          clientSecret: env.GITHUB_CLIENT_SECRET,
+        }
+      : undefined,
   workerCredential: await vault.key(
     env.WORKER_CREDENTIAL_KEY_ID
   ),

@@ -43,6 +43,16 @@ export type PerformActionResponse = z.infer<
   typeof performActionResponse
 >
 
+// FR-83: the web application asks the gateway to withdraw the platform
+// access at the app of a connection that is being disconnected.
+export const revokeConnectionRequest = z.object({
+  accountId: z.uuid(),
+  app: z.string().min(1),
+})
+export const revokeConnectionResponse = z.object({
+  revoked: z.boolean(),
+})
+
 // The worker asks for a run token when a run starts, so the runtime never
 // holds key material (AD-21).
 export const issueRunTokenRequest = z.object({

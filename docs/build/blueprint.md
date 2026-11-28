@@ -115,7 +115,7 @@ Purpose: access to the secret and key management capability, with envelope encry
 Implements: COMP-16, AD-8.
 Owns: storing, reading and destroying connection credentials; run token keys.
 Exports: `storeCredential`, `readCredential`, `destroyCredential`, `signRunToken`, `verifyRunToken`.
-Files: `src/lib/secrets/index.ts` (with the run token functions); `src/lib/secrets/vault.ts` (interface and the operations each identity may call); `src/lib/secrets/envelope.ts`; `src/lib/secrets/local.ts` (development implementation); `src/lib/secrets/provider.ts` (the chosen provider's adapter, CP-38). The gateway issues run tokens when the worker asks, so the runtime never holds key material (AD-5).
+Files: `src/lib/secrets/index.ts` (with the run token functions); `src/lib/secrets/vault.ts` (interface and the operations each identity may call); `src/lib/secrets/envelope.ts`; `src/lib/secrets/local.ts` (development implementation); `src/lib/secrets/provider.ts` (the chosen provider's adapter, CP-39). The gateway issues run tokens when the worker asks, so the runtime never holds key material (AD-5).
 Imports: MOD-1.
 Seams: a stored credential is readable only through the gateway identity; destroying a connection destroys its key.
 Created by: SL-2. Extended by: SL-21, SL-27.
@@ -282,7 +282,7 @@ Purpose: pipeline, environments, infrastructure and runbooks.
 Implements: AD-15, AD-20.
 Owns: the pipeline stages and gates, environment configuration, infrastructure for the chosen provider, runbooks.
 Exports: none.
-Files: `ops/pipeline/stages.json`; `ops/pipeline/gates/` (`secret-scan.ts`, `endpoint-scan.ts`; later the credential scan and audits); `ops/environments/development.json` and `staging.json` (per application, the fixed variables and the names supplied at start-up); `ops/infra/` (provider-dependent, CP-38); `ops/runbooks/*.md`.
+Files: `ops/pipeline/stages.json`; `ops/pipeline/gates/` (`secret-scan.ts`, `endpoint-scan.ts`; later the credential scan and audits); `ops/environments/development.json` and `staging.json` (per application, the fixed variables and the names supplied at start-up); `ops/infra/` (provider-dependent, CP-39); `ops/runbooks/*.md`.
 Imports: none.
 Seams: the pipeline fails on a secret in source and on a failing gate.
 Created by: SL-1. Extended by: SL-2, SL-36, SL-42.
@@ -394,143 +394,151 @@ Touches: MOD-13, MOD-14, MOD-20.
 Message: SL-14: live events, resume and failure panel.
 Slice: SL-14.
 Touches: MOD-20, MOD-22.
-Tag: inc-2.
 
-## CP-16 SL-47 Sample workspace and demo accounts
+## CP-16 SL-7 Adapter perform path in the gateway
+
+Message: SL-7: adapters perform actions through the gateway with the credential from the vault.
+Slice: SL-7.
+Touches: MOD-6, MOD-10, MOD-18.
+
+Contains the `perform` operation of the adapter contract, the adapters linked into the gateway bundle (GitHub with the credential read through the gateway identity, and the sample apps' seeded adapters that need no credential), a connection check that fails a run with connection_invalid, and the conformance checks both kinds pass. Placed before the sample workspace (SL-47), the first slice whose demo performs actions on adapters; the real GitHub call is exercised against the fake transport here and against GitHub when the owner connects it.
+
+## CP-17 SL-47 Sample workspace and demo accounts
 
 Message: SL-47: sample apps over seeded data and Try the demo.
 Slice: SL-47.
 Touches: MOD-7, MOD-10, MOD-20.
 
-## CP-17 SL-49 Templates
+## CP-18 SL-49 Templates
 
 Message: SL-49: four templates that run on the sample workspace.
 Slice: SL-49.
 Touches: MOD-9, MOD-20.
+Tag: inc-2.
 
-## CP-18 SL-15 Schedules
+## CP-19 SL-15 Schedules
 
 Message: SL-15: set, validate, clear and show schedules.
 Slice: SL-15.
 Touches: MOD-13, MOD-20.
 
-## CP-19 SL-16 Scheduler
+## CP-20 SL-16 Scheduler
 
 Message: SL-16: due claims, skips, missed window and reconciliation.
 Slice: SL-16.
 Touches: MOD-13, MOD-19, MOD-5.
 
-## CP-20 SL-17 Timezone and daylight changes
+## CP-21 SL-17 Timezone and daylight changes
 
 Message: SL-17: timezone change and daylight handling.
 Slice: SL-17.
 Touches: MOD-7, MOD-13, MOD-20.
 
-## CP-21 SL-18 Pause, resume and delete
+## CP-22 SL-18 Pause, resume and delete
 
 Message: SL-18: pause, resume and delete with queued-run cancellation.
 Slice: SL-18.
 Touches: MOD-8, MOD-13, MOD-20.
 
-## CP-22 SL-19 Retries and side-effect safety
+## CP-23 SL-19 Retries and side-effect safety
 
 Message: SL-19: retries only for steps safe to repeat.
 Slice: SL-19.
 Touches: MOD-13, MOD-14.
 
-## CP-23 SL-20 Cancel and run list
+## CP-24 SL-20 Cancel and run list
 
 Message: SL-20: cancel runs and list runs with filters.
 Slice: SL-20.
 Touches: MOD-13, MOD-20.
 
-## CP-24 SL-21 Connection lifecycle
+## CP-25 SL-21 Connection lifecycle
 
 Message: SL-21: expiry, revocation, disconnect, reauthorize.
 Slice: SL-21.
 Touches: MOD-6, MOD-8, MOD-11, MOD-18, MOD-20.
 
-## CP-25 SL-22 Notifications
+## CP-26 SL-22 Notifications
 
 Message: SL-22: in-product notifications until viewed.
 Slice: SL-22.
 Touches: MOD-4, MOD-16, MOD-20.
 
-## CP-26 SL-23 Dashboard
+## CP-27 SL-23 Dashboard
 
 Message: SL-23: attention items, counts, briefing, results and upcoming runs.
 Slice: SL-23.
 Touches: MOD-16, MOD-20.
 
-## CP-27 SL-24 Agent chat
+## CP-28 SL-24 Agent chat
 
 Message: SL-24: read-only chat.
 Slice: SL-24.
 Touches: MOD-15, MOD-20.
 Tag: inc-3.
 
-## CP-28 SL-25 Usage limits
+## CP-29 SL-25 Usage limits
 
 Message: SL-25: plan view, quota refusals, monthly reset, daily run cap.
 Slice: SL-25.
 Touches: MOD-7, MOD-13, MOD-20.
 
-## CP-29 SL-26 Suspension and reinstatement
+## CP-30 SL-26 Suspension and reinstatement
 
 Message: SL-26: suspend and reinstate accounts.
 Slice: SL-26.
 Touches: MOD-7, MOD-17, MOD-20.
 
-## CP-30 SL-27 Account deletion pipeline
+## CP-31 SL-27 Account deletion pipeline
 
 Message: SL-27: account deletion with run cancellation.
 Slice: SL-27.
 Touches: MOD-6, MOD-7, MOD-20.
 
-## CP-31 SL-28 Operator console
+## CP-32 SL-28 Operator console
 
 Message: SL-28: service view, lookup, audit, app disabling, support count and sign-up pause.
 Slice: SL-28.
 Touches: MOD-7, MOD-17, MOD-20.
 
-## CP-32 SL-29 Retention and purge
+## CP-33 SL-29 Retention and purge
 
 Message: SL-29: time-partitioned purge and session expiry.
 Slice: SL-29.
 Touches: MOD-4, MOD-9, MOD-19.
-Tag: inc-4.
 
-## CP-33 SL-48 Demo account expiry
+## CP-34 SL-48 Demo account expiry
 
 Message: SL-48: delete demo accounts after their lifetime.
 Slice: SL-48.
 Touches: MOD-7, MOD-19.
+Tag: inc-4.
 
-## CP-34 SL-41 Connector kit and remaining adapters
+## CP-35 SL-41 Connector kit and remaining adapters
 
 Message: SL-41: conformance kit and the Slack and Notion adapters.
 Slice: SL-41.
 Touches: MOD-10.
 
-## CP-35 SL-30 Isolation suite
+## CP-36 SL-30 Isolation suite
 
 Message: SL-30: generated two-account tests for every route.
 Slice: SL-30.
 Touches: MOD-5, MOD-20, MOD-22.
 
-## CP-36 SL-31 Credential scan
+## CP-37 SL-31 Credential scan
 
 Message: SL-31: seeded credential scan.
 Slice: SL-31.
 Touches: MOD-5, MOD-22.
 
-## CP-37 SL-32 Adversarial suite
+## CP-38 SL-32 Adversarial suite
 
 Message: SL-32: planted-instruction suite.
 Slice: SL-32.
 Touches: MOD-5, MOD-22.
 
-## CP-38 SL-2 Hosting provider and staging
+## CP-39 SL-2 Hosting provider and staging
 
 Message: SL-2: provider vault adapter, infrastructure, staging deployment.
 Slice: SL-2.
@@ -538,75 +546,75 @@ Touches: MOD-6, MOD-21.
 
 Contents: `src/lib/secrets/provider.ts`, `ops/infra/`, the staging stages of `ops/pipeline/stages.json` (apply migrations, deploy, endpoint scan) and the no-op run shown on staging. Placed after the provider is chosen (SP-11), before the first checkpoint that needs a hosted environment (SL-33 runs against staging).
 
-## CP-39 SL-33 Load and burst test
+## CP-40 SL-33 Load and burst test
 
 Message: SL-33: planned-scale and round-time burst runs.
 Slice: SL-33.
 Touches: MOD-22.
 
-## CP-40 SL-34 Draft evaluation set
+## CP-41 SL-34 Draft evaluation set
 
 Message: SL-34: reference prompt evaluation.
 Slice: SL-34.
 Touches: MOD-5.
 
-## CP-41 SL-35 Briefing faithfulness check
+## CP-42 SL-35 Briefing faithfulness check
 
 Message: SL-35: briefing statements checked against records.
 Slice: SL-35.
 Touches: MOD-5.
 
-## CP-42 SL-36 Availability and recovery drills
+## CP-43 SL-36 Availability and recovery drills
 
 Message: SL-36: failover, restore and crash drills.
 Slice: SL-36.
 Touches: MOD-21, MOD-22.
 
-## CP-43 SL-37 Accessibility audit
+## CP-44 SL-37 Accessibility audit
 
 Message: SL-37: automated audit and manual passes.
 Slice: SL-37.
 Touches: MOD-22.
 
-## CP-44 SL-38 Browser and narrow-screen matrix
+## CP-45 SL-38 Browser and narrow-screen matrix
 
 Message: SL-38: browser and narrow-width journeys.
 Slice: SL-38.
 Touches: MOD-22.
 
-## CP-45 SL-40 Cost measurement
+## CP-46 SL-40 Cost measurement
 
 Message: SL-40: cost per run measured, budgets tuned.
 Slice: SL-40.
 Touches: MOD-12.
 Tag: inc-5.
 
-## CP-46 SL-50 Privacy notice and terms
+## CP-47 SL-50 Privacy notice and terms
 
 Message: SL-50: privacy notice and terms pages.
 Slice: SL-50.
 Touches: MOD-20.
 
-## CP-47 SL-42 Operational readiness
+## CP-48 SL-42 Operational readiness
 
 Message: SL-42: runbooks and alerts.
 Slice: SL-42.
 Touches: MOD-21.
 Tag: inc-6.
 
-## CP-48 SL-45 Browsing sandbox
+## CP-49 SL-45 Browsing sandbox
 
 Message: SL-45: browsing for agents behind a switch.
 Slice: SL-45.
 Touches: MOD-14, MOD-18.
 
-## CP-49 SL-51 Google and Outlook adapters
+## CP-50 SL-51 Google and Outlook adapters
 
 Message: SL-51: the release 2 adapters.
 Slice: SL-51.
 Touches: MOD-10.
 
-## CP-50 SL-46 Release 2 suites
+## CP-51 SL-46 Release 2 suites
 
 Message: SL-46: adversarial and credential suites extended to browsing.
 Slice: SL-46.

@@ -142,4 +142,4 @@ The spike read published terms only; no account was created. To confirm on the c
 
 #### Recommendation
 
-No provider is recommended yet. Combination A needs a card on file at Render and the single-container concession (AD-1 and AD-5 hold at process level). Combination C keeps the architecture unchanged and is the stronger technical fit, with a verification-only card. The candidate list is not final; the choice is the owner's and is deferred to the checkpoint before the load test (CP-38).
+No provider is recommended yet. Combination A needs a card on file at Render and the single-container concession (AD-1 and AD-5 hold at process level). Combination C keeps the architecture unchanged and is the stronger technical fit, with a verification-only card. The candidate list is not final; the choice is the owner's and is deferred to the checkpoint before the load test (CP-39).

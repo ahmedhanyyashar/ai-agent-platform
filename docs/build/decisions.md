@@ -98,7 +98,7 @@ Status: accepted
 
 Context: the hosting provider (SP-11) is not chosen, and the provider adapter, infrastructure and staging deployment depend on it.
 
-Decision: CP-5 holds the vault, run tokens, environment files, secret and endpoint scans and pipeline gates, and closes inc-1. The provider adapter (`src/lib/secrets/provider.ts`), `ops/infra/`, the staging stages and the staged no-op run form CP-38, placed before the load test, the first step that needs a hosted environment.
+Decision: CP-5 holds the vault, run tokens, environment files, secret and endpoint scans and pipeline gates, and closes inc-1. The provider adapter (`src/lib/secrets/provider.ts`), `ops/infra/`, the staging stages and the staged no-op run form CP-39, placed before the load test, the first step that needs a hosted environment.
 
 Reason: the provider-free part is complete and testable now, and the choice stays open until staging is needed.
 
@@ -185,3 +185,11 @@ Status: proposed
 Decision: a run of an agent with a saved version loops: the model, through the model gateway, requests actions from the run's snapshot, the gateway performs and journals each, and the run completes when the model answers without requesting one; ten steps without an answer fail it with invalid_result, a model or budget failure with service_error. The skeleton agent keeps the single no-op action. The worker races the run against the time limit (P-1) and records timed_out; the abandoned work cannot act, because the gateway refuses a finished run. A watchdog before each claim fails running runs past the limit with timed_out and those with a lapsed lease with service_error. Database triggers refuse any update of a finished run, any update of an event, and any event added to a finished run; deletion stays possible for retention and account deletion.
 
 Reason: the limit holds even when a worker hangs or dies, and finality is enforced where every writer passes.
+
+## BD-21 The adapter perform path is its own checkpoint before the sample workspace
+
+Status: proposed
+
+Decision: the gateway's perform path (adapter `perform`, the credential read through the gateway identity, the adapters linked into its bundle) is CP-16 in increment 2, before the sample workspace and demo accounts (CP-17). Increment 2's exit criterion has the visitor run an agent on the sample apps and the owner connect GitHub; the sample apps are adapters of the same contract and need the path, a real GitHub action is not needed to close the increment.
+
+Reason: the first slice that performs actions through an adapter is the sample workspace, so the path has to exist before it.

@@ -96,7 +96,7 @@ Adds:
 
 Changes: `package.json` (scripts `dev` for the three applications, `db:generate`, `db:migrate`; dependencies `drizzle-orm`, `drizzle-kit`, a PostgreSQL driver); `.env.example` and `.env.test` gain `DATABASE_URL`, `GATEWAY_URL`, `WORKER_ID`; `src/lib/config/env.ts` gains the matching entries per application.
 
-Checks: the five common checks; the staging deployment of SL-1's acceptance is demonstrated in CP-38, where the staging environment is created. Test includes the cross-module test (an integration test against the database of `docker/compose.test.yaml`, run with `pnpm test:integration`): a run created through the web application is claimed by the worker, calls the fake adapter through the gateway, writes events to the store, and the events stream to a subscriber. Build produces the three deployables, and the gateway bundle imports nothing from the web code.
+Checks: the five common checks; the staging deployment of SL-1's acceptance is demonstrated in CP-39, where the staging environment is created. Test includes the cross-module test (an integration test against the database of `docker/compose.test.yaml`, run with `pnpm test:integration`): a run created through the web application is claimed by the worker, calls the fake adapter through the gateway, writes events to the store, and the events stream to a subscriber. Build produces the three deployables, and the gateway bundle imports nothing from the web code.
 
 Does not include: account-scoped access and row policies (CP-3); correlation ids, redaction and the observability library (CP-4); the secret vault, environments and staging deployment (CP-5); sign-in, guards, quota, scheduler, watchdog, purge, partitions.
 
@@ -181,10 +181,10 @@ Adds:
 
 Changes: `ops/pipeline/stages.json` (secret scan, endpoint scan); `.github/workflows/ci.yml` (the pipeline stages run in CI); `.env.example` and `src/lib/config/env.ts` (`SECRETS_BACKEND`, `KEY_ID`, `RUN_TOKEN_KEY_ID`);
 
-Checks: the five common checks, plus the pipeline secret scan, which fails on a secret planted in source and passes on the commit; the endpoint scan, which finds only encrypted connections on public endpoints. The staging deployment, the provider adapter and the infrastructure belong to CP-38, placed before the first release once the provider is chosen.
+Checks: the five common checks, plus the pipeline secret scan, which fails on a secret planted in source and passes on the commit; the endpoint scan, which finds only encrypted connections on public endpoints. The staging deployment, the provider adapter and the infrastructure belong to CP-39, placed before the first release once the provider is chosen.
 
 Does not include: credentials for any real app, the connection lifecycle that stores and destroys them (SL-21, SL-27); the gateway's use of run tokens (SL-7); production environment; runbooks and recovery drills (SL-36, SL-42).
 
 ## Choices left to the slices
 
-The PostgreSQL driver (CP-2), the observability library (CP-4) and the secrets provider and hosting (SP-11, CP-38) are decided inside their slices and recorded in [decisions](decisions.md) when made.
+The PostgreSQL driver (CP-2), the observability library (CP-4) and the secrets provider and hosting (SP-11, CP-39) are decided inside their slices and recorded in [decisions](decisions.md) when made.

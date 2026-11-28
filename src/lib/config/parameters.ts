@@ -1,4 +1,4 @@
-// Behavioral parameters P-1 to P-15, stated once. Starting values; the
+// Behavioral parameters P-1 to P-21, stated once. Starting values; the
 // structure does not change when a value does.
 export const parameters = {
   runTimeLimitMinutes: 15, // P-1
@@ -15,7 +15,14 @@ export const parameters = {
   dashboardUpcomingRunsShown: 5, // P-12
   briefingWindowHours: 24, // P-13
   expiredDataPurgeDelayHours: 24, // P-14
-  costCeilingPerCompletedRunUsd: 0.1, // P-15
+  costCeilingPerCompletedRunUsd: 0.004, // P-15
+  // P-16, the daily run cap, derives from the model key and is set with the
+  // model gateway.
+  supportPauseOpenItems: 20, // P-17
+  demoAccountLifetimeHours: 24, // P-18
+  sessionIdleDays: 7, // P-19
+  sessionAbsoluteDays: 30, // P-20
+  operatorSessionHours: 8, // P-21
 } as const
 
 export type Parameters = typeof parameters

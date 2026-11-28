@@ -10,6 +10,7 @@ import {
   AlertDescription,
 } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
 import {
   Card,
   CardContent,
@@ -72,6 +73,9 @@ export default async function AgentPage({
         </Alert>
       ) : null}
       <RunStarter agentId={agentId} />
+      <Button asChild variant="outline">
+        <Link href={`/agents/${agentId}/chat`}>Chat</Link>
+      </Button>
       <AgentControls
         agentId={agentId}
         paused={agent.status === "paused"}

@@ -281,3 +281,11 @@ Status: accepted
 Decision: when the app supports revocation, disconnecting marks the connection disconnecting, which stops runs from using it, and the web application asks the gateway (`POST /connections/revoke`) to withdraw the platform's access; the gateway acts only on a connection in that state, reads the credential itself and calls the adapter's revoke action, then the credential is destroyed and the connection deleted whether or not the app confirmed. The answer says whether the app confirmed. The gateway holds the OAuth client of the apps for this, and the web application needs `GATEWAY_URL`. The gateway is reachable only on the private network of the deployment and never publicly: the infrastructure code gives it no public address or route, and the staging checks fail if it answers from outside.
 
 Reason: only the gateway identity may read a credential, and the state set by the signed-in disconnect is what authorizes the call, so the endpoint needs no credential of its own and cannot revoke a connection the user did not disconnect.
+
+## BD-33 Chat answers from configuration and recorded runs; reads from apps wait
+
+Status: proposed
+
+Decision: a chat message is stored, a write request (an opening verb such as send, create, delete or change) is declined without asking the model and points to Run now, and any other message is answered by the model from the agent's configuration, its latest run as recorded (status, failure, actions, result) and the list of apps without a valid connection, which the reply names with how to restore them. The answer is returned whole, not streamed. Reading from the connected apps during a chat is not built: the web application holds no run token key, so a read-only run through the gateway needs the worker to execute it.
+
+Reason: the declines, the thread and the recorded-run answers need nothing the web application lacks, and the read-only enforcement already stands at the gateway; app reads in chat can follow as a worker-executed read-only run without changing the thread.

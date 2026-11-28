@@ -1,6 +1,7 @@
 export * from "./accounts"
 export * from "./agent-versions"
 export * from "./agents"
+export * from "./chat"
 export * from "./auth"
 export * from "./connections"
 export * from "./creation-sessions"

@@ -69,6 +69,8 @@ export async function addEvent(
 
 // children before their parents
 const first = [
+  "chat_messages",
+  "chat_threads",
   "notifications",
   "results",
   "run_events",

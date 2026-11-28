@@ -4,6 +4,8 @@ import type { AccountScope } from "../context"
 import {
   agents,
   agentVersions,
+  chatMessages,
+  chatThreads,
   notifications,
   results,
   runEvents,
@@ -118,6 +120,20 @@ export async function deleteAgentData(
     await scope.tx
       .delete(runs)
       .where(eq(runs.agentId, agentId))
+  }
+  const threads = (
+    await scope.tx
+      .select({ id: chatThreads.id })
+      .from(chatThreads)
+      .where(eq(chatThreads.agentId, agentId))
+  ).map((t) => t.id)
+  if (threads.length > 0) {
+    await scope.tx
+      .delete(chatMessages)
+      .where(inArray(chatMessages.threadId, threads))
+    await scope.tx
+      .delete(chatThreads)
+      .where(eq(chatThreads.agentId, agentId))
   }
   await scope.tx
     .delete(notifications)

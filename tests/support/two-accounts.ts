@@ -1,12 +1,14 @@
 import { randomUUID } from "node:crypto"
 
 import {
+  addMessage,
   appendRunEvent,
   createAccountWithIdentity,
   createCreationSession,
   createRun,
   ensureAccount,
   ensureAgent,
+  ensureThread,
   insertResult,
   insertSession,
   notifyConnectionLost,
@@ -63,6 +65,8 @@ export async function twoAccounts(db: Database) {
           schedule: { kind: "manual" },
         })
         await createCreationSession(scope, "seed prompt")
+        const thread = await ensureThread(scope, agentId)
+        await addMessage(scope, thread!.id, "user", "seed")
         await recordUsage(scope, {
           purpose: "seed",
           inputTokens: 1,

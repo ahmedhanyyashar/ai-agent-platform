@@ -14,13 +14,7 @@ Non-technical professionals and solo operators with recurring digital chores (A-
 
 ## Objectives
 
-| ID    | Objective                                                          | Measure                                                                 | Target         | Assumes |
-| ----- | ------------------------------------------------------------------ | ----------------------------------------------------------------------- | -------------- | ------- |
-| OBJ-1 | A non-technical user gets a working agent from a plain description | First sessions that save an agent within 10 minutes                     | 60% or more    | A-1     |
-| OBJ-2 | Agents run reliably without the user present                       | Share of scheduled runs started on time                                 | NFR-3          | A-8     |
-| OBJ-3 | Users stay in control and can see what agents did                  | Runs with a complete event log; actions taken outside configured skills | NFR-15, NFR-20 | A-5     |
-| OBJ-4 | Agents become habitual                                             | Users with a scheduled agent still running 4 weeks later                | 40% or more    | A-3     |
-| OBJ-5 | Cost per completed run is sustainable                              | Average variable cost per completed run                                 | NFR-16         | A-15    |
+The objectives, with measures, baselines, targets and dates, are in [objectives](../strategy/objectives.md).
 
 ## Scope
 

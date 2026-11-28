@@ -1,4 +1,5 @@
 import { cookies } from "next/headers"
+import Link from "next/link"
 
 import { RunStarter } from "@/components/run-starter"
 import { SignOut } from "@/components/sign-out"
@@ -23,6 +24,10 @@ export default async function HomePage() {
     <main>
       <h1>Ai Agent Platform</h1>
       <RunStarter agentId={agent.id} />
+      <p>
+        <Link href="/agents">Agents</Link>{" "}
+        <Link href="/apps">Apps</Link>
+      </p>
       <SignOut />
     </main>
   )

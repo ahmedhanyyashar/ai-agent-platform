@@ -116,7 +116,7 @@ Reason: a maintained client covers the flow checks, the store keeps revocation i
 
 Status: proposed
 
-Decision: `agent_versions` holds one immutable row per saved configuration (name, image, description, objective, instructions, output format); the agent row keeps the current version number, name, image and status. An account may read and add version rows, never change or delete them. A save locks the agent row and writes the next number. Skills (SL-6, SL-10) and the schedule (SL-15) join the version when their slices arrive; a run records the version in SL-11.
+Decision: `agent_versions` holds one immutable row per saved configuration (name, image, description, objective, instructions, output format); the agent row keeps the current version number, name, image and status. An account may read and add version rows, never change or delete them. A save locks the agent row and writes the next number. Skills and a schedule description join the version with creation (SL-10); the schedule takes a structure in SL-15, and a run records the version in SL-11.
 
 Reason: immutability is enforced by grants, and the lock makes concurrent saves safe.
 
@@ -153,3 +153,11 @@ Status: proposed
 Decision: `generate` redacts prompts, checks the run and account-day token budgets before each attempt, aborts a call at its time limit, treats a timeout or provider error as transient, retries once (unparseable output too), and writes one `model_usage` record per attempt holding counts and the outcome only. The provider is an interface; only a scripted fake exists. Budgets are parameters P-22 (20,000 tokens per run) and P-23 (200,000 per account per UTC day), tuned in SL-40. The real candidate (SP-6, SP-10) and the daily run cap (P-16) need the owner's model key and are set when it exists.
 
 Reason: the enforcement is testable without a key, and the provider adapter is the only part that changes when the key arrives.
+
+## BD-17 Creation sessions live in the store and the model drives clarification
+
+Status: proposed
+
+Decision: a creation session is a `creation_sessions` row (prompt, steps with question, options and answer, draft, status). Each start or answer asks the model whether to ask one more question (JSON with options) or to write the draft; at the clarification limit (P-3) it writes the draft. Draft JSON must parse with every required field non-empty, or the session is `failed` with prompt and answers kept and a retry. Skills naming an app or action outside the catalog are dropped and the app is listed as unsupported. Saving validates the edited configuration, checks the agents quota (P-7) and creates the agent and closes the session in one transaction; the agent API enforces the same quota. A session older than P-4 days is deleted when read; the purge (SL-29) sweeps the rest. Cancel in the browser aborts the request. Without an installed reasoning service the creation routes answer 503.
+
+Reason: the store keeps sessions across devices and retries, and one validation path guards both the draft and the saved agent.

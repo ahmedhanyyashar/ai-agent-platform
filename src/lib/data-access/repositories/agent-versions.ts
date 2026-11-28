@@ -10,6 +10,8 @@ export type AgentConfiguration = {
   objective: string
   instructions: string
   outputFormat: string
+  skills: { app: string; actions: string[] }[]
+  schedule: string
 }
 
 // Writes the next configuration version and points the agent at it. The

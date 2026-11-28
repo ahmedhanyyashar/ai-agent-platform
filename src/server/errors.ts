@@ -25,8 +25,16 @@ export function unauthenticated() {
 export function saveFailure(
   result:
     | { reason: "invalid"; fields: string[] }
+    | { reason: "quota"; message: string }
     | { reason: "not_found" }
 ) {
+  if (result.reason === "quota") {
+    return errorResponse(
+      403,
+      "invalid_request",
+      result.message
+    )
+  }
   return result.reason === "invalid"
     ? Response.json(
         {
@@ -37,4 +45,12 @@ export function saveFailure(
         { status: 400 }
       )
     : errorResponse(404, "not_found", "No such agent.")
+}
+
+export function noModelService() {
+  return errorResponse(
+    503,
+    "service_error",
+    "The reasoning service is not available right now."
+  )
 }

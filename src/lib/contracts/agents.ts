@@ -14,5 +14,15 @@ export const agentInput = z.object({
   objective: required("objective"),
   instructions: required("instructions"),
   outputFormat: required("outputFormat"),
+  skills: z
+    .array(
+      z.object({
+        app: z.string().min(1),
+        actions: z.array(z.string().min(1)).min(1),
+      })
+    )
+    .default([]),
+  // "manual" until scheduling gives it a structure (SL-15)
+  schedule: z.string().trim().min(1).default("manual"),
 })
 export type AgentInput = z.infer<typeof agentInput>

@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto"
 import {
   appendRunEvent,
   createAccountWithIdentity,
+  createCreationSession,
   createRun,
   ensureAccount,
   ensureAgent,
@@ -56,7 +57,10 @@ export async function twoAccounts(db: Database) {
           objective: "o",
           instructions: "i",
           outputFormat: "f",
+          skills: [],
+          schedule: "manual",
         })
+        await createCreationSession(scope, "seed prompt")
         await recordUsage(scope, {
           purpose: "seed",
           inputTokens: 1,

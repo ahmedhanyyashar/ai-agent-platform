@@ -1,6 +1,7 @@
 import {
   foreignKey,
   integer,
+  jsonb,
   pgTable,
   text,
   timestamp,
@@ -28,6 +29,12 @@ export const agentVersions = pgTable(
     objective: text("objective").notNull(),
     instructions: text("instructions").notNull(),
     outputFormat: text("output_format").notNull(),
+    skills: jsonb("skills")
+      .$type<{ app: string; actions: string[] }[]>()
+      .notNull()
+      .default([]),
+    // "manual" until scheduling gives it a structure (SL-15)
+    schedule: text("schedule").notNull().default("manual"),
     createdAt: timestamp("created_at", {
       withTimezone: true,
     })

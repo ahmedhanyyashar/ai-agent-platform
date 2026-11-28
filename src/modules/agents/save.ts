@@ -1,13 +1,18 @@
+import { parameters } from "@/lib/config"
 import { agentInput } from "@/lib/contracts"
 import {
+  countAgents,
   saveAgentVersion,
   withAccount,
   type Database,
 } from "@/lib/data-access"
 
+export const quotaMessage = `The agents quota is ${parameters.agentsQuota}. Delete an agent to create another.`
+
 export type SaveResult =
   | { ok: true; id: string; version: number }
   | { ok: false; reason: "invalid"; fields: string[] }
+  | { ok: false; reason: "quota"; message: string }
   | { ok: false; reason: "not_found" }
 
 // BR-5, BR-10: a save with every required field creates the next
@@ -34,12 +39,30 @@ export async function saveAgent(
     }
   }
   const { image, ...rest } = parsed.data
-  const saved = await withAccount(db, accountId, (scope) =>
-    saveAgentVersion(scope, agentId, {
-      ...rest,
-      image: image ?? null,
-    })
+  const saved = await withAccount(
+    db,
+    accountId,
+    async (scope) => {
+      // BR-13: a new agent beyond the agents quota is refused
+      if (
+        agentId === null &&
+        (await countAgents(scope)) >= parameters.agentsQuota
+      ) {
+        return "quota" as const
+      }
+      return saveAgentVersion(scope, agentId, {
+        ...rest,
+        image: image ?? null,
+      })
+    }
   )
+  if (saved === "quota") {
+    return {
+      ok: false,
+      reason: "quota",
+      message: quotaMessage,
+    }
+  }
   return saved
     ? { ok: true, ...saved }
     : { ok: false, reason: "not_found" }

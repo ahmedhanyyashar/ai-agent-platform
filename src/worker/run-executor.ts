@@ -6,10 +6,14 @@ import { createGatewayClient } from "@/modules/runtime"
 export function createRunExecutor(deps: {
   db: Database
   gatewayUrl: string
+  workerCredential: string
   workerId: string
   log: Logger
 }) {
-  const gateway = createGatewayClient(deps.gatewayUrl)
+  const gateway = createGatewayClient(
+    deps.gatewayUrl,
+    deps.workerCredential
+  )
   return (run: RunRow) =>
     executeClaimedRun(deps.db, run, {
       workerId: deps.workerId,

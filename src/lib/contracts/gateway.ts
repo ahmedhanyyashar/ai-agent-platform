@@ -29,3 +29,12 @@ export const performActionResponse = z.discriminatedUnion(
 export type PerformActionResponse = z.infer<
   typeof performActionResponse
 >
+
+// The worker asks for a run token when a run starts, so the runtime never
+// holds key material (AD-21).
+export const issueRunTokenRequest = z.object({
+  runId: z.uuid(),
+})
+export const issueRunTokenResponse = z.object({
+  runToken: z.string().min(1),
+})

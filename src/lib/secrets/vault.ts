@@ -1,11 +1,14 @@
 // What each identity may do (AD-8, TH-22): the connection module hands a
 // credential over and destroys it; the gateway alone reads it and holds the
 // run token key.
-export type VaultIdentity = "connections" | "gateway"
+export type VaultIdentity =
+  "connections" | "gateway" | "worker"
 
 export const permissions = {
   connections: ["store", "destroy"],
   gateway: ["read", "key"],
+  // the worker reads only the credential it presents to the gateway
+  worker: ["key"],
 } as const satisfies Record<
   VaultIdentity,
   readonly string[]

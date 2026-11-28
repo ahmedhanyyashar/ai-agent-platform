@@ -18,7 +18,7 @@ export type AccountScope = {
 
 // worker: claims and journals runs; auth: sign-in, which finds identities
 // and sessions before any account is known.
-export type SystemIdentity = "worker" | "auth"
+export type SystemIdentity = "worker" | "auth" | "gateway"
 
 export type SystemScope = {
   readonly kind: "system"
@@ -30,6 +30,7 @@ const roles = {
   account: "platform_account",
   worker: "platform_worker",
   auth: "platform_auth",
+  gateway: "platform_gateway",
 } as const
 
 export function withAccount<T>(

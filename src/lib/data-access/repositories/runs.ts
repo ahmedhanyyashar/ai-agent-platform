@@ -14,12 +14,17 @@ export type RunRow = typeof runs.$inferSelect
 // Null when the agent is not the account's.
 export async function createRun(
   scope: AccountScope,
-  agentId: string
+  agentId: string,
+  permissionSnapshot: string[] = []
 ) {
   if (!(await getAgent(scope, agentId))) return null
   const [row] = await scope.tx
     .insert(runs)
-    .values({ accountId: scope.accountId, agentId })
+    .values({
+      accountId: scope.accountId,
+      agentId,
+      permissionSnapshot,
+    })
     .returning()
   return row
 }
@@ -37,6 +42,18 @@ export async function getRun(
         eq(runs.id, id)
       )
     )
+  return row ?? null
+}
+
+// The gateway's view of a run: whether it may still act and what it may do.
+export async function getRunForGateway(
+  scope: SystemScope,
+  id: string
+) {
+  const [row] = await scope.tx
+    .select()
+    .from(runs)
+    .where(eq(runs.id, id))
   return row ?? null
 }
 

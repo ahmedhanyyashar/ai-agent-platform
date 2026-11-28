@@ -135,3 +135,13 @@ Status: proposed
 Decision: the GitHub adapter declares read and write actions with a permission each; reading public data needs no scope and writing needs `public_repo`, because the provider has no read-only scope for private repositories. The authorization flow keeps its state in a short-lived HttpOnly cookie. A connection row holds the app, permissions and status; the credential goes to the vault under the connection id in the same transaction, so a vault failure leaves no connection. An app whose client credentials are not configured is listed as unavailable. Connecting without named actions requests the read actions only.
 
 Reason: least privilege (BR-26) with the narrowest scope the provider offers, and no state where a connection exists without its credential.
+
+## BD-15 The gateway journals every action attempt and issues run tokens from the store
+
+Status: proposed
+
+Decision: the gateway connects to the store as its own role (`platform_gateway`: read runs, read and append run events). A worker asks `POST /run-tokens` for a token when a run starts; the gateway issues one only for a run that is running, signs it with the key only the gateway identity reads, and sets its expiry to the run time limit. `POST /actions` checks the signature and expiry, that the run is still running and belongs to the token's account, that `app.action` is in the run's permission snapshot (`runs.permission_snapshot`, fixed at request time) and that a read-only run does not write; it then journals started and the outcome, and a refusal is journaled as `refused`. The worker journals only a failure to reach the gateway. Until skills exist the snapshot is `fake.noop`. Adapters in the gateway are linked from `src/gateway`, because its bundle may not import `src/modules`; the GitHub adapter joins there when a real action is performed.
+
+The token request carries the worker credential, a vault key that only the worker and gateway identities can read, compared in constant time; a missing or wrong credential gets 401 and no token.
+
+Reason: one place enforces and records what a run did, and the run no longer carries a credential-bearing claim the worker could widen.

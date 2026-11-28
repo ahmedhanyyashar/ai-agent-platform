@@ -57,6 +57,10 @@ describe("loadConfig", () => {
     const { env } = loadConfig("worker", worker)
     expect(env.PORT).toBe(4001)
     expect(env.WORKER_ID).toMatch(/^worker-/)
-    expect(loadConfig("gateway", {}).env.PORT).toBe(4002)
+    expect(
+      loadConfig("gateway", {
+        DATABASE_URL: worker.DATABASE_URL,
+      }).env.PORT
+    ).toBe(4002)
   })
 })

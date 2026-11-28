@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto"
 import type { AddressInfo } from "node:net"
 
 import {
@@ -10,6 +11,7 @@ import {
 
 import { GET } from "@/app/api/v1/runs/[id]/stream/route"
 import { POST } from "@/app/api/v1/runs/route"
+import { tokenAuthority } from "@/gateway/auth"
 import { createGatewayServer } from "@/gateway/server"
 import { reasonExplanations } from "@/lib/contracts"
 import {
@@ -34,7 +36,12 @@ const lines: string[] = []
 const log = createLogger({}, "debug", (line) =>
   lines.push(line)
 )
-const gateway = createGatewayServer(log).listen(0)
+const workerCredential = randomBytes(32)
+const gateway = createGatewayServer(log, {
+  db: store.db,
+  tokens: tokenAuthority(randomBytes(32)),
+  workerCredential,
+}).listen(0)
 const gatewayUrl = `http://127.0.0.1:${(gateway.address() as AddressInfo).port}`
 
 let skeletonAccountId: string
@@ -91,6 +98,8 @@ async function workOnce(url = gatewayUrl) {
       await createRunExecutor({
         db,
         gatewayUrl: url,
+        workerCredential:
+          workerCredential.toString("base64url"),
         workerId: "test-worker",
         log,
       })(run)
@@ -206,10 +215,7 @@ describe("no-op run", () => {
     expect(run?.failureExplanation).toBe(
       reasonExplanations.service_error
     )
-    expect(events.map((e) => e.outcome)).toEqual([
-      "started",
-      "failed",
-    ])
+    expect(events.map((e) => e.outcome)).toEqual(["failed"])
 
     const entries = lines.map((line) => JSON.parse(line))
     const forRun = entries.filter((e) => e.runId === id)

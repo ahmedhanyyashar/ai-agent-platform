@@ -18,7 +18,12 @@
       ]
     },
     "worker": {
-      "variables": { "LOG_LEVEL": "info" },
+      "variables": {
+        "LOG_LEVEL": "info",
+        "SECRETS_BACKEND": "provider",
+        "KEY_ID": "staging-1",
+        "WORKER_CREDENTIAL_KEY_ID": "staging-worker-credential-1"
+      },
       "supplied": [
         "DATABASE_URL",
         "GATEWAY_URL",
@@ -30,9 +35,10 @@
         "LOG_LEVEL": "info",
         "SECRETS_BACKEND": "provider",
         "KEY_ID": "staging-1",
-        "RUN_TOKEN_KEY_ID": "staging-run-token-1"
+        "RUN_TOKEN_KEY_ID": "staging-run-token-1",
+        "WORKER_CREDENTIAL_KEY_ID": "staging-worker-credential-1"
       },
-      "supplied": ["TELEMETRY_ENDPOINT"]
+      "supplied": ["DATABASE_URL", "TELEMETRY_ENDPOINT"]
     }
   },
   "publicEndpoints": ["web"]

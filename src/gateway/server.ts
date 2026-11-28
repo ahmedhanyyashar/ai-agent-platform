@@ -1,6 +1,11 @@
+import { timingSafeEqual } from "node:crypto"
 import { createServer } from "node:http"
 
-import { performActionRequest } from "@/lib/contracts"
+import { loadConfig } from "@/lib/config"
+import {
+  issueRunTokenRequest,
+  performActionRequest,
+} from "@/lib/contracts"
 import {
   newRequestId,
   recordMetric,
@@ -9,7 +14,11 @@ import {
 } from "@/lib/telemetry"
 
 import { health } from "./health"
-import { performAction } from "./perform"
+import {
+  issueRunToken,
+  performAction,
+  type GatewayDeps,
+} from "./perform"
 
 async function readJson(
   req: AsyncIterable<Buffer>
@@ -25,11 +34,30 @@ async function readJson(
   }
 }
 
+// The worker's credential arrives as a bearer value, compared in constant
+// time (AD-5).
+function workerAuthorized(
+  authorization: string | undefined,
+  expected: Buffer
+) {
+  const given = Buffer.from(
+    authorization?.replace(/^Bearer /, "") ?? "",
+    "base64url"
+  )
+  return (
+    given.length === expected.length &&
+    timingSafeEqual(given, expected)
+  )
+}
+
 function header(value: string | string[] | undefined) {
   return typeof value === "string" ? value : undefined
 }
 
-export function createGatewayServer(log: Logger) {
+export function createGatewayServer(
+  log: Logger,
+  deps: GatewayDeps
+) {
   return createServer((req, res) => {
     const send = (status: number, body: unknown) => {
       res.writeHead(status, {
@@ -59,7 +87,10 @@ export function createGatewayServer(log: Logger) {
               message: "The action request is malformed.",
             })
           }
-          const response = performAction(parsed.data)
+          const response = await performAction(
+            deps,
+            parsed.data
+          )
           log.info("action handled", {
             app: parsed.data.app,
             action: parsed.data.action,
@@ -70,6 +101,45 @@ export function createGatewayServer(log: Logger) {
             status: response.status,
           })
           return send(200, response)
+        }
+        if (
+          req.method === "POST" &&
+          req.url === "/run-tokens"
+        ) {
+          if (
+            !workerAuthorized(
+              header(req.headers.authorization),
+              deps.workerCredential
+            )
+          ) {
+            log.warn("run token request not authorized")
+            return send(401, {
+              reason: "unauthenticated",
+              message:
+                "The worker credential is missing or wrong.",
+            })
+          }
+          const parsed = issueRunTokenRequest.safeParse(
+            await readJson(req)
+          )
+          if (!parsed.success) {
+            return send(400, {
+              reason: "invalid_request",
+              message: "The token request is malformed.",
+            })
+          }
+          const runToken = await issueRunToken(
+            deps,
+            parsed.data.runId,
+            loadConfig("gateway").parameters
+              .runTimeLimitMinutes
+          )
+          return runToken
+            ? send(200, { runToken })
+            : send(404, {
+                reason: "not_found",
+                message: "No running run with that id.",
+              })
         }
         send(404, {
           reason: "not_found",

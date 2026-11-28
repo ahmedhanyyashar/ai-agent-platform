@@ -1,5 +1,6 @@
 import { loadConfig } from "@/lib/config"
 import { createDatabase } from "@/lib/data-access"
+import { openVault } from "@/lib/secrets"
 import { createLogger, startMetrics } from "@/lib/telemetry"
 
 import { claimLoop } from "./claim-loop"
@@ -15,6 +16,14 @@ const stopMetrics = startMetrics({
   app: "worker",
   endpoint: env.TELEMETRY_ENDPOINT,
 })
+const vault = openVault({
+  backend: env.SECRETS_BACKEND,
+  keyId: env.KEY_ID,
+  identity: "worker",
+})
+const workerCredential = (
+  await vault.key(env.WORKER_CREDENTIAL_KEY_ID)
+).toString("base64url")
 const { db, pool } = createDatabase(env.DATABASE_URL)
 const health = createHealthServer().listen(env.PORT)
 const stop = new AbortController()
@@ -30,6 +39,7 @@ await claimLoop({
   execute: createRunExecutor({
     db,
     gatewayUrl: env.GATEWAY_URL,
+    workerCredential,
     workerId: env.WORKER_ID,
     log,
   }),

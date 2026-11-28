@@ -1,4 +1,5 @@
 import {
+  issueRunTokenResponse,
   performActionResponse,
   type PerformActionRequest,
   type PerformActionResponse,
@@ -6,6 +7,7 @@ import {
 import { currentCorrelation } from "@/lib/telemetry"
 
 export type GatewayClient = {
+  issueToken(runId: string): Promise<string>
   perform(
     request: PerformActionRequest
   ): Promise<PerformActionResponse>
@@ -24,9 +26,31 @@ function correlationHeaders() {
 
 export function createGatewayClient(
   baseUrl: string,
+  workerCredential: string,
   fetchImpl: typeof fetch = fetch
 ): GatewayClient {
   return {
+    async issueToken(runId) {
+      const response = await fetchImpl(
+        new URL("/run-tokens", baseUrl),
+        {
+          method: "POST",
+          headers: {
+            ...correlationHeaders(),
+            authorization: `Bearer ${workerCredential}`,
+          },
+          body: JSON.stringify({ runId }),
+        }
+      )
+      if (!response.ok) {
+        throw new Error(
+          `gateway answered ${response.status}`
+        )
+      }
+      return issueRunTokenResponse.parse(
+        await response.json()
+      ).runToken
+    },
     async perform(request) {
       const response = await fetchImpl(
         new URL("/actions", baseUrl),

@@ -33,6 +33,15 @@ export const runs = pgTable(
     })
       .notNull()
       .default("queued"),
+    // the "app.action" pairs the run may perform, fixed when it is
+    // requested (BR-3), and whether it may write (chat is read-only)
+    permissionSnapshot: text("permission_snapshot")
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    mode: text("mode", { enum: ["run", "read_only"] })
+      .notNull()
+      .default("run"),
     failureReason: text("failure_reason"),
     failureExplanation: text("failure_explanation"),
     queuedAt: timestamp("queued_at", { withTimezone: true })

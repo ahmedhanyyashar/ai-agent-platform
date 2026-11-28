@@ -108,6 +108,11 @@ export function workerEnv(source: Source = process.env) {
           () => `worker-${randomUUID().slice(0, 8)}`
         ),
       PORT: port(4001),
+      SECRETS_BACKEND: secretsBackend,
+      KEY_ID: keyId("local-1"),
+      WORKER_CREDENTIAL_KEY_ID: keyId(
+        "worker-credential-1"
+      ),
     },
     client: {},
     runtimeEnv: {
@@ -117,6 +122,10 @@ export function workerEnv(source: Source = process.env) {
       TELEMETRY_ENDPOINT: source.TELEMETRY_ENDPOINT,
       WORKER_ID: source.WORKER_ID,
       PORT: source.PORT,
+      SECRETS_BACKEND: source.SECRETS_BACKEND,
+      KEY_ID: source.KEY_ID,
+      WORKER_CREDENTIAL_KEY_ID:
+        source.WORKER_CREDENTIAL_KEY_ID,
     },
     emptyStringAsUndefined: true,
   })
@@ -127,19 +136,26 @@ export function gatewayEnv(source: Source = process.env) {
     server: {
       LOG_LEVEL: logLevel,
       PORT: port(4002),
+      DATABASE_URL: databaseUrl,
       TELEMETRY_ENDPOINT: telemetryEndpoint,
       SECRETS_BACKEND: secretsBackend,
       KEY_ID: keyId("local-1"),
       RUN_TOKEN_KEY_ID: keyId("run-token-1"),
+      WORKER_CREDENTIAL_KEY_ID: keyId(
+        "worker-credential-1"
+      ),
     },
     client: {},
     runtimeEnv: {
       LOG_LEVEL: source.LOG_LEVEL,
       PORT: source.PORT,
+      DATABASE_URL: source.DATABASE_URL,
       TELEMETRY_ENDPOINT: source.TELEMETRY_ENDPOINT,
       SECRETS_BACKEND: source.SECRETS_BACKEND,
       KEY_ID: source.KEY_ID,
       RUN_TOKEN_KEY_ID: source.RUN_TOKEN_KEY_ID,
+      WORKER_CREDENTIAL_KEY_ID:
+        source.WORKER_CREDENTIAL_KEY_ID,
     },
     emptyStringAsUndefined: true,
   })

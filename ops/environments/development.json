@@ -15,7 +15,10 @@
       "variables": {
         "DATABASE_URL": "postgres://root:password@localhost:5432/ai_agent_platform",
         "GATEWAY_URL": "http://localhost:4002",
-        "LOG_LEVEL": "debug"
+        "LOG_LEVEL": "debug",
+        "SECRETS_BACKEND": "local",
+        "KEY_ID": "local-1",
+        "WORKER_CREDENTIAL_KEY_ID": "worker-credential-1"
       },
       "supplied": []
     },
@@ -24,7 +27,9 @@
         "LOG_LEVEL": "debug",
         "SECRETS_BACKEND": "local",
         "KEY_ID": "local-1",
-        "RUN_TOKEN_KEY_ID": "run-token-1"
+        "RUN_TOKEN_KEY_ID": "run-token-1",
+        "WORKER_CREDENTIAL_KEY_ID": "worker-credential-1",
+        "DATABASE_URL": "postgres://root:password@localhost:5432/ai_agent_platform"
       },
       "supplied": []
     }

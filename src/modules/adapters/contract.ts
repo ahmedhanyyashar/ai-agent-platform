@@ -24,7 +24,31 @@ export type Authorization = {
   }): Promise<{ credential: string; granted: string[] }>
 }
 
+export type PerformInput = {
+  action: string
+  arguments: Record<string, unknown>
+  // the connection's credential, read by the gateway; null for an app that
+  // needs none
+  credential: string | null
+  fetch: typeof fetch
+}
+
+export type PerformOutcome =
+  | { status: "performed"; result: unknown }
+  | { status: "refused"; reason: string }
+  | {
+      status: "failed"
+      reason:
+        "connection_invalid" | "app_error" | "service_error"
+      message: string
+    }
+
 export type Adapter = {
+  // whether performing needs the connection's credential (sample apps need
+  // none)
+  requiresCredential: boolean
+  // maps an app's failures to reason codes; never returns the credential
+  perform(input: PerformInput): Promise<PerformOutcome>
   app: string
   name: string
   actions: ActionDefinition[]

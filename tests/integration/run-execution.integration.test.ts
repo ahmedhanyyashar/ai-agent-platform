@@ -34,6 +34,7 @@ import {
 import { createGatewayClient } from "@/modules/runtime"
 
 import { testDatabase } from "../support/db"
+import { testVault } from "../support/vault"
 
 const store = await testDatabase()
 const workerCredential = randomBytes(32)
@@ -42,6 +43,7 @@ const gateway = createGatewayServer(log, {
   db: store.db,
   tokens: tokenAuthority(randomBytes(32)),
   workerCredential,
+  vault: (await testVault()).gateway,
 }).listen(0)
 const client = createGatewayClient(
   `http://127.0.0.1:${(gateway.address() as AddressInfo).port}`,
@@ -181,6 +183,39 @@ describe("run execution", () => {
       )
       expect(rows[0].n).toBe(0)
     }
+  })
+
+  it("FR-86: an app action whose credential is gone fails the run with connection_invalid", async () => {
+    const saved = await saveAgent(store.db, accountId, {
+      name: "GitHub agent",
+      objective: "o",
+      instructions: "i",
+      outputFormat: "f",
+      skills: [{ app: "github", actions: ["list_issues"] }],
+    })
+    if (!saved.ok) throw new Error("not saved")
+    await withAccount(store.db, accountId, (scope) =>
+      recordConnection(scope, {
+        app: "github",
+        permissions: [],
+      })
+    )
+    agentId = saved.id
+    const { run } = await execute([
+      {
+        text: "",
+        actions: [
+          {
+            name: "github.list_issues",
+            arguments: { repository: "o/r" },
+          },
+        ],
+      },
+    ])
+    expect(run).toMatchObject({
+      status: "failed",
+      failureReason: "connection_invalid",
+    })
   })
 
   it("FR-45, BR-8: a run past the time limit fails with timed_out", async () => {

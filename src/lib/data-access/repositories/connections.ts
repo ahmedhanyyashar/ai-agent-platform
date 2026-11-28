@@ -1,6 +1,6 @@
-import { eq } from "drizzle-orm"
+import { and, eq } from "drizzle-orm"
 
-import type { AccountScope } from "../context"
+import type { AccountScope, SystemScope } from "../context"
 import { connections } from "../tables"
 
 export function listConnections(scope: AccountScope) {
@@ -29,4 +29,23 @@ export async function recordConnection(
     })
     .returning()
   return row
+}
+
+// The gateway's lookup of the account's connection to an app, to decide
+// whether a credential exists to read and whether it may be used.
+export async function getConnectionForGateway(
+  scope: SystemScope,
+  accountId: string,
+  app: string
+) {
+  const [row] = await scope.tx
+    .select()
+    .from(connections)
+    .where(
+      and(
+        eq(connections.accountId, accountId),
+        eq(connections.app, app)
+      )
+    )
+  return row ?? null
 }

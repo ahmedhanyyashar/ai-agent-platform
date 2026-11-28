@@ -16,10 +16,10 @@ async function bundleInputs(entry: string) {
 }
 
 describe("gateway bundle", () => {
-  it("AD-17: imports nothing from the web code, the worker, or their frameworks", async () => {
+  it("AD-17: imports nothing from the web code, the worker, or their frameworks, only the adapter contract and adapters from the modules", async () => {
     const inputs = await bundleInputs("src/gateway/main.ts")
     const forbidden =
-      /^src\/(app|components|hooks|server|worker|modules)\/|node_modules\/(\.pnpm\/)?(next|react|react-dom)[@/]/
+      /^src\/(app|components|hooks|server|worker)\/|^src\/modules\/(?!adapters\/(contract\.ts|adapters\/))|node_modules\/(\.pnpm\/)?(next|react|react-dom)[@/]/
     expect(
       inputs.filter((file) => forbidden.test(file))
     ).toEqual([])

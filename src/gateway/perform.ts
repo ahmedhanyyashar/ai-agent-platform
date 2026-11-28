@@ -4,23 +4,40 @@ import type {
 } from "@/lib/contracts"
 import {
   appendRunEvent,
+  getConnectionForGateway,
   getRunForGateway,
   withSystem,
   type Database,
 } from "@/lib/data-access"
+import type { Vault } from "@/lib/secrets"
+import { githubAdapter } from "@/modules/adapters/adapters/github"
+import type { Adapter } from "@/modules/adapters/contract"
 
 import type { TokenAuthority } from "./auth"
-import { fakeAdapter, type Adapter } from "./fake-adapter"
+import { fakeAdapter } from "./fake-adapter"
 import { modeAllows } from "./modes"
 import { inSnapshot } from "./snapshot"
 
-const adapters: Adapter[] = [fakeAdapter]
+type GatewayAdapter = Pick<
+  Adapter,
+  "app" | "actions" | "requiresCredential" | "perform"
+>
+
+// The apps the gateway can perform actions for. The GitHub adapter's
+// perform path does not use the OAuth client settings.
+const adapters: GatewayAdapter[] = [
+  fakeAdapter,
+  githubAdapter({ clientId: "", clientSecret: "" }),
+]
 
 export type GatewayDeps = {
   db: Database
   tokens: TokenAuthority
   // what a worker presents to be issued run tokens
   workerCredential: Buffer
+  // the gateway identity of the vault: the only reader of credentials
+  vault: Vault
+  fetch?: typeof fetch
 }
 
 const refused = (
@@ -70,7 +87,9 @@ export async function performAction(
   const adapter = adapters.find(
     (a) => a.app === request.app
   )
-  const kind = adapter?.kinds[request.action]
+  const kind = adapter?.actions.find(
+    (a) => a.id === request.action
+  )?.kind
   if (
     !adapter ||
     !kind ||
@@ -87,19 +106,62 @@ export async function performAction(
 
   await journal("started")
   try {
-    const response = adapter.perform(
-      request.action,
-      request.arguments
+    const credential = await credentialFor(
+      deps,
+      adapter,
+      accountId
     )
+    if (credential === "invalid") {
+      await journal("failed")
+      return {
+        status: "failed",
+        reason: "connection_invalid",
+        message:
+          "The connection to this app is missing or no longer valid.",
+      }
+    }
+    const outcome = await adapter.perform({
+      action: request.action,
+      arguments: request.arguments,
+      credential,
+      fetch: deps.fetch ?? fetch,
+    })
     await journal(
-      response.status === "performed"
+      outcome.status === "performed"
         ? "succeeded"
-        : "refused"
+        : outcome.status === "refused"
+          ? "refused"
+          : "failed"
     )
-    return response
+    return outcome
   } catch (error) {
     await journal("failed")
     throw error
+  }
+}
+
+// The credential of the account's connection to the app, read from the
+// vault by the gateway identity alone (AD-8); null when the app needs none,
+// "invalid" when there is no connected connection.
+async function credentialFor(
+  deps: GatewayDeps,
+  adapter: GatewayAdapter,
+  accountId: string
+) {
+  if (!adapter.requiresCredential) return null
+  const connection = await withSystem(
+    deps.db,
+    "gateway",
+    (scope) =>
+      getConnectionForGateway(scope, accountId, adapter.app)
+  )
+  if (!connection || connection.status !== "connected") {
+    return "invalid" as const
+  }
+  try {
+    return await deps.vault.read(connection.id)
+  } catch {
+    return "invalid" as const
   }
 }
 

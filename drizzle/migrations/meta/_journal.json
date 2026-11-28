@@ -99,6 +99,13 @@
       "when": 1795880545123,
       "tag": "0013_results",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1795880985472,
+      "tag": "0014_gateway_connections",
+      "breakpoints": true
     }
   ]
 }

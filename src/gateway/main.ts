@@ -23,6 +23,7 @@ const server = createGatewayServer(log, {
   tokens: tokenAuthority(
     await vault.key(env.RUN_TOKEN_KEY_ID)
   ),
+  vault,
   workerCredential: await vault.key(
     env.WORKER_CREDENTIAL_KEY_ID
   ),

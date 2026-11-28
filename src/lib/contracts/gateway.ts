@@ -24,6 +24,17 @@ export const performActionResponse = z.discriminatedUnion(
       status: z.literal("refused"),
       reason: z.string().min(1),
     }),
+    // the action was attempted and failed; the reason decides how the run
+    // ends (FR-47)
+    z.object({
+      status: z.literal("failed"),
+      reason: z.enum([
+        "connection_invalid",
+        "app_error",
+        "service_error",
+      ]),
+      message: z.string().min(1),
+    }),
   ]
 )
 export type PerformActionResponse = z.infer<

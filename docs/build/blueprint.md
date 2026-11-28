@@ -249,7 +249,7 @@ Implements: COMP-10, IF-7.
 Owns: verifying run tokens, the permission snapshot check, dispatch to adapters, the intent and outcome journal, run and read-only modes.
 Exports: an HTTP service with `POST /actions` and `GET /health`.
 Files: `src/gateway/main.ts`; `src/gateway/server.ts`; `src/gateway/auth.ts`; `src/gateway/snapshot.ts`; `src/gateway/perform.ts`; `src/gateway/modes.ts`; `src/gateway/health.ts`.
-Imports: MOD-1, MOD-2, MOD-3, MOD-4, MOD-6 (from SL-7). Adapters are linked into the gateway from `src/gateway` (the bundle may not import `src/modules`), starting with the fake adapter.
+Imports: MOD-1, MOD-2, MOD-3, MOD-4, MOD-6 (from SL-7), and from MOD-10 only the adapter contract and the adapter files (never the catalog or connection code).
 Seams: an out-of-snapshot action is refused and journaled; an expired or cancelled run's token is refused; the gateway bundle imports nothing from the web code.
 Created by: SL-1. Extended by: SL-4, SL-7, SL-21, SL-45.
 
@@ -401,7 +401,7 @@ Message: SL-7: adapters perform actions through the gateway with the credential 
 Slice: SL-7.
 Touches: MOD-6, MOD-10, MOD-18.
 
-Contains the `perform` operation of the adapter contract, the adapters linked into the gateway bundle (GitHub with the credential read through the gateway identity, and the sample apps' seeded adapters that need no credential), a connection check that fails a run with connection_invalid, and the conformance checks both kinds pass. Placed before the sample workspace (SL-47), the first slice whose demo performs actions on adapters; the real GitHub call is exercised against the fake transport here and against GitHub when the owner connects it.
+Contains the `perform` operation of the adapter contract, the adapters linked into the gateway (the fake adapter and GitHub, whose credential the gateway reads with its vault identity), the failure outcomes that end a run with connection_invalid, app_error or service_error, and the conformance checks both pass. The sample apps' adapters (SL-47) use the same path with no credential. Placed before the sample workspace, the first slice whose demo performs actions on adapters; the GitHub calls are exercised against a fake transport.
 
 ## CP-17 SL-47 Sample workspace and demo accounts
 

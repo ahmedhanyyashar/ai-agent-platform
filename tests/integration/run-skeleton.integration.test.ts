@@ -30,6 +30,7 @@ import { createRunExecutor } from "@/worker/run-executor"
 
 import { canaries } from "../support/canaries"
 import { testDatabase } from "../support/db"
+import { testVault } from "../support/vault"
 
 const store = await testDatabase()
 const lines: string[] = []
@@ -41,6 +42,7 @@ const gateway = createGatewayServer(log, {
   db: store.db,
   tokens: tokenAuthority(randomBytes(32)),
   workerCredential,
+  vault: (await testVault()).gateway,
 }).listen(0)
 const gatewayUrl = `http://127.0.0.1:${(gateway.address() as AddressInfo).port}`
 

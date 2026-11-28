@@ -1,25 +1,33 @@
-import type { PerformActionResponse } from "@/lib/contracts"
+import type { Adapter } from "@/modules/adapters/contract"
 
 // An adapter with no real app behind it: `noop` reads and `mutate` writes,
 // anything else is refused. Both the gateway and the tests use it.
-export const fakeAdapter = {
+export const fakeAdapter: Pick<
+  Adapter,
+  "app" | "actions" | "requiresCredential" | "perform"
+> = {
   app: "fake",
-  kinds: { noop: "read", mutate: "write" } as Record<
-    string,
-    "read" | "write"
-  >,
-  perform(
-    action: string,
-    _args: Record<string, unknown>
-  ): PerformActionResponse {
-    if (action === "noop" || action === "mutate") {
-      return { status: "performed", result: { ok: true } }
-    }
-    return {
-      status: "refused",
-      reason: `unknown action ${action}`,
-    }
+  requiresCredential: false,
+  actions: [
+    {
+      id: "noop",
+      description: "Does nothing",
+      kind: "read",
+      permission: "fake.read",
+    },
+    {
+      id: "mutate",
+      description: "Changes nothing, but counts as a write",
+      kind: "write",
+      permission: "fake.write",
+    },
+  ],
+  async perform({ action }) {
+    return action === "noop" || action === "mutate"
+      ? { status: "performed", result: { ok: true } }
+      : {
+          status: "refused",
+          reason: `unknown action ${action}`,
+        }
   },
 }
-
-export type Adapter = typeof fakeAdapter

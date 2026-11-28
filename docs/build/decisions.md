@@ -209,3 +209,11 @@ Status: proposed
 Decision: a failed run shows its stored explanation with one primary action: a link to the apps page when the reason is connection_invalid, otherwise Run again, which requests a new run of the same agent through the guards. The page announces an interrupted stream in a status region and resumes from the last event; the viewer can stop automatic scrolling of the events.
 
 Reason: the reason code decides the one next step, and a repeated run goes through the same guards as any request.
+
+## BD-24 The gateway performs adapter actions with the credential it reads itself
+
+Status: proposed
+
+Decision: an adapter declares `perform` and whether it needs a credential. For a permitted action the gateway looks up the account's connection (its own read-only role), reads the credential from the vault with the gateway identity, calls the adapter with it and returns only the adapter's result; a missing, expired or unreadable connection, or a credential the app rejects, answers `failed` with connection_invalid. GitHub's answers map to connection_invalid (401), service_error (5xx, 429, unreachable) and app_error (other refusals); results carry selected fields only. A failed action ends the run with its reason, a refused one goes back to the model. The gateway bundle may import the adapter contract and adapter files from the modules, nothing else.
+
+Reason: the credential never leaves the gateway, and one mapping turns every app failure into the five reason codes.

@@ -25,6 +25,7 @@ import {
   twoAccounts,
   type Tenant,
 } from "../../tests/support/two-accounts"
+import { testVault } from "../../tests/support/vault"
 import { tokenAuthority } from "./auth"
 import { createGatewayServer } from "./server"
 
@@ -38,6 +39,7 @@ const server = createGatewayServer(log, {
   db: store.db,
   tokens,
   workerCredential,
+  vault: (await testVault()).gateway,
 }).listen(0)
 const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`
 let a: Tenant

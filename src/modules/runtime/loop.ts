@@ -97,6 +97,11 @@ export async function executeRun(
             >) ?? {},
           idempotencyKey: `${run.id}:${step}:${i}`,
         })
+        // an action that failed ends the run with its reason (FR-47,
+        // FR-86); a refused one goes back to the model
+        if (response.status === "failed") {
+          return { ok: false, reason: response.reason }
+        }
         messages.push({
           role: "user",
           content:
@@ -131,6 +136,9 @@ async function noopRun(
       arguments: {},
       idempotencyKey: `${run.id}:${step}`,
     })
+    if (response.status === "failed") {
+      return { ok: false, reason: response.reason }
+    }
     return response.status === "refused"
       ? { ok: false, reason: "app_error" }
       : { ok: true }

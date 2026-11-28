@@ -1,18 +1,11 @@
 import { loadConfig } from "@/lib/config"
 import {
   createDatabase,
-  ensureAccount,
-  ensureAgent,
-  withAccount,
   type Database,
 } from "@/lib/data-access"
+import { resolveSession } from "@/modules/account"
 
-// Until sign-in exists, every request acts for one fixed account that owns
-// one agent.
-export const skeletonAccountId =
-  "00000000-0000-4000-8000-000000000001"
-export const skeletonAgentId =
-  "00000000-0000-4000-8000-000000000002"
+import { readCookie, sessionCookie } from "./session"
 
 let database: Database | undefined
 
@@ -23,18 +16,19 @@ export function getDatabase() {
   return database
 }
 
-export async function requestContext() {
+// The account the request's session belongs to, or null when the request
+// carries no live session (FR-4, FR-94).
+export function requestContext(request: Request) {
+  return sessionContext(readCookie(request, sessionCookie))
+}
+
+export async function sessionContext(
+  token: string | null | undefined
+) {
+  if (!token) return null
   const db = getDatabase()
-  await withAccount(
-    db,
-    skeletonAccountId,
-    async (scope) => {
-      await ensureAccount(scope)
-      await ensureAgent(scope, {
-        id: skeletonAgentId,
-        name: "No-op agent",
-      })
-    }
-  )
-  return { db, accountId: skeletonAccountId }
+  const session = await resolveSession(db, token)
+  return session
+    ? { db, accountId: session.accountId }
+    : null
 }

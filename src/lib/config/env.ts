@@ -23,6 +23,44 @@ const port = (fallback: number) =>
     .max(65535)
     .default(fallback)
 
+// Identity providers by configuration (IF-1): a JSON list of OpenID Connect
+// providers. Adding one is a change here, not in code.
+const authProviders = z
+  .string()
+  .default("[]")
+  .transform((text, ctx) => {
+    try {
+      return z
+        .array(
+          z.object({
+            id: z.string().regex(/^[a-z0-9-]+$/),
+            name: z.string().min(1),
+            issuer: z.url(),
+            clientId: z.string().min(1),
+            clientSecret: z.string().min(1),
+          })
+        )
+        .parse(JSON.parse(text))
+    } catch {
+      ctx.addIssue({
+        code: "custom",
+        message:
+          "AUTH_PROVIDERS must be a JSON list of {id, name, issuer, clientId, clientSecret}",
+      })
+      return z.NEVER
+    }
+  })
+// The identities that may hold an account (D-34), as `provider:email`.
+const allowedIdentities = z
+  .string()
+  .default("")
+  .transform((text) =>
+    text
+      .split(",")
+      .map((entry) => entry.trim().toLowerCase())
+      .filter(Boolean)
+  )
+
 // Validated once at startup: a missing or malformed variable fails the boot
 // with a readable error instead of surfacing later as a runtime bug. Every
 // variable an application reads is declared here and nowhere else.
@@ -34,6 +72,8 @@ export function webEnv(source: Source = process.env) {
       TELEMETRY_ENDPOINT: telemetryEndpoint,
       SECRETS_BACKEND: secretsBackend,
       KEY_ID: keyId("local-1"),
+      AUTH_PROVIDERS: authProviders,
+      ALLOWED_IDENTITIES: allowedIdentities,
     },
     client: { NEXT_PUBLIC_APP_URL: z.url() },
     runtimeEnv: {
@@ -42,6 +82,8 @@ export function webEnv(source: Source = process.env) {
       TELEMETRY_ENDPOINT: source.TELEMETRY_ENDPOINT,
       SECRETS_BACKEND: source.SECRETS_BACKEND,
       KEY_ID: source.KEY_ID,
+      AUTH_PROVIDERS: source.AUTH_PROVIDERS,
+      ALLOWED_IDENTITIES: source.ALLOWED_IDENTITIES,
       NEXT_PUBLIC_APP_URL: source.NEXT_PUBLIC_APP_URL,
     },
     emptyStringAsUndefined: true,

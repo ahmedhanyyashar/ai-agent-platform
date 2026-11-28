@@ -24,6 +24,16 @@ const supplied: Record<string, string> = {
     "postgres://user:pw@db.example.com:5432/app",
   GATEWAY_URL: "https://gateway.internal.example.com",
   TELEMETRY_ENDPOINT: "https://telemetry.example.com",
+  AUTH_PROVIDERS: JSON.stringify([
+    {
+      id: "google",
+      name: "Google",
+      issuer: "https://accounts.google.com",
+      clientId: "client",
+      clientSecret: "secret",
+    },
+  ]),
+  ALLOWED_IDENTITIES: "google:owner@example.com",
 }
 
 describe.each(["development", "staging"])(

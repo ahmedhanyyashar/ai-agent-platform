@@ -16,7 +16,15 @@ export const POST = withRequestContext(async (request) => {
       "The request needs an agentId."
     )
   }
-  const { db, accountId } = await requestContext()
+  const context = await requestContext(request)
+  if (!context) {
+    return errorResponse(
+      401,
+      "unauthenticated",
+      "Sign in to continue."
+    )
+  }
+  const { db, accountId } = context
   try {
     const run = await requestRun(
       db,

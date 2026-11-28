@@ -10,7 +10,9 @@
       "supplied": [
         "NEXT_PUBLIC_APP_URL",
         "DATABASE_URL",
-        "TELEMETRY_ENDPOINT"
+        "TELEMETRY_ENDPOINT",
+        "AUTH_PROVIDERS",
+        "ALLOWED_IDENTITIES"
       ]
     },
     "worker": {

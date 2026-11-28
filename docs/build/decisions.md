@@ -81,3 +81,11 @@ Context: the hosting provider (SP-11) is not chosen, and the provider adapter, i
 Decision: CP-5 holds the vault, run tokens, environment files, secret and endpoint scans and pipeline gates, and closes inc-1. The provider adapter (`src/lib/secrets/provider.ts`), `ops/infra/`, the staging stages and the staged no-op run form CP-38, placed before the load test, the first step that needs a hosted environment.
 
 Reason: the provider-free part is complete and testable now, and the choice stays open until staging is needed.
+
+## BD-11 OpenID Connect through openid-client, sessions kept in the store
+
+Context: SL-5 needs external sign-in (IF-1) and server-side revocable sessions (SP-7).
+
+Decision: providers are OpenID Connect issuers listed in `AUTH_PROVIDERS`; `openid-client` runs discovery, the authorization code flow with a proof key, and checks state, nonce and the identity token. A provider is a port (`IdentityProvider`), so tests use a fake. The flow's state, nonce and verifier travel in a short-lived HttpOnly cookie. The allow-list is `ALLOWED_IDENTITIES` (`provider:email`, verified address only); a listed identity is linked by its provider subject on first sign-in. A session is a random token in an HttpOnly cookie; the store holds its SHA-256, a last-seen time and a revocation time, and ends it after P-19 idle days or P-20 days in total. Sign-in and session lookup run as the `auth` system identity (role `platform_auth`), since no account is known yet; an account context reads only its own rows. Every route and page of the signed-in area resolves the session to an account context.
+
+Reason: a maintained client covers the flow checks, the store keeps revocation immediate, and configuration keeps providers and the allow-list out of code.

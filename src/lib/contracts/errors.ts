@@ -30,7 +30,12 @@ export const reasonExplanations: Record<
 export const apiError = z.object({
   reason: z.union([
     reasonCode,
-    z.enum(["invalid_request", "not_found", "internal"]),
+    z.enum([
+      "invalid_request",
+      "unauthenticated",
+      "not_found",
+      "internal",
+    ]),
   ]),
   message: z.string().min(1),
   details: z.record(z.string(), z.unknown()).optional(),

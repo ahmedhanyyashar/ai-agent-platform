@@ -28,3 +28,22 @@ export async function getAgent(
     )
   return row ?? null
 }
+
+// The account's first agent, created when it has none. The agent module
+// replaces this with the account's own agents.
+export async function ensureFirstAgent(
+  scope: AccountScope,
+  name: string
+) {
+  const [existing] = await scope.tx
+    .select()
+    .from(agents)
+    .where(eq(agents.accountId, scope.accountId))
+    .limit(1)
+  if (existing) return existing
+  const [created] = await scope.tx
+    .insert(agents)
+    .values({ accountId: scope.accountId, name })
+    .returning()
+  return created
+}

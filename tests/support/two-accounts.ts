@@ -2,9 +2,11 @@ import { randomUUID } from "node:crypto"
 
 import {
   appendRunEvent,
+  createAccountWithIdentity,
   createRun,
   ensureAccount,
   ensureAgent,
+  insertSession,
   withAccount,
   withSystem,
   type Database,
@@ -20,7 +22,20 @@ export type Tenant = {
 // as one and try to reach the other.
 export async function twoAccounts(db: Database) {
   const seed = async (): Promise<Tenant> => {
-    const accountId = randomUUID()
+    const accountId = await withSystem(
+      db,
+      "auth",
+      async (scope) => {
+        const id = await createAccountWithIdentity(scope, {
+          provider: "test",
+          subject: randomUUID(),
+          email: null,
+          timezone: "UTC",
+        })
+        await insertSession(scope, randomUUID(), id)
+        return id
+      }
+    )
     const agentId = randomUUID()
     const run = await withAccount(
       db,

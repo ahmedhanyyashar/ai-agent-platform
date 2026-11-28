@@ -13,16 +13,16 @@ import { POST } from "@/app/api/v1/runs/route"
 import { createGatewayServer } from "@/gateway/server"
 import { reasonExplanations } from "@/lib/contracts"
 import {
+  createAccountWithIdentity,
+  ensureFirstAgent,
   getRun,
   listRunEvents,
   withAccount,
+  withSystem,
 } from "@/lib/data-access"
 import { createLogger } from "@/lib/telemetry"
-import {
-  getDatabase,
-  skeletonAccountId,
-  skeletonAgentId,
-} from "@/server/context"
+import { createSession } from "@/modules/account"
+import { getDatabase } from "@/server/context"
 import { claimLoop } from "@/worker/claim-loop"
 import { createRunExecutor } from "@/worker/run-executor"
 
@@ -37,9 +37,32 @@ const log = createLogger({}, "debug", (line) =>
 const gateway = createGatewayServer(log).listen(0)
 const gatewayUrl = `http://127.0.0.1:${(gateway.address() as AddressInfo).port}`
 
+let skeletonAccountId: string
+let skeletonAgentId: string
+let cookie: string
+
+// A signed-in account that owns one agent.
 beforeEach(async () => {
   lines.length = 0
   await store.reset()
+  const db = getDatabase()
+  skeletonAccountId = await withSystem(
+    db,
+    "auth",
+    (scope) =>
+      createAccountWithIdentity(scope, {
+        provider: "test",
+        subject: "owner",
+        email: null,
+        timezone: "UTC",
+      })
+  )
+  skeletonAgentId = (
+    await withAccount(db, skeletonAccountId, (scope) =>
+      ensureFirstAgent(scope, "No-op agent")
+    )
+  ).id
+  cookie = `session=${await createSession(db, skeletonAccountId)}`
 })
 afterAll(async () => {
   gateway.close()
@@ -51,6 +74,7 @@ function request(agentId: string) {
   return POST(
     new Request("http://localhost/api/v1/runs", {
       method: "POST",
+      headers: { cookie },
       body: JSON.stringify({ agentId }),
     })
   )
@@ -109,7 +133,8 @@ describe("no-op run", () => {
 
     const streamed = await GET(
       new Request(
-        `http://localhost/api/v1/runs/${id}/stream`
+        `http://localhost/api/v1/runs/${id}/stream`,
+        { headers: { cookie } }
       ),
       { params: Promise.resolve({ id }) } as never
     )
@@ -125,7 +150,7 @@ describe("no-op run", () => {
       new Request(
         `http://localhost/api/v1/runs/${id}/stream`,
         {
-          headers: { "last-event-id": "1" },
+          headers: { cookie, "last-event-id": "1" },
         }
       ),
       { params: Promise.resolve({ id }) } as never
@@ -140,6 +165,16 @@ describe("no-op run", () => {
     expect((await request(skeletonAgentId)).status).toBe(
       409
     )
+  })
+
+  it("FR-4: a request without a session is refused", async () => {
+    const response = await POST(
+      new Request("http://localhost/api/v1/runs", {
+        method: "POST",
+        body: JSON.stringify({ agentId: skeletonAgentId }),
+      })
+    )
+    expect(response.status).toBe(401)
   })
 
   it("answers 404 for an unknown agent", async () => {

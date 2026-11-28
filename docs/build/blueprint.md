@@ -126,9 +126,9 @@ Purpose: sign-in, sessions, timezone, plan, suspension and the deletion pipeline
 Implements: COMP-3, ENT-1, ENT-13, AD-14, IF-1.
 Owns: accounts, the allow-list of identities, demo accounts, server-side sessions, plan lookup, deletion progress.
 Exports: `completeSignIn`, `createSession`, `revokeSessions`, `getAccount`, `changeTimezone`, `planFor`, `suspend`, `reinstate`, `requestDeletion`.
-Files: `src/modules/account/sign-in.ts`; `src/modules/account/sessions.ts`; `src/modules/account/accounts.ts`; `src/modules/account/timezone.ts`; `src/modules/account/plans.ts`; `src/modules/account/suspension.ts`; `src/modules/account/deletion.ts`; `src/modules/account/demo.ts` (SL-47, SL-48).
+Files: `src/modules/account/sign-in.ts`; `src/modules/account/oidc.ts`; `src/modules/account/sessions.ts`; `src/modules/account/accounts.ts`; `src/modules/account/timezone.ts`; `src/modules/account/plans.ts`; `src/modules/account/suspension.ts`; `src/modules/account/deletion.ts`; `src/modules/account/demo.ts` (SL-47, SL-48).
 Imports: MOD-1, MOD-2, MOD-3, MOD-4.
-Uses: the sign-in library chosen in SP-7.
+Uses: `openid-client` (BD-11).
 Seams: sign-in with a test provider; revocation on suspension; a deletion that resumes after interruption.
 Created by: SL-5. Extended by: SL-17, SL-25, SL-26, SL-27, SL-47, SL-48.
 

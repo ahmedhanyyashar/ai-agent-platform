@@ -252,7 +252,7 @@ Reason: one run per due time holds across crashes and two instances without a le
 
 ## BD-29 The gateway classifies transient failures; only safe actions are repeated
 
-Status: proposed
+Status: accepted
 
 Decision: a service_error from an adapter is transient. The gateway marks it retryable when the action is a read or a write the adapter declares idempotent; for any other write the outcome is unknown, so the gateway answers app_error with an explanation and the action is never repeated. The runtime repeats a retryable action with the same idempotency key, journals `retry:<action>`, and does so at most the automatic retry count (P-9) per run. No adapter declares a write idempotent yet.
 

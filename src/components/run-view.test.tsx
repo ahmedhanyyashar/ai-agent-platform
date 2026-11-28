@@ -155,3 +155,31 @@ describe("RunView", () => {
     ).toBeNull()
   })
 })
+
+describe("RunView cancel", () => {
+  it("FR-48: a running run offers cancel, an ended one does not", () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue({ ok: true })
+    vi.stubGlobal("fetch", fetchMock)
+    render(<RunView runId="r" />)
+    act(() =>
+      FakeSource.last.emit("status", { status: "running" })
+    )
+    fireEvent.click(
+      screen.getByRole("button", { name: "Cancel run" })
+    )
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/v1/runs/r/cancel",
+      { method: "POST" }
+    )
+    act(() =>
+      FakeSource.last.emit("status", {
+        status: "cancelled",
+      })
+    )
+    expect(
+      screen.queryByRole("button", { name: "Cancel run" })
+    ).toBeNull()
+  })
+})

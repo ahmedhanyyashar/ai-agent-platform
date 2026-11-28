@@ -1,6 +1,7 @@
 import {
   and,
   count,
+  desc,
   eq,
   gt,
   gte,
@@ -373,4 +374,62 @@ export async function listDueTimesWithRuns(
       )
     )
   return rows.map((r) => r.dueAt!.getTime())
+}
+
+// FR-48: a queued or running run becomes cancelled; one already finished
+// stays as it is. Null when there is no such run to cancel.
+export async function cancelOpenRun(
+  scope: AccountScope,
+  runId: string,
+  now: Date
+) {
+  const [row] = await scope.tx
+    .update(runs)
+    .set({
+      status: "cancelled",
+      endedAt: now,
+      leaseOwner: null,
+      leaseExpiresAt: null,
+    })
+    .where(
+      and(
+        eq(runs.accountId, scope.accountId),
+        eq(runs.id, runId),
+        inArray(runs.status, ["queued", "running"])
+      )
+    )
+    .returning()
+  return row ?? null
+}
+
+// FR-49: the account's runs, newest first, optionally of one agent or
+// status, a page after `before`.
+export async function listRuns(
+  scope: AccountScope,
+  filter: {
+    agentId?: string
+    status?: RunRow["status"]
+    before?: Date
+    limit: number
+  }
+) {
+  return scope.tx
+    .select()
+    .from(runs)
+    .where(
+      and(
+        eq(runs.accountId, scope.accountId),
+        filter.agentId
+          ? eq(runs.agentId, filter.agentId)
+          : undefined,
+        filter.status
+          ? eq(runs.status, filter.status)
+          : undefined,
+        filter.before
+          ? lt(runs.queuedAt, filter.before)
+          : undefined
+      )
+    )
+    .orderBy(desc(runs.queuedAt), desc(runs.id))
+    .limit(filter.limit)
 }

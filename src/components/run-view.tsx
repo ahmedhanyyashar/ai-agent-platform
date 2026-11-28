@@ -70,6 +70,19 @@ export function RunView({ runId }: { runId: string }) {
               "Connecting"
             )}
           </CardTitle>
+          {status === "queued" || status === "running" ? (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() =>
+                void fetch(`/api/v1/runs/${runId}/cancel`, {
+                  method: "POST",
+                })
+              }
+            >
+              Cancel run
+            </Button>
+          ) : null}
           {run ? (
             <p className="text-helper text-muted-foreground">
               Configuration version {run.agentVersion}

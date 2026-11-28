@@ -28,6 +28,9 @@ export default async function AppLayout({
             <Link href="/agents">Agents</Link>
           </Button>
           <Button asChild variant="ghost">
+            <Link href="/runs">Runs</Link>
+          </Button>
+          <Button asChild variant="ghost">
             <Link href="/apps">Apps</Link>
           </Button>
           <Button asChild>

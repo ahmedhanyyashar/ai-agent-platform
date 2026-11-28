@@ -129,14 +129,15 @@ export function executeClaimedRun(
         })
         return finished
       } catch (error) {
-        // a run whose agent was deleted is gone: that is an outcome (FR-24)
-        const gone = !(await withSystem(
+        // a run that was deleted with its agent or cancelled while it ran
+        // has ended: that is an outcome, not a failure (FR-24, FR-48)
+        const current = await withSystem(
           db,
           "worker",
           (scope) => getRunForGateway(scope, run.id)
-        ).catch(() => true))
-        if (!gone) throw error
-        log.info("run removed with its agent")
+        ).catch(() => null)
+        if (current?.status === "running") throw error
+        log.info("run ended while it was running")
         return null
       } finally {
         clearTimeout(timer)

@@ -114,6 +114,13 @@ export async function executeRun(
           )
           response = await gateway.perform(call)
         }
+        // the run was cancelled or removed: stop between steps (FR-48)
+        if (
+          response.status === "refused" &&
+          response.reason === "run is not active"
+        ) {
+          return { ok: false, reason: "service_error" }
+        }
         // an action that failed ends the run with its reason (FR-47,
         // FR-86); a refused one goes back to the model
         if (response.status === "failed") {

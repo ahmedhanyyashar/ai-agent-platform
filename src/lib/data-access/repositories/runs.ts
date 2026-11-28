@@ -2,45 +2,50 @@ import { and, eq } from "drizzle-orm"
 
 import type { ReasonCode } from "@/lib/contracts"
 
-import type { Executor } from "../client"
+import type { AccountScope, SystemScope } from "../context"
 import { runs } from "../tables"
+import { getAgent } from "./agents"
 
 export type RunRow = typeof runs.$inferSelect
 
+// Null when the agent is not the account's.
 export async function createRun(
-  db: Executor,
-  input: { accountId: string; agentId: string }
+  scope: AccountScope,
+  agentId: string
 ) {
-  const [row] = await db
+  if (!(await getAgent(scope, agentId))) return null
+  const [row] = await scope.tx
     .insert(runs)
-    .values(input)
+    .values({ accountId: scope.accountId, agentId })
     .returning()
   return row
 }
 
 export async function getRun(
-  db: Executor,
-  accountId: string,
+  scope: AccountScope,
   id: string
 ) {
-  const [row] = await db
+  const [row] = await scope.tx
     .select()
     .from(runs)
     .where(
-      and(eq(runs.accountId, accountId), eq(runs.id, id))
+      and(
+        eq(runs.accountId, scope.accountId),
+        eq(runs.id, id)
+      )
     )
   return row ?? null
 }
 
 // A run changes only while it is running; a finished run stays as it is.
 export async function finishRun(
-  db: Executor,
+  scope: SystemScope,
   id: string,
   outcome:
     | { status: "completed" }
     | { status: "failed"; reason: ReasonCode }
 ) {
-  const [row] = await db
+  const [row] = await scope.tx
     .update(runs)
     .set({
       status: outcome.status,

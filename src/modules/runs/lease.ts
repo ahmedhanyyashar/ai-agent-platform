@@ -2,6 +2,7 @@ import { parameters } from "@/lib/config"
 import {
   claimQueuedRun,
   extendLease,
+  withSystem,
   type Database,
 } from "@/lib/data-access"
 
@@ -9,7 +10,9 @@ export const leaseSeconds =
   parameters.runTimeLimitMinutes * 60
 
 export function claimRun(db: Database, workerId: string) {
-  return claimQueuedRun(db, workerId, leaseSeconds)
+  return withSystem(db, "worker", (scope) =>
+    claimQueuedRun(scope, workerId, leaseSeconds)
+  )
 }
 
 // Renews the lease while the run executes; returns the function that stops
@@ -21,7 +24,9 @@ export function holdLease(
   everyMs = (leaseSeconds * 1000) / 3
 ) {
   const timer = setInterval(() => {
-    void extendLease(db, runId, workerId, leaseSeconds)
+    void withSystem(db, "worker", (scope) =>
+      extendLease(scope, runId, workerId, leaseSeconds)
+    )
   }, everyMs)
   return () => clearInterval(timer)
 }

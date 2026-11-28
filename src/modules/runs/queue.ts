@@ -1,8 +1,16 @@
-import { createRun, type Database } from "@/lib/data-access"
+import {
+  createRun,
+  withAccount,
+  type Database,
+} from "@/lib/data-access"
 
+// Null when the agent is not the account's.
 export function requestRun(
   db: Database,
-  input: { accountId: string; agentId: string }
+  accountId: string,
+  agentId: string
 ) {
-  return createRun(db, input)
+  return withAccount(db, accountId, (scope) =>
+    createRun(scope, agentId)
+  )
 }

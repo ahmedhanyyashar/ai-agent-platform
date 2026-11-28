@@ -1,8 +1,10 @@
 import { sql } from "drizzle-orm"
 import {
+  foreignKey,
   pgTable,
   text,
   timestamp,
+  unique,
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core"
@@ -18,9 +20,7 @@ export const runs = pgTable(
     accountId: uuid("account_id")
       .notNull()
       .references(() => accounts.id),
-    agentId: uuid("agent_id")
-      .notNull()
-      .references(() => agents.id),
+    agentId: uuid("agent_id").notNull(),
     status: text("status", {
       enum: [
         "queued",
@@ -46,7 +46,13 @@ export const runs = pgTable(
       withTimezone: true,
     }),
   },
+  // a run and its agent, and a run and its events, share one account
   (table) => [
+    unique("runs_id_account").on(table.id, table.accountId),
+    foreignKey({
+      columns: [table.agentId, table.accountId],
+      foreignColumns: [agents.id, agents.accountId],
+    }),
     uniqueIndex("runs_one_open_per_agent")
       .on(table.agentId)
       .where(sql`${table.status} in ('queued', 'running')`),

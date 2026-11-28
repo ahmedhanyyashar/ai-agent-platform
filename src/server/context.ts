@@ -1,8 +1,9 @@
 import { loadConfig } from "@/lib/config"
 import {
-  accounts,
-  agents,
   createDatabase,
+  ensureAccount,
+  ensureAgent,
+  withAccount,
   type Database,
 } from "@/lib/data-access"
 
@@ -24,17 +25,16 @@ export function getDatabase() {
 
 export async function requestContext() {
   const db = getDatabase()
-  await db
-    .insert(accounts)
-    .values({ id: skeletonAccountId })
-    .onConflictDoNothing()
-  await db
-    .insert(agents)
-    .values({
-      id: skeletonAgentId,
-      accountId: skeletonAccountId,
-      name: "No-op agent",
-    })
-    .onConflictDoNothing()
+  await withAccount(
+    db,
+    skeletonAccountId,
+    async (scope) => {
+      await ensureAccount(scope)
+      await ensureAgent(scope, {
+        id: skeletonAgentId,
+        name: "No-op agent",
+      })
+    }
+  )
   return { db, accountId: skeletonAccountId }
 }

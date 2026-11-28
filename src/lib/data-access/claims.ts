@@ -1,16 +1,16 @@
 import { and, eq, sql } from "drizzle-orm"
 
-import type { Executor } from "./client"
+import type { SystemScope } from "./context"
 import { runs } from "./tables"
 
 // Takes the oldest queued run. Concurrent workers skip rows another worker
 // has locked, so no run is claimed twice.
 export async function claimQueuedRun(
-  db: Executor,
+  scope: SystemScope,
   workerId: string,
   leaseSeconds: number
 ) {
-  const result = await db.execute<{ id: string }>(sql`
+  const result = await scope.tx.execute<{ id: string }>(sql`
     update ${runs}
     set status = 'running',
         started_at = now(),
@@ -26,7 +26,7 @@ export async function claimQueuedRun(
     returning id`)
   const id = result.rows[0]?.id
   if (!id) return null
-  const [row] = await db
+  const [row] = await scope.tx
     .select()
     .from(runs)
     .where(eq(runs.id, id))
@@ -35,12 +35,12 @@ export async function claimQueuedRun(
 
 // False when the lease is no longer this worker's.
 export async function extendLease(
-  db: Executor,
+  scope: SystemScope,
   runId: string,
   workerId: string,
   leaseSeconds: number
 ) {
-  const rows = await db
+  const rows = await scope.tx
     .update(runs)
     .set({
       leaseExpiresAt: sql`now() + make_interval(secs => ${leaseSeconds})`,

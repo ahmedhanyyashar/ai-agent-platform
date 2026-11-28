@@ -14,6 +14,7 @@ export async function testDatabase() {
   })
   return {
     db,
+    pool,
     reset: async () => {
       await pool.query(
         "truncate run_events, runs, agents, accounts cascade"

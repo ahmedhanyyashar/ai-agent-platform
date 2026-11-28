@@ -1,6 +1,7 @@
 import type { RunEvent } from "@/lib/contracts"
 import {
   appendRunEvent,
+  withSystem,
   type Database,
 } from "@/lib/data-access"
 
@@ -12,11 +13,13 @@ export function journalFor(
     step: string,
     outcome: RunEvent["outcome"]
   ) => {
-    await appendRunEvent(db, {
-      runId: run.id,
-      accountId: run.accountId,
-      step,
-      outcome,
-    })
+    await withSystem(db, "worker", (scope) =>
+      appendRunEvent(scope, {
+        runId: run.id,
+        accountId: run.accountId,
+        step,
+        outcome,
+      })
+    )
   }
 }

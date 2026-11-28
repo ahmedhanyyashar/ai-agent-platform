@@ -1,0 +1,49 @@
+import { randomUUID } from "node:crypto"
+
+import {
+  appendRunEvent,
+  createRun,
+  ensureAccount,
+  ensureAgent,
+  withAccount,
+  withSystem,
+  type Database,
+} from "@/lib/data-access"
+
+export type Tenant = {
+  accountId: string
+  agentId: string
+  runId: string
+}
+
+// Two accounts that each own an agent, a run and an event, so a test can act
+// as one and try to reach the other.
+export async function twoAccounts(db: Database) {
+  const seed = async (): Promise<Tenant> => {
+    const accountId = randomUUID()
+    const agentId = randomUUID()
+    const run = await withAccount(
+      db,
+      accountId,
+      async (scope) => {
+        await ensureAccount(scope)
+        await ensureAgent(scope, {
+          id: agentId,
+          name: "agent",
+        })
+        return createRun(scope, agentId)
+      }
+    )
+    if (!run) throw new Error("seed run was not created")
+    await withSystem(db, "worker", (scope) =>
+      appendRunEvent(scope, {
+        runId: run.id,
+        accountId,
+        step: "seed",
+        outcome: "started",
+      })
+    )
+    return { accountId, agentId, runId: run.id }
+  }
+  return { a: await seed(), b: await seed() }
+}

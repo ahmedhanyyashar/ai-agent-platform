@@ -49,3 +49,11 @@ Context: the worker serves a health endpoint and the gateway serves actions; the
 Decision: `PORT` in the worker and gateway environments, defaulting to 4001 and 4002; the web application keeps the Next.js port.
 
 Reason: no collision between the local processes, and a platform can set the port.
+
+## BD-7 Account and system contexts switch role inside a transaction
+
+Context: row policies (AD-2) must apply on a pooled connection that logs in as the migration owner.
+
+Decision: `withAccount(db, accountId, fn)` and `withSystem(db, identity, fn)` open a transaction, `set local role` to `platform_account` or the identity's role, and for an account set `app.account_id` for that transaction. Repositories take the context they are given and nothing else. The policies, roles and grants are the hand-written migration `0002_row_policies.sql`, kept in the drizzle journal so `pnpm db:migrate` applies them. Runs and run events reach their agent and run through composite keys that include the account id, so a foreign key cannot cross accounts.
+
+Reason: the role switch ends with the transaction, so a pooled connection never keeps a context; the store refuses what the repository would let through.

@@ -1,6 +1,6 @@
 import { z } from "zod"
 
-import { getRun } from "@/lib/data-access"
+import { getRun, withAccount } from "@/lib/data-access"
 import { requestContext } from "@/server/context"
 import { errorResponse } from "@/server/errors"
 import { runEventStream } from "@/server/streams"
@@ -20,7 +20,11 @@ export async function GET(
       new URL(request.url).searchParams.get("after")
   )
   const { db, accountId } = await requestContext()
-  if (!(await getRun(db, accountId, id))) {
+  if (
+    !(await withAccount(db, accountId, (scope) =>
+      getRun(scope, id)
+    ))
+  ) {
     return errorResponse(404, "not_found", "No such run.")
   }
   return new Response(

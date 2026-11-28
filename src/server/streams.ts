@@ -3,6 +3,7 @@ import { setTimeout as sleep } from "node:timers/promises"
 import {
   getRun,
   listRunEvents,
+  withAccount,
   type Database,
 } from "@/lib/data-access"
 
@@ -41,13 +42,19 @@ export function runEventStream(opts: {
         controller.enqueue(encoder.encode(text))
       try {
         while (!signal.aborted) {
-          const run = await getRun(db, accountId, runId)
-          if (!run) break
-          const events = await listRunEvents(
+          const { run, events } = await withAccount(
             db,
-            runId,
-            cursor
+            accountId,
+            async (scope) => ({
+              run: await getRun(scope, runId),
+              events: await listRunEvents(
+                scope,
+                runId,
+                cursor
+              ),
+            })
           )
+          if (!run) break
           for (const event of events) {
             cursor = event.sequence
             send(

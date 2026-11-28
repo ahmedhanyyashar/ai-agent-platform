@@ -1,4 +1,5 @@
 import {
+  foreignKey,
   integer,
   pgTable,
   primaryKey,
@@ -15,9 +16,7 @@ import { runs } from "./runs"
 export const runEvents = pgTable(
   "run_events",
   {
-    runId: uuid("run_id")
-      .notNull()
-      .references(() => runs.id),
+    runId: uuid("run_id").notNull(),
     accountId: uuid("account_id")
       .notNull()
       .references(() => accounts.id),
@@ -31,6 +30,10 @@ export const runEvents = pgTable(
     }).notNull(),
   },
   (table) => [
+    foreignKey({
+      columns: [table.runId, table.accountId],
+      foreignColumns: [runs.id, runs.accountId],
+    }),
     primaryKey({ columns: [table.runId, table.sequence] }),
   ]
 )

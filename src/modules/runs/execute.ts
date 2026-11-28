@@ -1,5 +1,6 @@
 import {
   finishRun,
+  withSystem,
   type Database,
   type RunRow,
 } from "@/lib/data-access"
@@ -23,12 +24,14 @@ export async function executeClaimedRun(
       gateway: deps.gateway,
       journal: journalFor(db, run),
     })
-    return await finishRun(
-      db,
-      run.id,
-      result.ok
-        ? { status: "completed" }
-        : { status: "failed", reason: result.reason }
+    return await withSystem(db, "worker", (scope) =>
+      finishRun(
+        scope,
+        run.id,
+        result.ok
+          ? { status: "completed" }
+          : { status: "failed", reason: result.reason }
+      )
     )
   } finally {
     stop()

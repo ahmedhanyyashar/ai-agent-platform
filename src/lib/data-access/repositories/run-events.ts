@@ -2,14 +2,14 @@ import { and, asc, eq, gt, max } from "drizzle-orm"
 
 import type { RunEvent } from "@/lib/contracts"
 
-import type { Database, Executor } from "../client"
+import type { AccountScope, SystemScope } from "../context"
 import { runEvents } from "../tables"
 
 // One writer appends to a run's journal at a time (the worker holding its
 // lease), so the next sequence number is the current maximum plus one; the
 // primary key refuses a duplicate.
 export async function appendRunEvent(
-  db: Database,
+  scope: SystemScope,
   input: {
     runId: string
     accountId: string
@@ -17,29 +17,28 @@ export async function appendRunEvent(
     outcome: RunEvent["outcome"]
   }
 ) {
-  return db.transaction(async (tx) => {
-    const [{ last }] = await tx
-      .select({ last: max(runEvents.sequence) })
-      .from(runEvents)
-      .where(eq(runEvents.runId, input.runId))
-    const [row] = await tx
-      .insert(runEvents)
-      .values({ ...input, sequence: (last ?? 0) + 1 })
-      .returning()
-    return row
-  })
+  const [{ last }] = await scope.tx
+    .select({ last: max(runEvents.sequence) })
+    .from(runEvents)
+    .where(eq(runEvents.runId, input.runId))
+  const [row] = await scope.tx
+    .insert(runEvents)
+    .values({ ...input, sequence: (last ?? 0) + 1 })
+    .returning()
+  return row
 }
 
-export async function listRunEvents(
-  db: Executor,
+export function listRunEvents(
+  scope: AccountScope,
   runId: string,
   after = 0
 ) {
-  return db
+  return scope.tx
     .select()
     .from(runEvents)
     .where(
       and(
+        eq(runEvents.accountId, scope.accountId),
         eq(runEvents.runId, runId),
         gt(runEvents.sequence, after)
       )

@@ -11,7 +11,11 @@ import {
 import { GET } from "@/app/api/v1/runs/[id]/stream/route"
 import { POST } from "@/app/api/v1/runs/route"
 import { createGatewayServer } from "@/gateway/server"
-import { getRun, listRunEvents } from "@/lib/data-access"
+import {
+  getRun,
+  listRunEvents,
+  withAccount,
+} from "@/lib/data-access"
 import {
   getDatabase,
   skeletonAccountId,
@@ -68,13 +72,15 @@ describe("no-op run", () => {
 
     await workOnce()
 
-    const run = await getRun(
+    const { run, events } = await withAccount(
       getDatabase(),
       skeletonAccountId,
-      id
+      async (scope) => ({
+        run: await getRun(scope, id),
+        events: await listRunEvents(scope, id),
+      })
     )
     expect(run?.status).toBe("completed")
-    const events = await listRunEvents(getDatabase(), id)
     expect(
       events.map((e) => [e.sequence, e.step, e.outcome])
     ).toEqual([

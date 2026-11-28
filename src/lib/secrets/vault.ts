@@ -1,0 +1,45 @@
+// What each identity may do (AD-8, TH-22): the connection module hands a
+// credential over and destroys it; the gateway alone reads it and holds the
+// run token key.
+export type VaultIdentity = "connections" | "gateway"
+
+export const permissions = {
+  connections: ["store", "destroy"],
+  gateway: ["read", "key"],
+} as const satisfies Record<
+  VaultIdentity,
+  readonly string[]
+>
+
+export type VaultOperation =
+  (typeof permissions)[VaultIdentity][number]
+
+export class VaultAccessDenied extends Error {
+  constructor(
+    identity: VaultIdentity,
+    operation: VaultOperation
+  ) {
+    super(`the ${identity} identity may not ${operation}`)
+  }
+}
+
+export function assertAllowed(
+  identity: VaultIdentity,
+  operation: VaultOperation
+) {
+  const allowed: readonly VaultOperation[] =
+    permissions[identity]
+  if (!allowed.includes(operation)) {
+    throw new VaultAccessDenied(identity, operation)
+  }
+}
+
+export type Vault = {
+  readonly identity: VaultIdentity
+  store(connectionId: string, secret: string): Promise<void>
+  read(connectionId: string): Promise<string>
+  // Destroying the entry destroys its data key with it.
+  destroy(connectionId: string): Promise<void>
+  // A named symmetric key, created on first use.
+  key(keyId: string): Promise<Buffer>
+}

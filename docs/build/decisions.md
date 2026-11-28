@@ -65,3 +65,11 @@ Context: SL-4 chooses the observability library; logs must carry correlation ids
 Decision: logs are JSON lines written by `createLogger`, which adds the correlation ids of the request or run in progress and passes every field through `redact` before writing; the log platform collects standard output. Metrics use `@opentelemetry/api` and `@opentelemetry/sdk-metrics`, exported over OTLP when `TELEMETRY_ENDPOINT` is set and doing nothing when it is not. The reason code of a failed run maps to one plain-language explanation in `src/lib/contracts/errors.ts`, stored with the run.
 
 Reason: a vendor-neutral standard for metrics keeps the provider open (AD-15), and one redaction point sits on the only path to a log line.
+
+## BD-9 Vault identities, the development vault and the pipeline gates
+
+Context: AD-8 asks for envelope encryption and distinct access identities; the deployment provider is chosen in SP-11.
+
+Decision: `src/lib/secrets` wraps a vault interface with two identities, `connections` (store, destroy) and `gateway` (read, key); a call outside an identity's operations throws. A credential is sealed with AES-256-GCM under its own data key, wrapped by the key encryption key named by `KEY_ID`, with the connection id as authenticated context; destroying the entry destroys its data key. The development backend keeps these files under `.vault/`, which is never committed. `SECRETS_BACKEND=provider` selects the provider adapter, which is written once the provider is chosen. Run tokens are HMAC-signed claims (run, account, expiry) with the key `RUN_TOKEN_KEY_ID`. `ops/environments/*.json` list per application the fixed variables and the names supplied at start-up; a test loads each through `loadConfig`. `pnpm scan:secrets` fails on credential patterns in any tracked or untracked file outside the local stack and the tests; `pnpm scan:endpoints <address>` fails on a public address that is not https or that serves plain http.
+
+Reason: access limits are checked in one place, and the gates run without a provider.

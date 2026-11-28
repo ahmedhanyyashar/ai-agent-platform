@@ -5,6 +5,10 @@
       "run": "pnpm install --frozen-lockfile"
     },
     {
+      "name": "secret-scan",
+      "run": "pnpm scan:secrets"
+    },
+    {
       "name": "typecheck",
       "run": "pnpm typecheck"
     },

@@ -10,6 +10,11 @@ const logLevel = z
   .default("info")
 const databaseUrl = z.url()
 const telemetryEndpoint = z.url().optional()
+const secretsBackend = z
+  .enum(["local", "provider"])
+  .default("local")
+const keyId = (fallback: string) =>
+  z.string().min(1).default(fallback)
 const port = (fallback: number) =>
   z.coerce
     .number()
@@ -27,12 +32,16 @@ export function webEnv(source: Source = process.env) {
       LOG_LEVEL: logLevel,
       DATABASE_URL: databaseUrl,
       TELEMETRY_ENDPOINT: telemetryEndpoint,
+      SECRETS_BACKEND: secretsBackend,
+      KEY_ID: keyId("local-1"),
     },
     client: { NEXT_PUBLIC_APP_URL: z.url() },
     runtimeEnv: {
       LOG_LEVEL: source.LOG_LEVEL,
       DATABASE_URL: source.DATABASE_URL,
       TELEMETRY_ENDPOINT: source.TELEMETRY_ENDPOINT,
+      SECRETS_BACKEND: source.SECRETS_BACKEND,
+      KEY_ID: source.KEY_ID,
       NEXT_PUBLIC_APP_URL: source.NEXT_PUBLIC_APP_URL,
     },
     emptyStringAsUndefined: true,
@@ -73,12 +82,18 @@ export function gatewayEnv(source: Source = process.env) {
       LOG_LEVEL: logLevel,
       PORT: port(4002),
       TELEMETRY_ENDPOINT: telemetryEndpoint,
+      SECRETS_BACKEND: secretsBackend,
+      KEY_ID: keyId("local-1"),
+      RUN_TOKEN_KEY_ID: keyId("run-token-1"),
     },
     client: {},
     runtimeEnv: {
       LOG_LEVEL: source.LOG_LEVEL,
       PORT: source.PORT,
       TELEMETRY_ENDPOINT: source.TELEMETRY_ENDPOINT,
+      SECRETS_BACKEND: source.SECRETS_BACKEND,
+      KEY_ID: source.KEY_ID,
+      RUN_TOKEN_KEY_ID: source.RUN_TOKEN_KEY_ID,
     },
     emptyStringAsUndefined: true,
   })

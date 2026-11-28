@@ -1,0 +1,35 @@
+{
+  "name": "staging",
+  "applications": {
+    "web": {
+      "variables": {
+        "LOG_LEVEL": "info",
+        "SECRETS_BACKEND": "provider",
+        "KEY_ID": "staging-1"
+      },
+      "supplied": [
+        "NEXT_PUBLIC_APP_URL",
+        "DATABASE_URL",
+        "TELEMETRY_ENDPOINT"
+      ]
+    },
+    "worker": {
+      "variables": { "LOG_LEVEL": "info" },
+      "supplied": [
+        "DATABASE_URL",
+        "GATEWAY_URL",
+        "TELEMETRY_ENDPOINT"
+      ]
+    },
+    "gateway": {
+      "variables": {
+        "LOG_LEVEL": "info",
+        "SECRETS_BACKEND": "provider",
+        "KEY_ID": "staging-1",
+        "RUN_TOKEN_KEY_ID": "staging-run-token-1"
+      },
+      "supplied": ["TELEMETRY_ENDPOINT"]
+    }
+  },
+  "publicEndpoints": ["web"]
+}

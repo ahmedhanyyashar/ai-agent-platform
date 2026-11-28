@@ -1,0 +1,33 @@
+{
+  "name": "development",
+  "applications": {
+    "web": {
+      "variables": {
+        "NEXT_PUBLIC_APP_URL": "http://localhost:3000",
+        "DATABASE_URL": "postgres://root:password@localhost:5432/ai_agent_platform",
+        "LOG_LEVEL": "debug",
+        "SECRETS_BACKEND": "local",
+        "KEY_ID": "local-1"
+      },
+      "supplied": []
+    },
+    "worker": {
+      "variables": {
+        "DATABASE_URL": "postgres://root:password@localhost:5432/ai_agent_platform",
+        "GATEWAY_URL": "http://localhost:4002",
+        "LOG_LEVEL": "debug"
+      },
+      "supplied": []
+    },
+    "gateway": {
+      "variables": {
+        "LOG_LEVEL": "debug",
+        "SECRETS_BACKEND": "local",
+        "KEY_ID": "local-1",
+        "RUN_TOKEN_KEY_ID": "run-token-1"
+      },
+      "supplied": []
+    }
+  },
+  "publicEndpoints": []
+}

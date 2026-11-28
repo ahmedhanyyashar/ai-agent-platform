@@ -41,6 +41,15 @@ jobs:
             code=true
           fi
           echo "code=$code" >> "$GITHUB_OUTPUT"
+  # runs for every change, documents included: a secret can sit in any file
+  secrets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - run: pnpm scan:secrets
+
   verify:
     needs: changes
     if: needs.changes.outputs.code == 'true'

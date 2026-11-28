@@ -2,19 +2,20 @@
 
 Root scripts.
 
-| Command            | Does                                                                               |
-| ------------------ | ---------------------------------------------------------------------------------- |
-| `pnpm dev`         | Runs the web application, the worker and the gateway locally with a local database |
-| `pnpm typecheck`   | Type checks every unit                                                             |
-| `pnpm lint`        | Lint rules and import boundaries                                                   |
-| `pnpm format`      | Formats the repository                                                             |
-| `pnpm test`        | Unit and cross-module tests                                                        |
-| `pnpm test:e2e`    | Browser journeys and the accessibility audit                                       |
-| `pnpm test:suites` | Isolation, credential, adversarial and connector suites                            |
-| `pnpm db:generate` | Generates a migration from table changes                                           |
-| `pnpm db:migrate`  | Applies migrations, including the hand-written ones                                |
-| `pnpm build`       | Builds the web application and bundles the worker and the gateway                  |
-| `pnpm check`       | typecheck, lint, test and build in that order                                      |
+| Command             | Does                                                                               |
+| ------------------- | ---------------------------------------------------------------------------------- |
+| `pnpm dev`          | Runs the web application, the worker and the gateway locally with a local database |
+| `pnpm typecheck`    | Type checks every unit                                                             |
+| `pnpm lint`         | Lint rules and import boundaries                                                   |
+| `pnpm format`       | Formats the repository                                                             |
+| `pnpm test`         | Unit and cross-module tests                                                        |
+| `pnpm test:e2e`     | Browser journeys and the accessibility audit                                       |
+| `pnpm test:suites`  | Isolation, credential, adversarial and connector suites                            |
+| `pnpm db:generate`  | Generates a migration from table changes                                           |
+| `pnpm db:migrate`   | Applies migrations, including the hand-written ones                                |
+| `pnpm build`        | Builds the web application and bundles the worker and the gateway                  |
+| `pnpm check`        | typecheck, lint, test and build in that order                                      |
+| `pnpm scan:secrets` | Fails on a credential pattern in source or configuration                           |
 
 ## Naming and IDs
 

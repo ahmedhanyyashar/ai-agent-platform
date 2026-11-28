@@ -29,3 +29,6 @@ next-env.d.ts
 
 # bundled worker and gateway
 /dist
+
+# development vault
+/.vault

@@ -12,6 +12,7 @@ import {
 } from "@/lib/data-access"
 import { saveAgent } from "@/modules/agents"
 import {
+  changeTimezone,
   reconcile,
   setSchedule,
   tick,
@@ -122,5 +123,31 @@ describe("scheduler", () => {
     expect(gaps).toEqual([
       { agentId, dueAt: due.toISOString() },
     ])
+  })
+})
+
+describe("timezone change", () => {
+  it("FR-6: the schedule moves to the new zone as a new version and the next due time is its local time", async () => {
+    const now = new Date("2030-06-01T00:00:00Z")
+    const result = await changeTimezone(
+      store.db,
+      accountId,
+      "America/New_York",
+      now
+    )
+    expect(result).toEqual({
+      ok: true,
+      nextDue: { [agentId]: "2030-06-01T13:00:00.000Z" },
+    })
+    const { rows } = await store.pool.query(
+      "select schedule from agent_versions where agent_id = $1 order by version desc limit 1",
+      [agentId]
+    )
+    expect(JSON.parse(rows[0].schedule)).toMatchObject({
+      timezone: "America/New_York",
+    })
+    expect(
+      await changeTimezone(store.db, accountId, "Mars/Base")
+    ).toEqual({ ok: false, reason: "invalid" })
   })
 })

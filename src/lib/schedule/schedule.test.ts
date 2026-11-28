@@ -119,6 +119,50 @@ describe("dueTimes", () => {
   })
 })
 
+describe("daylight changes", () => {
+  const daily = {
+    kind: "daily" as const,
+    time: "02:30",
+  }
+  const iso = (from: string, n: number) =>
+    dueTimes(daily, "Europe/Berlin", new Date(from), n).map(
+      (d) => d.toISOString()
+    )
+
+  it("FR-38: the local time holds across the autumn change, which has 02:30 twice and runs once", () => {
+    expect(iso("2026-10-24T12:00:00Z", 3)).toEqual([
+      "2026-10-25T01:30:00.000Z",
+      "2026-10-26T01:30:00.000Z",
+      "2026-10-27T01:30:00.000Z",
+    ])
+  })
+
+  it("FR-38: the day that skips 02:30 has one run at the next valid time, and the next day is back on 02:30", () => {
+    expect(iso("2027-03-26T12:00:00Z", 3)).toEqual([
+      "2027-03-27T01:30:00.000Z",
+      "2027-03-28T01:30:00.000Z",
+      "2027-03-29T00:30:00.000Z",
+    ])
+  })
+
+  it("FR-6: the same schedule is due at the new zone's local time", () => {
+    const at = new Date("2026-06-01T00:00:00Z")
+    const first = (tz: string) =>
+      dueTimes(
+        { kind: "daily", time: "08:00" },
+        tz,
+        at,
+        1
+      )[0].toISOString()
+    expect(first("Europe/Berlin")).toBe(
+      "2026-06-01T06:00:00.000Z"
+    )
+    expect(first("America/New_York")).toBe(
+      "2026-06-01T12:00:00.000Z"
+    )
+  })
+})
+
 describe("validateSchedule", () => {
   const now = new Date("2026-11-30T12:00:00Z")
 

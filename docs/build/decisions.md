@@ -244,8 +244,16 @@ Reason: one definition of a schedule serves entry, validation, display and the s
 
 ## BD-28 The scheduler answers each due time once, with a cursor on the agent
 
-Status: proposed
+Status: accepted
 
 Decision: the scheduler tick locks the agent row, answers every due time after the agent's cursor (the later of its last answered due time and its current version's creation) as a queued run or a skipped run with a reason, and moves the cursor. A unique index on agent and due time makes a duplicate impossible. Reconciliation compares the current schedule's due times of the last day with the runs recorded.
 
 Reason: one run per due time holds across crashes and two instances without a lease table.
+
+## BD-29 The gateway classifies transient failures; only safe actions are repeated
+
+Status: proposed
+
+Decision: a service_error from an adapter is transient. The gateway marks it retryable when the action is a read or a write the adapter declares idempotent; for any other write the outcome is unknown, so the gateway answers app_error with an explanation and the action is never repeated. The runtime repeats a retryable action with the same idempotency key, journals `retry:<action>`, and does so at most the automatic retry count (P-9) per run. No adapter declares a write idempotent yet.
+
+Reason: the gateway knows the action kind, so one place decides what is safe to repeat and the retry stays inside the run.

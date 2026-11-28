@@ -135,11 +135,39 @@ export async function performAction(
           ? "refused"
           : "failed"
     )
-    return outcome
+    return outcome.status === "failed" &&
+      outcome.reason === "service_error"
+      ? classifyTransient(outcome, adapter, request.action)
+      : outcome
   } catch (error) {
     await journal("failed")
     throw error
   }
+}
+
+// FR-46, BR-23: a transient failure of a read or of an idempotent write may
+// be repeated; one of any other write has an unknown outcome and ends the
+// run with app_error instead of being repeated.
+function classifyTransient(
+  outcome: Extract<
+    PerformActionResponse,
+    { status: "failed" }
+  >,
+  adapter: GatewayAdapter,
+  action: string
+): PerformActionResponse {
+  const definition = adapter.actions.find(
+    (a) => a.id === action
+  )
+  return definition?.kind === "write" &&
+    !definition.idempotent
+    ? {
+        status: "failed",
+        reason: "app_error",
+        message:
+          "The app did not confirm this change, so it was not repeated.",
+      }
+    : { ...outcome, retryable: true }
 }
 
 // The credential of the account's connection to the app, read from the

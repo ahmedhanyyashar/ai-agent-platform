@@ -11,6 +11,7 @@ import {
 
 import { tokenAuthority } from "@/gateway/auth"
 import { createGatewayServer } from "@/gateway/server"
+import type { PerformActionResponse } from "@/lib/contracts"
 import {
   createAccountWithIdentity,
   getRun,
@@ -114,6 +115,71 @@ async function execute(
     })
   )
 }
+
+// the gateway's answers for the first actions, then the real gateway
+function flaky(
+  first: PerformActionResponse[]
+): typeof client {
+  const queue = [...first]
+  return {
+    issueToken: (id) => client.issueToken(id),
+    perform: async (request) =>
+      queue.shift() ?? client.perform(request),
+  }
+}
+
+describe("retries", () => {
+  const transient = {
+    status: "failed",
+    reason: "service_error",
+    message: "down",
+    retryable: true,
+  } as const
+  const run = async (answers: PerformActionResponse[]) => {
+    await requestRun(store.db, accountId, agentId)
+    const claimed = (await claimRun(store.db, "w1"))!
+    await executeClaimedRun(store.db, claimed, {
+      workerId: "w1",
+      gateway: flaky(answers),
+      log,
+      provider: fakeProvider([
+        { text: "", actions: [{ name: "fake.noop" }] },
+        { text: "done" },
+      ]),
+    })
+    return withAccount(
+      store.db,
+      accountId,
+      async (scope) => ({
+        run: await getRun(scope, claimed.id),
+        events: (
+          await listRunEvents(scope, claimed.id)
+        ).map((e) => `${e.step}:${e.outcome}`),
+      })
+    )
+  }
+
+  it("FR-46: a first transient failure is retried once in the same run and recorded", async () => {
+    const { run: done, events } = await run([transient])
+    expect(done?.status).toBe("completed")
+    expect(events).toContain("retry:fake.noop:started")
+    expect(
+      (
+        await store.pool.query(
+          "select count(*)::int n from runs"
+        )
+      ).rows[0].n
+    ).toBe(1)
+  })
+
+  it("FR-46: a second transient failure ends the run with service_error", async () => {
+    const { run: done } = await run([transient, transient])
+    expect(done).toMatchObject({
+      status: "failed",
+      failureReason: "service_error",
+    })
+  })
+})
 
 describe("run execution", () => {
   it("FR-24: a run whose agent is deleted while it runs ends quietly", async () => {

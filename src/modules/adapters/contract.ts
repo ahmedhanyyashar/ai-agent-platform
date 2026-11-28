@@ -4,6 +4,9 @@ export type ActionDefinition = {
   id: string
   description: string
   kind: "read" | "write"
+  // a write the app applies once however often the request repeats; a
+  // write without it is never repeated after an unknown outcome (BR-23)
+  idempotent?: boolean
   // the permission the action needs; the adapter maps it to app scopes
   permission: string
 }

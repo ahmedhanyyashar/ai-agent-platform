@@ -219,6 +219,26 @@ describe("adapter perform path", () => {
     ).toHaveLength(3)
   })
 
+  it("FR-46, BR-23: a transient failure of a read is marked repeatable, one of a write with unknown outcome ends as app_error", async () => {
+    await connect()
+    answer = () => new Response("{}", { status: 503 })
+    expect(await act("list_issues")).toMatchObject({
+      status: "failed",
+      reason: "service_error",
+      retryable: true,
+    })
+    const write = await act("comment_on_issue", {
+      repository: "octo/repo",
+      number: 1,
+      body: "hi",
+    })
+    expect(write).toMatchObject({
+      status: "failed",
+      reason: "app_error",
+    })
+    expect(write.retryable).toBeUndefined()
+  })
+
   it("FR-86: a missing or expired connection fails with connection_invalid without calling the app", async () => {
     expect(await act("list_issues")).toMatchObject({
       status: "failed",

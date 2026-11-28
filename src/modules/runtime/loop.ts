@@ -1,3 +1,4 @@
+import { parameters } from "@/lib/config"
 import type { ReasonCode, RunEvent } from "@/lib/contracts"
 import type { Database } from "@/lib/data-access"
 import type { Logger } from "@/lib/telemetry"
@@ -55,6 +56,7 @@ export async function executeRun(
     run.permissionSnapshot
   )
   const messages: Message[] = [...opening]
+  let retries = 0
   try {
     const runToken = await gateway.issueToken(run.id)
     for (
@@ -86,7 +88,7 @@ export async function executeRun(
         request,
       ] of reply.actionRequests.entries()) {
         const [app, ...rest] = request.name.split(".")
-        const response = await gateway.perform({
+        const call = {
           runToken,
           app,
           action: rest.join("."),
@@ -96,7 +98,22 @@ export async function executeRun(
               unknown
             >) ?? {},
           idempotencyKey: `${run.id}:${step}:${i}`,
-        })
+        }
+        let response = await gateway.perform(call)
+        // FR-46: a transient failure of an action safe to repeat is retried
+        // within the same run, as often as the retry count allows
+        while (
+          response.status === "failed" &&
+          response.retryable &&
+          retries < parameters.automaticRetriesPerRun
+        ) {
+          retries++
+          await deps.journal(
+            `retry:${request.name}`,
+            "started"
+          )
+          response = await gateway.perform(call)
+        }
         // an action that failed ends the run with its reason (FR-47,
         // FR-86); a refused one goes back to the model
         if (response.status === "failed") {

@@ -34,6 +34,8 @@ export const performActionResponse = z.discriminatedUnion(
         "service_error",
       ]),
       message: z.string().min(1),
+      // a transient failure of an action that is safe to repeat (FR-46)
+      retryable: z.boolean().optional(),
     }),
   ]
 )

@@ -138,7 +138,7 @@ Purpose: agent configuration, skills, versions and lifecycle.
 Implements: COMP-4, ENT-2, ENT-3.
 Owns: saving with validation, immutable versions, listing, pause, resume, delete, the needs-connection derivation.
 Exports: `saveAgent`, `listAgents`, `getAgent`, `pauseAgent`, `resumeAgent`, `deleteAgent`, `versionsOf`, `needsConnection`.
-Files: `src/modules/agents/save.ts`; `src/modules/agents/list.ts`; `src/modules/agents/lifecycle.ts`; `src/modules/agents/versions.ts`; `src/modules/agents/needs-connection.ts`.
+Files: `src/modules/agents/save.ts`; `src/modules/agents/read.ts` (list, get, versions); `src/modules/agents/lifecycle.ts` (SL-18); `src/modules/agents/needs-connection.ts` (SL-21).
 Imports: MOD-1, MOD-2, MOD-3, MOD-4.
 Seams: a save creates a version; an empty required field is refused with the field named.
 Created by: SL-9. Extended by: SL-18, SL-21.

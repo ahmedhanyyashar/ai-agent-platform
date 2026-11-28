@@ -1,4 +1,5 @@
 export * from "./accounts"
+export * from "./agent-versions"
 export * from "./agents"
 export * from "./identities"
 export * from "./run-events"

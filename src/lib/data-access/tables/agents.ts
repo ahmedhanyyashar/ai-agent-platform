@@ -1,4 +1,5 @@
 import {
+  integer,
   pgTable,
   text,
   timestamp,
@@ -18,6 +19,14 @@ export const agents = pgTable(
       .notNull()
       .references(() => accounts.id),
     name: text("name").notNull(),
+    image: text("image"),
+    status: text("status", { enum: ["active", "paused"] })
+      .notNull()
+      .default("active"),
+    // 0 for the skeleton agent, which has no saved configuration
+    currentVersion: integer("current_version")
+      .notNull()
+      .default(0),
     createdAt: timestamp("created_at", {
       withTimezone: true,
     })

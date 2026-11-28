@@ -89,3 +89,9 @@ Context: SL-5 needs external sign-in (IF-1) and server-side revocable sessions (
 Decision: providers are OpenID Connect issuers listed in `AUTH_PROVIDERS`; `openid-client` runs discovery, the authorization code flow with a proof key, and checks state, nonce and the identity token. A provider is a port (`IdentityProvider`), so tests use a fake. The flow's state, nonce and verifier travel in a short-lived HttpOnly cookie. The allow-list is `ALLOWED_IDENTITIES` (`provider:email`, verified address only); a listed identity is linked by its provider subject on first sign-in. A session is a random token in an HttpOnly cookie; the store holds its SHA-256, a last-seen time and a revocation time, and ends it after P-19 idle days or P-20 days in total. Sign-in and session lookup run as the `auth` system identity (role `platform_auth`), since no account is known yet; an account context reads only its own rows. Every route and page of the signed-in area resolves the session to an account context.
 
 Reason: a maintained client covers the flow checks, the store keeps revocation immediate, and configuration keeps providers and the allow-list out of code.
+
+## BD-12 Agent versions are an append-only table, skills and schedule follow later
+
+Decision: `agent_versions` holds one immutable row per saved configuration (name, image, description, objective, instructions, output format); the agent row keeps the current version number, name, image and status. An account may read and add version rows, never change or delete them. A save locks the agent row and writes the next number. Skills (SL-6, SL-10) and the schedule (SL-15) join the version when their slices arrive; a run records the version in SL-11.
+
+Reason: immutability is enforced by grants, and the lock makes concurrent saves safe.

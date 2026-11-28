@@ -7,6 +7,7 @@ import {
   ensureAccount,
   ensureAgent,
   insertSession,
+  saveAgentVersion,
   withAccount,
   withSystem,
   type Database,
@@ -45,6 +46,14 @@ export async function twoAccounts(db: Database) {
         await ensureAgent(scope, {
           id: agentId,
           name: "agent",
+        })
+        await saveAgentVersion(scope, agentId, {
+          name: "agent",
+          image: null,
+          description: "",
+          objective: "o",
+          instructions: "i",
+          outputFormat: "f",
         })
         return createRun(scope, agentId)
       }

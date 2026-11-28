@@ -87,3 +87,57 @@ De-risks: AD-15, NFR-4.
 Time box: two sessions.
 Closes when: at least two providers are compared against the criteria and one is chosen, with the data protection answer (CR-8) in hand.
 If no: widen the candidates or self-run the missing capability.
+
+### SP-11 result
+
+Constraints of the owner: 0 USD a month, free tiers only, nothing that charges a card, no account created for the comparison. The deployment must host the web application, the long-running worker and gateway, and PostgreSQL. All pages were read on 2026-11-28; terms change, so each is read again before the choice is acted on. The managed-store criteria of AD-15 (failover, point-in-time restore) exist on no free plan and are waived for release 1, which holds sample data and the owner's own connections.
+
+| Provider                                                   | Compute for a long-running process                                                                                                                                   | PostgreSQL                                                                                                                                                                     | Card                                                           | Fit                                                                           |
+| ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Render ([free instances][render])                          | Free web services only: spin down after 15 minutes without inbound traffic; 750 free instance hours a month per workspace; no background workers; no persistent disk | Free database expires after 30 days, then is deleted after a 14-day grace period                                                                                               | Not stated for free instances                                  | Compute only: one always-on service fits the hours, three do not              |
+| Supabase ([pricing][supabase])                             | None                                                                                                                                                                 | 500 MB per project; free projects pause after 1 week of inactivity; two active projects                                                                                        | Not stated on the page                                         | Database only                                                                 |
+| Neon ([pricing][neon])                                     | None                                                                                                                                                                 | 1 GB per project; 100 compute-unit hours a month per project; compute suspends after 5 minutes of inactivity and stays suspended after the hours run out until the next period | "no credit card required"                                      | Database only; a polling worker uses the hours in about 17 days at 0.25 units |
+| Railway ([plans][railway])                                 | Free plan: 1 USD of usage a month, 0.5 GB and 1 vCPU per service; trial: one-time 5 USD                                                                              | Draws on the same credit                                                                                                                                                       | Free plan: no card                                             | 1 USD a month does not keep three services and a database running             |
+| Fly.io ([pricing][fly])                                    | New accounts get 1 USD of credit without a card; organizations need a card on file for ongoing use                                                                   | Not free                                                                                                                                                                       | Required                                                       | Excluded by the card rule                                                     |
+| Koyeb ([pricing][koyeb], [FAQ][koyebfaq])                  | One free web service, 512 MB, 0.1 vCPU; no free worker                                                                                                               | One free database: 5 hours of active time, 1 GB                                                                                                                                | Required, with a 29 USD pre-authorization hold                 | Excluded by the card rule                                                     |
+| Northflank ([pricing][northflank])                         | Free sandbox: 2 services, 2 jobs, 1 database, always on                                                                                                              | One database addon                                                                                                                                                             | Required ("A valid payment method is required")                | Technically the closest fit; excluded by the card rule                        |
+| Oracle Cloud Always Free ([resources][oci], [FAQ][ocifaq]) | Always Free virtual machines; idle ones may be reclaimed (95th percentile CPU below 20% over 7 days)                                                                 | Self-run on the machine                                                                                                                                                        | Required for sign-up verification; no prepaid or virtual cards | Technically the strongest fit; excluded by the card rule                      |
+| Hugging Face Spaces ([overview][hf])                       | Docker Spaces need a paid plan to create; free hardware sleeps when unused                                                                                           | None                                                                                                                                                                           | Paid plan                                                      | Excluded                                                                      |
+
+[render]: https://render.com/docs/free
+[supabase]: https://supabase.com/pricing
+[neon]: https://neon.com/pricing
+[railway]: https://docs.railway.com/reference/pricing/plans
+[fly]: https://docs.fly.io/about/pricing
+[koyeb]: https://www.koyeb.com/pricing
+[koyebfaq]: https://www.koyeb.com/docs/faqs/pricing
+[northflank]: https://northflank.com/pricing
+[oci]: https://docs.oracle.com/iaas/Content/FreeTier/resourceref.htm
+[ocifaq]: https://www.oracle.com/cloud/free/faq/
+[hf]: https://huggingface.co/docs/hub/spaces-overview
+
+#### Finding
+
+No provider offers, with no card and at 0 USD, three always-on services and a database together. The only combination that passes the owner's rules is a free compute provider plus a separate free database provider, and it needs a design concession.
+
+**Combination A (recommended): Render for compute, Supabase for the database.**
+
+- The three processes (web application, worker, gateway) run in one container as one free web service. They stay separate processes with their own identities, so the credential boundary of AD-5 holds at process level but not at container level. One always-on service uses 720 of the 750 monthly hours, and an outside uptime check on the health endpoint keeps it from spinning down.
+- PostgreSQL is a Supabase free project. The worker's polling is database activity, so the project should not pause; this is the first thing to measure.
+- Secrets come from the provider's environment variables, and the vault stores sealed credentials in the database, because Render free has no persistent disk (the development vault keeps files). The provider adapter of `src/lib/secrets` is therefore an environment-key vault over database storage.
+- Costs: no failover, no point-in-time restore, one instance, restarts at any time, a cold start of about a minute after any spin-down, 500 MB of data. The punctuality target of the scheduler (NFR-3) is not met while the service is down; the run cap and the sample data keep the damage small.
+- Data residency (CR-8) depends on the regions each provider offers and was not verified.
+
+**Combination B: Render compute and Neon database.** The same shape, but the polling worker would use the 100 compute-unit hours in about 17 days and the database would suspend. It works only if the worker polls rarely, which breaks scheduled runs.
+
+**Combination C: Oracle Always Free.** Always-on compute with room for the three processes and a self-run PostgreSQL, so the architecture stays as designed. It needs a card for verification (not charged unless the account is upgraded), which the owner's rule excludes. Choosing it needs the owner to accept a verification-only card.
+
+**Combination D: Northflank free sandbox.** Always-on services and a database in one place, but a card is required, excluded in the same way.
+
+#### What this does not prove
+
+The spike read published terms only; no account was created. To confirm on the chosen provider before the staging environment is built: the worker's polling keeps a Supabase free project awake; an outside check keeps a Render free service up within the monthly hours; the three processes fit in 512 MB; the regions meet CR-8.
+
+#### Recommendation
+
+Combination A, with the single-container concession recorded as a design decision (AD-1 and AD-5 hold at process level). If the owner accepts a verification-only card, combination C keeps the architecture unchanged and is the better technical choice. The choice is the owner's.

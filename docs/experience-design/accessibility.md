@@ -66,4 +66,4 @@ The paths used in the accessibility test (the [usability plan](usability-plan.md
 - Tables and lists become stacked cards with label and value on separate lines.
 - Dialogs use the full width. Action bars stay in the page flow, not fixed, unless they never cover focus.
 - No primary task needs horizontal scrolling; long result sections and event rows wrap (CR-18).
-- Each screen in the [screens](screens.md) section states its narrow layout.
+- Each screen in the [screens](screens/README.md) section states its narrow layout.

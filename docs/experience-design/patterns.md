@@ -1,4 +1,4 @@
-Recurring interactions, defined once. Screens in the [screens](screens.md) section name the pattern they use. "Announced" says what assistive technology is told.
+Recurring interactions, defined once. Screens in the [screens](screens/README.md) section name the pattern they use. "Announced" says what assistive technology is told.
 
 ## PAT-1 Clarification dialogue
 

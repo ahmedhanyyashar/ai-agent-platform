@@ -8,19 +8,19 @@ Every project document and when to read it. Items are identified by ID (`OBJ`, `
 
 ## Definition
 
-| Document                                       | Read it when                                                                              |
-| ---------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| [glossary](definition/glossary.md)             | You name anything in code, documents or the interface                                     |
-| [actors](definition/actors.md)                 | You need to know who or what uses or is called by the product (`ACT`)                     |
-| [journeys](definition/journeys.md)             | You need the flow of one actor goal and its failure exits (`J`)                           |
-| [domain-model](definition/domain-model.md)     | You touch an entity, a relationship or an invariant (`ENT`)                               |
-| [capabilities](definition/capabilities.md)     | You build or test a behaviour: capabilities and their requirements (`CAP`, `FR`)          |
-| [business-rules](definition/business-rules.md) | You need a policy or a parameter value (`BR`, `P`)                                        |
-| [lifecycles](definition/lifecycles.md)         | You change the states of an agent, run, connection, schedule, creation session or account |
-| [quality](definition/quality.md)               | You need a quality target and its measure (`NFR`)                                         |
-| [interaction](definition/interaction.md)       | You need a rule that holds across the interface (`UX`)                                    |
-| [open-questions](definition/open-questions.md) | You look for what is unresolved and who resolves it (`Q`)                                 |
-| [decisions](definition/decisions.md)           | You need a definition decision and its reason (`D`), or the definition's gate result      |
+| Document                                          | Read it when                                                                              |
+| ------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| [glossary](definition/glossary.md)                | You name anything in code, documents or the interface                                     |
+| [actors](definition/actors.md)                    | You need to know who or what uses or is called by the product (`ACT`)                     |
+| [journeys](definition/journeys.md)                | You need the flow of one actor goal and its failure exits (`J`)                           |
+| [domain-model](definition/domain-model.md)        | You touch an entity, a relationship or an invariant (`ENT`)                               |
+| [capabilities](definition/capabilities/README.md) | You build or test a behaviour: capabilities and their requirements (`CAP`, `FR`)          |
+| [business-rules](definition/business-rules.md)    | You need a policy or a parameter value (`BR`, `P`)                                        |
+| [lifecycles](definition/lifecycles.md)            | You change the states of an agent, run, connection, schedule, creation session or account |
+| [quality](definition/quality.md)                  | You need a quality target and its measure (`NFR`)                                         |
+| [interaction](definition/interaction.md)          | You need a rule that holds across the interface (`UX`)                                    |
+| [open-questions](definition/open-questions.md)    | You look for what is unresolved and who resolves it (`Q`)                                 |
+| [decisions](definition/decisions.md)              | You need a definition decision and its reason (`D`), or the definition's gate result      |
 
 ## System design
 
@@ -32,7 +32,7 @@ Every project document and when to read it. Items are identified by ID (`OBJ`, `
 | [architecture](system-design/architecture.md)       | You add or move a component, or a dependency between parts (`COMP`)                        |
 | [data](system-design/data.md)                       | You change storage, isolation, retention or deletion                                       |
 | [runtime](system-design/runtime.md)                 | You change scheduling, claims, retries, permissions or failure handling                    |
-| [interfaces](system-design/interfaces.md)           | You change an interface contract                                                           |
+| [interfaces](system-design/interfaces/README.md)    | You change an interface contract                                                           |
 | [threats](system-design/threats.md)                 | You assess a security or agent risk (`TH`)                                                 |
 | [deployment](system-design/deployment.md)           | You need topology, capacity, recovery, observability or cost                               |
 | [technology](system-design/technology.md)           | You choose or change a technology                                                          |
@@ -46,7 +46,7 @@ Every project document and when to read it. Items are identified by ID (`OBJ`, `
 | [surfaces](experience-design/surfaces.md)             | You add a surface or change the navigation (`SRF`)                             |
 | [flows](experience-design/flows.md)                   | You build or test the path through a journey                                   |
 | [patterns](experience-design/patterns.md)             | You build a recurring interaction (`PAT`)                                      |
-| [screens](experience-design/screens.md)               | You build a screen: content, states, data, narrow layout                       |
+| [screens](experience-design/screens/README.md)        | You build a screen: content, states, data, narrow layout                       |
 | [content](experience-design/content.md)               | You write a label, a status or a message                                       |
 | [accessibility](experience-design/accessibility.md)   | You check keyboard, assistive technology, zoom or narrow-screen behaviour      |
 | [design-system](experience-design/design-system.md)   | You use or add a token or component (`DS`)                                     |

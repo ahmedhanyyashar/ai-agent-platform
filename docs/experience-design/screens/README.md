@@ -1,0 +1,15 @@
+One file per surface: wireframe where layout matters, then content, actions, the four states of PAT-7, the data it needs from the interface contract (IF-5) and its narrow-screen layout (UX-18). Wireframes show order, grouping and content, not size or style. Example text is working copy. Every user surface uses the type roles (DS-1), the spacing scale (DS-2), the color roles and focus indicator (DS-3, DS-4) and the primary navigation (DS-19); the elements listed per screen are the ones specific to it.
+
+- [SRF-1 Sign-in](sign-in.md)
+- [SRF-2 Dashboard](dashboard.md)
+- [SRF-3 Create agent](create-agent.md)
+- [SRF-4 Draft review](draft-review.md)
+- [SRF-5 Agents list](agents-list.md)
+- [SRF-6 Agent detail](agent-detail.md)
+- [SRF-7 Agent chat](agent-chat.md)
+- [SRF-8 Runs list](runs-list.md)
+- [SRF-9 Run detail](run-detail.md)
+- [SRF-10 Apps](apps.md)
+- [SRF-11 Plan and account](plan-and-account.md)
+- [SRF-12 Notifications](notifications.md)
+- [SRF-13 Operator console](operator-console.md)

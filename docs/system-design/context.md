@@ -15,7 +15,7 @@ flowchart LR
 
 ## Interfaces
 
-Details of each contract are in the [interfaces](interfaces.md) section.
+Details of each contract are in the [interfaces](interfaces/README.md) section.
 
 | ID   | Interface                                | Actor | Direction | Data exchanged                                                                       | Trust                                                                        |
 | ---- | ---------------------------------------- | ----- | --------- | ------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |

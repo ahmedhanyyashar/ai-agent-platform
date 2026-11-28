@@ -20,7 +20,7 @@ Participants are first-time users of the target group (A-1). The number is the o
 
 | Check                                     | Journeys     | Method                                                                  |
 | ----------------------------------------- | ------------ | ----------------------------------------------------------------------- |
-| Automated audit of every surface          | all          | Run against each state in the [screens](screens.md) section             |
+| Automated audit of every surface          | all          | Run against each state in the [screens](screens/README.md) section      |
 | Keyboard-only pass                        | J-1 to J-6   | Paths in the [accessibility and responsive](accessibility.md) section   |
 | Screen reader pass                        | J-1 to J-6   | One desktop and one mobile screen reader                                |
 | Enlarged text and narrow width            | J-1 to J-6   | Reflow without horizontal scrolling; text enlarged                      |

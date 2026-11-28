@@ -367,7 +367,9 @@ Touches: MOD-12, MOD-5.
 
 Message: SL-10: prompt to validated draft with clarification.
 Slice: SL-10.
-Touches: MOD-9, MOD-20.
+Touches: MOD-8, MOD-9, MOD-20.
+
+Also contains the agent list and agent detail screens (SRF-5, SRF-6) with edit and save over the SL-9 API, and a browser check of create and edit.
 
 ## CP-12 SL-11 Run request and guards
 

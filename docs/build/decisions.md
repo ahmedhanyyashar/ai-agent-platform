@@ -95,3 +95,9 @@ Reason: a maintained client covers the flow checks, the store keeps revocation i
 Decision: `agent_versions` holds one immutable row per saved configuration (name, image, description, objective, instructions, output format); the agent row keeps the current version number, name, image and status. An account may read and add version rows, never change or delete them. A save locks the agent row and writes the next number. Skills (SL-6, SL-10) and the schedule (SL-15) join the version when their slices arrive; a run records the version in SL-11.
 
 Reason: immutability is enforced by grants, and the lock makes concurrent saves safe.
+
+## BD-13 The agent list and edit screens are built with creation
+
+Decision: SRF-5 and SRF-6 are delivered in the SL-10 checkpoint (CP-11), with a browser check of create and edit; the SL-9 checkpoint (CP-7) holds the API and its cross-module test.
+
+Reason: the draft review of creation saves into the same form, so one build serves both screens.

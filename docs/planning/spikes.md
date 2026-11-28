@@ -82,6 +82,8 @@ If no: change the model choice per step type; if still above, raise it as a prod
 
 ## SP-11 Provider evaluation
 
+Status: open
+
 Question: Which deployment provider meets the capabilities and criteria of the design: managed store with failover and point-in-time restore, secret and key management, long-running compute, data residency, model availability, cost?
 De-risks: AD-15, NFR-4.
 Time box: two sessions.

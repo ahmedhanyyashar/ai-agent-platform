@@ -1,5 +1,7 @@
 ## BD-1 Skeleton adapter lives in the gateway
 
+Status: accepted
+
 Context: the walking skeleton calls a fake adapter through the action gateway (SL-1), locally and in staging. The adapters unit (MOD-10) is created later (SL-6), and the test support folder is not part of any deployable.
 
 Options: (1) the gateway imports the test fake from `tests/support`; (2) a minimal adapter file in the gateway, re-exported by the test support; (3) create MOD-10 early.
@@ -12,6 +14,8 @@ Reverse: move the file into MOD-10 and point both imports at it.
 
 ## BD-2 One configuration layer with an environment factory per application
 
+Status: accepted
+
 Context: three applications (web, worker, gateway) read different variables.
 
 Decision: `src/lib/config` holds one validation schema per application, built with Zod through the environment package, and `loadConfig(app)` returns the validated environment with the behavioral parameters. No other file reads `process.env`.
@@ -19,6 +23,8 @@ Decision: `src/lib/config` holds one validation schema per application, built wi
 Reason: one place to see and test every variable; a missing or malformed value stops the boot of that application only.
 
 ## BD-3 Test projects by file name
+
+Status: accepted
 
 Context: tests of three kinds run with different environments.
 
@@ -28,6 +34,8 @@ Reason: the default test command needs no database, and a test's kind is visible
 
 ## BD-4 PostgreSQL driver and bundling of the two services
 
+Status: accepted
+
 Context: SL-1 chooses the driver and the build step that produces the worker and gateway deployables (AD-17).
 
 Decision: `pg` with `drizzle-orm`; migrations are applied by `pnpm db:migrate` (`scripts/migrate.ts`) from the `drizzle/migrations` journal, hand-written migrations included. `esbuild` bundles `src/worker/main.ts` and `src/gateway/main.ts` with their dependencies into `dist/worker/main.mjs` and `dist/gateway/main.mjs`; a test lists the gateway bundle's inputs and fails on any web code, framework or module.
@@ -35,6 +43,8 @@ Decision: `pg` with `drizzle-orm`; migrations are applied by `pnpm db:migrate` (
 Reason: the most widely used driver, supported by the ORM; a bundle that lists its inputs makes the gateway boundary checkable.
 
 ## BD-5 One fixed account stands in for the session
+
+Status: accepted
 
 Context: sign-in arrives with SL-5, but the skeleton run needs an account and an agent.
 
@@ -44,6 +54,8 @@ Reason: the request path already takes its account from a context, never from cl
 
 ## BD-6 Listening ports
 
+Status: accepted
+
 Context: the worker serves a health endpoint and the gateway serves actions; the three applications run side by side locally.
 
 Decision: `PORT` in the worker and gateway environments, defaulting to 4001 and 4002; the web application keeps the Next.js port.
@@ -51,6 +63,8 @@ Decision: `PORT` in the worker and gateway environments, defaulting to 4001 and 
 Reason: no collision between the local processes, and a platform can set the port.
 
 ## BD-7 Account and system contexts switch role inside a transaction
+
+Status: accepted
 
 Context: row policies (AD-2) must apply on a pooled connection that logs in as the migration owner.
 
@@ -60,6 +74,8 @@ Reason: the role switch ends with the transaction, so a pooled connection never 
 
 ## BD-8 Logs by the platform logger, metrics through OpenTelemetry
 
+Status: accepted
+
 Context: SL-4 chooses the observability library; logs must carry correlation ids and no content or credentials.
 
 Decision: logs are JSON lines written by `createLogger`, which adds the correlation ids of the request or run in progress and passes every field through `redact` before writing; the log platform collects standard output. Metrics use `@opentelemetry/api` and `@opentelemetry/sdk-metrics`, exported over OTLP when `TELEMETRY_ENDPOINT` is set and doing nothing when it is not. The reason code of a failed run maps to one plain-language explanation in `src/lib/contracts/errors.ts`, stored with the run.
@@ -67,6 +83,8 @@ Decision: logs are JSON lines written by `createLogger`, which adds the correlat
 Reason: a vendor-neutral standard for metrics keeps the provider open (AD-15), and one redaction point sits on the only path to a log line.
 
 ## BD-9 Vault identities, the development vault and the pipeline gates
+
+Status: accepted
 
 Context: AD-8 asks for envelope encryption and distinct access identities; the deployment provider is chosen in SP-11.
 
@@ -76,6 +94,8 @@ Reason: access limits are checked in one place, and the gates run without a prov
 
 ## BD-10 Provider-dependent work of SL-2 is placed before the load test, the first step that needs a hosted environment
 
+Status: accepted
+
 Context: the hosting provider (SP-11) is not chosen, and the provider adapter, infrastructure and staging deployment depend on it.
 
 Decision: CP-5 holds the vault, run tokens, environment files, secret and endpoint scans and pipeline gates, and closes inc-1. The provider adapter (`src/lib/secrets/provider.ts`), `ops/infra/`, the staging stages and the staged no-op run form CP-38, placed before the load test, the first step that needs a hosted environment.
@@ -83,6 +103,8 @@ Decision: CP-5 holds the vault, run tokens, environment files, secret and endpoi
 Reason: the provider-free part is complete and testable now, and the choice stays open until staging is needed.
 
 ## BD-11 OpenID Connect through openid-client, sessions kept in the store
+
+Status: proposed
 
 Context: SL-5 needs external sign-in (IF-1) and server-side revocable sessions (SP-7).
 
@@ -92,17 +114,23 @@ Reason: a maintained client covers the flow checks, the store keeps revocation i
 
 ## BD-12 Agent versions are an append-only table, skills and schedule follow later
 
+Status: proposed
+
 Decision: `agent_versions` holds one immutable row per saved configuration (name, image, description, objective, instructions, output format); the agent row keeps the current version number, name, image and status. An account may read and add version rows, never change or delete them. A save locks the agent row and writes the next number. Skills (SL-6, SL-10) and the schedule (SL-15) join the version when their slices arrive; a run records the version in SL-11.
 
 Reason: immutability is enforced by grants, and the lock makes concurrent saves safe.
 
 ## BD-13 The agent list and edit screens are built with creation
 
+Status: proposed
+
 Decision: SRF-5 and SRF-6 are delivered in the SL-10 checkpoint (CP-11), with a browser check of create and edit; the SL-9 checkpoint (CP-7) holds the API and its cross-module test.
 
 Reason: the draft review of creation saves into the same form, so one build serves both screens.
 
 ## BD-14 The first adapter is GitHub over OAuth, public repositories only
+
+Status: proposed
 
 Decision: the GitHub adapter declares read and write actions with a permission each; reading public data needs no scope and writing needs `public_repo`, because the provider has no read-only scope for private repositories. The authorization flow keeps its state in a short-lived HttpOnly cookie. A connection row holds the app, permissions and status; the credential goes to the vault under the connection id in the same transaction, so a vault failure leaves no connection. An app whose client credentials are not configured is listed as unavailable. Connecting without named actions requests the read actions only.
 

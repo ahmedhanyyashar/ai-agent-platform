@@ -14,7 +14,10 @@ test("a visitor signs in with the demo, is guarded, and signs out", async ({
     .click()
   await expect(page).toHaveURL("/")
   await expect(
-    page.getByRole("button", { name: "Start a no-op run" })
+    page.getByRole("heading", { name: "Dashboard" })
+  ).toBeVisible()
+  await expect(
+    page.getByText("No agents yet")
   ).toBeVisible()
 
   await Promise.all([

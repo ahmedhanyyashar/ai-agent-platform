@@ -4,6 +4,7 @@ import { notFound } from "next/navigation"
 
 import { AgentControls } from "@/components/agent-controls"
 import { EditAgent } from "@/components/edit-agent"
+import { RunStarter } from "@/components/run-starter"
 import {
   Alert,
   AlertDescription,
@@ -70,6 +71,7 @@ export default async function AgentPage({
           </AlertDescription>
         </Alert>
       ) : null}
+      <RunStarter agentId={agentId} />
       <AgentControls
         agentId={agentId}
         paused={agent.status === "paused"}

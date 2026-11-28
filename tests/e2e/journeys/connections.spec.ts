@@ -1,0 +1,63 @@
+import {
+  demoAccountId,
+  pool,
+  seedAgent,
+  seedConnection,
+} from "../support/stack"
+import { expect, test } from "../support/test"
+
+// SL-21: disconnecting an app asks first, answers whether the app confirmed
+// the revocation, deletes the connection and leaves dependent agents needing
+// a connection. The development stack has no GitHub client, so the app does
+// not confirm.
+test("a user disconnects an app and its agent needs a connection", async ({
+  page,
+}) => {
+  await page.goto("/sign-in")
+  await page
+    .getByRole("button", { name: "Try the demo" })
+    .click()
+  const accountId = await demoAccountId()
+  await seedConnection(accountId, "github")
+  const agentId = await seedAgent(
+    accountId,
+    "Issue digest",
+    [{ app: "github", actions: ["list_issues"] }]
+  )
+
+  await page.goto(`/agents/${agentId}`)
+  await expect(
+    page.getByText("Needs connection")
+  ).toHaveCount(0)
+
+  await page.goto("/apps")
+  await page
+    .getByRole("button", { name: "Disconnect GitHub" })
+    .click()
+  await expect(page.getByRole("alertdialog")).toContainText(
+    "need a connection again"
+  )
+  const [response] = await Promise.all([
+    page.waitForResponse(/\/api\/v1\/connections\/github/),
+    page
+      .getByRole("button", {
+        name: "Disconnect permanently",
+      })
+      .click(),
+  ])
+  expect(response.status()).toBe(200)
+  expect(await response.json()).toEqual({ revoked: false })
+  await expect(
+    page.getByRole("button", { name: "Disconnect GitHub" })
+  ).toHaveCount(0)
+  const { rows } = await pool.query(
+    "select count(*)::int n from connections where account_id = $1",
+    [accountId]
+  )
+  expect(rows[0].n).toBe(0)
+
+  await page.goto(`/agents/${agentId}`)
+  await expect(
+    page.getByText(/Needs connection/)
+  ).toBeVisible()
+})

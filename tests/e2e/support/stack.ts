@@ -1,4 +1,5 @@
 import { createDatabase } from "@/lib/data-access"
+import { openVault } from "@/lib/secrets"
 import { saveAgent } from "@/modules/agents"
 
 // The journeys seed what the stack cannot make without a reasoning service
@@ -92,4 +93,21 @@ export async function clearDemoAccounts() {
     )
   }
   await pool.query("delete from accounts where demo")
+}
+
+// A connection of the account with its credential in the development vault.
+export async function seedConnection(
+  accountId: string,
+  app: string
+) {
+  const { rows } = await pool.query(
+    `insert into connections (account_id, app, permissions)
+     values ($1, $2, '{}') returning id`,
+    [accountId, app]
+  )
+  await openVault({
+    backend: "local",
+    keyId: process.env.KEY_ID ?? "local-1",
+    identity: "connections",
+  }).store(rows[0].id, "seeded-credential")
 }

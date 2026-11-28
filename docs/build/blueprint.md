@@ -544,7 +544,7 @@ Message: SL-2: provider vault adapter, infrastructure, staging deployment.
 Slice: SL-2.
 Touches: MOD-6, MOD-21.
 
-Contents: `src/lib/secrets/provider.ts`, `ops/infra/`, the staging stages of `ops/pipeline/stages.json` (apply migrations, deploy, endpoint scan) and the no-op run shown on staging. Placed after the provider is chosen (SP-11), before the first checkpoint that needs a hosted environment (SL-33 runs against staging).
+Contents: `src/lib/secrets/provider.ts`, `ops/infra/`, the staging stages of `ops/pipeline/stages.json` (apply migrations, deploy, endpoint scan) and the no-op run shown on staging. The gateway has no public address or route in the infrastructure code, and the staging checks fail if it answers from outside the private network (BD-32). Placed after the provider is chosen (SP-11), before the first checkpoint that needs a hosted environment (SL-33 runs against staging).
 
 ## CP-40 SL-33 Load and burst test
 

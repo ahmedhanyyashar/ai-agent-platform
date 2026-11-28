@@ -260,6 +260,11 @@ export async function isDemoAccount(scope: AccountScope) {
   return row?.demo === true
 }
 
+// A stored schedule that is not manual: the text "manual" or the JSON of a
+// manual schedule both mean none.
+export const hasSchedule = () =>
+  sql`${agentVersions.schedule} not in ('manual', '{"kind":"manual"}')`
+
 // SL-16: every agent whose current configuration has a schedule.
 export async function listScheduledAgents(
   scope: SystemScope
@@ -277,7 +282,7 @@ export async function listScheduledAgents(
         eq(agentVersions.version, agents.currentVersion)
       )
     )
-    .where(ne(agentVersions.schedule, "manual"))
+    .where(hasSchedule())
 }
 
 // The agent and its current configuration, the agent row locked so two

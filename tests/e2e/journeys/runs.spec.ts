@@ -1,6 +1,7 @@
 import {
   addEvent,
   demoAccountId,
+  pool,
   seedAgent,
   seedRunningRun,
 } from "../support/stack"
@@ -16,9 +17,19 @@ test.describe("runs", () => {
     await page
       .getByRole("button", { name: "Try the demo" })
       .click()
-    await page
-      .getByRole("button", { name: "Start a no-op run" })
-      .click()
+    // the skeleton agent performs the no-op action without a reasoning
+    // service
+    const { rows } = await pool.query(
+      "insert into agents (account_id, name) values ($1, 'No-op agent') returning id",
+      [await demoAccountId()]
+    )
+    const started = await page.request.post(
+      "/api/v1/runs",
+      {
+        data: { agentId: rows[0].id },
+      }
+    )
+    await page.goto(`/runs/${(await started.json()).id}`)
     await expect(page).toHaveURL(/\/runs\/[0-9a-f-]{36}/)
     await expect(
       page.getByText("Completed", { exact: true })

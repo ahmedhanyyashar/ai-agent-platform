@@ -40,7 +40,7 @@ export function RunStarter({
   return (
     <>
       <Button type="button" onClick={() => void start()}>
-        Start a no-op run
+        Run now
       </Button>
       {error ? (
         <Alert variant="destructive">

@@ -190,13 +190,8 @@ export async function revokeConnection(
   input: { accountId: string; app: string }
 ) {
   const adapter =
-    input.app === "github"
-      ? githubAdapter(
-          deps.githubClient ?? {
-            clientId: "",
-            clientSecret: "",
-          }
-        )
+    input.app === "github" && deps.githubClient
+      ? githubAdapter(deps.githubClient)
       : undefined
   if (!adapter?.revoke) return false
   const connection = await withSystem(

@@ -4,6 +4,7 @@ import type { AccountScope } from "../context"
 import {
   agents,
   agentVersions,
+  notifications,
   results,
   runEvents,
   runs,
@@ -118,6 +119,9 @@ export async function deleteAgentData(
       .delete(runs)
       .where(eq(runs.agentId, agentId))
   }
+  await scope.tx
+    .delete(notifications)
+    .where(eq(notifications.agentId, agentId))
   await scope.tx
     .delete(agentVersions)
     .where(eq(agentVersions.agentId, agentId))

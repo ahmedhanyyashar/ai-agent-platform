@@ -2,6 +2,7 @@ import { and, eq } from "drizzle-orm"
 
 import type { AccountScope, SystemScope } from "../context"
 import { connections } from "../tables"
+import { notifyConnectionLost } from "./notifications"
 
 export function listConnections(scope: AccountScope) {
   return scope.tx
@@ -75,7 +76,7 @@ export async function expireConnection(
   accountId: string,
   app: string
 ) {
-  await scope.tx
+  const rows = await scope.tx
     .update(connections)
     .set({ status: "expired" })
     .where(
@@ -85,4 +86,7 @@ export async function expireConnection(
         eq(connections.status, "connected")
       )
     )
+    .returning({ id: connections.id })
+  if (rows.length > 0)
+    await notifyConnectionLost(scope, accountId, app)
 }

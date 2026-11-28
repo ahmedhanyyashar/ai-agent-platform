@@ -260,7 +260,7 @@ Reason: the gateway knows the action kind, so one place decides what is safe to 
 
 ## BD-30 Disconnecting deletes the connection; the gateway expires a rejected one; revocation at the app waits
 
-Status: proposed
+Status: accepted
 
 Decision: disconnecting destroys the vault entry and deletes the connection row, so agents that use the app need a connection again; connecting again creates a fresh connection, and one connection per app is a unique key. A credential the app rejects makes the gateway mark the connection expired, and reauthorizing restores it. Revoking the platform's access at the app (FR-83) is not built: the credential is readable only by the gateway identity, so the revocation call needs a gateway endpoint and an adapter revoke action, which the GitHub adapter would also need the OAuth client secret for.
 

@@ -3,6 +3,7 @@ import Link from "next/link"
 import { redirect } from "next/navigation"
 
 import { Button } from "@/components/ui/button"
+import { unviewedCount } from "@/modules/dashboard"
 import { sessionContext } from "@/server/context"
 import { sessionCookie } from "@/server/session"
 
@@ -14,6 +15,10 @@ export default async function AppLayout({
     (await cookies()).get(sessionCookie)?.value
   )
   if (!context) redirect("/sign-in")
+  const unviewed = await unviewedCount(
+    context.db,
+    context.accountId
+  )
   return (
     <>
       <header className="border-b">
@@ -29,6 +34,11 @@ export default async function AppLayout({
           </Button>
           <Button asChild variant="ghost">
             <Link href="/runs">Runs</Link>
+          </Button>
+          <Button asChild variant="ghost">
+            <Link href="/notifications">
+              Notifications ({unviewed} new)
+            </Link>
           </Button>
           <Button asChild variant="ghost">
             <Link href="/apps">Apps</Link>

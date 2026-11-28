@@ -25,6 +25,7 @@ import {
   runs,
 } from "../tables"
 import { getAgent } from "./agents"
+import { notifyRunFailed } from "./notifications"
 
 export type RunRow = typeof runs.$inferSelect
 
@@ -104,6 +105,8 @@ export async function finishRun(
     })
     .where(and(eq(runs.id, id), eq(runs.status, "running")))
     .returning()
+  if (row?.status === "failed")
+    await notifyRunFailed(scope, row)
   return row ?? null
 }
 
@@ -242,6 +245,8 @@ export async function failStuckRuns(
       })
       .where(and(eq(runs.status, "running"), stuck))
       .returning()
+    for (const row of rows)
+      await notifyRunFailed(scope, row)
     ended.push(...rows)
   }
   return ended

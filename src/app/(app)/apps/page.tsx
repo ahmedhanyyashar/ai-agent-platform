@@ -20,6 +20,7 @@ import {
   listApps,
   type AuthorizationFailure,
 } from "@/modules/connections"
+import { markViewed } from "@/modules/dashboard"
 import { sessionContext } from "@/server/context"
 import { sessionCookie } from "@/server/session"
 
@@ -33,11 +34,19 @@ const statusText = {
 export default async function AppsPage({
   searchParams,
 }: PageProps<"/apps">) {
-  const { failed, connected } = await searchParams
+  const { failed, connected, viewed } = await searchParams
   const context = await sessionContext(
     (await cookies()).get(sessionCookie)?.value
   )
   if (!context) return null
+  if (
+    typeof viewed === "string" &&
+    /^[0-9a-f-]{36}$/i.test(viewed)
+  ) {
+    await markViewed(context.db, context.accountId, {
+      id: viewed,
+    })
+  }
   const apps = await listApps(
     context.db,
     context.accountId,

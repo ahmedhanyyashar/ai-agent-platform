@@ -1,0 +1,157 @@
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react"
+import { axe } from "jest-axe"
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest"
+
+import { RunView } from "./run-view"
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: vi.fn() }),
+}))
+
+type Handler = (message?: MessageEvent) => void
+
+// A stand-in for the browser's stream that the test drives by hand.
+class FakeSource {
+  static last: FakeSource
+  handlers = new Map<string, Handler[]>()
+  closed = false
+  constructor(public url: string) {
+    FakeSource.last = this
+  }
+  addEventListener(name: string, handler: Handler) {
+    this.handlers.set(name, [
+      ...(this.handlers.get(name) ?? []),
+      handler,
+    ])
+  }
+  close() {
+    this.closed = true
+  }
+  emit(name: string, data?: unknown) {
+    for (const h of this.handlers.get(name) ?? []) {
+      h({ data: JSON.stringify(data) } as MessageEvent)
+    }
+  }
+}
+
+const event = (sequence: number, step = "fake.noop") => ({
+  runId: "r",
+  sequence,
+  at: new Date().toISOString(),
+  step,
+  outcome: "started",
+})
+
+beforeEach(() => {
+  vi.stubGlobal("EventSource", FakeSource)
+})
+afterEach(() => vi.unstubAllGlobals())
+
+describe("RunView", () => {
+  it("FR-43, PAT-15: events appear without a reload, an interrupted stream is announced and resumes without duplicates", () => {
+    render(<RunView runId="r" />)
+    const source = FakeSource.last
+    act(() => source.emit("run-event", event(1)))
+    expect(screen.getByText("fake.noop")).toBeVisible()
+
+    act(() => source.emit("error"))
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "connection was lost"
+    )
+
+    // the browser reconnects after the last event it saw; a repeat of an
+    // event it already has is not shown twice
+    act(() => {
+      source.emit("run-event", event(1))
+      source.emit("run-event", event(2, "fake.next"))
+    })
+    expect(screen.queryByRole("status")).toBeNull()
+    expect(screen.getAllByText(/fake\./)).toHaveLength(2)
+  })
+
+  it("DS-15: the viewer can stop and resume auto-scroll", () => {
+    render(<RunView runId="r" />)
+    const toggle = screen.getByRole("button", {
+      name: "Stop auto-scroll",
+    })
+    fireEvent.click(toggle)
+    expect(
+      screen.getByRole("button", {
+        name: "Resume auto-scroll",
+      })
+    ).toHaveAttribute("aria-pressed", "true")
+  })
+
+  it("FR-47, PAT-5: a failed run shows its explanation and one primary action", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        json: async () => ({
+          agentId: "a",
+          agentVersion: 3,
+          failureReason: "service_error",
+          failureExplanation:
+            "A platform service was unavailable during this run.",
+          result: null,
+        }),
+      })
+    )
+    const { container } = render(<RunView runId="r" />)
+    act(() =>
+      FakeSource.last.emit("status", { status: "failed" })
+    )
+    expect(
+      await screen.findByText(
+        /platform service was unavailable/
+      )
+    ).toBeVisible()
+    expect(
+      screen.getByRole("button", { name: "Run again" })
+    ).toBeVisible()
+    await waitFor(() =>
+      expect(screen.getByText(/version 3/)).toBeVisible()
+    )
+    expect((await axe(container)).violations).toEqual([])
+  })
+
+  it("FR-47: a lost connection offers reconnecting instead of running again", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        json: async () => ({
+          agentId: "a",
+          agentVersion: 1,
+          failureReason: "connection_invalid",
+          failureExplanation:
+            "Access to an app stopped working during this run.",
+          result: null,
+        }),
+      })
+    )
+    render(<RunView runId="r" />)
+    act(() =>
+      FakeSource.last.emit("status", { status: "failed" })
+    )
+    expect(
+      await screen.findByRole("link", {
+        name: "Reconnect the app",
+      })
+    ).toHaveAttribute("href", "/apps")
+    expect(
+      screen.queryByRole("button", { name: "Run again" })
+    ).toBeNull()
+  })
+})

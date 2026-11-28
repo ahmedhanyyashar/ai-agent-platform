@@ -3,8 +3,14 @@
 import { useEffect, useState } from "react"
 
 import { EventTimeline } from "@/components/event-timeline"
+import { FailurePanel } from "@/components/failure-panel"
 import { ResultSections } from "@/components/result-sections"
 import { StatusBadge } from "@/components/status-badge"
+import {
+  Alert,
+  AlertDescription,
+} from "@/components/ui/alert"
+import { Button } from "@/components/ui/button"
 import {
   Card,
   CardContent,
@@ -14,23 +20,47 @@ import {
 import { useRunEvents } from "@/hooks/use-run-events"
 import type { RunResult } from "@/lib/contracts"
 
+type RunDetail = {
+  agentId: string
+  agentVersion: number
+  failureReason: string | null
+  failureExplanation: string | null
+  result: RunResult | null
+}
+
+const terminal = [
+  "completed",
+  "failed",
+  "cancelled",
+  "skipped",
+]
+
+// SRF-9: status, the failure panel, the result and the live events.
 export function RunView({ runId }: { runId: string }) {
-  const { events, status, live } = useRunEvents(runId)
-  const [result, setResult] = useState<RunResult | null>(
-    null
-  )
-  // the result exists once the run has completed (FR-53)
+  const { events, status, live, interrupted } =
+    useRunEvents(runId)
+  const [run, setRun] = useState<RunDetail | null>(null)
+  const [following, setFollowing] = useState(true)
+
+  // the run's details and result exist once it has ended (FR-47, FR-53)
   useEffect(() => {
-    if (status !== "completed") return
+    if (!status || !terminal.includes(status)) return
     void fetch(`/api/v1/runs/${runId}`)
       .then((r) => r.json())
-      .then((run: { result: RunResult | null }) =>
-        setResult(run.result)
-      )
-      .catch(() => setResult(null))
+      .then((detail: RunDetail) => setRun(detail))
+      .catch(() => setRun(null))
   }, [runId, status])
+
   return (
     <div className="flex flex-col gap-6">
+      {interrupted && live ? (
+        <Alert role="status">
+          <AlertDescription>
+            The connection was lost. Reconnecting; no events
+            are missed.
+          </AlertDescription>
+        </Alert>
+      ) : null}
       <Card>
         <CardHeader>
           <CardTitle>
@@ -40,10 +70,48 @@ export function RunView({ runId }: { runId: string }) {
               "Connecting"
             )}
           </CardTitle>
+          {run ? (
+            <p className="text-helper text-muted-foreground">
+              Configuration version {run.agentVersion}
+            </p>
+          ) : null}
+        </CardHeader>
+      </Card>
+      {status === "failed" &&
+      run?.failureReason &&
+      run.failureExplanation ? (
+        <FailurePanel
+          agentId={run.agentId}
+          reason={run.failureReason}
+          explanation={run.failureExplanation}
+        />
+      ) : null}
+      {run?.result ? (
+        <ResultSections result={run.result} />
+      ) : null}
+      <Card>
+        <CardHeader>
+          <CardTitle>
+            <h2>Events</h2>
+          </CardTitle>
+          {live ? (
+            <Button
+              type="button"
+              variant="outline"
+              aria-pressed={!following}
+              onClick={() => setFollowing(!following)}
+            >
+              {following
+                ? "Stop auto-scroll"
+                : "Resume auto-scroll"}
+            </Button>
+          ) : null}
         </CardHeader>
         <CardContent className="flex flex-col gap-3">
-          <h2>Events</h2>
-          <EventTimeline events={events} />
+          <EventTimeline
+            events={events}
+            follow={following && live}
+          />
           {live ? null : (
             <p className="text-helper text-muted-foreground">
               The run has ended.
@@ -51,7 +119,6 @@ export function RunView({ runId }: { runId: string }) {
           )}
         </CardContent>
       </Card>
-      {result ? <ResultSections result={result} /> : null}
     </div>
   )
 }

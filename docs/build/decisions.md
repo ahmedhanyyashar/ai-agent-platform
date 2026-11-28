@@ -201,3 +201,11 @@ Status: proposed
 Decision: an agent's output format text lists sections as `Name: type` lines with the type text, list, table or links; text with no such line is one text section. The run's final answer is JSON keyed by section name (plus optional `references` of app, title and link), validated against those types; a missing or mistyped section fails the run with invalid_result and stores nothing. A valid result is inserted in the transaction that completes the run, into a table the account may only read and a trigger keeps unchanged. The run page reads it from `GET /api/v1/runs/[id]` and renders each type, collapsing long sections.
 
 Reason: the format stays the free text field of BR-5 while validation, storage and rendering share one definition of the section types.
+
+## BD-23 The failure panel offers reconnecting or running again
+
+Status: proposed
+
+Decision: a failed run shows its stored explanation with one primary action: a link to the apps page when the reason is connection_invalid, otherwise Run again, which requests a new run of the same agent through the guards. The page announces an interrupted stream in a status region and resumes from the last event; the viewer can stop automatic scrolling of the events.
+
+Reason: the reason code decides the one next step, and a repeated run goes through the same guards as any request.

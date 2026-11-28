@@ -20,7 +20,7 @@ import {
   withSystem,
 } from "@/lib/data-access"
 import { createLogger } from "@/lib/telemetry"
-import { saveAgent } from "@/modules/agents"
+import { deleteAgent, saveAgent } from "@/modules/agents"
 import {
   fakeProvider,
   type FakeStep,
@@ -116,6 +116,23 @@ async function execute(
 }
 
 describe("run execution", () => {
+  it("FR-24: a run whose agent is deleted while it runs ends quietly", async () => {
+    await requestRun(store.db, accountId, agentId)
+    const run = await claimRun(store.db, "w1")
+    await deleteAgent(store.db, accountId, agentId)
+    await expect(
+      executeClaimedRun(store.db, run!, {
+        workerId: "w1",
+        gateway: client,
+        log,
+        provider: fakeProvider([
+          { text: "", actions: [{ name: "fake.noop" }] },
+          { text: "done" },
+        ]),
+      })
+    ).resolves.toBeNull()
+  })
+
   it("FR-43, FR-44: the model's actions go through the gateway, a refused one is journaled, and the run completes", async () => {
     const { run, events } = await execute([
       {

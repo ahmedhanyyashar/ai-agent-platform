@@ -1,6 +1,10 @@
 import { z } from "zod"
 
-import { getAgent, saveAgent } from "@/modules/agents"
+import {
+  deleteAgent,
+  getAgent,
+  saveAgent,
+} from "@/modules/agents"
 import { requestContext } from "@/server/context"
 import {
   errorResponse,
@@ -52,5 +56,23 @@ export const PUT = withRequestContext(
           version: result.version,
         })
       : saveFailure(result)
+  }
+)
+
+// FR-24: removes the agent and everything of it.
+export const DELETE = withRequestContext(
+  async (
+    request: Request,
+    ctx: RouteContext<"/api/v1/agents/[id]">
+  ) => {
+    const context = await requestContext(request)
+    if (!context) return unauthenticated()
+    const { id } = await ctx.params
+    const found =
+      z.uuid().safeParse(id).success &&
+      (await deleteAgent(context.db, context.accountId, id))
+    return found
+      ? new Response(null, { status: 204 })
+      : missing()
   }
 )

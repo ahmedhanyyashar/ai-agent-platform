@@ -1,7 +1,13 @@
-import { and, eq } from "drizzle-orm"
+import { and, eq, inArray } from "drizzle-orm"
 
 import type { AccountScope } from "../context"
-import { agents } from "../tables"
+import {
+  agents,
+  agentVersions,
+  results,
+  runEvents,
+  runs,
+} from "../tables"
 
 export async function ensureAgent(
   scope: AccountScope,
@@ -46,4 +52,77 @@ export async function ensureFirstAgent(
     .values({ accountId: scope.accountId, name })
     .returning()
   return created
+}
+
+// FR-22, FR-23, FR-85: pausing cancels the agent's queued runs and leaves a
+// running one alone; resuming moves the schedule cursor to `now`, so no due
+// time of the paused period is made up (FR-23, BR-15). False when the agent
+// is not the account's.
+export async function setAgentStatus(
+  scope: AccountScope,
+  agentId: string,
+  status: "active" | "paused",
+  now: Date
+) {
+  const [row] = await scope.tx
+    .update(agents)
+    .set(
+      status === "paused"
+        ? { status }
+        : { status, scheduleCursor: now }
+    )
+    .where(
+      and(
+        eq(agents.accountId, scope.accountId),
+        eq(agents.id, agentId)
+      )
+    )
+    .returning({ id: agents.id })
+  if (!row) return false
+  if (status === "paused") {
+    await scope.tx
+      .update(runs)
+      .set({ status: "cancelled", endedAt: now })
+      .where(
+        and(
+          eq(runs.agentId, agentId),
+          eq(runs.status, "queued")
+        )
+      )
+  }
+  return true
+}
+
+// BR-11, FR-24: removes the agent with its versions, runs, events and
+// results. A run in progress goes with it; its worker's later writes find
+// nothing. False when the agent is not the account's.
+export async function deleteAgentData(
+  scope: AccountScope,
+  agentId: string
+) {
+  if (!(await getAgent(scope, agentId))) return false
+  const ids = (
+    await scope.tx
+      .select({ id: runs.id })
+      .from(runs)
+      .where(eq(runs.agentId, agentId))
+  ).map((r) => r.id)
+  if (ids.length > 0) {
+    await scope.tx
+      .delete(results)
+      .where(inArray(results.runId, ids))
+    await scope.tx
+      .delete(runEvents)
+      .where(inArray(runEvents.runId, ids))
+    await scope.tx
+      .delete(runs)
+      .where(eq(runs.agentId, agentId))
+  }
+  await scope.tx
+    .delete(agentVersions)
+    .where(eq(agentVersions.agentId, agentId))
+  await scope.tx
+    .delete(agents)
+    .where(eq(agents.id, agentId))
+  return true
 }

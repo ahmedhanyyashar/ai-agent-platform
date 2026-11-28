@@ -1,6 +1,7 @@
 import { cookies } from "next/headers"
 import { notFound } from "next/navigation"
 
+import { AgentControls } from "@/components/agent-controls"
 import { EditAgent } from "@/components/edit-agent"
 import { Badge } from "@/components/ui/badge"
 import {
@@ -54,6 +55,10 @@ export default async function AgentPage({
         </Badge>{" "}
         Version {agent.version}
       </p>
+      <AgentControls
+        agentId={agentId}
+        paused={agent.status === "paused"}
+      />
       <Card>
         <CardHeader>
           <CardTitle>

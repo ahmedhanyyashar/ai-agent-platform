@@ -3,6 +3,7 @@ import type { ReasonCode } from "@/lib/contracts"
 import {
   finishRun,
   getRunConfiguration,
+  getRunForGateway,
   insertResult,
   withSystem,
   type Database,
@@ -127,6 +128,16 @@ export function executeClaimedRun(
           reason: finished?.failureReason ?? "none",
         })
         return finished
+      } catch (error) {
+        // a run whose agent was deleted is gone: that is an outcome (FR-24)
+        const gone = !(await withSystem(
+          db,
+          "worker",
+          (scope) => getRunForGateway(scope, run.id)
+        ).catch(() => true))
+        if (!gone) throw error
+        log.info("run removed with its agent")
+        return null
       } finally {
         clearTimeout(timer)
         stop()

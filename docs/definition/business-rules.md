@@ -42,26 +42,28 @@ Rules hold regardless of interface. Numbers come from the assumptions named in t
 
 Each behavioral value is stated here once. Rules, lifecycles, requirements and UX cite the ID. Acceptance criteria may use the value as a test example.
 
-| ID   | Parameter                              | Value                                                                              | Unit         | Source |
-| ---- | -------------------------------------- | ---------------------------------------------------------------------------------- | ------------ | ------ |
-| P-1  | Run time limit                         | 15                                                                                 | minutes      | A-8    |
-| P-2  | Missed-run window                      | 15                                                                                 | minutes      | A-18   |
-| P-3  | Clarification question limit           | 5                                                                                  | questions    | A-18   |
-| P-4  | Unsaved session retention              | 7                                                                                  | days         | A-18   |
-| P-5  | Run history retention                  | 90                                                                                 | days         | A-9    |
-| P-6  | Account deletion deadline              | 30                                                                                 | days         | A-18   |
-| P-7  | Agents quota                           | 3                                                                                  | agents       | A-3    |
-| P-8  | Runs quota per month                   | 100                                                                                | runs         | A-3    |
-| P-9  | Automatic retries per run              | 1                                                                                  | retry        | A-18   |
-| P-10 | Dashboard status window                | 7                                                                                  | days         | A-18   |
-| P-11 | Dashboard latest results shown         | 5                                                                                  | results      | A-18   |
-| P-12 | Dashboard upcoming runs shown          | 5                                                                                  | runs         | A-18   |
-| P-13 | Briefing window                        | 24                                                                                 | hours        | A-18   |
-| P-14 | Expired data purge delay               | 24                                                                                 | hours        | A-18   |
-| P-15 | Cost ceiling per completed run         | 0.004                                                                              | USD          | A-15   |
-| P-16 | Daily run cap                          | 80% of the model key's free daily request limit divided by the model calls per run | runs per day | A-19   |
-| P-17 | Open support items that pause sign-ups | 20                                                                                 | items        | A-19   |
-| P-18 | Demo account lifetime                  | 24                                                                                 | hours        | A-19   |
-| P-19 | Session idle limit                     | 7                                                                                  | days         | A-18   |
-| P-20 | Session absolute limit                 | 30                                                                                 | days         | A-18   |
-| P-21 | Operator session limit                 | 8                                                                                  | hours        | A-18   |
+| ID   | Parameter                                                                                    | Value                                                                              | Unit         | Source |
+| ---- | -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ------------ | ------ |
+| P-1  | Run time limit                                                                               | 15                                                                                 | minutes      | A-8    |
+| P-2  | Missed-run window                                                                            | 15                                                                                 | minutes      | A-18   |
+| P-3  | Clarification question limit                                                                 | 5                                                                                  | questions    | A-18   |
+| P-4  | Unsaved session retention                                                                    | 7                                                                                  | days         | A-18   |
+| P-5  | Run history retention                                                                        | 90                                                                                 | days         | A-9    |
+| P-6  | Account deletion deadline                                                                    | 30                                                                                 | days         | A-18   |
+| P-7  | Agents quota                                                                                 | 3                                                                                  | agents       | A-3    |
+| P-8  | Runs quota per month                                                                         | 100                                                                                | runs         | A-3    |
+| P-9  | Automatic retries per run                                                                    | 1                                                                                  | retry        | A-18   |
+| P-10 | Dashboard status window                                                                      | 7                                                                                  | days         | A-18   |
+| P-11 | Dashboard latest results shown                                                               | 5                                                                                  | results      | A-18   |
+| P-12 | Dashboard upcoming runs shown                                                                | 5                                                                                  | runs         | A-18   |
+| P-13 | Briefing window                                                                              | 24                                                                                 | hours        | A-18   |
+| P-14 | Expired data purge delay                                                                     | 24                                                                                 | hours        | A-18   |
+| P-15 | Cost ceiling per completed run                                                               | 0.004                                                                              | USD          | A-15   |
+| P-16 | Daily run cap                                                                                | 80% of the model key's free daily request limit divided by the model calls per run | runs per day | A-19   |
+| P-17 | Open support items that pause sign-ups                                                       | 20                                                                                 | items        | A-19   |
+| P-18 | Demo account lifetime                                                                        | 24                                                                                 | hours        | A-19   |
+| P-19 | Session idle limit                                                                           | 7                                                                                  | days         | A-18   |
+| P-20 | Session absolute limit                                                                       | 30                                                                                 | days         | A-18   |
+| P-21 | Operator session limit                                                                       | 8                                                                                  | hours        | A-18   |
+| P-22 | Model token budget per run (starting value, tuned by cost measurement SL-40)                 | 20000                                                                              | tokens       | A-15   |
+| P-23 | Model token budget per account per UTC day (starting value, tuned by cost measurement SL-40) | 200000                                                                             | tokens       | A-15   |

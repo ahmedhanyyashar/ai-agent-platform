@@ -54,7 +54,7 @@ The entry points (the web application, the worker, the gateway) import modules; 
 
 Purpose: validated environment and configuration shared by every application.
 Implements: AD-17.
-Owns: environment parsing per application; configuration defaults named after the behavioral parameters (P-1 to P-21) and the budgets and windows left to configuration.
+Owns: environment parsing per application; configuration defaults named after the behavioral parameters (P-1 to P-23) and the budgets and windows left to configuration.
 Exports: `loadConfig(app)`, typed parameter defaults.
 Files: `src/lib/config/index.ts`; `src/lib/config/env.ts` (validation per application); `src/lib/config/parameters.ts` (defaults).
 Imports: none.

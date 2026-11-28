@@ -145,3 +145,11 @@ Decision: the gateway connects to the store as its own role (`platform_gateway`:
 The token request carries the worker credential, a vault key that only the worker and gateway identities can read, compared in constant time; a missing or wrong credential gets 401 and no token.
 
 Reason: one place enforces and records what a run did, and the run no longer carries a credential-bearing claim the worker could widen.
+
+## BD-16 The model gateway ships with a fake provider; the candidate waits for the owner's key
+
+Status: proposed
+
+Decision: `generate` redacts prompts, checks the run and account-day token budgets before each attempt, aborts a call at its time limit, treats a timeout or provider error as transient, retries once (unparseable output too), and writes one `model_usage` record per attempt holding counts and the outcome only. The provider is an interface; only a scripted fake exists. Budgets are parameters P-22 (20,000 tokens per run) and P-23 (200,000 per account per UTC day), tuned in SL-40. The real candidate (SP-6, SP-10) and the daily run cap (P-16) need the owner's model key and are set when it exists.
+
+Reason: the enforcement is testable without a key, and the provider adapter is the only part that changes when the key arrives.

@@ -54,7 +54,7 @@ The entry points (the web application, the worker, the gateway) import modules; 
 
 Purpose: validated environment and configuration shared by every application.
 Implements: AD-17.
-Owns: environment parsing per application; configuration defaults named after the behavioral parameters (P-1 to P-15) and the budgets and windows left to configuration.
+Owns: environment parsing per application; configuration defaults named after the behavioral parameters (P-1 to P-21) and the budgets and windows left to configuration.
 Exports: `loadConfig(app)`, typed parameter defaults.
 Files: `src/lib/config/index.ts`; `src/lib/config/env.ts` (validation per application); `src/lib/config/parameters.ts` (defaults).
 Imports: none.
@@ -124,13 +124,13 @@ Created by: SL-2. Extended by: SL-21, SL-27.
 
 Purpose: sign-in, sessions, timezone, plan, suspension and the deletion pipeline.
 Implements: COMP-3, ENT-1, ENT-13, AD-14, IF-1.
-Owns: accounts, server-side sessions, plan lookup, deletion progress.
+Owns: accounts, the allow-list of identities, demo accounts, server-side sessions, plan lookup, deletion progress.
 Exports: `completeSignIn`, `createSession`, `revokeSessions`, `getAccount`, `changeTimezone`, `planFor`, `suspend`, `reinstate`, `requestDeletion`.
-Files: `src/modules/account/sign-in.ts`; `src/modules/account/sessions.ts`; `src/modules/account/accounts.ts`; `src/modules/account/timezone.ts`; `src/modules/account/plans.ts`; `src/modules/account/suspension.ts`; `src/modules/account/deletion.ts`.
+Files: `src/modules/account/sign-in.ts`; `src/modules/account/sessions.ts`; `src/modules/account/accounts.ts`; `src/modules/account/timezone.ts`; `src/modules/account/plans.ts`; `src/modules/account/suspension.ts`; `src/modules/account/deletion.ts`; `src/modules/account/demo.ts` (SL-47, SL-48).
 Imports: MOD-1, MOD-2, MOD-3, MOD-4.
 Uses: the sign-in library chosen in SP-7.
 Seams: sign-in with a test provider; revocation on suspension; a deletion that resumes after interruption.
-Created by: SL-5. Extended by: SL-17, SL-25, SL-26, SL-27.
+Created by: SL-5. Extended by: SL-17, SL-25, SL-26, SL-27, SL-47, SL-48.
 
 ## MOD-8 src/modules/agents
 
@@ -149,10 +149,10 @@ Purpose: creation sessions from a prompt to a validated draft.
 Implements: COMP-5, ENT-10.
 Owns: sessions, clarification, draft generation and validation, discard and expiry.
 Exports: `startSession`, `nextQuestion`, `answer`, `getDraft`, `saveDraft`, `discard`.
-Files: `src/modules/creation/sessions.ts`; `src/modules/creation/clarify.ts`; `src/modules/creation/draft.ts`; `src/modules/creation/limits.ts`; `src/modules/creation/expiry.ts`.
+Files: `src/modules/creation/sessions.ts`; `src/modules/creation/clarify.ts`; `src/modules/creation/draft.ts`; `src/modules/creation/limits.ts`; `src/modules/creation/expiry.ts`; `src/modules/creation/templates.ts` (SL-49).
 Imports: MOD-1, MOD-2, MOD-3, MOD-4, MOD-8, MOD-11, MOD-12.
 Seams: clarification stops at the limit; an invalid draft is never returned; saving creates the agent and closes the session together.
-Created by: SL-10. Extended by: SL-29.
+Created by: SL-10. Extended by: SL-29, SL-49.
 
 ## MOD-10 src/modules/adapters
 
@@ -160,10 +160,10 @@ Purpose: the connector contract, the catalog of actions and one adapter per app.
 Implements: IF-2, QS-10, QS-14.
 Owns: action definitions marked read or write with the permission each needs, the scope calculator, the conformance kit, the adapters of the initial catalog.
 Exports: `Adapter`, `catalog`, `scopesFor(skills)`, `runConformanceKit(adapter)`.
-Files: `src/modules/adapters/contract.ts`; `src/modules/adapters/catalog.ts`; `src/modules/adapters/permissions.ts`; `src/modules/adapters/kit/*.ts`; `src/modules/adapters/adapters/slack.ts` (first, confirmed by SP-5); later `gmail.ts`, `outlook.ts`, `google-calendar.ts`, `google-docs.ts`, `notion.ts`, `github.ts`, `reddit.ts`.
+Files: `src/modules/adapters/contract.ts`; `src/modules/adapters/catalog.ts`; `src/modules/adapters/permissions.ts`; `src/modules/adapters/kit/*.ts`; `src/modules/adapters/adapters/github.ts` (first, confirmed by SP-5); `slack.ts` and `notion.ts` (SL-41); `src/modules/adapters/sample/mail.ts`, `documents.ts`, `chat.ts` and `seed.ts` (simulated apps over seeded data, SL-47); release 2: `gmail.ts`, `outlook.ts`, `google-calendar.ts`, `google-docs.ts`, `reddit.ts` (SL-51).
 Imports: MOD-1, MOD-2.
 Seams: every adapter passes the same kit; requested permissions equal those derived from skills.
-Created by: SL-6. Extended by: SL-41.
+Created by: SL-6. Extended by: SL-41, SL-47, SL-51.
 
 ## MOD-11 src/modules/connections
 
@@ -237,7 +237,7 @@ Purpose: operator functions that never expose content.
 Implements: COMP-13.
 Owns: the service view, metadata lookup, suspension and reinstatement with a reason, the audit trail, disabling an app.
 Exports: `serviceView`, `lookupAccount`, `suspendAccount`, `reinstateAccount`, `auditTrail`, `disableApp`.
-Files: `src/modules/operations/service-view.ts`; `src/modules/operations/lookup.ts`; `src/modules/operations/suspension.ts`; `src/modules/operations/audit.ts`; `src/modules/operations/apps.ts`.
+Files: `src/modules/operations/service-view.ts`; `src/modules/operations/lookup.ts`; `src/modules/operations/suspension.ts`; `src/modules/operations/audit.ts`; `src/modules/operations/apps.ts`; `src/modules/operations/support.ts` (open support items, SL-28).
 Imports: MOD-1, MOD-2, MOD-3, MOD-4, MOD-7, MOD-13.
 Seams: lookups never return result or chat content; every action writes an audit record.
 Created by: SL-26. Extended by: SL-28.
@@ -270,11 +270,11 @@ Purpose: the Next.js application serving the client and the platform API.
 Implements: COMP-1, COMP-2, IF-5, IF-6, AD-16.
 Owns: pages, route handlers, request middleware, live streams, components and hooks.
 Exports: the application.
-Files: `src/app/layout.tsx`; `src/app/page.tsx` (starts the no-op run until the dashboard replaces it). Pages: `src/app/(public)/sign-in/page.tsx` (SRF-1); `src/app/(app)/page.tsx` (SRF-2); `agents/page.tsx` (SRF-5); `agents/new/page.tsx` (SRF-3); `agents/new/[sessionId]/page.tsx` (SRF-4); `agents/[agentId]/page.tsx` (SRF-6); `agents/[agentId]/chat/page.tsx` (SRF-7); `runs/page.tsx` (SRF-8); `runs/[runId]/page.tsx` (SRF-9); `apps/page.tsx` (SRF-10); `account/page.tsx` (SRF-11); `notifications/page.tsx` (SRF-12); `src/app/operator/**/page.tsx` (SRF-13). Route handlers under `src/app/api/v1/`: `auth/*`, `account`, `agents`, `agents/[id]` (read, change, delete), `agents/[id]/pause`, `agents/[id]/resume`, `agents/[id]/versions`, `agents/[id]/schedule`, `agents/[id]/schedule/due-times`, `creation-sessions` (start, answers, draft, save, discard, cancel, events), `apps`, `connections` (start, callback, delete), `runs` (list, request), `runs/[id]` (read, cancel, events, stream), `agents/[id]/chat`, `dashboard`, `notifications`, `plan`, `operator/*`. Server code: `src/server/middleware.ts` (session and account context); `context.ts`; `rate-limit.ts`; `errors.ts`; `streams.ts`. Components: `AppShell`, `PrimaryNav`, `NotificationsIndicator`, `AttentionList`, `CountsBar`, `Briefing`, `LatestResults`, `UpcomingRuns`, `PromptForm`, `ClarificationStep`, `GenerationProgress`, `DraftForm`, `SkillList`, `RequiredApps`, `OutputFormatEditor`, `SchedulePicker`, `AgentCard`, `AgentList`, `RunHeader`, `FailurePanel`, `EventTimeline`, `ResultSections`, `ChatThread`, `AppCard`, `UsageMeter`, `DeleteAccountDialog`, `ServiceView`, `AccountLookup`, `SuspendForm`, `AuditTrail`, and the shared `ConfirmDialog`, `StatusBadge`, `StateBlock`, `Banner`, `LoadingPlaceholder`. Hooks: `useRunEvents(runId)`, `useAccountStream()`, `useCreationSession(sessionId)`, `useUnsavedGuard()`, `useScheduleSummary(schedule)`, `useNotifications()`, `useChatStream(agentId)`, `usePlan()`, `useSessionExpiry()`.
+Files: `src/app/layout.tsx`; `src/app/page.tsx` (starts the no-op run until the dashboard replaces it). Pages: `src/app/(public)/sign-in/page.tsx` (SRF-1); `src/app/(public)/privacy/page.tsx` (SRF-14); `src/app/(app)/page.tsx` (SRF-2); `agents/page.tsx` (SRF-5); `agents/new/page.tsx` (SRF-3); `agents/new/[sessionId]/page.tsx` (SRF-4); `agents/[agentId]/page.tsx` (SRF-6); `agents/[agentId]/chat/page.tsx` (SRF-7); `runs/page.tsx` (SRF-8); `runs/[runId]/page.tsx` (SRF-9); `apps/page.tsx` (SRF-10); `account/page.tsx` (SRF-11); `notifications/page.tsx` (SRF-12); `src/app/operator/**/page.tsx` (SRF-13). Route handlers under `src/app/api/v1/`: `auth/*`, `account`, `agents`, `agents/[id]` (read, change, delete), `agents/[id]/pause`, `agents/[id]/resume`, `agents/[id]/versions`, `agents/[id]/schedule`, `agents/[id]/schedule/due-times`, `creation-sessions` (start, answers, draft, save, discard, cancel, events), `apps`, `connections` (start, callback, delete), `runs` (list, request), `runs/[id]` (read, cancel, events, stream), `agents/[id]/chat`, `dashboard`, `notifications`, `plan`, `operator/*`. Server code: `src/server/middleware.ts` (session and account context); `context.ts`; `rate-limit.ts`; `errors.ts`; `streams.ts`. Components: `AppShell`, `PrimaryNav`, `NotificationsIndicator`, `AttentionList`, `CountsBar`, `Briefing`, `LatestResults`, `UpcomingRuns`, `PromptForm`, `ClarificationStep`, `GenerationProgress`, `DraftForm`, `SkillList`, `RequiredApps`, `OutputFormatEditor`, `SchedulePicker`, `AgentCard`, `AgentList`, `RunHeader`, `FailurePanel`, `EventTimeline`, `ResultSections`, `ChatThread`, `AppCard`, `UsageMeter`, `DeleteAccountDialog`, `ServiceView`, `AccountLookup`, `SuspendForm`, `AuditTrail`, and the shared `ConfirmDialog`, `StatusBadge`, `StateBlock`, `Banner`, `LoadingPlaceholder`. Hooks: `useRunEvents(runId)`, `useAccountStream()`, `useCreationSession(sessionId)`, `useUnsavedGuard()`, `useScheduleSummary(schedule)`, `useNotifications()`, `useChatStream(agentId)`, `usePlan()`, `useSessionExpiry()`.
 Imports: MOD-1, MOD-2, MOD-3, MOD-4, MOD-7 (from SL-5), MOD-8 (from SL-9), MOD-9 (from SL-10), MOD-11 (from SL-6), MOD-13, MOD-15 (from SL-24), MOD-16 (from SL-22), MOD-17 (from SL-26).
 Uses: next, react, react-dom, zod, the client surface's primitives.
 Seams: every route through HTTP with a test session; a generated two-account test per route; the browser journeys.
-Created by: SL-1. Extended by: SL-4, SL-5, SL-6, SL-9, SL-10, SL-11, SL-13, SL-14, SL-15, SL-17, SL-18, SL-20, SL-21, SL-22, SL-23, SL-24, SL-25, SL-26, SL-27, SL-28, SL-30.
+Created by: SL-1. Extended by: SL-4, SL-5, SL-6, SL-9, SL-10, SL-11, SL-13, SL-14, SL-15, SL-17, SL-18, SL-20, SL-21, SL-22, SL-23, SL-24, SL-25, SL-26, SL-27, SL-28, SL-30, SL-47, SL-49, SL-50.
 
 ## MOD-21 ops
 
@@ -347,7 +347,7 @@ Touches: MOD-8, MOD-20.
 
 ## CP-8 SL-6 App catalog and first adapter
 
-Message: SL-6: catalog, authorization flow and first adapter.
+Message: SL-6: catalog, authorization flow and the GitHub adapter.
 Slice: SL-6.
 Touches: MOD-10, MOD-11, MOD-20.
 
@@ -394,179 +394,209 @@ Slice: SL-14.
 Touches: MOD-20, MOD-22.
 Tag: inc-2.
 
-## CP-16 SL-15 Schedules
+## CP-16 SL-47 Sample workspace and demo accounts
+
+Message: SL-47: sample apps over seeded data and Try the demo.
+Slice: SL-47.
+Touches: MOD-7, MOD-10, MOD-20.
+
+## CP-17 SL-49 Templates
+
+Message: SL-49: four templates that run on the sample workspace.
+Slice: SL-49.
+Touches: MOD-9, MOD-20.
+
+## CP-18 SL-15 Schedules
 
 Message: SL-15: set, validate, clear and show schedules.
 Slice: SL-15.
 Touches: MOD-13, MOD-20.
 
-## CP-17 SL-16 Scheduler
+## CP-19 SL-16 Scheduler
 
 Message: SL-16: due claims, skips, missed window and reconciliation.
 Slice: SL-16.
 Touches: MOD-13, MOD-19, MOD-5.
 
-## CP-18 SL-17 Timezone and daylight changes
+## CP-20 SL-17 Timezone and daylight changes
 
 Message: SL-17: timezone change and daylight handling.
 Slice: SL-17.
 Touches: MOD-7, MOD-13, MOD-20.
 
-## CP-19 SL-18 Pause, resume and delete
+## CP-21 SL-18 Pause, resume and delete
 
 Message: SL-18: pause, resume and delete with queued-run cancellation.
 Slice: SL-18.
 Touches: MOD-8, MOD-13, MOD-20.
 
-## CP-20 SL-19 Retries and side-effect safety
+## CP-22 SL-19 Retries and side-effect safety
 
 Message: SL-19: retries only for steps safe to repeat.
 Slice: SL-19.
 Touches: MOD-13, MOD-14.
 
-## CP-21 SL-20 Cancel and run list
+## CP-23 SL-20 Cancel and run list
 
 Message: SL-20: cancel runs and list runs with filters.
 Slice: SL-20.
 Touches: MOD-13, MOD-20.
 
-## CP-22 SL-21 Connection lifecycle
+## CP-24 SL-21 Connection lifecycle
 
 Message: SL-21: expiry, revocation, disconnect, reauthorize.
 Slice: SL-21.
 Touches: MOD-6, MOD-8, MOD-11, MOD-18, MOD-20.
 
-## CP-23 SL-22 Notifications
+## CP-25 SL-22 Notifications
 
 Message: SL-22: in-product notifications until viewed.
 Slice: SL-22.
 Touches: MOD-4, MOD-16, MOD-20.
 
-## CP-24 SL-23 Dashboard
+## CP-26 SL-23 Dashboard
 
 Message: SL-23: attention items, counts, briefing, results and upcoming runs.
 Slice: SL-23.
 Touches: MOD-16, MOD-20.
 
-## CP-25 SL-24 Agent chat
+## CP-27 SL-24 Agent chat
 
 Message: SL-24: read-only chat.
 Slice: SL-24.
 Touches: MOD-15, MOD-20.
 Tag: inc-3.
 
-## CP-26 SL-25 Usage limits
+## CP-28 SL-25 Usage limits
 
-Message: SL-25: plan view, quota refusals, monthly reset.
+Message: SL-25: plan view, quota refusals, monthly reset, daily run cap.
 Slice: SL-25.
 Touches: MOD-7, MOD-13, MOD-20.
 
-## CP-27 SL-26 Suspension and reinstatement
+## CP-29 SL-26 Suspension and reinstatement
 
 Message: SL-26: suspend and reinstate accounts.
 Slice: SL-26.
 Touches: MOD-7, MOD-17, MOD-20.
 
-## CP-28 SL-27 Account deletion pipeline
+## CP-30 SL-27 Account deletion pipeline
 
 Message: SL-27: account deletion with run cancellation.
 Slice: SL-27.
 Touches: MOD-6, MOD-7, MOD-20.
 
-## CP-29 SL-28 Operator console
+## CP-31 SL-28 Operator console
 
-Message: SL-28: service view, lookup, audit and app disabling.
+Message: SL-28: service view, lookup, audit, app disabling, support count and sign-up pause.
 Slice: SL-28.
-Touches: MOD-17, MOD-20.
+Touches: MOD-7, MOD-17, MOD-20.
 
-## CP-30 SL-29 Retention and purge
+## CP-32 SL-29 Retention and purge
 
 Message: SL-29: time-partitioned purge and session expiry.
 Slice: SL-29.
 Touches: MOD-4, MOD-9, MOD-19.
 Tag: inc-4.
 
-## CP-31 SL-41 Connector kit and remaining adapters
+## CP-33 SL-48 Demo account expiry
 
-Message: SL-41: conformance kit and the rest of the initial catalog.
+Message: SL-48: delete demo accounts after their lifetime.
+Slice: SL-48.
+Touches: MOD-7, MOD-19.
+
+## CP-34 SL-41 Connector kit and remaining adapters
+
+Message: SL-41: conformance kit and the Slack and Notion adapters.
 Slice: SL-41.
 Touches: MOD-10.
 
-## CP-32 SL-30 Isolation suite
+## CP-35 SL-30 Isolation suite
 
 Message: SL-30: generated two-account tests for every route.
 Slice: SL-30.
 Touches: MOD-5, MOD-20, MOD-22.
 
-## CP-33 SL-31 Credential scan
+## CP-36 SL-31 Credential scan
 
 Message: SL-31: seeded credential scan.
 Slice: SL-31.
 Touches: MOD-5, MOD-22.
 
-## CP-34 SL-32 Adversarial suite
+## CP-37 SL-32 Adversarial suite
 
 Message: SL-32: planted-instruction suite.
 Slice: SL-32.
 Touches: MOD-5, MOD-22.
 
-## CP-35 SL-33 Load and burst test
+## CP-38 SL-33 Load and burst test
 
 Message: SL-33: planned-scale and round-time burst runs.
 Slice: SL-33.
 Touches: MOD-22.
 
-## CP-36 SL-34 Draft evaluation set
+## CP-39 SL-34 Draft evaluation set
 
 Message: SL-34: reference prompt evaluation.
 Slice: SL-34.
 Touches: MOD-5.
 
-## CP-37 SL-35 Briefing faithfulness check
+## CP-40 SL-35 Briefing faithfulness check
 
 Message: SL-35: briefing statements checked against records.
 Slice: SL-35.
 Touches: MOD-5.
 
-## CP-38 SL-36 Availability and recovery drills
+## CP-41 SL-36 Availability and recovery drills
 
 Message: SL-36: failover, restore and crash drills.
 Slice: SL-36.
 Touches: MOD-21, MOD-22.
 
-## CP-39 SL-37 Accessibility audit
+## CP-42 SL-37 Accessibility audit
 
 Message: SL-37: automated audit and manual passes.
 Slice: SL-37.
 Touches: MOD-22.
 
-## CP-40 SL-38 Browser and narrow-screen matrix
+## CP-43 SL-38 Browser and narrow-screen matrix
 
 Message: SL-38: browser and narrow-width journeys.
 Slice: SL-38.
 Touches: MOD-22.
 
-## CP-41 SL-40 Cost measurement
+## CP-44 SL-40 Cost measurement
 
 Message: SL-40: cost per run measured, budgets tuned.
 Slice: SL-40.
 Touches: MOD-12.
 Tag: inc-5.
 
-## CP-42 SL-42 Operational readiness
+## CP-45 SL-50 Privacy notice and terms
+
+Message: SL-50: privacy notice and terms pages.
+Slice: SL-50.
+Touches: MOD-20.
+
+## CP-46 SL-42 Operational readiness
 
 Message: SL-42: runbooks and alerts.
 Slice: SL-42.
 Touches: MOD-21.
 Tag: inc-6.
 
-## CP-43 SL-45 Browsing sandbox
+## CP-47 SL-45 Browsing sandbox
 
 Message: SL-45: browsing for agents behind a switch.
 Slice: SL-45.
 Touches: MOD-14, MOD-18.
 
-## CP-44 SL-46 Release 2 suites
+## CP-48 SL-51 Google and Outlook adapters
+
+Message: SL-51: the release 2 adapters.
+Slice: SL-51.
+Touches: MOD-10.
+
+## CP-49 SL-46 Release 2 suites
 
 Message: SL-46: adversarial and credential suites extended to browsing.
 Slice: SL-46.

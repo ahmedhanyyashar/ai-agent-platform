@@ -74,7 +74,7 @@ Consequences: Good: one source of truth, checked by the spec checker. Bad: no bo
 
 ## PD-7 Provider selected by a spike before staging
 
-Status: proposed. Serves: Q-9, NFR-4.
+Status: proposed. Serves: D-25, NFR-4.
 
 Context: The design left the provider open, and data protection answers are pending.
 

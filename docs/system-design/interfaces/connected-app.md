@@ -8,4 +8,6 @@ One adapter per app, loaded only inside the action gateway and the connection mo
 - how app failures map to reason codes and to transient or permanent;
 - rate-limit handling that honors the app's retry hints.
 
+The sample apps are adapters of the same contract over seeded data; they make no network call and need no credential (D-33).
+
 Credentials go from the authorization callback straight into the vault. A revoked or expired grant sets the connection status, marks dependent agents and creates a notification (FR-28, BR-12). The connector test kit runs the same checks for every adapter (NFR-14).

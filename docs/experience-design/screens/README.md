@@ -13,3 +13,4 @@ One file per surface: wireframe where layout matters, then content, actions, the
 - [SRF-11 Plan and account](plan-and-account.md)
 - [SRF-12 Notifications](notifications.md)
 - [SRF-13 Operator console](operator-console.md)
+- [SRF-14 Privacy and terms](privacy-and-terms.md)

@@ -45,7 +45,7 @@ BR-23 retries a transient failure up to the count in P-9. A retry must not repea
 | Write action on an app without idempotency, outcome known to have failed | Repeat the step                                                                              |
 | Write action on an app without idempotency, outcome unknown              | Do not repeat. Record the unknown outcome and fail the run with app_error and an explanation |
 
-Q-13 is answered for release 1: no compensation. External apps seldom support undo, so a cancelled or failed run leaves its actions in place and shows them in its events (FR-48).
+D-28 is answered for release 1: no compensation. External apps seldom support undo, so a cancelled or failed run leaves its actions in place and shows them in its events (FR-48).
 
 ## Permission enforcement
 
@@ -94,7 +94,7 @@ Each has one owner and is safe to repeat or interrupt.
 
 ## Skipped runs
 
-Q-15 is answered: every skipped occurrence is stored as a run with its reason, so history is complete. The dashboard module groups consecutive identical skips for display.
+D-31 is answered: every skipped occurrence is stored as a run with its reason, so history is complete. The dashboard module groups consecutive identical skips for display.
 
 ## Failure modes
 

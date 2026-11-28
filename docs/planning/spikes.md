@@ -45,7 +45,7 @@ If no: rework the token or snapshot design before any adapter is built.
 Question: Can a candidate reasoning service produce drafts that validate against the draft structure, with timeouts handled as transient failures and budgets enforced?
 De-risks: AD-11, NFR-19, NFR-16.
 Time box: two sessions.
-Closes when: a small reference prompt set produces valid drafts, a forced timeout is retried then reported, and a budget stops a run.
+Closes when: a small reference prompt set produces valid drafts, a forced timeout is retried then reported, a budget stops a run, and the free key's daily request limit is recorded so the daily run cap (P-16) can be set.
 If no: try another candidate; the gateway interface is unchanged.
 
 ## SP-7 Sign-in and sessions

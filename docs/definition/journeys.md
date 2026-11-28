@@ -64,7 +64,7 @@ Actor: ACT-1 · Capabilities: CAP-5, CAP-6
 2. At the due time the platform starts a run without the user.
 3. Result appears on the dashboard and in the agent's run history.
 
-- 2.x Agent is paused, needs connection, over quota, or previous run still active: run is skipped and recorded with the reason.
+- 2.x Agent is paused, needs connection, over quota, the daily run cap reached, or previous run still active: run is skipped and recorded with the reason.
 
 ## J-7 Ask an agent about its work
 

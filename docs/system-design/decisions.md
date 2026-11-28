@@ -74,7 +74,7 @@ Consequences: Good: later edits cannot widen a running run; tokens expire with t
 
 ## AD-7 Retry only what is safe to repeat
 
-Status: proposed. Serves: BR-23, FR-46, FR-48, Q-13, CR-4.
+Status: proposed. Serves: BR-23, FR-46, FR-48, D-28, CR-4.
 
 Context: Retrying a step with a side effect can duplicate it, and apps rarely support undo.
 
@@ -158,7 +158,7 @@ Consequences: Good: simple. Bad: restore points are limited to the backup window
 
 ## AD-14 Server-side, revocable sessions
 
-Status: proposed. Serves: BR-25, FR-4, FR-8, Q-12, CR-11.
+Status: proposed. Serves: BR-25, FR-4, FR-8, D-30, CR-11.
 
 Context: Suspension and sign-out must take effect immediately.
 
@@ -170,13 +170,13 @@ Consequences: Good: immediate revocation. Bad: session lookups on each request, 
 
 ## AD-15 Target capabilities, not a provider
 
-Status: open for provider selection at planning. Serves: NFR-4, NFR-16, Q-9, A-14.
+Status: open for provider selection at planning. Serves: NFR-4, NFR-16, D-25, A-14.
 
 Context: The platform is not tied to a provider.
 
 Options: (1) design for one provider's managed services; (2) design for capabilities available from several providers; (3) self-run everything.
 
-Outcome: option 2. Required capabilities: relational store with automatic failover and point-in-time restore, secret and key management, autoscaled compute, encrypted backup storage, static delivery. The provider is chosen at planning against these criteria: data residency (Q-9), availability of model providers in the region, cost model per run (P-15), maturity of the managed store, team familiarity, data transfer costs.
+Outcome: option 2. Required capabilities: relational store with automatic failover and point-in-time restore, secret and key management, autoscaled compute, encrypted backup storage, static delivery. The provider is chosen at planning against these criteria: data residency (D-25), availability of model providers in the region, cost model per run (P-15), maturity of the managed store, team familiarity, data transfer costs.
 
 Consequences: Good: no early lock-in. Bad: some provider-specific conveniences are skipped.
 
@@ -240,6 +240,18 @@ Outcome: option 3. Unit and cross-module tests with the default runner, browser 
 
 Consequences: Good: each security and quality target has a named test. Bad: the pipeline is longer; suites are staged by cost.
 
+## AD-21 The gateway issues run tokens
+
+Status: proposed. Serves: NFR-20, BR-3, TH-13.
+
+Context: A run token must be signed with a key the agent runtime never reaches (AD-5), and the worker starts runs.
+
+Options: (1) the worker signs; (2) the gateway issues a token when the worker asks, naming run, account and configuration version; (3) a separate signing service.
+
+Outcome: option 2. The gateway alone holds the run token key and verifies what it issued.
+
+Consequences: Good: the runtime holds no key material and no new service exists. Bad: starting a run needs one call to the gateway, and a gateway outage stops runs from starting, which matches failing closed.
+
 ## Technology facts
 
 Facts about technology this project uses beyond the defaults.
@@ -272,17 +284,17 @@ Run 2026-11-13. A result without evidence reads "needs a read".
 | G8 Technology facts verified                          | Partial                                       | Versions, required runtime ranges, skip-locked claims, security guidance and the live-update standard verified. Next.js streaming and row-level policies are partial or from memory                                        |
 | G9 Assumption dependence stated                       | Needs a read                                  | the [inputs](inputs.md) section lists 13 assumptions with what changes if each changes                                                                                                                                     |
 | G10 No requirement changed, no business decision made | Pass for the first part                       | No definition file edited. 11 change requests raised. Whether any design choice hides a business decision needs a read                                                                                                     |
-| G11 Consistency analysis                              | Done by the author, needs an independent read | Entity ownership scripted. State machines, interfaces, threat-to-mitigation references and failure probes checked by hand; three gaps found and fixed (other state machines, idempotency window, Q-10)                     |
+| G11 Consistency analysis                              | Done by the author, needs an independent read | Entity ownership scripted. State machines, interfaces, threat-to-mitigation references and failure probes checked by hand; three gaps found and fixed (other state machines, idempotency window, D-26)                     |
 | G12 No filler, no raw dumps                           | Needs a read                                  | Cannot be judged by the author                                                                                                                                                                                             |
 | G13 Every listed technology area decided              | Needs a read                                  | the [technology](technology.md) section lists the project's own decisions, one area per row, each with a decision, open at planning or not used; generic defaults are in the stack defaults                                |
 
 ### Questions the definition left to design
 
-- Q-2 per-run approval: not in the run path; an approval hook is described in the [inputs](inputs.md) section for A-5.
-- Q-10 authenticated browsing: not in release 2.
-- Q-13 undoing actions: none in release 1 (the [runs](runtime.md) section, AD-7).
-- Q-15 repeated skipped runs: stored every time, grouped for display (the [runs](runtime.md) section).
-- Q-9, Q-12 and Q-16 remain open and are carried by CR-8, CR-11 and CR-2.
+- D-19 per-run approval: not in the run path; an approval hook is described in the [inputs](inputs.md) section for A-5.
+- D-26 authenticated browsing: not in release 2.
+- D-28 undoing actions: none in release 1 (the [runs](runtime.md) section, AD-7).
+- D-31 repeated skipped runs: stored every time, grouped for display (the [runs](runtime.md) section).
+- D-25, D-30 and D-32 are decided in the definition; CR-8, CR-11 and CR-2 record what the design takes from them.
 
 ### Limits
 

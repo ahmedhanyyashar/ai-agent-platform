@@ -12,18 +12,18 @@ States and transitions of each stateful entity. "Needs connection" is a flag on 
 
 ## Run (ENT-7)
 
-| From    | Trigger                                             | Guard                                 | To        | Effect                                                 |
-| ------- | --------------------------------------------------- | ------------------------------------- | --------- | ------------------------------------------------------ |
-| none    | User requests a run, or a schedule is due           | BR-4, BR-6, BR-7, BR-13, BR-25        | Queued    | Counts once toward the monthly quota when queued       |
-| none    | A schedule is due and a guard fails                 | BR-4, BR-6, BR-7, BR-12, BR-13, BR-25 | Skipped   | Reason recorded; user can see it                       |
-| Queued  | Not started within the missed-run window (P-2)      | BR-15                                 | Skipped   | Recorded as missed                                     |
-| Queued  | Capacity available                                  | none                                  | Running   | Started time recorded; events begin (FR-42)            |
-| Queued  | User cancels or agent deleted                       | BR-11                                 | Cancelled | none                                                   |
-| Running | First transient failure                             | BR-23                                 | Running   | Retry within the same run; event recorded              |
-| Running | Result produced in the output format                | BR-22                                 | Completed | Result stored                                          |
-| Running | Error, no retry left, invalid result, or time limit | BR-8, BR-22, BR-23                    | Failed    | Reason code and explanation stored                     |
-| Running | A connection it uses becomes invalid                | BR-31                                 | Failed    | Reason code connection_invalid stored                  |
-| Running | User cancels or agent deleted                       | BR-11                                 | Cancelled | Actions already taken are not undone; events show them |
+| From    | Trigger                                             | Guard                                        | To        | Effect                                                 |
+| ------- | --------------------------------------------------- | -------------------------------------------- | --------- | ------------------------------------------------------ |
+| none    | User requests a run, or a schedule is due           | BR-4, BR-6, BR-7, BR-13, BR-25               | Queued    | Counts once toward the monthly quota when queued       |
+| none    | A schedule is due and a guard fails                 | BR-4, BR-6, BR-7, BR-12, BR-13, BR-25, BR-32 | Skipped   | Reason recorded; user can see it                       |
+| Queued  | Not started within the missed-run window (P-2)      | BR-15                                        | Skipped   | Recorded as missed                                     |
+| Queued  | Capacity available                                  | none                                         | Running   | Started time recorded; events begin (FR-42)            |
+| Queued  | User cancels or agent deleted                       | BR-11                                        | Cancelled | none                                                   |
+| Running | First transient failure                             | BR-23                                        | Running   | Retry within the same run; event recorded              |
+| Running | Result produced in the output format                | BR-22                                        | Completed | Result stored                                          |
+| Running | Error, no retry left, invalid result, or time limit | BR-8, BR-22, BR-23                           | Failed    | Reason code and explanation stored                     |
+| Running | A connection it uses becomes invalid                | BR-31                                        | Failed    | Reason code connection_invalid stored                  |
+| Running | User cancels or agent deleted                       | BR-11                                        | Cancelled | Actions already taken are not undone; events show them |
 
 ## Connection (ENT-5)
 

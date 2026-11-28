@@ -19,7 +19,7 @@
 +--------------------------------------------------+
 ```
 
-- Content: header, failure panel when failed (PAT-5), result as typed sections and output references (FR-53, FR-55, FR-56), events live, visited addresses for browsing runs (FR-78) (UX-7).
+- Content: header, failure panel when failed (PAT-5), result as typed sections, a links section to the items used (FR-101), the actions taken with links (FR-102) and output references (FR-53, FR-55, FR-56), events live, visited addresses for browsing runs (FR-78) (UX-7).
 - Actions: the failure panel's primary action, run again, stop auto-scroll, cancel while queued or running.
 - States: queued and running show the timeline growing; stream interrupted uses PAT-15; result absent for failed runs; long sections are collapsed with an expand control (CR-18).
 - Data: run, events after a cursor with live stream, result.

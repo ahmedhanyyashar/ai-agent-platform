@@ -200,7 +200,7 @@ Content: each item says what happened and which agent.
 
 Serves: UX-9, J-5.
 
-Rule: if live updates are interrupted, a banner says so and updates reconnect on their own, resuming from the last event. If a session expires during an edit, the form state is kept locally, sign-in returns to the same place and the edit is restored (Q-12, CR-12).
+Rule: if live updates are interrupted, a banner says so and updates reconnect on their own, resuming from the last event. If a session expires during an edit, the form state is kept locally, sign-in returns to the same place and the edit is restored (D-30, CR-12).
 
 States: reconnecting, reconnected, session expired.
 

@@ -11,7 +11,7 @@ Scope: how people see and use the product. The definition and the design are rea
 ## What the earlier stages give
 
 - From the definition: the journeys, interaction requirements, glossary, lifecycles and quality targets.
-- From the design: the interface contract (resources, errors with reason codes, repeat-safe creation), live updates by server-sent events with the run event sequence as cursor (AD-9), step-by-step creation sessions, results as typed sections (D-15), and server-side sessions that expire, with values still open (Q-12).
+- From the design: the interface contract (resources, errors with reason codes, repeat-safe creation), live updates by server-sent events with the run event sequence as cursor (AD-9), step-by-step creation sessions, results as typed sections (D-15), and server-side sessions that expire, with the limits of P-19 and P-20 (D-30).
 
 ## Change requests
 

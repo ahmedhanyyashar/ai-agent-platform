@@ -122,7 +122,7 @@ Consequences: Good: one specification, no horizontal scrolling. Bad: dense table
 
 ## ED-11 Sessions that expire keep unsaved edits
 
-Status: proposed. Serves: Q-12, FR-15, NFR-12, CR-12.
+Status: proposed. Serves: D-30, FR-15, NFR-12, CR-12.
 
 Context: Server-side sessions expire; edits may be in progress.
 

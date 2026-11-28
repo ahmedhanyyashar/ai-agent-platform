@@ -13,7 +13,7 @@ One engineer working with AI. The size unit is the working session: what one imp
 | Accessibility test engine                                            | SL-37                                                                    | AD-20, NFR-12 |
 | PostgreSQL major to pin                                              | SL-1: the latest stable when the skeleton starts                         | AD-3          |
 | Provider, region, CI/CD and infrastructure as code                   | SP-11, then SL-2                                                         | AD-15         |
-| Model provider for the reasoning service                             | SP-6 and SL-43                                                           | AD-11, Q-9    |
+| Model provider for the reasoning service                             | SP-6 and SL-43                                                           | AD-11, D-25   |
 | Per-run step and token budgets, idempotency window, session lifetime | Configuration defaults set in SL-8, SL-5, SL-10; real values after SP-10 | AD-11, AD-14  |
 
 ## Earlier change requests

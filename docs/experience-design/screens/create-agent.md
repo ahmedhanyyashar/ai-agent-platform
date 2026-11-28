@@ -7,6 +7,8 @@
 | {Describe the chore, including when ...      } |
 |                                                |
 | Examples: <Summarize my inbox every morning>   |
+| Templates: <Inbox digest> <Repository watch>   |
+|            <Meeting notes> <Weekly report>     |
 | [Continue]                                     |
 +------------------------------------------------+
 
@@ -18,7 +20,7 @@
 +------------------------------------------------+
 ```
 
-- Content: a prompt field with examples, then one clarification question at a time (PAT-1), then progress while generating (PAT-2) (UX-2, UX-3, UX-4). The limit in the question counter comes from the clarification limit (P-3).
+- Content: a prompt field with examples and four templates that fill the prompt (FR-96), then one clarification question at a time (PAT-1), then progress while generating (PAT-2) (UX-2, UX-3, UX-4). The limit in the question counter comes from the clarification limit (P-3).
 - Actions: Continue is unavailable while the field is empty; Back; Cancel while generating.
 - States: loading while the first question or draft is prepared; error keeps prompt and answers with Retry (FR-15); quota refusal uses PAT-11; empty is the blank prompt.
 - Data: creation sessions (submit, next question, answer, draft), progress and cancel (CR-13).

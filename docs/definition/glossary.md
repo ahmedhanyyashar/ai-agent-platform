@@ -31,3 +31,7 @@ One meaning per term. Do not use the listed alternatives.
 | Output reference      | A link to an item a run produced in an app.                                                                                                        | artifact        |
 | Transient failure     | A failure expected to clear without user action, such as a timeout, rate limiting, or temporary unavailability of an app or the reasoning service. | temporary error |
 | Ambiguity             | A missing or conflicting detail in a prompt that would change the skills, apps, schedule or output format of the draft.                            | vagueness       |
+| Sample workspace      | A set of simulated apps (mail, documents, chat) over seeded data, shaped like the real apps, that every account can use.                           | demo data       |
+| Demo account          | A throwaway account created by Try the demo, with a fresh sample workspace, deleted after its lifetime (P-18).                                     | guest           |
+| Template              | A ready-made prompt that starts a creation session for a common chore.                                                                             | preset          |
+| Run cap               | The most runs the platform starts in one UTC day (P-16), regardless of account.                                                                    | throttle        |

@@ -39,15 +39,15 @@ Size: S. Refs: AD-15, QS-15.
 ## SL-5 Sign-in and sessions
 
 Outcome: Sign in with an external provider, create the account, server-side sessions, sign out.
-Delivers: FR-1, FR-2, FR-3, FR-4, FR-5.
+Delivers: FR-1, FR-2, FR-3, FR-4, FR-5, FR-90, FR-94.
 Blocked by: SL-3, SP-7.
-Acceptance: As the acceptance of FR-1 to FR-5; no password is stored; a failed or cancelled sign-in returns with the reason.
+Acceptance: As the acceptance of FR-1 to FR-5, FR-90 and FR-94; an identity outside the allow-list gets no account; no password is stored; a failed or cancelled sign-in returns with the reason.
 Verification: End-to-end test against a test provider; session revocation test.
 Size: M. Refs: AD-14, IF-1, COMP-3, SRF-1.
 
 ## SL-6 App catalog, authorization and one adapter
 
-Outcome: The catalog, the authorization flow for one real app, credentials kept only in the vault.
+Outcome: The catalog, the authorization flow for one real app (GitHub), credentials kept only in the vault.
 Delivers: FR-25, FR-26, FR-27, FR-30, FR-82, BR-26, NFR-10.
 Blocked by: SL-5, SP-5, SL-2.
 Acceptance: Connecting requests only the permissions the skills need; denial creates no connection; no credential appears in the interface, events, results or chat.
@@ -111,16 +111,16 @@ Size: M. Refs: AD-4, AD-5, AD-7, COMP-8, COMP-9.
 ## SL-13 Results
 
 Outcome: Results validated against the output format and shown as typed sections with output references.
-Delivers: FR-53, FR-54, FR-55, FR-56, BR-22.
+Delivers: FR-53, FR-54, FR-55, FR-56, FR-101, BR-22.
 Blocked by: SL-12.
-Acceptance: A missing or mistyped section fails the run with invalid_result and stores no result; sections render as defined; produced items appear with app and link; long sections collapse (CR-18).
+Acceptance: A missing or mistyped section fails the run with invalid_result and stores no result; sections render as defined; produced items appear with app and link; a links section lists the items used wherever the app gives a link (FR-101); long sections collapse (CR-18).
 Verification: Validation tests; rendering checks.
 Size: S. Refs: AD-19, COMP-9, SRF-9.
 
 ## SL-14 Live run view and failure panel
 
 Outcome: The run screen shows events as they happen, resumes after interruption and offers the failure panel.
-Delivers: FR-43, FR-47.
+Delivers: FR-43, FR-47, FR-102.
 Blocked by: SL-12, SP-2.
 Acceptance: Events appear without reload; an interrupted stream resumes from the last event; a failed run shows reason, explanation and one primary action.
 Verification: End-to-end test with a forced disconnect.
@@ -174,7 +174,7 @@ Size: M. Refs: AD-7, TH-19, COMP-8.
 ## SL-20 Cancel a run and the run list
 
 Outcome: Cancel a queued or running run; list runs with filters and their start cause and version.
-Delivers: FR-48, FR-49.
+Delivers: FR-48, FR-49, FR-104.
 Blocked by: SL-12.
 Acceptance: A cancelled run stops between steps and keeps its events; the list filters by status and shows start cause, times, status and configuration version.
 Verification: End-to-end test.
@@ -219,9 +219,9 @@ Size: M. Refs: COMP-11, SRF-7, PAT-10.
 ## SL-25 Usage limits
 
 Outcome: Plan and usage view, quota refusals, monthly reset, operator-set quotas.
-Delivers: FR-68, FR-69, FR-70, FR-71, BR-13.
-Blocked by: SL-11.
-Acceptance: A refusal names the quota and when it resets; usage resets when the calendar month changes; a changed quota applies from the next action.
+Delivers: FR-68, FR-69, FR-70, FR-71, FR-103, BR-13, BR-32.
+Blocked by: SL-11, SL-8.
+Acceptance: A refusal names the quota and when it resets; usage resets when the calendar month changes; a changed quota applies from the next action; once the daily run cap (P-16, set from the model key's limit) is reached a requested run is refused with a plain message and a due scheduled run is skipped with reason run_cap_reached.
 Verification: Cross-module tests with a controllable clock.
 Size: S. Refs: COMP-3, COMP-8, SRF-11.
 
@@ -246,9 +246,9 @@ Size: M. Refs: AD-8, AD-13, COMP-3.
 ## SL-28 Operator console
 
 Outcome: Service view, metadata lookup, audit trail and app disabling, with no content visible.
-Delivers: FR-72, FR-73, FR-75, FR-76, BR-28.
+Delivers: FR-72, FR-73, FR-75, FR-76, FR-91, FR-92, FR-95, BR-28, BR-33.
 Blocked by: SL-26, SL-4.
-Acceptance: The service view shows start punctuality, failures by reason code and queue depth; lookups show metadata and failure reasons only; the audit trail cannot be edited by operators. Operator sign-in is confirmed with CR-2.
+Acceptance: The service view shows start punctuality, failures by reason code and queue depth; lookups show metadata and failure reasons only; the audit trail cannot be edited by operators. Operator sign-in accepts only listed identities and ends after P-21 hours (D-32); an operator records the open support items and sign-ups pause above P-17.
 Verification: Cross-module tests; content exclusion test.
 Size: M. Refs: COMP-13, SRF-13, PAT-13.
 
@@ -362,7 +362,7 @@ Size: S. Refs: AD-11, QS-16.
 
 ## SL-41 Connector conformance and the remaining adapters
 
-Outcome: The contract kit, and adapters for the rest of the initial catalog.
+Outcome: The contract kit, and the Slack and Notion adapters, the rest of the release 1 catalog.
 Delivers: NFR-14, NFR-10, FR-25.
 Blocked by: SL-6, SL-7.
 Acceptance: Every adapter passes the same checks; adding one needs no change to run logic; permissions requested match the skills that use the app.
@@ -383,7 +383,7 @@ Size: S. Refs: COMP-13.
 Outcome: The provider, region and reasoning service are confirmed against the data protection answer.
 Delivers: BR-20, BR-24.
 Blocked by: SP-11, SP-6, SL-8.
-Acceptance: Retention and deletion are met by the chosen providers; prompts contain only what is needed. Depends on CR-8.
+Acceptance: Retention and deletion are met by the chosen providers; prompts contain only what is needed; the privacy notice states what the free-tier model service may do with prompts (FR-93). Depends on CR-8.
 Verification: A review against the obligations.
 Size: S. Refs: AD-15, AD-11, TH-20.
 
@@ -413,3 +413,48 @@ Blocked by: SL-45, SL-32.
 Acceptance: Planted instructions in pages never cause out-of-skill actions; no credential reaches a page.
 Verification: The suites, run in the pipeline.
 Size: S. Refs: AD-20, TH-21.
+
+## SL-47 Sample workspace and demo accounts
+
+Outcome: Simulated mail, documents and chat apps over seeded data, and Try the demo, which creates a throwaway account with a fresh workspace.
+Delivers: FR-88, FR-98, FR-99, BR-34.
+Blocked by: SL-5, SL-6, SL-9, SL-7.
+Acceptance: Try the demo signs the visitor in with a sample workspace; the sample apps list their actions and can be chosen as skills; a demo account cannot connect a real app.
+Verification: End-to-end test of the demo sign-in; adapter contract checks on the sample apps.
+Size: M. Refs: D-33, IF-2, COMP-3, COMP-6, SRF-1.
+
+## SL-49 Templates
+
+Outcome: Four templates that start a creation session, each producing an agent that runs on the sample workspace.
+Delivers: FR-96, FR-97.
+Blocked by: SL-10, SL-47.
+Acceptance: Choosing a template starts a session with its prompt; each of the four templates, saved and run on the sample workspace, completes with a result in its output format.
+Verification: A run per template on the sample workspace.
+Size: S. Refs: D-21, COMP-5, SRF-3.
+
+## SL-48 Demo account expiry
+
+Outcome: Demo accounts and all their data are deleted after their lifetime.
+Delivers: FR-89.
+Blocked by: SL-27, SL-47.
+Acceptance: A demo account older than P-18 hours is gone with its data at the next purge.
+Verification: Cross-module test with a controllable clock.
+Size: S. Refs: D-33, COMP-3, COMP-15.
+
+## SL-50 Privacy notice and terms
+
+Outcome: The privacy notice and terms, readable without signing in.
+Delivers: FR-93.
+Blocked by: SL-5.
+Acceptance: A signed-out visitor reads a notice that states the sample-data and free-tier model facts and the retention and deletion rules, linked from the sign-in surface.
+Verification: Page check; accessibility audit.
+Size: S. Refs: D-25, SRF-14.
+
+## SL-51 Google and Outlook adapters
+
+Outcome: Release 2 adapters for Gmail, Google Calendar, Google Docs, Outlook and Reddit.
+Delivers: FR-25.
+Blocked by: SL-41, SL-45.
+Acceptance: Every adapter passes the connector kit; Google's verification of restricted scopes is complete before real users connect.
+Verification: The kit, run per adapter; the verification record.
+Size: M. Refs: IF-2, A-21.

@@ -32,6 +32,10 @@ Notifications, audit records and model usage records are added by CR-1, CR-2 and
 
 Runs, events and messages are partitioned by creation time. Expiry drops whole partitions after the retention (P-5) plus the purge delay (P-14), which avoids row-by-row deletion at the planned scale (A-14).
 
+## Account kinds
+
+An account is a demo account or a full account. A demo account holds only sample apps and is deleted with all its data P-18 hours after creation (BR-34); full accounts exist only for identities on an allow-list held in configuration (BR-35). The daily run cap (P-16) is counted from the runs queued in the current UTC day. The count of open support items is recorded by an operator with its time and author.
+
 ## Deletion and backups
 
 Deleting an account removes its rows by pipeline and destroys its connection credentials. Backups are retained for less than the deletion deadline (P-6), so deleted data leaves them on its own (AD-13).

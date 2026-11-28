@@ -129,3 +129,83 @@ One record per built slice: status, evidence, deviations from the plan, change r
 - Deviations: Channel digest replaces Repository watch (BD-26).
 - Change requests: none.
 - Not verified: that a real model produces the reference drafts.
+
+## SL-15 Schedules (CP-19)
+
+- Status: done.
+- Evidence: schedule validation and evaluation tables, the set, clear and preview routes, the schedule picker component tests.
+- Deviations: schedules are structured and stored in the configuration version (BD-27).
+- Change requests: none.
+- Not verified: the picker in a browser beyond the e2e journeys that do not touch it.
+
+## SL-16 Scheduler (CP-20)
+
+- Status: done.
+- Evidence: integration tests for a due run, a skip with each reason, the missed window, two schedulers at once and the reconciliation that names a missing run.
+- Deviations: the cursor and the one-run-per-due-time index replace a separate lease (BD-28); the reconciliation compares against the current schedule only.
+- Change requests: none.
+- Not verified: punctuality at the planned scale (SL-33).
+
+## SL-17 Timezone and daylight changes (CP-21)
+
+- Status: done.
+- Evidence: table cases for the autumn day with the time twice and the spring day without it; an integration test that a timezone change saves schedule versions in the new zone.
+- Deviations: none.
+- Change requests: none.
+- Not verified: none.
+
+## SL-18 Pause, resume and delete (CP-22)
+
+- Status: done.
+- Evidence: integration tests for cancelling queued runs on pause with a running run left alone, resume making up nothing, and deletion removing every row of the agent; component tests and an end-to-end journey for the controls.
+- Deviations: deleting an agent removes a run in progress with it.
+- Change requests: none.
+- Not verified: none.
+
+## SL-19 Retries and side-effect safety (CP-23)
+
+- Status: done.
+- Evidence: gateway classification tests per action kind and runtime tests for one retry and a second failure.
+- Deviations: the gateway classifies, the runtime repeats (BD-29); no adapter declares a write idempotent yet.
+- Change requests: none.
+- Not verified: a real transient failure of an app.
+
+## SL-20 Cancel a run and the run list (CP-24)
+
+- Status: done.
+- Evidence: integration tests for cancelling a running run with its events kept, filters, start cause and grouped skips; component tests; end-to-end journeys.
+- Deviations: none.
+- Change requests: none.
+- Not verified: none.
+
+## SL-21 Connection lifecycle (CP-25)
+
+- Status: done.
+- Evidence: disconnect destroys the credential and flags dependent agents, a rejected credential expires the connection, reauthorization restores it, revocation at the app is requested through the gateway; end-to-end journey for disconnect.
+- Deviations: the connection is deleted on disconnect (BD-30); revocation goes through the gateway for a connection marked disconnecting, reachable only on the private network (BD-32).
+- Change requests: none.
+- Not verified: revocation against a real GitHub OAuth app.
+
+## SL-22 Notifications (CP-26)
+
+- Status: done.
+- Evidence: a failed run and a lost connection each notify and clear when viewed; the list route; an end-to-end journey.
+- Deviations: none.
+- Change requests: none.
+- Not verified: unread state across tabs beyond reading it from the store.
+
+## SL-23 Dashboard (CP-27)
+
+- Status: done.
+- Evidence: read-model tests for counts, limits, ordering, attention items and the briefing, each sentence mapped to run records; a latency check against NFR-1; an end-to-end journey.
+- Deviations: none.
+- Change requests: none.
+- Not verified: latency at 1,000 concurrent users (SL-33).
+
+## SL-24 Agent chat (CP-28)
+
+- Status: done, without reads from apps.
+- Evidence: the thread is created once, a write request is declined with no model call and nothing in any app, the answer carries the configuration and the recorded failure of the latest run, an invalid connection is named, deletion removes the thread; the gateway refuses a write for a read-only run (SL-7 test); component tests and an end-to-end journey.
+- Deviations: replies are not streamed and chat does not read from apps (BD-33).
+- Change requests: none.
+- Not verified: answers of a real reasoning service.

@@ -32,3 +32,21 @@ Open items:
 - The draft quality target (NFR-2, NFR-19) and the cost per run need the real reasoning service.
 
 Build decisions BD-11 to BD-26 have status proposed. The owner items they carry: sign-in providers and the allow-list, the GitHub OAuth app, the reasoning service and its key, the daily run cap (P-16), and the hosting provider (SP-11).
+
+## Increment 3: scheduling, connections and the dashboard
+
+Slices SL-15 to SL-24, built as checkpoints CP-19 to CP-28, with the Playwright set-up and the revocation checkpoint between them. The tag `inc-3` closes CP-28. Evidence per slice is in the [slice records](slice-records.md).
+
+| Criterion                                                                          | State                                                                                                                                   |
+| ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| A schedule queues, skips or records a missed run once, whatever the instance count | Demonstrated by integration tests with two schedulers at once and by the reconciliation; not demonstrated at scale (SL-33)              |
+| The user sees what needs attention and reads the results                           | Demonstrated by the dashboard read model and an end-to-end journey on the development stack with seeded runs                            |
+| A lost connection is noticed, notified and recoverable                             | Demonstrated by tests for expiry, notification, disconnect and reauthorization; revocation at GitHub is tested against a fake transport |
+| Chat answers about the agent and never writes                                      | Demonstrated by tests; answers of a real reasoning service and reads from apps are not built                                            |
+| End-to-end journeys                                                                | Playwright journeys cover the slices built so far on the development stack (BD-31)                                                      |
+
+Open items:
+
+- The screens are not browser-checked beyond the journeys.
+- Chat does not read from apps and does not stream (BD-33).
+- Every reasoning-service path is tested with a scripted service only.

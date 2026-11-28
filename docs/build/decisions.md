@@ -169,3 +169,11 @@ Status: accepted
 Decision: styling is Tailwind CSS 4 with shadcn/ui (radix base) components in `src/components/ui`, used with their stock variants and without `className` overrides on `Button`, which lint enforces. The roles of the design system (colour including success, warning and information, type, spacing, radius, focus ring) are theme tokens in `src/app/globals.css`, light and dark following the system setting; fonts are the system stack, so a build needs no network.
 
 Reason: one stock component set carries the documented roles and states, and a rule in lint keeps screens from drifting from it.
+
+## BD-19 Run guards, derived usage count and request keys
+
+Status: proposed
+
+Decision: `requestRun` checks, in order, a suspended account (`accounts.suspended_at`, set by SL-26), a paused agent, an app of the agent's skills without a connected connection, an open run, and the monthly runs quota (P-8); the first failure refuses with 409 and its condition name. The month's usage is the count of the account's runs queued since the start of the UTC month that are not skipped, so a retry (part of its run) and a skip never count and no separate counter can drift. A run records the agent version and takes its permission snapshot from that version's skills. An `Idempotency-Key` header makes a repeated request return the run it made. The request locks the account row first, so concurrent requests of one account decide one at a time. After the quota, the daily run cap (P-16, `parameters.dailyRunCap`, null until the model key's limit is known) refuses with `run_cap`; the platform-wide count is a SQL function owned by a role that reads only the status and queue time of runs, and requests of different accounts are not serialized against the cap, so the cap can be overshot by the number of simultaneous requests.
+
+Reason: one transaction decides and queues, and the count follows from the runs themselves.

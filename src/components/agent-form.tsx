@@ -1,5 +1,3 @@
-"use client"
-
 import { useEffect, useRef, useState } from "react"
 
 import {
@@ -85,7 +83,9 @@ export function AgentForm({
     }
   }
 
-  async function submit(event: React.FormEvent) {
+  async function submit(
+    event: React.SubmitEvent<HTMLFormElement>
+  ) {
     event.preventDefault()
     const empty = required.filter((f) => !values[f].trim())
     if (empty.length) {

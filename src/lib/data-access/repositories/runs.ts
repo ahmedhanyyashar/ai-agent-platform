@@ -1,4 +1,12 @@
-import { and, eq } from "drizzle-orm"
+import {
+  and,
+  count,
+  eq,
+  gte,
+  inArray,
+  ne,
+  sql,
+} from "drizzle-orm"
 
 import {
   reasonExplanations,
@@ -6,7 +14,7 @@ import {
 } from "@/lib/contracts"
 
 import type { AccountScope, SystemScope } from "../context"
-import { runs } from "../tables"
+import { accounts, runs } from "../tables"
 import { getAgent } from "./agents"
 
 export type RunRow = typeof runs.$inferSelect
@@ -15,7 +23,11 @@ export type RunRow = typeof runs.$inferSelect
 export async function createRun(
   scope: AccountScope,
   agentId: string,
-  permissionSnapshot: string[] = []
+  permissionSnapshot: string[] = [],
+  options: {
+    agentVersion?: number
+    requestKey?: string
+  } = {}
 ) {
   if (!(await getAgent(scope, agentId))) return null
   const [row] = await scope.tx
@@ -24,6 +36,8 @@ export async function createRun(
       accountId: scope.accountId,
       agentId,
       permissionSnapshot,
+      agentVersion: options.agentVersion ?? 0,
+      requestKey: options.requestKey ?? null,
     })
     .returning()
   return row
@@ -82,4 +96,86 @@ export async function finishRun(
     .where(and(eq(runs.id, id), eq(runs.status, "running")))
     .returning()
   return row ?? null
+}
+
+export async function findRunByKey(
+  scope: AccountScope,
+  requestKey: string
+) {
+  const [row] = await scope.tx
+    .select()
+    .from(runs)
+    .where(
+      and(
+        eq(runs.accountId, scope.accountId),
+        eq(runs.requestKey, requestKey)
+      )
+    )
+  return row ?? null
+}
+
+export async function hasOpenRun(
+  scope: AccountScope,
+  agentId: string
+) {
+  const [row] = await scope.tx
+    .select({ n: count() })
+    .from(runs)
+    .where(
+      and(
+        eq(runs.accountId, scope.accountId),
+        eq(runs.agentId, agentId),
+        inArray(runs.status, ["queued", "running"])
+      )
+    )
+  return row.n > 0
+}
+
+// FR-51: runs queued since a time; a skipped run never counts, and a retry
+// is part of its run, so neither adds to it.
+export async function countQueuedRunsSince(
+  scope: AccountScope,
+  since: Date
+) {
+  const [row] = await scope.tx
+    .select({ n: count() })
+    .from(runs)
+    .where(
+      and(
+        eq(runs.accountId, scope.accountId),
+        gte(runs.queuedAt, since),
+        ne(runs.status, "skipped")
+      )
+    )
+  return row.n
+}
+
+export async function isSuspended(scope: AccountScope) {
+  const [row] = await scope.tx
+    .select({ at: accounts.suspendedAt })
+    .from(accounts)
+    .where(eq(accounts.id, scope.accountId))
+  return Boolean(row?.at)
+}
+
+// BR-25 serialization: the account row is locked for the rest of the
+// transaction, so concurrent requests of one account decide one at a time.
+export async function lockAccount(scope: AccountScope) {
+  await scope.tx
+    .select({ id: accounts.id })
+    .from(accounts)
+    .where(eq(accounts.id, scope.accountId))
+    .for("update")
+}
+
+// BR-32: runs queued today by every account (skipped ones excluded). The
+// platform-wide count crosses accounts, so it is a function that sees all
+// rows and returns only the number.
+export async function countRunsQueuedToday(
+  scope: AccountScope
+) {
+  const result = await scope.tx.execute<{ n: number }>(
+    sql`select runs_queued_today() as n`
+  )
+  return Number(result.rows[0].n)
 }

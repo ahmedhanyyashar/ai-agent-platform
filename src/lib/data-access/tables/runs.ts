@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm"
 import {
   foreignKey,
+  integer,
   pgTable,
   text,
   timestamp,
@@ -33,6 +34,12 @@ export const runs = pgTable(
     })
       .notNull()
       .default("queued"),
+    // the configuration version the run started with (BR-10)
+    agentVersion: integer("agent_version")
+      .notNull()
+      .default(0),
+    // lets a repeated request return the run it already made
+    requestKey: text("request_key"),
     // the "app.action" pairs the run may perform, fixed when it is
     // requested (BR-3), and whether it may write (chat is read-only)
     permissionSnapshot: text("permission_snapshot")
@@ -63,6 +70,9 @@ export const runs = pgTable(
       columns: [table.agentId, table.accountId],
       foreignColumns: [agents.id, agents.accountId],
     }),
+    uniqueIndex("runs_request_key")
+      .on(table.accountId, table.requestKey)
+      .where(sql`${table.requestKey} is not null`),
     uniqueIndex("runs_one_open_per_agent")
       .on(table.agentId)
       .where(sql`${table.status} in ('queued', 'running')`),

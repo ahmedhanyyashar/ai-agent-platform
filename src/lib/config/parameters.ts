@@ -16,8 +16,9 @@ export const parameters = {
   briefingWindowHours: 24, // P-13
   expiredDataPurgeDelayHours: 24, // P-14
   costCeilingPerCompletedRunUsd: 0.004, // P-15
-  // P-16, the daily run cap, derives from the model key and is set with the
-  // model gateway.
+  // P-16, the daily run cap, derives from the model key's limit; null means
+  // no cap until the key is known.
+  dailyRunCap: null as number | null,
   supportPauseOpenItems: 20, // P-17
   demoAccountLifetimeHours: 24, // P-18
   sessionIdleDays: 7, // P-19

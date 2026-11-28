@@ -1,19 +1,98 @@
 import {
   createRun,
+  findRunByKey,
+  getAgentVersion,
+  isUniqueViolation,
+  lockAccount,
   withAccount,
   type Database,
+  type RunRow,
 } from "@/lib/data-access"
 
-// Until skills exist, every run may perform the no-op action only.
+import {
+  conditionMessages,
+  failedCondition,
+  type Condition,
+} from "./guards"
+
+export type RequestResult =
+  | { ok: true; run: RunRow; repeated: boolean }
+  | { ok: false; condition: Condition; message: string }
+  | null
+
+// Until the skeleton agent is replaced, a run of agent version 0 may
+// perform the no-op action only.
 const skeletonSnapshot = ["fake.noop"]
 
-// Null when the agent is not the account's.
+// FR-41, FR-84, FR-51: queues a run when every guard holds, otherwise
+// refuses naming the condition. Null when the agent is not the account's.
+// A repeated request with the same key returns the run it made and does not
+// count again.
 export function requestRun(
   db: Database,
   accountId: string,
-  agentId: string
-) {
-  return withAccount(db, accountId, (scope) =>
-    createRun(scope, agentId, skeletonSnapshot)
-  )
+  agentId: string,
+  options: {
+    idempotencyKey?: string
+    now?: Date
+    dailyRunCap?: number | null
+  } = {}
+): Promise<RequestResult> {
+  const refuse = (condition: Condition) =>
+    ({
+      ok: false,
+      condition,
+      message: conditionMessages[condition],
+    }) as const
+  return withAccount(db, accountId, async (scope) => {
+    // one request of the account decides at a time, so the quota holds
+    await lockAccount(scope)
+    if (options.idempotencyKey) {
+      const earlier = await findRunByKey(
+        scope,
+        options.idempotencyKey
+      )
+      if (earlier && earlier.agentId === agentId) {
+        return { ok: true, run: earlier, repeated: true }
+      }
+    }
+    const checked = await failedCondition(
+      scope,
+      agentId,
+      options.now ?? new Date(),
+      options.dailyRunCap
+    )
+    if (!checked) return null
+    if (checked.condition) return refuse(checked.condition)
+    const { agent } = checked
+    const config = await getAgentVersion(
+      scope,
+      agent.id,
+      agent.currentVersion
+    )
+    const snapshot = config
+      ? config.skills.flatMap((s) =>
+          s.actions.map((a) => `${s.app}.${a}`)
+        )
+      : skeletonSnapshot
+    try {
+      // a savepoint keeps the transaction usable when a concurrent request
+      // won the one open run of the agent
+      const run = await scope.tx.transaction((inner) =>
+        createRun(
+          { ...scope, tx: inner as typeof scope.tx },
+          agent.id,
+          snapshot,
+          {
+            agentVersion: agent.currentVersion,
+            requestKey: options.idempotencyKey,
+          }
+        )
+      )
+      return run ? { ok: true, run, repeated: false } : null
+    } catch (error) {
+      if (!isUniqueViolation(error)) throw error
+      return refuse("run_in_progress")
+    }
+  })
 }

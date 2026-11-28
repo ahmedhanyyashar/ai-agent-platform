@@ -138,7 +138,7 @@ Purpose: agent configuration, skills, versions and lifecycle.
 Implements: COMP-4, ENT-2, ENT-3.
 Owns: saving with validation, immutable versions, listing, pause, resume, delete, the needs-connection derivation.
 Exports: `saveAgent`, `listAgents`, `getAgent`, `pauseAgent`, `resumeAgent`, `deleteAgent`, `versionsOf`, `needsConnection`.
-Files: `src/modules/agents/save.ts`; `src/modules/agents/read.ts` (list, get, versions); `src/modules/agents/lifecycle.ts` (SL-18); `src/modules/agents/needs-connection.ts` (SL-21).
+Files: `src/modules/agents/save.ts`; `src/modules/agents/read.ts` (list, get, versions); `src/modules/agents/lifecycle.ts` (SL-18); `src/modules/agents/needs-connection.ts` (apps missing a connection, used by the run guards in SL-11).
 Imports: MOD-1, MOD-2, MOD-3, MOD-4.
 Seams: a save creates a version; an empty required field is refused with the field named.
 Created by: SL-9. Extended by: SL-18, SL-21.
@@ -193,7 +193,7 @@ Purpose: schedules, due claims and the run state machine.
 Implements: COMP-7, COMP-8, ENT-6, ENT-7, ENT-8, ENT-9, ENT-14, AD-4.
 Owns: schedule validation and evaluation, the scheduler tick and reconciliation, run guards, queueing and quota counting, claims and leases, the watchdog, retries, cancellation, result validation, the event journal.
 Exports: `setSchedule`, `dueTimes`, `tick`, `reconcile`, `requestRun`, `claimRun`, `finishRun`, `cancelRun`, `validateResult`.
-Files: `src/modules/runs/schedule/validate.ts`; `src/modules/runs/schedule/evaluate.ts`; `src/modules/runs/schedule/tick.ts`; `src/modules/runs/schedule/reconcile.ts`; `src/modules/runs/guards.ts`; `src/modules/runs/queue.ts`; `src/modules/runs/quota.ts`; `src/modules/runs/execute.ts`; `src/modules/runs/lease.ts`; `src/modules/runs/watchdog.ts`; `src/modules/runs/retry.ts`; `src/modules/runs/cancel.ts`; `src/modules/runs/results.ts`; `src/modules/runs/events.ts`.
+Files: `src/modules/runs/schedule/validate.ts`; `src/modules/runs/schedule/evaluate.ts`; `src/modules/runs/schedule/tick.ts`; `src/modules/runs/schedule/reconcile.ts`; `src/modules/runs/guards.ts`; `src/modules/runs/queue.ts` (request, idempotency and quota counting); `src/modules/runs/execute.ts`; `src/modules/runs/lease.ts`; `src/modules/runs/watchdog.ts`; `src/modules/runs/retry.ts`; `src/modules/runs/cancel.ts`; `src/modules/runs/results.ts`; `src/modules/runs/events.ts`.
 Imports: MOD-1, MOD-2, MOD-3, MOD-4, MOD-7 (from SL-11), MOD-8 (from SL-11).
 Seams: every guard; a crash and a duplicate scheduler instance; a lease expiring; a finished run staying unchanged.
 Created by: SL-1. Extended by: SL-11, SL-12, SL-13, SL-15, SL-16, SL-17, SL-18, SL-19, SL-20, SL-25.

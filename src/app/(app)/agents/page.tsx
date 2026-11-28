@@ -48,6 +48,11 @@ export default async function AgentsPage() {
                     <h2>{agent.name}</h2>
                   </CardTitle>
                   <CardAction className="flex items-center gap-2">
+                    {agent.needsConnection.length > 0 ? (
+                      <Badge variant="destructive">
+                        Needs connection
+                      </Badge>
+                    ) : null}
                     <Badge variant="secondary">
                       {agent.status === "paused"
                         ? "Paused"

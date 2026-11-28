@@ -49,3 +49,40 @@ export async function getConnectionForGateway(
     )
   return row ?? null
 }
+
+// FR-29: removes the account's connection to an app; the id it had, or null
+// when there was none.
+export async function deleteConnection(
+  scope: AccountScope,
+  app: string
+) {
+  const [row] = await scope.tx
+    .delete(connections)
+    .where(
+      and(
+        eq(connections.accountId, scope.accountId),
+        eq(connections.app, app)
+      )
+    )
+    .returning({ id: connections.id })
+  return row?.id ?? null
+}
+
+// FR-86: the app rejected the credential, so the connection is expired and
+// dependent agents need a connection again (BR-12).
+export async function expireConnection(
+  scope: SystemScope,
+  accountId: string,
+  app: string
+) {
+  await scope.tx
+    .update(connections)
+    .set({ status: "expired" })
+    .where(
+      and(
+        eq(connections.accountId, accountId),
+        eq(connections.app, app),
+        eq(connections.status, "connected")
+      )
+    )
+}

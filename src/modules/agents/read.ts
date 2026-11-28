@@ -6,19 +6,28 @@ import {
   type Database,
 } from "@/lib/data-access"
 
+import { missingApps } from "./needs-connection"
+
 // FR-19: the account's agents, newest first.
 export function listAgents(
   db: Database,
   accountId: string
 ) {
   return withAccount(db, accountId, async (scope) =>
-    (await listAgentRows(scope)).map((agent) => ({
-      id: agent.id,
-      name: agent.name,
-      image: agent.image,
-      status: agent.status,
-      version: agent.currentVersion,
-    }))
+    Promise.all(
+      (await listAgentRows(scope)).map(async (agent) => ({
+        id: agent.id,
+        name: agent.name,
+        image: agent.image,
+        status: agent.status,
+        version: agent.currentVersion,
+        needsConnection: await missingApps(
+          scope,
+          agent.id,
+          agent.currentVersion
+        ),
+      }))
+    )
   )
 }
 
@@ -38,6 +47,11 @@ export function getAgent(
       id: agent.id,
       status: agent.status,
       version: agent.currentVersion,
+      needsConnection: await missingApps(
+        scope,
+        agent.id,
+        agent.currentVersion
+      ),
       configuration: await getAgentVersion(
         scope,
         agent.id,

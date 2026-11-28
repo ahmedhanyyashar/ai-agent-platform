@@ -4,6 +4,7 @@ import type {
 } from "@/lib/contracts"
 import {
   appendRunEvent,
+  expireConnection,
   getConnectionForGateway,
   getRunForGateway,
   withSystem,
@@ -135,6 +136,14 @@ export async function performAction(
           ? "refused"
           : "failed"
     )
+    if (
+      outcome.status === "failed" &&
+      outcome.reason === "connection_invalid"
+    ) {
+      await withSystem(deps.db, "gateway", (scope) =>
+        expireConnection(scope, accountId, adapter.app)
+      )
+    }
     return outcome.status === "failed" &&
       outcome.reason === "service_error"
       ? classifyTransient(outcome, adapter, request.action)

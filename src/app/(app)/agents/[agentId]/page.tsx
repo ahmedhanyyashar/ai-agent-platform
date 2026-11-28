@@ -1,8 +1,13 @@
 import { cookies } from "next/headers"
+import Link from "next/link"
 import { notFound } from "next/navigation"
 
 import { AgentControls } from "@/components/agent-controls"
 import { EditAgent } from "@/components/edit-agent"
+import {
+  Alert,
+  AlertDescription,
+} from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import {
   Card,
@@ -55,6 +60,16 @@ export default async function AgentPage({
         </Badge>{" "}
         Version {agent.version}
       </p>
+      {agent.needsConnection.length > 0 ? (
+        <Alert variant="destructive">
+          <AlertDescription>
+            Needs connection: reconnect{" "}
+            {agent.needsConnection.join(", ")} on the{" "}
+            <Link href="/apps">Apps</Link> page. Due runs
+            are skipped until then.
+          </AlertDescription>
+        </Alert>
+      ) : null}
       <AgentControls
         agentId={agentId}
         paused={agent.status === "paused"}

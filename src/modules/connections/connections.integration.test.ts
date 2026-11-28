@@ -21,10 +21,12 @@ import {
 } from "@/lib/data-access"
 import { createLocalVault } from "@/lib/secrets/local"
 import { catalog, scopesFor } from "@/modules/adapters"
+import { getAgent, saveAgent } from "@/modules/agents"
 
 import { testDatabase } from "../../../tests/support/db"
 import {
   completeAuthorization,
+  disconnectApp,
   listApps,
   startAuthorization,
   type CatalogEntry,
@@ -272,5 +274,107 @@ describe("authorization", () => {
         redirectUri,
       })
     ).toEqual({ ok: false, reason: "unknown_action" })
+  })
+})
+
+describe("connection lifecycle", () => {
+  async function connected() {
+    const v = await vaults()
+    const flow = started(["list_issues"])
+    await completeAuthorization({
+      db: store.db,
+      vault: v.connections,
+      catalog: entries,
+      accountId,
+      flow: flow.flow,
+      callbackUrl: new URL(
+        `http://localhost/cb?code=c&state=${flow.flow.state}`
+      ),
+      redirectUri,
+      fetch: tokenFetch,
+    })
+    return v
+  }
+
+  async function agentNeeding() {
+    const saved = await saveAgent(store.db, accountId, {
+      name: "A",
+      objective: "o",
+      instructions: "i",
+      outputFormat: "f",
+      skills: [{ app: "github", actions: ["list_issues"] }],
+    })
+    if (!saved.ok) throw new Error(saved.reason)
+    return saved.id
+  }
+
+  it("FR-29, BR-12: disconnecting destroys the credential and the agent needs a connection", async () => {
+    const v = await connected()
+    const agentId = await agentNeeding()
+    expect(
+      (await getAgent(store.db, accountId, agentId))
+        ?.needsConnection
+    ).toEqual([])
+    const id = (
+      await store.pool.query("select id from connections")
+    ).rows[0].id
+    expect(
+      await disconnectApp(
+        store.db,
+        v.connections,
+        accountId,
+        "github"
+      )
+    ).toBe(true)
+    expect(
+      await disconnectApp(
+        store.db,
+        v.connections,
+        accountId,
+        "github"
+      )
+    ).toBe(false)
+    const rows = await store.pool.query(
+      "select count(*)::int n from connections"
+    )
+    expect(rows.rows[0].n).toBe(0)
+    expect(
+      (await getAgent(store.db, accountId, agentId))
+        ?.needsConnection
+    ).toEqual(["github"])
+    await expect(v.gateway.read(id)).rejects.toThrow()
+  })
+
+  it("FR-31, FR-32: reauthorizing an expired connection restores it without a second one", async () => {
+    const v = await connected()
+    const agentId = await agentNeeding()
+    await store.pool.query(
+      "update connections set status = 'expired'"
+    )
+    expect(
+      (await getAgent(store.db, accountId, agentId))
+        ?.needsConnection
+    ).toEqual(["github"])
+    const flow = started(["list_issues"])
+    await completeAuthorization({
+      db: store.db,
+      vault: v.connections,
+      catalog: entries,
+      accountId,
+      flow: flow.flow,
+      callbackUrl: new URL(
+        `http://localhost/cb?code=c&state=${flow.flow.state}`
+      ),
+      redirectUri,
+      fetch: tokenFetch,
+    })
+    expect(
+      (await getAgent(store.db, accountId, agentId))
+        ?.needsConnection
+    ).toEqual([])
+    const rows = await store.pool.query(
+      "select count(*)::int n from connections"
+    )
+    expect(rows.rows[0].n).toBe(1)
   })
 })

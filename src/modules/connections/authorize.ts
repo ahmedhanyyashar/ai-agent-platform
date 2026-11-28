@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto"
 
 import { isSampleApp } from "@/lib/contracts"
 import {
+  deleteConnection,
   listConnections,
   recordConnection,
   withAccount,
@@ -172,5 +173,27 @@ export function listApps(
         permissions: connection?.permissions ?? [],
       }
     })
+  })
+}
+
+// FR-29, BR-19: disconnecting destroys the stored credential and removes the
+// connection, so dependent agents need a connection again (BR-12). The
+// credential goes first: if the vault fails the connection stays and the
+// disconnect can be repeated. False when the account has no connection to
+// the app.
+export function disconnectApp(
+  db: Database,
+  vault: Vault,
+  accountId: string,
+  app: string
+) {
+  return withAccount(db, accountId, async (scope) => {
+    const connection = (await listConnections(scope)).find(
+      (c) => c.app === app
+    )
+    if (!connection) return false
+    await vault.destroy(connection.id)
+    await deleteConnection(scope, app)
+    return true
   })
 }

@@ -257,3 +257,11 @@ Status: accepted
 Decision: a service_error from an adapter is transient. The gateway marks it retryable when the action is a read or a write the adapter declares idempotent; for any other write the outcome is unknown, so the gateway answers app_error with an explanation and the action is never repeated. The runtime repeats a retryable action with the same idempotency key, journals `retry:<action>`, and does so at most the automatic retry count (P-9) per run. No adapter declares a write idempotent yet.
 
 Reason: the gateway knows the action kind, so one place decides what is safe to repeat and the retry stays inside the run.
+
+## BD-30 Disconnecting deletes the connection; the gateway expires a rejected one; revocation at the app waits
+
+Status: proposed
+
+Decision: disconnecting destroys the vault entry and deletes the connection row, so agents that use the app need a connection again; connecting again creates a fresh connection, and one connection per app is a unique key. A credential the app rejects makes the gateway mark the connection expired, and reauthorizing restores it. Revoking the platform's access at the app (FR-83) is not built: the credential is readable only by the gateway identity, so the revocation call needs a gateway endpoint and an adapter revoke action, which the GitHub adapter would also need the OAuth client secret for.
+
+Reason: deleting keeps the credential's whole life inside the vault rules (AD-8); the revocation call belongs to the gateway and is a Should that can follow without changing this.

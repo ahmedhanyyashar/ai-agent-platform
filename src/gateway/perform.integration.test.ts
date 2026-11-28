@@ -203,6 +203,8 @@ describe("adapter perform path", () => {
     await connect()
     const outcomes: unknown[] = []
     for (const status of [401, 404, 503]) {
+      // a rejected credential expires the connection, so connect again
+      await connect()
       answer = () => new Response("{}", { status })
       outcomes.push(await act("list_issues"))
     }
@@ -268,5 +270,17 @@ describe("adapter perform path", () => {
       await act("comment_on_issue", { repository: "o/r" })
     ).toMatchObject({ status: "refused" })
     expect(seen).toEqual([])
+  })
+})
+
+describe("connection expiry", () => {
+  it("FR-86, BR-31: a rejected credential expires the connection", async () => {
+    await connect()
+    answer = () => new Response("{}", { status: 401 })
+    await act("list_issues")
+    const { rows } = await store.pool.query(
+      "select status from connections"
+    )
+    expect(rows[0].status).toBe("expired")
   })
 })

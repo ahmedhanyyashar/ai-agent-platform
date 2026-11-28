@@ -1,5 +1,6 @@
 import { cookies } from "next/headers"
 
+import { DisconnectApp } from "@/components/disconnect-app"
 import {
   Alert,
   AlertDescription,
@@ -78,16 +79,25 @@ export default async function AppsPage({
                         ? statusText[app.status]
                         : "Not available"}
                   </Badge>
-                  {app.available && !app.sample ? (
+                  {app.available &&
+                  !app.sample &&
+                  app.status !== "connected" ? (
                     <Button asChild variant="outline">
                       <a
                         href={`/api/v1/connections/start?app=${encodeURIComponent(app.app)}`}
                       >
-                        {app.status === "connected"
-                          ? `Reconnect ${app.name}`
-                          : `Connect ${app.name}`}
+                        {app.status === "not_connected"
+                          ? `Connect ${app.name}`
+                          : `Reconnect ${app.name}`}
                       </a>
                     </Button>
+                  ) : null}
+                  {!app.sample &&
+                  app.status !== "not_connected" ? (
+                    <DisconnectApp
+                      app={app.app}
+                      name={app.name}
+                    />
                   ) : null}
                 </CardAction>
               </CardHeader>

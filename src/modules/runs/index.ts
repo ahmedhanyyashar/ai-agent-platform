@@ -1,4 +1,5 @@
 export * from "./execute"
+export * from "./guards"
 export * from "./lease"
 export * from "./queue"
-export * from "./guards"
+export * from "./watchdog"

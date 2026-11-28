@@ -2,6 +2,7 @@ import { loadConfig } from "@/lib/config"
 import { createDatabase } from "@/lib/data-access"
 import { openVault } from "@/lib/secrets"
 import { createLogger, startMetrics } from "@/lib/telemetry"
+import { reapStuckRuns } from "@/modules/runs"
 
 import { claimLoop } from "./claim-loop"
 import { createHealthServer } from "./health"
@@ -44,6 +45,7 @@ await claimLoop({
     log,
   }),
   signal: stop.signal,
+  beforeClaim: () => reapStuckRuns(db),
   onError: (error) =>
     log.error("claim failed", { error: String(error) }),
 })

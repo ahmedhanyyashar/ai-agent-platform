@@ -1,5 +1,8 @@
+import { parameters } from "@/lib/config"
+import type { ReasonCode } from "@/lib/contracts"
 import {
   finishRun,
+  getRunConfiguration,
   withSystem,
   type Database,
   type RunRow,
@@ -9,16 +12,19 @@ import {
   withCorrelation,
   type Logger,
 } from "@/lib/telemetry"
+import type { ReasoningProvider } from "@/modules/model-gateway"
 import {
   executeRun,
   type GatewayClient,
+  type RuntimeResult,
 } from "@/modules/runtime"
 
 import { journalFor } from "./events"
 import { holdLease } from "./lease"
 
-// Runs a claimed run to its end and records the outcome. Every log entry
-// of the run carries its id and account.
+// Runs a claimed run to its end and records the outcome. A run still going
+// when the time limit (P-1) passes is failed with timed_out (FR-45, BR-8).
+// Every log entry of the run carries its id and account.
 export function executeClaimedRun(
   db: Database,
   run: RunRow,
@@ -26,6 +32,8 @@ export function executeClaimedRun(
     workerId: string
     gateway: GatewayClient
     log: Logger
+    provider?: ReasoningProvider
+    timeLimitMs?: number
   }
 ) {
   const { log } = deps
@@ -38,12 +46,38 @@ export function executeClaimedRun(
     async () => {
       log.info("run started")
       const stop = holdLease(db, run.id, deps.workerId)
+      let timer: NodeJS.Timeout | undefined
       try {
-        const result = await executeRun(run, {
-          gateway: deps.gateway,
-          log,
-          journal: journalFor(db, run),
-        })
+        const config = await withSystem(
+          db,
+          "worker",
+          (scope) => getRunConfiguration(scope, run)
+        )
+        const timedOut = new Promise<RuntimeResult>(
+          (resolve) => {
+            timer = setTimeout(
+              () =>
+                resolve({
+                  ok: false,
+                  reason: "timed_out" as ReasonCode,
+                }),
+              deps.timeLimitMs ??
+                parameters.runTimeLimitMinutes * 60_000
+            )
+          }
+        )
+        const result = await Promise.race([
+          executeRun(run, {
+            gateway: deps.gateway,
+            log,
+            journal: journalFor(db, run),
+            config,
+            model: deps.provider
+              ? { db, provider: deps.provider }
+              : undefined,
+          }),
+          timedOut,
+        ])
         const finished = await withSystem(
           db,
           "worker",
@@ -70,6 +104,7 @@ export function executeClaimedRun(
         })
         return finished
       } finally {
+        clearTimeout(timer)
         stop()
       }
     }

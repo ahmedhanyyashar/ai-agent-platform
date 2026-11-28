@@ -4,6 +4,7 @@ import {
   eq,
   gte,
   inArray,
+  lt,
   ne,
   sql,
 } from "drizzle-orm"
@@ -14,7 +15,7 @@ import {
 } from "@/lib/contracts"
 
 import type { AccountScope, SystemScope } from "../context"
-import { accounts, runs } from "../tables"
+import { accounts, agentVersions, runs } from "../tables"
 import { getAgent } from "./agents"
 
 export type RunRow = typeof runs.$inferSelect
@@ -178,4 +179,62 @@ export async function countRunsQueuedToday(
     sql`select runs_queued_today() as n`
   )
   return Number(result.rows[0].n)
+}
+
+// The configuration a run executes with: the agent version it started with
+// (BR-10). Null for the skeleton agent, which has no saved version.
+export async function getRunConfiguration(
+  scope: SystemScope,
+  run: { agentId: string; agentVersion: number }
+) {
+  const [row] = await scope.tx
+    .select()
+    .from(agentVersions)
+    .where(
+      and(
+        eq(agentVersions.agentId, run.agentId),
+        eq(agentVersions.version, run.agentVersion)
+      )
+    )
+  return row ?? null
+}
+
+// The watchdog: a running run past the time limit fails with timed_out; one
+// whose lease lapsed before that (its worker is gone) fails with
+// service_error. Returns the runs it ended.
+export async function failStuckRuns(
+  scope: SystemScope,
+  now: Date,
+  limitSeconds: number
+) {
+  const ended = []
+  const rules = [
+    {
+      reason: "timed_out" as const,
+      stuck: lt(
+        runs.startedAt,
+        new Date(now.getTime() - limitSeconds * 1000)
+      ),
+    },
+    {
+      reason: "service_error" as const,
+      stuck: lt(runs.leaseExpiresAt, now),
+    },
+  ]
+  for (const { reason, stuck } of rules) {
+    const rows = await scope.tx
+      .update(runs)
+      .set({
+        status: "failed",
+        failureReason: reason,
+        failureExplanation: reasonExplanations[reason],
+        endedAt: now,
+        leaseOwner: null,
+        leaseExpiresAt: null,
+      })
+      .where(and(eq(runs.status, "running"), stuck))
+      .returning()
+    ended.push(...rows)
+  }
+  return ended
 }

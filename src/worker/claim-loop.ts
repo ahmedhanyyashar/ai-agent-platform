@@ -11,6 +11,8 @@ export async function claimLoop(opts: {
   signal: AbortSignal
   pollMs?: number
   onError?: (error: unknown) => void
+  // runs before each claim, for housekeeping such as the watchdog
+  beforeClaim?: () => Promise<unknown>
 }) {
   const {
     db,
@@ -21,6 +23,7 @@ export async function claimLoop(opts: {
   } = opts
   while (!signal.aborted) {
     try {
+      await opts.beforeClaim?.()
       const run = await claimRun(db, workerId)
       if (run) {
         await execute(run)

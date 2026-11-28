@@ -7,7 +7,12 @@ import type {
 // scripted step (the last repeats): a reply, a delay then a reply, or a
 // failure.
 export type FakeStep =
-  | { text: string; tokens?: number; delayMs?: number }
+  | {
+      text: string
+      tokens?: number
+      delayMs?: number
+      actions?: { name: string; arguments?: unknown }[]
+    }
   | { fail: string }
 
 export function fakeProvider(steps: FakeStep[]) {
@@ -38,7 +43,10 @@ export function fakeProvider(steps: FakeStep[]) {
       const tokens = step.tokens ?? 10
       return {
         text: step.text,
-        actionRequests: [],
+        actionRequests: (step.actions ?? []).map((a) => ({
+          name: a.name,
+          arguments: a.arguments ?? {},
+        })),
         usage: {
           inputTokens: tokens,
           outputTokens: tokens,

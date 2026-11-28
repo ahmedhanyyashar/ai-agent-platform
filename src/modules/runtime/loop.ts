@@ -1,6 +1,16 @@
 import type { ReasonCode, RunEvent } from "@/lib/contracts"
+import type { Database } from "@/lib/data-access"
 import type { Logger } from "@/lib/telemetry"
+import {
+  generate,
+  type Message,
+  type ReasoningProvider,
+} from "@/modules/model-gateway"
 
+import {
+  buildContext,
+  type RunConfiguration,
+} from "./context"
 import type { GatewayClient } from "./gateway-client"
 
 export type RuntimeDeps = {
@@ -10,15 +20,105 @@ export type RuntimeDeps = {
     step: string,
     outcome: RunEvent["outcome"]
   ): Promise<void>
+  // the agent's configuration version; null for the skeleton agent
+  config?: RunConfiguration | null
+  model?: { db: Database; provider: ReasoningProvider }
+  maxSteps?: number
 }
 
 export type RuntimeResult =
-  { ok: true } | { ok: false; reason: ReasonCode }
+  | { ok: true; output?: string }
+  | { ok: false; reason: ReasonCode }
 
-// The no-op run: one action through the gateway, which journals the attempt
-// and its outcome. The worker records only a failure to reach the gateway.
+const modelTimeoutMs = 8_000
+
+type Run = {
+  id: string
+  accountId: string
+  permissionSnapshot: string[]
+}
+
+// One run: the no-op action for the skeleton agent, otherwise a loop in
+// which the model asks for actions from the snapshot, the gateway performs
+// and journals them, and the model answers when it needs no more. The
+// worker records only a failure to reach the gateway.
 export async function executeRun(
-  run: { id: string },
+  run: Run,
+  deps: RuntimeDeps
+): Promise<RuntimeResult> {
+  if (!deps.config) return noopRun(run, deps)
+  if (!deps.model)
+    return { ok: false, reason: "service_error" }
+  const { config, model, gateway, log } = deps
+  const { messages: opening, actions } = buildContext(
+    config,
+    run.permissionSnapshot
+  )
+  const messages: Message[] = [...opening]
+  try {
+    const runToken = await gateway.issueToken(run.id)
+    for (
+      let step = 0;
+      step < (deps.maxSteps ?? 10);
+      step++
+    ) {
+      const generated = await generate(model, {
+        purpose: "run",
+        accountId: run.accountId,
+        runId: run.id,
+        messages,
+        actions,
+        timeoutMs: modelTimeoutMs,
+      })
+      if (!generated.ok) {
+        return { ok: false, reason: "service_error" }
+      }
+      const { reply } = generated
+      if (reply.actionRequests.length === 0) {
+        return { ok: true, output: reply.text }
+      }
+      messages.push({
+        role: "assistant",
+        content: reply.text,
+      })
+      for (const [
+        i,
+        request,
+      ] of reply.actionRequests.entries()) {
+        const [app, ...rest] = request.name.split(".")
+        const response = await gateway.perform({
+          runToken,
+          app,
+          action: rest.join("."),
+          arguments:
+            (request.arguments as Record<
+              string,
+              unknown
+            >) ?? {},
+          idempotencyKey: `${run.id}:${step}:${i}`,
+        })
+        messages.push({
+          role: "user",
+          content:
+            response.status === "performed"
+              ? `${request.name} result: ${JSON.stringify(response.result)}`
+              : `${request.name} was refused: ${response.reason}`,
+        })
+      }
+    }
+    // the model never settled on an answer
+    return { ok: false, reason: "invalid_result" }
+  } catch (error) {
+    log.warn("gateway call failed", { error })
+    await deps.journal("gateway", "failed")
+    return { ok: false, reason: "service_error" }
+  }
+}
+
+// The skeleton run: one action through the gateway, which journals the
+// attempt and its outcome.
+async function noopRun(
+  run: Run,
   deps: RuntimeDeps
 ): Promise<RuntimeResult> {
   const step = "fake.noop"

@@ -177,3 +177,11 @@ Status: proposed
 Decision: `requestRun` checks, in order, a suspended account (`accounts.suspended_at`, set by SL-26), a paused agent, an app of the agent's skills without a connected connection, an open run, and the monthly runs quota (P-8); the first failure refuses with 409 and its condition name. The month's usage is the count of the account's runs queued since the start of the UTC month that are not skipped, so a retry (part of its run) and a skip never count and no separate counter can drift. A run records the agent version and takes its permission snapshot from that version's skills. An `Idempotency-Key` header makes a repeated request return the run it made. The request locks the account row first, so concurrent requests of one account decide one at a time. After the quota, the daily run cap (P-16, `parameters.dailyRunCap`, null until the model key's limit is known) refuses with `run_cap`; the platform-wide count is a SQL function owned by a role that reads only the status and queue time of runs, and requests of different accounts are not serialized against the cap, so the cap can be overshot by the number of simultaneous requests.
 
 Reason: one transaction decides and queues, and the count follows from the runs themselves.
+
+## BD-20 Run execution: model loop, time limit by race and watchdog, finality by trigger
+
+Status: proposed
+
+Decision: a run of an agent with a saved version loops: the model, through the model gateway, requests actions from the run's snapshot, the gateway performs and journals each, and the run completes when the model answers without requesting one; ten steps without an answer fail it with invalid_result, a model or budget failure with service_error. The skeleton agent keeps the single no-op action. The worker races the run against the time limit (P-1) and records timed_out; the abandoned work cannot act, because the gateway refuses a finished run. A watchdog before each claim fails running runs past the limit with timed_out and those with a lapsed lease with service_error. Database triggers refuse any update of a finished run, any update of an event, and any event added to a finished run; deletion stays possible for retention and account deletion.
+
+Reason: the limit holds even when a worker hangs or dies, and finality is enforced where every writer passes.

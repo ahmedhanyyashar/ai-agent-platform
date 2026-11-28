@@ -284,8 +284,16 @@ Reason: only the gateway identity may read a credential, and the state set by th
 
 ## BD-33 Chat answers from configuration and recorded runs; reads from apps wait
 
-Status: proposed
+Status: accepted
 
 Decision: a chat message is stored, a write request (an opening verb such as send, create, delete or change) is declined without asking the model and points to Run now, and any other message is answered by the model from the agent's configuration, its latest run as recorded (status, failure, actions, result) and the list of apps without a valid connection, which the reply names with how to restore them. The answer is returned whole, not streamed. Reading from the connected apps during a chat is not built: the web application holds no run token key, so a read-only run through the gateway needs the worker to execute it.
 
-Reason: the declines, the thread and the recorded-run answers need nothing the web application lacks, and the read-only enforcement already stands at the gateway; app reads in chat can follow as a worker-executed read-only run without changing the thread.
+Reason: the declines, the thread and the recorded-run answers need nothing the web application lacks, and the read-only enforcement already stands at the gateway; app reads in chat follow as a worker-executed read-only run without changing the thread, built as its own checkpoint (CP-32a) after the operator console.
+
+## BD-34 Plan quotas live in a plans table; usage is counted from runs
+
+Status: accepted
+
+Decision: the quota values of a plan are rows of a shared `plans` table (seeded with the default plan at 3 agents and 100 runs a month) that accounts read and only an operator changes; every guard reads them at the action, so a change applies from the next one. Runs used in a month are the non-skipped runs queued since the month began (UTC), with no usage counter table, so the month reset needs no job. The plan view is the account screen (SRF-11) and `GET /api/v1/plan`; the delete control of that screen comes with the deletion pipeline.
+
+Reason: the runs table already records every counted run once, and a derived count cannot drift from it or miss a reset.

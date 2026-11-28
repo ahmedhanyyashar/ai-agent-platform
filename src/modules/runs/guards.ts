@@ -3,10 +3,15 @@ import {
   countQueuedRunsSince,
   countRunsQueuedToday,
   getAgent,
+  getQuotas,
   hasOpenRun,
   isSuspended,
   type AccountScope,
 } from "@/lib/data-access"
+import {
+  monthStart,
+  runsQuotaMessage,
+} from "@/modules/account"
 import { missingApps } from "@/modules/agents"
 
 export type Condition =
@@ -28,14 +33,8 @@ export const conditionMessages: Record<Condition, string> =
       "This agent already has a run in progress.",
     run_cap:
       "The platform has reached its daily run limit. Try again tomorrow.",
-    quota: `The runs quota of ${parameters.runsQuotaPerMonth} for this month is used.`,
+    quota: "The runs quota for this month is used.",
   }
-
-export function monthStart(now: Date) {
-  return new Date(
-    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)
-  )
-}
 
 // FR-41, FR-84: the first condition that stops a run, or null when the run
 // may be queued. Null agent when it is not the account's.
@@ -51,11 +50,13 @@ export async function failedCondition(
       >
     } & {
       condition: Condition | null
+      message: string | null
     })
   | null
 > {
   const agent = await getAgent(scope, agentId)
   if (!agent) return null
+  let quota = 0
   const condition =
     await (async (): Promise<Condition | null> => {
       if (await isSuspended(scope)) return "suspended"
@@ -74,11 +75,13 @@ export async function failedCondition(
       if (await hasOpenRun(scope, agent.id)) {
         return "run_in_progress"
       }
+      // FR-71: the quota is read from the plan at each request
+      quota = (await getQuotas(scope)).runsQuotaPerMonth
       if (
         (await countQueuedRunsSince(
           scope,
           monthStart(now)
-        )) >= parameters.runsQuotaPerMonth
+        )) >= quota
       ) {
         return "quota"
       }
@@ -91,5 +94,14 @@ export async function failedCondition(
       }
       return null
     })()
-  return { agent, condition }
+  return {
+    agent,
+    condition,
+    // FR-69: the quota refusal names the quota and when it resets
+    message: condition
+      ? condition === "quota"
+        ? runsQuotaMessage(quota, now)
+        : conditionMessages[condition]
+      : null,
+  }
 }

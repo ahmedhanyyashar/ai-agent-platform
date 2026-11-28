@@ -1,15 +1,14 @@
-import { parameters } from "@/lib/config"
 import { agentInput } from "@/lib/contracts"
 import {
   countAgents,
   getAccountTimezone,
+  getQuotas,
   saveAgentVersion,
   withAccount,
   type Database,
 } from "@/lib/data-access"
 import { validateSchedule } from "@/lib/schedule"
-
-export const quotaMessage = `The agents quota is ${parameters.agentsQuota}. Delete an agent to create another.`
+import { agentsQuotaMessage } from "@/modules/account"
 
 export type SaveResult =
   | { ok: true; id: string; version: number }
@@ -46,11 +45,11 @@ export async function saveAgent(
     accountId,
     async (scope) => {
       // BR-13: a new agent beyond the agents quota is refused
-      if (
-        agentId === null &&
-        (await countAgents(scope)) >= parameters.agentsQuota
-      ) {
-        return "quota" as const
+      if (agentId === null) {
+        const { agentsQuota } = await getQuotas(scope)
+        if ((await countAgents(scope)) >= agentsQuota) {
+          return { quota: agentsQuota }
+        }
       }
       // FR-34: a schedule that cannot be kept is refused
       if (
@@ -74,11 +73,11 @@ export async function saveAgent(
       fields: ["schedule"],
     }
   }
-  if (saved === "quota") {
+  if (saved && "quota" in saved) {
     return {
       ok: false,
       reason: "quota",
-      message: quotaMessage,
+      message: agentsQuotaMessage(saved.quota),
     }
   }
   return saved

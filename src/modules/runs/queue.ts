@@ -56,12 +56,8 @@ export function requestRun(
     dailyRunCap?: number | null
   } = {}
 ): Promise<RequestResult> {
-  const refuse = (condition: Condition) =>
-    ({
-      ok: false,
-      condition,
-      message: conditionMessages[condition],
-    }) as const
+  const refuse = (condition: Condition, message: string) =>
+    ({ ok: false, condition, message }) as const
   return withAccount(db, accountId, async (scope) => {
     // one request of the account decides at a time, so the quota holds
     await lockAccount(scope)
@@ -81,7 +77,12 @@ export function requestRun(
       options.dailyRunCap
     )
     if (!checked) return null
-    if (checked.condition) return refuse(checked.condition)
+    if (checked.condition) {
+      return refuse(
+        checked.condition,
+        checked.message ?? ""
+      )
+    }
     const { agent } = checked
     const snapshot = await permissionSnapshot(scope, agent)
     try {
@@ -101,7 +102,10 @@ export function requestRun(
       return run ? { ok: true, run, repeated: false } : null
     } catch (error) {
       if (!isUniqueViolation(error)) throw error
-      return refuse("run_in_progress")
+      return refuse(
+        "run_in_progress",
+        conditionMessages.run_in_progress
+      )
     }
   })
 }

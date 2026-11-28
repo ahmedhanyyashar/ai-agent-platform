@@ -501,6 +501,12 @@ Message: SL-28: service view, lookup, audit, app disabling, support count and si
 Slice: SL-28.
 Touches: MOD-7, MOD-17, MOD-20.
 
+## CP-32a BD-33 Read-only chat runs
+
+Message: BD-33: chat answers read from connected apps through a worker-run read-only run.
+Slice: BD-33.
+Touches: MOD-12, MOD-13, MOD-14, MOD-20.
+
 ## CP-33 SL-29 Retention and purge
 
 Message: SL-29: time-partitioned purge and session expiry.

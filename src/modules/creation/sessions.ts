@@ -6,6 +6,7 @@ import {
   deleteCreationSession,
   getAccountTimezone,
   getCreationSession,
+  getQuotas,
   saveAgentVersion,
   updateCreationSession,
   withAccount,
@@ -13,7 +14,7 @@ import {
   type SessionRow,
 } from "@/lib/data-access"
 import { validateSchedule } from "@/lib/schedule"
-import { quotaMessage } from "@/modules/agents"
+import { agentsQuotaMessage } from "@/modules/account"
 import type { CatalogEntry } from "@/modules/connections"
 import {
   generate,
@@ -189,11 +190,12 @@ export async function startSession(
   accountId: string,
   prompt: string
 ): Promise<StartResult> {
-  if (await agentsQuotaReached(deps.db, accountId)) {
+  const quota = await agentsQuotaReached(deps.db, accountId)
+  if (quota !== null) {
     return {
       ok: false,
       reason: "quota",
-      message: quotaMessage,
+      message: agentsQuotaMessage(quota),
     }
   }
   const row = await withAccount(
@@ -303,13 +305,12 @@ export async function saveDraft(
     if (!session || session.status !== "draft_ready") {
       return { ok: false, reason: "not_found" } as const
     }
-    if (
-      (await countAgents(scope)) >= parameters.agentsQuota
-    ) {
+    const { agentsQuota } = await getQuotas(scope)
+    if ((await countAgents(scope)) >= agentsQuota) {
       return {
         ok: false,
         reason: "quota",
-        message: quotaMessage,
+        message: agentsQuotaMessage(agentsQuota),
       } as const
     }
     if (

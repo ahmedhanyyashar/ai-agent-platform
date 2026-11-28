@@ -6,6 +6,8 @@ import {
   uuid,
 } from "drizzle-orm/pg-core"
 
+import { plans } from "./plans"
+
 // ENT-1: the tenant.
 export const accounts = pgTable("accounts", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -20,7 +22,10 @@ export const accounts = pgTable("accounts", {
   // a hash of the client address that made a demo account, for the rate
   // limit; never the address itself
   demoOrigin: text("demo_origin"),
-  plan: text("plan").notNull().default("default"),
+  plan: text("plan")
+    .notNull()
+    .default("default")
+    .references(() => plans.name),
   createdAt: timestamp("created_at", { withTimezone: true })
     .notNull()
     .defaultNow(),

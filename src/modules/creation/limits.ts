@@ -1,18 +1,20 @@
-import { parameters } from "@/lib/config"
 import {
   countAgents,
+  getQuotas,
   withAccount,
   type Database,
 } from "@/lib/data-access"
 
-// BR-13, FR-16: an account at its agents quota (P-7) may not start another
-// agent.
+// BR-13, FR-16: the agents quota when the account is at it (and may not
+// start another agent), otherwise null.
 export async function agentsQuotaReached(
   db: Database,
   accountId: string
 ) {
-  return (
-    (await withAccount(db, accountId, countAgents)) >=
-    parameters.agentsQuota
-  )
+  return withAccount(db, accountId, async (scope) => {
+    const { agentsQuota } = await getQuotas(scope)
+    return (await countAgents(scope)) >= agentsQuota
+      ? agentsQuota
+      : null
+  })
 }

@@ -30,6 +30,8 @@ const { rows: tables } = await store.pool.query<{
          c.relrowsecurity and c.relforcerowsecurity as secured
   from pg_class c
   where c.relnamespace = 'public'::regnamespace and c.relkind = 'r'
+    -- plans is shared reference data (ENT-13): no account owns a row
+    and c.relname <> 'plans'
   order by c.relname`)
 
 afterAll(() => store.close())
@@ -154,6 +156,21 @@ describe("repositories", () => {
 })
 
 describe("store", () => {
+  it("ENT-13: an account reads the plans and cannot change them", async () => {
+    await withAccount(store.db, a.accountId, async (s) => {
+      expect(
+        (await s.tx.execute(sql`select 1 from plans`)).rows
+      ).not.toHaveLength(0)
+    })
+    await expect(
+      withAccount(store.db, a.accountId, (s) =>
+        s.tx.execute(
+          sql`update plans set agents_quota = 99`
+        )
+      )
+    ).rejects.toThrow()
+  })
+
   it("BR-1: refuses a run that names another account's agent", async () => {
     await expect(
       withAccount(store.db, b.accountId, (s) =>

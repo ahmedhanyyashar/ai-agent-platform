@@ -225,3 +225,11 @@ Status: proposed
 Decision: the mail, documents and chat sample apps are adapters of the same contract with static seeded data, no network call and no credential; they sit after the real apps in every catalog, count as connected without a connection row, and the gateway links them. Their write actions only confirm. Try the demo (`POST /api/v1/auth/demo`) inserts an account flagged `demo` with no identity and starts a session; the workspace is the sample apps themselves. A demo account's connection start is refused with the demo message and creates nothing. Try the demo is unauthenticated, so it is limited: P-24 sign-ins per client address an hour (the address the trusted proxy appended to `x-forwarded-for`, counted `TRUSTED_PROXY_HOPS` entries from the right so entries the client supplies are ignored, kept only as a hash; with no trusted proxy or header all visitors share one bucket) and P-25 live demo accounts platform-wide, serialized by an advisory lock; either limit refuses with a plain message. A demo account's runs count against the daily run cap like any other. The sign-up pause (FR-91, FR-92) and the 24-hour deletion (FR-89) belong to the operator slice (SL-28) and SL-48.
 
 Reason: one adapter path serves real and sample apps, and the flag on the account is all a demo needs to be restricted and later deleted.
+
+## BD-26 The four templates run on the sample apps
+
+Status: proposed
+
+Decision: the templates are Inbox digest, Meeting notes, Channel digest and Weekly report, each a prepared prompt with a reference draft over the sample apps; choosing one starts a creation session with its prompt at once. The repository-watch template of the experience notes is replaced by the channel digest, because GitHub is not on the sample workspace and FR-97 asks each template to run there.
+
+Reason: every template must complete on the sample workspace without a connection, and only the sample apps offer that.

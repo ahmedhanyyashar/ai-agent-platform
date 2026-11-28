@@ -17,6 +17,7 @@ import {
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
+import { templates } from "@/modules/creation/templates"
 
 import { AgentForm, type AgentValues } from "./agent-form"
 
@@ -343,6 +344,27 @@ export function CreateAgent() {
           ) : null}
         </div>
       </form>
+      <div className="flex flex-col gap-2">
+        <h2>Start from a template</h2>
+        <div className="flex flex-wrap gap-2">
+          {templates.map((template) => (
+            <Button
+              key={template.id}
+              type="button"
+              variant="outline"
+              disabled={busy}
+              onClick={() => {
+                setPrompt(template.prompt)
+                void call("/api/v1/creation-sessions", {
+                  prompt: template.prompt,
+                })
+              }}
+            >
+              {template.name}
+            </Button>
+          ))}
+        </div>
+      </div>
       {busy ? <p role="status">Preparing…</p> : null}
       {failure}
     </section>

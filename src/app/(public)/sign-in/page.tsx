@@ -1,4 +1,8 @@
 import { ProviderButtons } from "@/components/provider-buttons"
+import {
+  Alert,
+  AlertDescription,
+} from "@/components/ui/alert"
 import { loadConfig } from "@/lib/config"
 import {
   signInMessages,
@@ -17,11 +21,15 @@ export default async function SignInPage({
     "web"
   ).env.AUTH_PROVIDERS.map(({ id, name }) => ({ id, name }))
   return (
-    <main>
+    <main className="flex flex-col gap-4">
       <h1>Agent Platform</h1>
       <p>Describe a chore. An agent does it.</p>
       <ProviderButtons providers={providers} />
-      {message ? <p role="alert">{message}</p> : null}
+      {message ? (
+        <Alert variant="destructive">
+          <AlertDescription>{message}</AlertDescription>
+        </Alert>
+      ) : null}
     </main>
   )
 }

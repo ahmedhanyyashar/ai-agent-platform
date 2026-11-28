@@ -1,6 +1,8 @@
 import { cookies } from "next/headers"
+import Link from "next/link"
 import { redirect } from "next/navigation"
 
+import { Button } from "@/components/ui/button"
 import { sessionContext } from "@/server/context"
 import { sessionCookie } from "@/server/session"
 
@@ -12,5 +14,30 @@ export default async function AppLayout({
     (await cookies()).get(sessionCookie)?.value
   )
   if (!context) redirect("/sign-in")
-  return children
+  return (
+    <>
+      <header className="border-b">
+        <nav
+          aria-label="Primary"
+          className="mx-auto flex max-w-3xl gap-2 p-2"
+        >
+          <Button asChild variant="ghost">
+            <Link href="/">Home</Link>
+          </Button>
+          <Button asChild variant="ghost">
+            <Link href="/agents">Agents</Link>
+          </Button>
+          <Button asChild variant="ghost">
+            <Link href="/apps">Apps</Link>
+          </Button>
+          <Button asChild>
+            <Link href="/agents/new">Create agent</Link>
+          </Button>
+        </nav>
+      </header>
+      <div className="mx-auto max-w-3xl p-6">
+        {children}
+      </div>
+    </>
+  )
 }

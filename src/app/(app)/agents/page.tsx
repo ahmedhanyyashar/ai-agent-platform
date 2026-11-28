@@ -1,6 +1,14 @@
 import { cookies } from "next/headers"
 import Link from "next/link"
 
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import {
+  Card,
+  CardAction,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
 import { listAgents } from "@/modules/agents"
 import { sessionContext } from "@/server/context"
 import { sessionCookie } from "@/server/session"
@@ -15,19 +23,44 @@ export default async function AgentsPage() {
     context.accountId
   )
   return (
-    <main>
+    <main className="flex flex-col gap-6">
       <h1>Agents</h1>
-      <Link href="/agents/new">Create agent</Link>
       {agents.length === 0 ? (
-        <p>No agents yet. Create one from a description.</p>
+        <Card>
+          <CardHeader>
+            <CardTitle>
+              <h2>No agents yet</h2>
+            </CardTitle>
+            <CardAction>
+              <Button asChild>
+                <Link href="/agents/new">Create agent</Link>
+              </Button>
+            </CardAction>
+          </CardHeader>
+        </Card>
       ) : (
-        <ul>
+        <ul className="flex flex-col gap-3">
           {agents.map((agent) => (
             <li key={agent.id}>
-              <Link href={`/agents/${agent.id}`}>
-                {agent.name}
-              </Link>{" "}
-              {agent.status}
+              <Card>
+                <CardHeader>
+                  <CardTitle>
+                    <h2>{agent.name}</h2>
+                  </CardTitle>
+                  <CardAction className="flex items-center gap-2">
+                    <Badge variant="secondary">
+                      {agent.status === "paused"
+                        ? "Paused"
+                        : "Active"}
+                    </Badge>
+                    <Button asChild variant="outline">
+                      <Link href={`/agents/${agent.id}`}>
+                        Open {agent.name}
+                      </Link>
+                    </Button>
+                  </CardAction>
+                </CardHeader>
+              </Card>
             </li>
           ))}
         </ul>

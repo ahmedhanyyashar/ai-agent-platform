@@ -1,5 +1,18 @@
 import { cookies } from "next/headers"
 
+import {
+  Alert,
+  AlertDescription,
+} from "@/components/ui/alert"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
 import { catalog } from "@/modules/adapters"
 import {
   authorizationMessages,
@@ -37,37 +50,55 @@ export default async function AppsPage({
         ]
       : null
   return (
-    <main>
+    <main className="flex flex-col gap-6">
       <h1>Apps</h1>
-      {failure ? <p role="alert">{failure}</p> : null}
-      {typeof connected === "string" ? (
-        <p role="status">Connected.</p>
+      {failure ? (
+        <Alert variant="destructive">
+          <AlertDescription>{failure}</AlertDescription>
+        </Alert>
       ) : null}
-      <ul>
+      {typeof connected === "string" ? (
+        <Alert role="status">
+          <AlertDescription>Connected.</AlertDescription>
+        </Alert>
+      ) : null}
+      <ul className="flex flex-col gap-3">
         {apps.map((app) => (
           <li key={app.app}>
-            <h2>{app.name}</h2>
-            <p>
-              {app.available
-                ? statusText[app.status]
-                : "Not available"}
-            </p>
-            <ul>
-              {app.actions.map((action) => (
-                <li key={action.id}>
-                  {action.description} ({action.kind})
-                </li>
-              ))}
-            </ul>
-            {app.available ? (
-              <a
-                href={`/api/v1/connections/start?app=${encodeURIComponent(app.app)}`}
-              >
-                {app.status === "connected"
-                  ? `Reconnect ${app.name}`
-                  : `Connect ${app.name}`}
-              </a>
-            ) : null}
+            <Card>
+              <CardHeader>
+                <CardTitle>
+                  <h2>{app.name}</h2>
+                </CardTitle>
+                <CardAction className="flex items-center gap-2">
+                  <Badge variant="secondary">
+                    {app.available
+                      ? statusText[app.status]
+                      : "Not available"}
+                  </Badge>
+                  {app.available ? (
+                    <Button asChild variant="outline">
+                      <a
+                        href={`/api/v1/connections/start?app=${encodeURIComponent(app.app)}`}
+                      >
+                        {app.status === "connected"
+                          ? `Reconnect ${app.name}`
+                          : `Connect ${app.name}`}
+                      </a>
+                    </Button>
+                  ) : null}
+                </CardAction>
+              </CardHeader>
+              <CardContent>
+                <ul className="flex flex-col gap-1">
+                  {app.actions.map((action) => (
+                    <li key={action.id}>
+                      {action.description} ({action.kind})
+                    </li>
+                  ))}
+                </ul>
+              </CardContent>
+            </Card>
           </li>
         ))}
       </ul>

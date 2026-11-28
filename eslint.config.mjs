@@ -160,6 +160,24 @@ const eslintConfig = [
   },
 
   {
+    // the stock Button takes its look from its variants and size only, and
+    // an icon-only button carries a title and an aria-label
+    files: ["src/app/**/*.tsx", "src/components/**/*.tsx"],
+    ignores: ["src/components/ui/**"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector:
+            "JSXOpeningElement[name.name='Button'] > JSXAttribute[name.name='className']",
+          message:
+            "Do not override the Button with className.",
+        },
+      ],
+    },
+  },
+
+  {
     // a command-line script reports its result on the console
     files: ["scripts/**/*.ts"],
     rules: { "no-console": "off" },

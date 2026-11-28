@@ -5,15 +5,29 @@ export function EventTimeline({
 }: {
   events: RunEvent[]
 }) {
-  if (events.length === 0) return <p>No events yet.</p>
+  if (events.length === 0) {
+    return (
+      <p className="text-muted-foreground">
+        No events yet.
+      </p>
+    )
+  }
   return (
-    <ol aria-label="Run events" aria-live="polite">
+    <ol
+      aria-label="Run events"
+      aria-live="polite"
+      className="flex flex-col gap-1"
+    >
       {events.map((event) => (
         <li key={event.sequence}>
-          <time dateTime={event.at}>
+          <time
+            dateTime={event.at}
+            className="text-helper text-muted-foreground"
+          >
             {new Date(event.at).toLocaleTimeString()}
           </time>{" "}
-          {event.step}: {event.outcome}
+          <span className="identifier">{event.step}</span>:{" "}
+          {event.outcome}
         </li>
       ))}
     </ol>

@@ -2,6 +2,15 @@
 
 import { useEffect, useRef, useState } from "react"
 
+import {
+  Alert,
+  AlertDescription,
+} from "@/components/ui/alert"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Textarea } from "@/components/ui/textarea"
+
 export type AgentValues = {
   name: string
   description: string
@@ -115,19 +124,23 @@ export function AgentForm({
       ) => setValues({ ...values, [name]: e.target.value }),
     }
     return (
-      <p>
-        <label htmlFor={name}>{labels[name]}</label>
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor={name}>{labels[name]}</Label>
         {multiline ? (
-          <textarea {...props} />
+          <Textarea {...props} />
         ) : (
-          <input {...props} />
+          <Input {...props} />
         )}
         {bad ? (
-          <span id={`${name}-error`} role="alert">
+          <p
+            id={`${name}-error`}
+            role="alert"
+            className="text-helper text-destructive"
+          >
             {labels[name]} is required.
-          </span>
+          </p>
         ) : null}
-      </p>
+      </div>
     )
   }
 
@@ -136,6 +149,7 @@ export function AgentForm({
       ref={form}
       onSubmit={(e) => void submit(e)}
       noValidate
+      className="flex flex-col gap-4"
     >
       {field("name")}
       {field("description")}
@@ -144,12 +158,18 @@ export function AgentForm({
       {field("outputFormat", true)}
       {field("schedule")}
       <h3>Skills</h3>
-      <ul>
+      <ul className="flex flex-col gap-2">
         {values.skills.map((skill) => (
-          <li key={skill.app}>
-            {skill.app}: {skill.actions.join(", ")}{" "}
-            <button
+          <li
+            key={skill.app}
+            className="flex items-center justify-between gap-2"
+          >
+            <span>
+              {skill.app}: {skill.actions.join(", ")}
+            </span>
+            <Button
               type="button"
+              variant="outline"
               onClick={() =>
                 setValues({
                   ...values,
@@ -160,19 +180,29 @@ export function AgentForm({
               }
             >
               Remove {skill.app}
-            </button>
+            </Button>
           </li>
         ))}
       </ul>
-      {message ? <p role="alert">{message}</p> : null}
-      <button type="submit" disabled={saving}>
-        {submitLabel}
-      </button>
-      {onDiscard ? (
-        <button type="button" onClick={onDiscard}>
-          Discard
-        </button>
+      {message ? (
+        <Alert variant="destructive">
+          <AlertDescription>{message}</AlertDescription>
+        </Alert>
       ) : null}
+      <div className="flex gap-2">
+        <Button type="submit" disabled={saving}>
+          {submitLabel}
+        </Button>
+        {onDiscard ? (
+          <Button
+            type="button"
+            variant="outline"
+            onClick={onDiscard}
+          >
+            Discard
+          </Button>
+        ) : null}
+      </div>
     </form>
   )
 }

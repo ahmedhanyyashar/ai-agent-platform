@@ -161,3 +161,11 @@ Status: proposed
 Decision: a creation session is a `creation_sessions` row (prompt, steps with question, options and answer, draft, status). Each start or answer asks the model whether to ask one more question (JSON with options) or to write the draft; at the clarification limit (P-3) it writes the draft. Draft JSON must parse with every required field non-empty, or the session is `failed` with prompt and answers kept and a retry. Skills naming an app or action outside the catalog are dropped and the app is listed as unsupported. Saving validates the edited configuration, checks the agents quota (P-7) and creates the agent and closes the session in one transaction; the agent API enforces the same quota. A session older than P-4 days is deleted when read; the purge (SL-29) sweeps the rest. Cancel in the browser aborts the request. Without an installed reasoning service the creation routes answer 503.
 
 Reason: the store keeps sessions across devices and retries, and one validation path guards both the draft and the saved agent.
+
+## BD-18 Tailwind CSS and shadcn/ui carry the interface
+
+Status: accepted
+
+Decision: styling is Tailwind CSS 4 with shadcn/ui (radix base) components in `src/components/ui`, used with their stock variants and without `className` overrides on `Button`, which lint enforces. The roles of the design system (colour including success, warning and information, type, spacing, radius, focus ring) are theme tokens in `src/app/globals.css`, light and dark following the system setting; fonts are the system stack, so a build needs no network.
+
+Reason: one stock component set carries the documented roles and states, and a rule in lint keeps screens from drifting from it.

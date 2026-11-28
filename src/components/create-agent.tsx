@@ -3,6 +3,21 @@
 import { useRouter } from "next/navigation"
 import { useEffect, useRef, useState } from "react"
 
+import {
+  Alert,
+  AlertDescription,
+} from "@/components/ui/alert"
+import { Button } from "@/components/ui/button"
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Textarea } from "@/components/ui/textarea"
+
 import { AgentForm, type AgentValues } from "./agent-form"
 
 type Session = {
@@ -92,6 +107,12 @@ export function CreateAgent() {
     router.push("/agents")
   }
 
+  const failure = error ? (
+    <Alert variant="destructive">
+      <AlertDescription>{error}</AlertDescription>
+    </Alert>
+  ) : null
+
   if (session?.status === "draft_ready" && session.draft) {
     const { assumptions, unsupportedApps, ...values } =
       session.draft
@@ -99,43 +120,70 @@ export function CreateAgent() {
       ...new Set(values.skills.map((s) => s.app)),
     ]
     return (
-      <section>
+      <section className="flex flex-col gap-6">
         <h1>Review your agent</h1>
         {assumptions.length ? (
-          <>
-            <h2>Assumptions</h2>
-            <ul>
-              {assumptions.map((a) => (
-                <li key={a}>{a}</li>
-              ))}
-            </ul>
-          </>
+          <Card>
+            <CardHeader>
+              <CardTitle>
+                <h2>Assumptions</h2>
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ul className="list-disc pl-5">
+                {assumptions.map((a) => (
+                  <li key={a}>{a}</li>
+                ))}
+              </ul>
+            </CardContent>
+          </Card>
         ) : null}
         {unsupportedApps.length ? (
-          <p role="status">
-            Not supported yet: {unsupportedApps.join(", ")}.
-          </p>
+          <Alert role="status">
+            <AlertDescription>
+              Not supported yet:{" "}
+              {unsupportedApps.join(", ")}.
+            </AlertDescription>
+          </Alert>
         ) : null}
-        <h2>Required apps</h2>
-        <ul>
-          {needed.map((app) => {
-            const info = apps.find((a) => a.app === app)
-            const connected = info?.status === "connected"
-            return (
-              <li key={app}>
-                {info?.name ?? app}:{" "}
-                {connected ? "Connected" : "Not connected"}{" "}
-                {connected ? null : (
-                  <a
-                    href={`/api/v1/connections/start?app=${app}`}
+        <Card>
+          <CardHeader>
+            <CardTitle>
+              <h2>Required apps</h2>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ul className="flex flex-col gap-2">
+              {needed.map((app) => {
+                const info = apps.find((a) => a.app === app)
+                const connected =
+                  info?.status === "connected"
+                return (
+                  <li
+                    key={app}
+                    className="flex items-center justify-between gap-2"
                   >
-                    Connect {info?.name ?? app}
-                  </a>
-                )}
-              </li>
-            )
-          })}
-        </ul>
+                    <span>
+                      {info?.name ?? app}:{" "}
+                      {connected
+                        ? "Connected"
+                        : "Not connected"}
+                    </span>
+                    {connected ? null : (
+                      <Button asChild variant="outline">
+                        <a
+                          href={`/api/v1/connections/start?app=${app}`}
+                        >
+                          Connect {info?.name ?? app}
+                        </a>
+                      </Button>
+                    )}
+                  </li>
+                )
+              })}
+            </ul>
+          </CardContent>
+        </Card>
         <AgentForm
           initial={values}
           submitLabel="Save agent"
@@ -178,113 +226,125 @@ export function CreateAgent() {
     const send = (text: string) =>
       call(
         `/api/v1/creation-sessions/${session.id}/answers`,
-        {
-          answer: text,
-        }
+        { answer: text }
       )
     return (
-      <section>
+      <section className="flex flex-col gap-4">
         <h1>
           Question {q.number} of at most {q.of}
         </h1>
         <p>{q.text}</p>
-        {q.options.map((option) => (
-          <button
-            key={option}
-            type="button"
-            disabled={busy}
-            onClick={() => void send(option)}
-          >
-            {option}
-          </button>
-        ))}
-        <p>
-          <label htmlFor="other">Other</label>
-          <input
+        <div className="flex flex-wrap gap-2">
+          {q.options.map((option) => (
+            <Button
+              key={option}
+              type="button"
+              variant="outline"
+              disabled={busy}
+              onClick={() => void send(option)}
+            >
+              {option}
+            </Button>
+          ))}
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="other">Other</Label>
+          <Input
             id="other"
             value={custom}
             onChange={(e) => setCustom(e.target.value)}
           />
-          <button
-            type="button"
-            disabled={busy || !custom.trim()}
-            onClick={() => {
-              void send(custom.trim())
-              setCustom("")
-            }}
-          >
-            Continue
-          </button>
-        </p>
-        {error ? <p role="alert">{error}</p> : null}
+          <div>
+            <Button
+              type="button"
+              disabled={busy || !custom.trim()}
+              onClick={() => {
+                void send(custom.trim())
+                setCustom("")
+              }}
+            >
+              Continue
+            </Button>
+          </div>
+        </div>
+        {failure}
       </section>
     )
   }
 
   if (session?.status === "failed") {
     return (
-      <section>
+      <section className="flex flex-col gap-4">
         <h1>Create agent</h1>
-        <p role="alert">
-          The draft could not be prepared. Your prompt and
-          answers are kept.
-        </p>
-        <button
-          type="button"
-          disabled={busy}
-          onClick={() =>
-            void call(
-              `/api/v1/creation-sessions/${session.id}/retry`
-            )
-          }
-        >
-          Retry
-        </button>
-        <button
-          type="button"
-          onClick={() => void discard()}
-        >
-          Discard
-        </button>
+        <Alert variant="destructive">
+          <AlertDescription>
+            The draft could not be prepared. Your prompt and
+            answers are kept.
+          </AlertDescription>
+        </Alert>
+        <div className="flex gap-2">
+          <Button
+            type="button"
+            disabled={busy}
+            onClick={() =>
+              void call(
+                `/api/v1/creation-sessions/${session.id}/retry`
+              )
+            }
+          >
+            Retry
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => void discard()}
+          >
+            Discard
+          </Button>
+        </div>
       </section>
     )
   }
 
   return (
-    <section>
+    <section className="flex flex-col gap-4">
       <h1>Create agent</h1>
       <form
+        className="flex flex-col gap-3"
         onSubmit={(e) => {
           e.preventDefault()
           void call("/api/v1/creation-sessions", { prompt })
         }}
       >
-        <label htmlFor="prompt">
+        <Label htmlFor="prompt">
           What should the agent do?
-        </label>
-        <textarea
+        </Label>
+        <Textarea
           id="prompt"
           value={prompt}
           placeholder="Describe the chore, including when it should run"
           onChange={(e) => setPrompt(e.target.value)}
         />
-        <button
-          type="submit"
-          disabled={busy || !prompt.trim()}
-        >
-          Continue
-        </button>
-        {busy ? (
-          <button
-            type="button"
-            onClick={() => abort.current?.abort()}
+        <div className="flex gap-2">
+          <Button
+            type="submit"
+            disabled={busy || !prompt.trim()}
           >
-            Cancel
-          </button>
-        ) : null}
+            Continue
+          </Button>
+          {busy ? (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => abort.current?.abort()}
+            >
+              Cancel
+            </Button>
+          ) : null}
+        </div>
       </form>
       {busy ? <p role="status">Preparing…</p> : null}
-      {error ? <p role="alert">{error}</p> : null}
+      {failure}
     </section>
   )
 }

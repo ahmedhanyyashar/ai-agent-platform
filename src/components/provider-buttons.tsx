@@ -1,5 +1,7 @@
 "use client"
 
+import { Button } from "@/components/ui/button"
+
 // Sends the browser's timezone with the sign-in so the account starts with
 // it (FR-2).
 export function ProviderButtons({
@@ -8,9 +10,9 @@ export function ProviderButtons({
   providers: { id: string; name: string }[]
 }) {
   return (
-    <>
+    <div className="flex flex-col gap-2">
       {providers.map((provider) => (
-        <button
+        <Button
           key={provider.id}
           type="button"
           onClick={() => {
@@ -23,8 +25,8 @@ export function ProviderButtons({
           }}
         >
           Continue with {provider.name}
-        </button>
+        </Button>
       ))}
-    </>
+    </div>
   )
 }

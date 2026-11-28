@@ -3,6 +3,12 @@
 import { useRouter } from "next/navigation"
 import { useState } from "react"
 
+import {
+  Alert,
+  AlertDescription,
+} from "@/components/ui/alert"
+import { Button } from "@/components/ui/button"
+
 export function RunStarter({
   agentId,
 }: {
@@ -33,10 +39,14 @@ export function RunStarter({
 
   return (
     <>
-      <button type="button" onClick={() => void start()}>
+      <Button type="button" onClick={() => void start()}>
         Start a no-op run
-      </button>
-      {error ? <p role="alert">{error}</p> : null}
+      </Button>
+      {error ? (
+        <Alert variant="destructive">
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
+      ) : null}
     </>
   )
 }

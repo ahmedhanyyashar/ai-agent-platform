@@ -1,6 +1,9 @@
 import { and, eq } from "drizzle-orm"
 
-import type { ReasonCode } from "@/lib/contracts"
+import {
+  reasonExplanations,
+  type ReasonCode,
+} from "@/lib/contracts"
 
 import type { AccountScope, SystemScope } from "../context"
 import { runs } from "../tables"
@@ -51,6 +54,10 @@ export async function finishRun(
       status: outcome.status,
       failureReason:
         outcome.status === "failed" ? outcome.reason : null,
+      failureExplanation:
+        outcome.status === "failed"
+          ? reasonExplanations[outcome.reason]
+          : null,
       endedAt: new Date(),
       leaseOwner: null,
       leaseExpiresAt: null,

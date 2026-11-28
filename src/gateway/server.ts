@@ -1,6 +1,12 @@
 import { createServer } from "node:http"
 
 import { performActionRequest } from "@/lib/contracts"
+import {
+  newRequestId,
+  recordMetric,
+  withCorrelation,
+  type Logger,
+} from "@/lib/telemetry"
 
 import { health } from "./health"
 import { performAction } from "./perform"
@@ -19,7 +25,11 @@ async function readJson(
   }
 }
 
-export function createGatewayServer() {
+function header(value: string | string[] | undefined) {
+  return typeof value === "string" ? value : undefined
+}
+
+export function createGatewayServer(log: Logger) {
   return createServer((req, res) => {
     const send = (status: number, body: unknown) => {
       res.writeHead(status, {
@@ -27,32 +37,54 @@ export function createGatewayServer() {
       })
       res.end(JSON.stringify(body))
     }
-    void (async () => {
-      if (req.method === "GET" && req.url === "/health") {
-        return send(200, health())
-      }
-      if (req.method === "POST" && req.url === "/actions") {
-        const parsed = performActionRequest.safeParse(
-          await readJson(req)
-        )
-        if (!parsed.success) {
-          return send(400, {
-            reason: "invalid_request",
-            message: "The action request is malformed.",
-          })
+    const requestId =
+      header(req.headers["x-request-id"]) ?? newRequestId()
+    void withCorrelation(
+      { requestId, runId: header(req.headers["x-run-id"]) },
+      async () => {
+        if (req.method === "GET" && req.url === "/health") {
+          return send(200, health())
         }
-        return send(200, performAction(parsed.data))
+        if (
+          req.method === "POST" &&
+          req.url === "/actions"
+        ) {
+          const parsed = performActionRequest.safeParse(
+            await readJson(req)
+          )
+          if (!parsed.success) {
+            log.warn("action request malformed")
+            return send(400, {
+              reason: "invalid_request",
+              message: "The action request is malformed.",
+            })
+          }
+          const response = performAction(parsed.data)
+          log.info("action handled", {
+            app: parsed.data.app,
+            action: parsed.data.action,
+            status: response.status,
+          })
+          recordMetric("gateway.actions", 1, {
+            app: parsed.data.app,
+            status: response.status,
+          })
+          return send(200, response)
+        }
+        send(404, {
+          reason: "not_found",
+          message: "No such route.",
+        })
       }
-      send(404, {
-        reason: "not_found",
-        message: "No such route.",
+    ).catch((error: unknown) => {
+      log.error("gateway failed to handle the request", {
+        error,
       })
-    })().catch(() =>
       send(500, {
         reason: "internal",
         message:
           "The gateway failed to handle the request.",
       })
-    )
+    })
   })
 }

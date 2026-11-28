@@ -11,11 +11,13 @@ import {
 import { GET } from "@/app/api/v1/runs/[id]/stream/route"
 import { POST } from "@/app/api/v1/runs/route"
 import { createGatewayServer } from "@/gateway/server"
+import { reasonExplanations } from "@/lib/contracts"
 import {
   getRun,
   listRunEvents,
   withAccount,
 } from "@/lib/data-access"
+import { createLogger } from "@/lib/telemetry"
 import {
   getDatabase,
   skeletonAccountId,
@@ -24,13 +26,21 @@ import {
 import { claimLoop } from "@/worker/claim-loop"
 import { createRunExecutor } from "@/worker/run-executor"
 
+import { canaries } from "../support/canaries"
 import { testDatabase } from "../support/db"
 
 const store = await testDatabase()
-const gateway = createGatewayServer().listen(0)
+const lines: string[] = []
+const log = createLogger({}, "debug", (line) =>
+  lines.push(line)
+)
+const gateway = createGatewayServer(log).listen(0)
 const gatewayUrl = `http://127.0.0.1:${(gateway.address() as AddressInfo).port}`
 
-beforeEach(() => store.reset())
+beforeEach(async () => {
+  lines.length = 0
+  await store.reset()
+})
 afterAll(async () => {
   gateway.close()
   await store.close()
@@ -46,7 +56,7 @@ function request(agentId: string) {
   )
 }
 
-async function workOnce() {
+async function workOnce(url = gatewayUrl) {
   const stop = new AbortController()
   const db = getDatabase()
   await claimLoop({
@@ -56,8 +66,9 @@ async function workOnce() {
     execute: async (run) => {
       await createRunExecutor({
         db,
-        gatewayUrl,
+        gatewayUrl: url,
         workerId: "test-worker",
+        log,
       })(run)
       stop.abort()
     },
@@ -87,6 +98,14 @@ describe("no-op run", () => {
       [1, "fake.noop", "started"],
       [2, "fake.noop", "succeeded"],
     ])
+
+    const handled = lines
+      .map((line) => JSON.parse(line))
+      .find((entry) => entry.message === "action handled")
+    expect(handled).toMatchObject({
+      runId: id,
+      status: "performed",
+    })
 
     const streamed = await GET(
       new Request(
@@ -126,5 +145,54 @@ describe("no-op run", () => {
   it("answers 404 for an unknown agent", async () => {
     const response = await request(crypto.randomUUID())
     expect(response.status).toBe(404)
+  })
+
+  it("NFR-15: a failed run shows its reason, explanation and events, and its logs hold no credential", async () => {
+    const created = await request(skeletonAgentId)
+    const { id } = (await created.json()) as { id: string }
+    const requestId = created.headers.get("x-request-id")
+    expect(requestId).toBeTruthy()
+
+    // an unreachable gateway whose address carries a credential
+    await workOnce(
+      `http://user:${canaries().token}@127.0.0.1:1`
+    )
+
+    const { run, events } = await withAccount(
+      getDatabase(),
+      skeletonAccountId,
+      async (scope) => ({
+        run: await getRun(scope, id),
+        events: await listRunEvents(scope, id),
+      })
+    )
+    expect(run?.status).toBe("failed")
+    expect(run?.failureReason).toBe("service_error")
+    expect(run?.failureExplanation).toBe(
+      reasonExplanations.service_error
+    )
+    expect(events.map((e) => e.outcome)).toEqual([
+      "started",
+      "failed",
+    ])
+
+    const entries = lines.map((line) => JSON.parse(line))
+    const forRun = entries.filter((e) => e.runId === id)
+    expect(forRun.map((e) => e.message)).toEqual(
+      expect.arrayContaining([
+        "run started",
+        "gateway call failed",
+        "run finished",
+      ])
+    )
+    expect(
+      forRun.find((e) => e.message === "run finished")
+    ).toMatchObject({
+      reason: "service_error",
+      accountId: skeletonAccountId,
+    })
+    for (const secret of Object.values(canaries())) {
+      expect(lines.join("")).not.toContain(secret)
+    }
   })
 })

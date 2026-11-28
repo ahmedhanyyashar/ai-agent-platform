@@ -3,11 +3,23 @@ import {
   type PerformActionRequest,
   type PerformActionResponse,
 } from "@/lib/contracts"
+import { currentCorrelation } from "@/lib/telemetry"
 
 export type GatewayClient = {
   perform(
     request: PerformActionRequest
   ): Promise<PerformActionResponse>
+}
+
+// The request and run ids travel with the call, so the gateway's log
+// entries carry the same ids as the worker's.
+function correlationHeaders() {
+  const { requestId, runId } = currentCorrelation()
+  return {
+    "content-type": "application/json",
+    ...(requestId && { "x-request-id": requestId }),
+    ...(runId && { "x-run-id": runId }),
+  }
 }
 
 export function createGatewayClient(
@@ -20,7 +32,7 @@ export function createGatewayClient(
         new URL("/actions", baseUrl),
         {
           method: "POST",
-          headers: { "content-type": "application/json" },
+          headers: correlationHeaders(),
           body: JSON.stringify(request),
         }
       )

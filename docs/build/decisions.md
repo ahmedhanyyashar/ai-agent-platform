@@ -57,3 +57,11 @@ Context: row policies (AD-2) must apply on a pooled connection that logs in as t
 Decision: `withAccount(db, accountId, fn)` and `withSystem(db, identity, fn)` open a transaction, `set local role` to `platform_account` or the identity's role, and for an account set `app.account_id` for that transaction. Repositories take the context they are given and nothing else. The policies, roles and grants are the hand-written migration `0002_row_policies.sql`, kept in the drizzle journal so `pnpm db:migrate` applies them. Runs and run events reach their agent and run through composite keys that include the account id, so a foreign key cannot cross accounts.
 
 Reason: the role switch ends with the transaction, so a pooled connection never keeps a context; the store refuses what the repository would let through.
+
+## BD-8 Logs by the platform logger, metrics through OpenTelemetry
+
+Context: SL-4 chooses the observability library; logs must carry correlation ids and no content or credentials.
+
+Decision: logs are JSON lines written by `createLogger`, which adds the correlation ids of the request or run in progress and passes every field through `redact` before writing; the log platform collects standard output. Metrics use `@opentelemetry/api` and `@opentelemetry/sdk-metrics`, exported over OTLP when `TELEMETRY_ENDPOINT` is set and doing nothing when it is not. The reason code of a failed run maps to one plain-language explanation in `src/lib/contracts/errors.ts`, stored with the run.
+
+Reason: a vendor-neutral standard for metrics keeps the provider open (AD-15), and one redaction point sits on the only path to a log line.

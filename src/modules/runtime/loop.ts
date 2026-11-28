@@ -1,9 +1,11 @@
 import type { ReasonCode, RunEvent } from "@/lib/contracts"
+import type { Logger } from "@/lib/telemetry"
 
 import type { GatewayClient } from "./gateway-client"
 
 export type RuntimeDeps = {
   gateway: GatewayClient
+  log: Logger
   journal(
     step: string,
     outcome: RunEvent["outcome"]
@@ -35,7 +37,8 @@ export async function executeRun(
     }
     await deps.journal(step, "succeeded")
     return { ok: true }
-  } catch {
+  } catch (error) {
+    deps.log.warn("gateway call failed", { step, error })
     await deps.journal(step, "failed")
     return { ok: false, reason: "service_error" }
   }

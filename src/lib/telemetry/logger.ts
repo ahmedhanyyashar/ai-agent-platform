@@ -1,3 +1,6 @@
+import { currentCorrelation } from "./correlation"
+import { redact } from "./redact"
+
 export type Level = "debug" | "info" | "warn" | "error"
 
 const rank: Record<Level, number> = {
@@ -15,22 +18,32 @@ export type Logger = Record<
   ) => void
 >
 
-// One JSON object per line on standard output.
+export type Sink = (line: string) => void
+
+const stdout: Sink = (line) => process.stdout.write(line)
+
+// One JSON object per line. Every entry carries the correlation ids of the
+// request or run in progress, and every field passes through the redaction
+// filter before it is written.
 export function createLogger(
   context: Record<string, unknown>,
-  level: Level = "info"
+  level: Level = "info",
+  sink: Sink = stdout
 ): Logger {
   const write =
     (at: Level): Logger[Level] =>
     (message, fields) => {
       if (rank[at] < rank[level]) return
-      process.stdout.write(
+      sink(
         `${JSON.stringify({
           time: new Date().toISOString(),
           level: at,
-          message,
-          ...context,
-          ...fields,
+          message: redact(message),
+          ...(redact({
+            ...context,
+            ...currentCorrelation(),
+            ...fields,
+          }) as object),
         })}\n`
       )
     }

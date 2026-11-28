@@ -9,6 +9,7 @@ const logLevel = z
   .enum(["debug", "info", "warn", "error"])
   .default("info")
 const databaseUrl = z.url()
+const telemetryEndpoint = z.url().optional()
 const port = (fallback: number) =>
   z.coerce
     .number()
@@ -25,11 +26,13 @@ export function webEnv(source: Source = process.env) {
     server: {
       LOG_LEVEL: logLevel,
       DATABASE_URL: databaseUrl,
+      TELEMETRY_ENDPOINT: telemetryEndpoint,
     },
     client: { NEXT_PUBLIC_APP_URL: z.url() },
     runtimeEnv: {
       LOG_LEVEL: source.LOG_LEVEL,
       DATABASE_URL: source.DATABASE_URL,
+      TELEMETRY_ENDPOINT: source.TELEMETRY_ENDPOINT,
       NEXT_PUBLIC_APP_URL: source.NEXT_PUBLIC_APP_URL,
     },
     emptyStringAsUndefined: true,
@@ -42,6 +45,7 @@ export function workerEnv(source: Source = process.env) {
       LOG_LEVEL: logLevel,
       DATABASE_URL: databaseUrl,
       GATEWAY_URL: z.url(),
+      TELEMETRY_ENDPOINT: telemetryEndpoint,
       WORKER_ID: z
         .string()
         .min(1)
@@ -55,6 +59,7 @@ export function workerEnv(source: Source = process.env) {
       LOG_LEVEL: source.LOG_LEVEL,
       DATABASE_URL: source.DATABASE_URL,
       GATEWAY_URL: source.GATEWAY_URL,
+      TELEMETRY_ENDPOINT: source.TELEMETRY_ENDPOINT,
       WORKER_ID: source.WORKER_ID,
       PORT: source.PORT,
     },
@@ -64,11 +69,16 @@ export function workerEnv(source: Source = process.env) {
 
 export function gatewayEnv(source: Source = process.env) {
   return createEnv({
-    server: { LOG_LEVEL: logLevel, PORT: port(4002) },
+    server: {
+      LOG_LEVEL: logLevel,
+      PORT: port(4002),
+      TELEMETRY_ENDPOINT: telemetryEndpoint,
+    },
     client: {},
     runtimeEnv: {
       LOG_LEVEL: source.LOG_LEVEL,
       PORT: source.PORT,
+      TELEMETRY_ENDPOINT: source.TELEMETRY_ENDPOINT,
     },
     emptyStringAsUndefined: true,
   })

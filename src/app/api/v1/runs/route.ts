@@ -3,8 +3,9 @@ import { isUniqueViolation } from "@/lib/data-access"
 import { requestRun } from "@/modules/runs"
 import { requestContext } from "@/server/context"
 import { errorResponse } from "@/server/errors"
+import { withRequestContext } from "@/server/middleware"
 
-export async function POST(request: Request) {
+export const POST = withRequestContext(async (request) => {
   const parsed = requestRunBody.safeParse(
     await request.json().catch(() => undefined)
   )
@@ -38,4 +39,4 @@ export async function POST(request: Request) {
       "This agent already has a run in progress."
     )
   }
-}
+})

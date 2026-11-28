@@ -34,6 +34,7 @@ export const runs = pgTable(
       .notNull()
       .default("queued"),
     failureReason: text("failure_reason"),
+    failureExplanation: text("failure_explanation"),
     queuedAt: timestamp("queued_at", { withTimezone: true })
       .notNull()
       .defaultNow(),

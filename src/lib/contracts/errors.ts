@@ -10,6 +10,21 @@ export const reasonCode = z.enum([
 ])
 export type ReasonCode = z.infer<typeof reasonCode>
 
+// The plain-language explanation stored with each reason code.
+export const reasonExplanations: Record<
+  ReasonCode,
+  string
+> = {
+  timed_out: "The run took longer than the time limit.",
+  invalid_result:
+    "The agent produced a result in the wrong format.",
+  connection_invalid:
+    "Access to an app stopped working during this run.",
+  app_error: "An app refused or failed an action.",
+  service_error:
+    "A platform service was unavailable during this run.",
+}
+
 // Every interface failure carries a reason a program can read and a message
 // a person can read (IF-5).
 export const apiError = z.object({

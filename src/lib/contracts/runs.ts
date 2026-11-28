@@ -23,6 +23,7 @@ export const run = z.object({
   agentId: z.uuid(),
   status: runStatus,
   failureReason: reasonCode.nullable(),
+  failureExplanation: z.string().nullable(),
   queuedAt: z.iso.datetime(),
   startedAt: z.iso.datetime().nullable(),
   endedAt: z.iso.datetime().nullable(),

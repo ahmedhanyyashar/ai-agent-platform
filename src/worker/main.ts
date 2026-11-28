@@ -1,6 +1,6 @@
 import { loadConfig } from "@/lib/config"
 import { createDatabase } from "@/lib/data-access"
-import { createLogger } from "@/lib/telemetry"
+import { createLogger, startMetrics } from "@/lib/telemetry"
 
 import { claimLoop } from "./claim-loop"
 import { createHealthServer } from "./health"
@@ -11,6 +11,10 @@ const log = createLogger(
   { app: "worker", workerId: env.WORKER_ID },
   env.LOG_LEVEL
 )
+const stopMetrics = startMetrics({
+  app: "worker",
+  endpoint: env.TELEMETRY_ENDPOINT,
+})
 const { db, pool } = createDatabase(env.DATABASE_URL)
 const health = createHealthServer().listen(env.PORT)
 const stop = new AbortController()
@@ -27,6 +31,7 @@ await claimLoop({
     db,
     gatewayUrl: env.GATEWAY_URL,
     workerId: env.WORKER_ID,
+    log,
   }),
   signal: stop.signal,
   onError: (error) =>
@@ -34,4 +39,5 @@ await claimLoop({
 })
 health.close()
 await pool.end()
+await stopMetrics()
 log.info("worker stopped")

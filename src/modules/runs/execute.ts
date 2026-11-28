@@ -3,6 +3,7 @@ import type { ReasonCode } from "@/lib/contracts"
 import {
   finishRun,
   getRunConfiguration,
+  insertResult,
   withSystem,
   type Database,
   type RunRow,
@@ -21,6 +22,7 @@ import {
 
 import { journalFor } from "./events"
 import { holdLease } from "./lease"
+import { validateResult } from "./results"
 
 // Runs a claimed run to its end and records the outcome. A run still going
 // when the time limit (P-1) passes is failed with timed_out (FR-45, BR-8).
@@ -66,7 +68,7 @@ export function executeClaimedRun(
             )
           }
         )
-        const result = await Promise.race([
+        const raced = await Promise.race([
           executeRun(run, {
             gateway: deps.gateway,
             log,
@@ -78,11 +80,24 @@ export function executeClaimedRun(
           }),
           timedOut,
         ])
+        // BR-22, FR-54: a configured agent completes only with a result
+        // that holds every section of its output format
+        const stored =
+          raced.ok && config
+            ? validateResult(
+                config.outputFormat,
+                raced.output ?? ""
+              )
+            : null
+        const result: RuntimeResult =
+          raced.ok && config && !stored
+            ? { ok: false, reason: "invalid_result" }
+            : raced
         const finished = await withSystem(
           db,
           "worker",
-          (scope) =>
-            finishRun(
+          async (scope) => {
+            const row = await finishRun(
               scope,
               run.id,
               result.ok
@@ -92,6 +107,15 @@ export function executeClaimedRun(
                     reason: result.reason,
                   }
             )
+            if (row?.status === "completed" && stored) {
+              await insertResult(scope, {
+                runId: run.id,
+                accountId: run.accountId,
+                result: stored,
+              })
+            }
+            return row
+          }
         )
         log.info("run finished", {
           status: finished?.status,

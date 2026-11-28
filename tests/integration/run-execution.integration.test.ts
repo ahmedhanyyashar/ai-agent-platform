@@ -138,6 +138,51 @@ describe("run execution", () => {
     expect(rows[0].n).toBe(2)
   })
 
+  it("FR-53, BR-22: a completed run stores its result in the output format and never changes it", async () => {
+    await store.pool.query(
+      "update agent_versions set output_format = 'Summary: text' || chr(10) || 'Items: list'"
+    )
+    const output = JSON.stringify({
+      Summary: "Fine",
+      Items: ["a"],
+    })
+    const { run } = await execute([{ text: output }])
+    expect(run?.status).toBe("completed")
+    const { rows } = await store.pool.query(
+      "select sections from results where run_id = $1",
+      [run?.id]
+    )
+    expect(rows[0].sections).toEqual([
+      { name: "Summary", type: "text", value: "Fine" },
+      { name: "Items", type: "list", value: ["a"] },
+    ])
+    await expect(
+      store.pool.query("update results set sections = '[]'")
+    ).rejects.toThrow(/result cannot be changed/)
+  })
+
+  it("FR-54: a missing or mistyped section fails the run with invalid_result and stores no result", async () => {
+    await store.pool.query(
+      "update agent_versions set output_format = 'Summary: text' || chr(10) || 'Items: list'"
+    )
+    for (const output of [
+      JSON.stringify({ Summary: "only" }),
+      JSON.stringify({ Summary: "s", Items: "not a list" }),
+      "not json",
+    ]) {
+      await store.pool.query("truncate runs cascade")
+      const { run } = await execute([{ text: output }])
+      expect(run).toMatchObject({
+        status: "failed",
+        failureReason: "invalid_result",
+      })
+      const { rows } = await store.pool.query(
+        "select count(*)::int as n from results"
+      )
+      expect(rows[0].n).toBe(0)
+    }
+  })
+
   it("FR-45, BR-8: a run past the time limit fails with timed_out", async () => {
     const { run } = await execute(
       [{ text: "late", delayMs: 1_000 }],

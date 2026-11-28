@@ -204,7 +204,7 @@ Purpose: executes one run.
 Implements: COMP-9, IF-7.
 Owns: building context from a configuration version, the step loop, requesting actions through the gateway client, assembling output sections, per-run budgets; browsing in release 2.
 Exports: `executeRun(run, deps)`.
-Files: `src/modules/runtime/loop.ts`; `src/modules/runtime/context.ts`; `src/modules/runtime/gateway-client.ts`; `src/modules/runtime/output.ts` (SL-13); the per-run budget is enforced by the model gateway (P-22); `src/modules/runtime/browsing/*.ts` (release 2).
+Files: `src/modules/runtime/loop.ts`; `src/modules/runtime/context.ts`; `src/modules/runtime/gateway-client.ts`; the per-run budget is enforced by the model gateway (P-22); `src/modules/runtime/browsing/*.ts` (release 2).
 Imports: MOD-1, MOD-2, MOD-3, MOD-12 (from SL-12).
 Seams: a refused action is journaled; an unknown outcome is not repeated.
 Created by: SL-1. Extended by: SL-12, SL-13, SL-19, SL-45.

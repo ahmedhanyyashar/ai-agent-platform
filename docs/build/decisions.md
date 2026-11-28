@@ -193,3 +193,11 @@ Status: proposed
 Decision: the gateway's perform path (adapter `perform`, the credential read through the gateway identity, the adapters linked into its bundle) is CP-16 in increment 2, before the sample workspace and demo accounts (CP-17). Increment 2's exit criterion has the visitor run an agent on the sample apps and the owner connect GitHub; the sample apps are adapters of the same contract and need the path, a real GitHub action is not needed to close the increment.
 
 Reason: the first slice that performs actions through an adapter is the sample workspace, so the path has to exist before it.
+
+## BD-22 The output format is typed sections written one per line, results are written once
+
+Status: proposed
+
+Decision: an agent's output format text lists sections as `Name: type` lines with the type text, list, table or links; text with no such line is one text section. The run's final answer is JSON keyed by section name (plus optional `references` of app, title and link), validated against those types; a missing or mistyped section fails the run with invalid_result and stores nothing. A valid result is inserted in the transaction that completes the run, into a table the account may only read and a trigger keeps unchanged. The run page reads it from `GET /api/v1/runs/[id]` and renders each type, collapsing long sections.
+
+Reason: the format stays the free text field of BR-5 while validation, storage and rendering share one definition of the section types.

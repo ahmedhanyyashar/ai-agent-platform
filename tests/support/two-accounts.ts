@@ -7,6 +7,7 @@ import {
   createRun,
   ensureAccount,
   ensureAgent,
+  insertResult,
   insertSession,
   recordConnection,
   recordUsage,
@@ -81,6 +82,13 @@ export async function twoAccounts(db: Database) {
         accountId,
         step: "seed",
         outcome: "started",
+      })
+    )
+    await withSystem(db, "worker", (scope) =>
+      insertResult(scope, {
+        runId: run.id,
+        accountId,
+        result: { sections: [], references: [] },
       })
     )
     return { accountId, agentId, runId: run.id }

@@ -7,6 +7,7 @@ import {
   ensureAccount,
   ensureAgent,
   insertSession,
+  recordConnection,
   saveAgentVersion,
   withAccount,
   withSystem,
@@ -54,6 +55,10 @@ export async function twoAccounts(db: Database) {
           objective: "o",
           instructions: "i",
           outputFormat: "f",
+        })
+        await recordConnection(scope, {
+          app: "seed",
+          permissions: [],
         })
         return createRun(scope, agentId)
       }

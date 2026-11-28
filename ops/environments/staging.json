@@ -12,7 +12,9 @@
         "DATABASE_URL",
         "TELEMETRY_ENDPOINT",
         "AUTH_PROVIDERS",
-        "ALLOWED_IDENTITIES"
+        "ALLOWED_IDENTITIES",
+        "GITHUB_CLIENT_ID",
+        "GITHUB_CLIENT_SECRET"
       ]
     },
     "worker": {

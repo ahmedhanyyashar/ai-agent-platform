@@ -1,6 +1,7 @@
 export * from "./accounts"
 export * from "./agent-versions"
 export * from "./agents"
+export * from "./connections"
 export * from "./identities"
 export * from "./run-events"
 export * from "./runs"

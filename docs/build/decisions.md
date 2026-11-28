@@ -101,3 +101,9 @@ Reason: immutability is enforced by grants, and the lock makes concurrent saves 
 Decision: SRF-5 and SRF-6 are delivered in the SL-10 checkpoint (CP-11), with a browser check of create and edit; the SL-9 checkpoint (CP-7) holds the API and its cross-module test.
 
 Reason: the draft review of creation saves into the same form, so one build serves both screens.
+
+## BD-14 The first adapter is GitHub over OAuth, public repositories only
+
+Decision: the GitHub adapter declares read and write actions with a permission each; reading public data needs no scope and writing needs `public_repo`, because the provider has no read-only scope for private repositories. The authorization flow keeps its state in a short-lived HttpOnly cookie. A connection row holds the app, permissions and status; the credential goes to the vault under the connection id in the same transaction, so a vault failure leaves no connection. An app whose client credentials are not configured is listed as unavailable. Connecting without named actions requests the read actions only.
+
+Reason: least privilege (BR-26) with the narrowest scope the provider offers, and no state where a connection exists without its credential.

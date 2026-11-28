@@ -34,6 +34,8 @@ const supplied: Record<string, string> = {
     },
   ]),
   ALLOWED_IDENTITIES: "google:owner@example.com",
+  GITHUB_CLIENT_ID: "client",
+  GITHUB_CLIENT_SECRET: "secret",
 }
 
 describe.each(["development", "staging"])(

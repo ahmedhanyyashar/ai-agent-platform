@@ -1,4 +1,5 @@
 import { loadConfig, parameters } from "@/lib/config"
+import { openVault } from "@/lib/secrets"
 import { oidcProvider } from "@/modules/account"
 
 export const sessionCookie = "session"
@@ -43,6 +44,16 @@ export function identityProviders() {
   providers ??=
     loadConfig("web").env.AUTH_PROVIDERS.map(oidcProvider)
   return providers
+}
+
+// The vault for credentials, held by the connection module only.
+export function connectionVault() {
+  const { env } = loadConfig("web")
+  return openVault({
+    backend: env.SECRETS_BACKEND,
+    keyId: env.KEY_ID,
+    identity: "connections",
+  })
 }
 
 export function redirect(to: URL | string) {

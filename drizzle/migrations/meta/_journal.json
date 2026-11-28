@@ -43,6 +43,13 @@
       "when": 1795877990805,
       "tag": "0005_agent_versions",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795878244873,
+      "tag": "0006_connections",
+      "breakpoints": true
     }
   ]
 }

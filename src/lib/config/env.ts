@@ -74,6 +74,8 @@ export function webEnv(source: Source = process.env) {
       KEY_ID: keyId("local-1"),
       AUTH_PROVIDERS: authProviders,
       ALLOWED_IDENTITIES: allowedIdentities,
+      GITHUB_CLIENT_ID: z.string().min(1).optional(),
+      GITHUB_CLIENT_SECRET: z.string().min(1).optional(),
     },
     client: { NEXT_PUBLIC_APP_URL: z.url() },
     runtimeEnv: {
@@ -84,6 +86,8 @@ export function webEnv(source: Source = process.env) {
       KEY_ID: source.KEY_ID,
       AUTH_PROVIDERS: source.AUTH_PROVIDERS,
       ALLOWED_IDENTITIES: source.ALLOWED_IDENTITIES,
+      GITHUB_CLIENT_ID: source.GITHUB_CLIENT_ID,
+      GITHUB_CLIENT_SECRET: source.GITHUB_CLIENT_SECRET,
       NEXT_PUBLIC_APP_URL: source.NEXT_PUBLIC_APP_URL,
     },
     emptyStringAsUndefined: true,

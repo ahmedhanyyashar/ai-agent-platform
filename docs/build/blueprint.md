@@ -171,7 +171,7 @@ Purpose: authorization flows and connection lifecycle.
 Implements: COMP-6, ENT-4, ENT-5.
 Owns: catalog reads, starting and completing authorization, status changes, disconnect and reauthorize.
 Exports: `listApps`, `startAuthorization`, `completeAuthorization`, `disconnect`, `reauthorize`, `statusOf`.
-Files: `src/modules/connections/catalog.ts`; `src/modules/connections/authorize.ts`; `src/modules/connections/status.ts`; `src/modules/connections/disconnect.ts`; `src/modules/connections/reauthorize.ts`; `src/modules/connections/scopes.ts`.
+Files: `src/modules/connections/catalog.ts`; `src/modules/connections/authorize.ts` (start, complete, list apps); `src/modules/connections/disconnect.ts`; `src/modules/connections/reauthorize.ts`; `src/modules/connections/scopes.ts`.
 Imports: MOD-1, MOD-2, MOD-3, MOD-4, MOD-6, MOD-7, MOD-10.
 Seams: denial creates no connection; no credential leaves the vault.
 Created by: SL-6. Extended by: SL-21.

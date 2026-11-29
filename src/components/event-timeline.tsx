@@ -41,7 +41,13 @@ export function EventTimeline({
             dateTime={event.at}
             className="text-helper text-muted-foreground"
           >
-            {new Date(event.at).toLocaleTimeString()}
+            {new Date(event.at).toLocaleTimeString(
+              "en-GB",
+              {
+                timeZone: "UTC",
+              }
+            )}{" "}
+            UTC
           </time>{" "}
           <span className="identifier">{event.step}</span>:{" "}
           {event.outcome}

@@ -1,6 +1,6 @@
 One flow per journey. Each names the surface and state at every point, including the failure exits of the definition's journeys.
 
-## Flow for J-1 Sign up and reach a usable dashboard
+## Flow for J-1 Sign up and reach a usable home
 
 ```mermaid
 flowchart TB
@@ -8,7 +8,7 @@ flowchart TB
   b -->|"success"| c["Account created, timezone detected"]
   b -->|"failed or cancelled"| a2["SRF-1 with the reason (FR-5)"]
   b -->|"account suspended"| a3["SRF-1 with the suspension notice (FR-8)"]
-  c --> d["SRF-2 Dashboard, empty state with the create action (FR-65)"]
+  c --> d["SRF-2 Home, first visit: the creation prompt and four templates (FR-65)"]
   a -->|"Try the demo"| e["Demo account with the sample workspace (FR-88)"]
   a -->|"Try the demo refused"| a4["SRF-1 with the reason (limit, full or paused)"]
   e --> d
@@ -39,7 +39,7 @@ flowchart TB
   a -->|"leave with unsaved changes"| u["Confirm leaving (PAT-3)"]
   a -->|"save with an empty required field"| e["Field marked, focus moved to it"]
   e --> a
-  a -->|"save"| s["SRF-6 Agent detail, agent active"]
+  a -->|"save"| s["SRF-6 Agent, Overview, agent active"]
 ```
 
 ## Flow for J-4 Connect an app an agent needs
@@ -56,7 +56,7 @@ flowchart TB
 ```mermaid
 flowchart TB
   a["SRF-6 or SRF-5: run now"] -->|"paused, needs connection, active run or quota"| r["Refusal naming the condition (FR-84, PAT-11)"]
-  a -->|"accepted"| b["SRF-9 Run detail, status queued then running (PAT-5)"]
+  a -->|"accepted"| b["SRF-9 Run, status queued then running, steps arriving live (PAT-5)"]
   b -->|"completed"| c["Result sections and output references"]
   b -->|"failed"| f["Failure panel: reason, explanation, next action (PAT-5)"]
 ```
@@ -96,9 +96,9 @@ flowchart TB
 
 ```mermaid
 flowchart TB
-  a["SRF-2 attention item, SRF-12 or SRF-8"] --> b["SRF-9 Run detail with the failure panel (PAT-5)"]
+  a["SRF-2 Needs you item, SRF-12 or SRF-8"] --> b["SRF-9 Run with the failure panel and the cause's fix (PAT-5)"]
   b -->|"reconnect"| c["SRF-10 Apps"]
-  b -->|"edit instructions"| e["SRF-6 Agent detail"]
+  b -->|"edit instructions"| e["SRF-6 Agent, Setup"]
   b -->|"run again"| r["New run, flow of J-5"]
   c --> r
   e --> r
@@ -108,12 +108,12 @@ flowchart TB
 
 ```mermaid
 flowchart TB
-  a["SRF-2 Dashboard"] --> n["Needing attention: failures, needs connection (PAT-8)"]
-  n --> c["Counts and agents with a schedule"]
-  c --> b["Briefing"]
-  b --> l["Latest results"]
-  l --> u["Upcoming runs"]
-  n -->|"item chosen"| d["Its SRF-9 or SRF-6"]
+  a["SRF-2 Home"] --> b["Briefing sentence"]
+  b --> n["Needs you: each item with its fix, or All clear (PAT-8)"]
+  n --> l["Latest results, read in place (PAT-16)"]
+  l --> u["Coming up"]
+  n -->|"fix"| x["The fix runs in place, or opens SRF-10"]
+  l -->|"Open run"| d["SRF-9 Run"]
 ```
 
 ## Flow for J-11 Suspend an abusive account

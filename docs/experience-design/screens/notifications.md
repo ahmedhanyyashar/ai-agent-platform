@@ -1,9 +1,24 @@
 # Notifications (SRF-12)
 
-- Content: items until the related run is viewed, each stating what happened and which agent (PAT-14) (FR-28, FR-66).
-- Actions: open an item, which marks it viewed.
-- States: empty says nothing needs attention; error with retry.
-- Data: notifications (CR-16).
-- Narrow: a full-screen list with a Close control. Elements: DS-12, DS-9.
+Serves top tasks T2. Preview: [notifications.html](../previews/notifications.html).
 
-Reviewed against: 7c46060
+## Content, in priority order
+
+1. A panel from the bell: failures first, then new results, each with when; new items marked until opened (PAT-14).
+
+## Primary action
+
+Opening an item.
+
+## States
+
+- Panel open with new items.
+- Nothing new: what appears here.
+
+## Data
+
+Notifications (CR-16).
+
+## Narrow screens
+
+A full-width sheet from the top bar.

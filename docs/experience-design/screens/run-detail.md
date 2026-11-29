@@ -1,28 +1,30 @@
-# Run detail (SRF-9)
+# Run (SRF-9)
 
-```
-+--------------------------------------------------+
-| Inbox summary  run of Mon 09:00   *Failed*       |
-| Started by: schedule   Configuration version 3   |
-+--------------------------------------------------+
-| What happened                                    |
-|  Access to Mail stopped working during this run. |
-|  [Reconnect Mail]   <Run again>                  |
-+--------------------------------------------------+
-| Result (sections in output format order)         |
-|  Summary: ...                                    |
-|  Items: <list>      Output references: <links>   |
-+--------------------------------------------------+
-| Events ~ live ~            [Stop auto-scroll]    |
-|  09:00:02 Read mail ... ok                       |
-|  09:00:09 Post to chat ... refused               |
-+--------------------------------------------------+
-```
+Serves top tasks T1, T2, T4. Preview: [run-detail.html](../previews/run-detail.html).
 
-- Content: header, failure panel when failed (PAT-5), result as typed sections, a links section to the items used (FR-101), the actions taken with links (FR-102) and output references (FR-53, FR-55, FR-56), events live, visited addresses for browsing runs (FR-78) (UX-7).
-- Actions: the failure panel's primary action, run again, stop auto-scroll, cancel while queued or running.
-- States: queued and running show the timeline growing; stream interrupted uses PAT-15; result absent for failed runs; long sections are collapsed with an expand control (CR-18).
-- Data: run, events after a cursor with live stream, result.
-- Narrow: panel first, then result, then events; event rows wrap. Elements: DS-15, DS-20, DS-8, DS-12.
+## Content, in priority order
 
-Reviewed against: 7c46060
+1. The agent as the title and when, how it started and how long it took as the meta line.
+2. What matters first (PAT-5): the result when it completed, the failure panel when it failed, the live steps while it runs.
+3. What the agent did: numbered steps as sentences with the app and links (CR-21); identifiers behind Details.
+4. A facts column: the agent, the apps used, the next run, Ask about this run.
+
+## Primary action
+
+By outcome: Run again when completed; the cause's fix (for example Reconnect Chat) when failed; Cancel run while running.
+
+## States
+
+- Completed.
+- Running, with steps arriving live and a note that the person can leave.
+- Failed, naming the app at fault so the agent is not blamed.
+- Partly completed: what worked, what did not, and the result that exists.
+- Live updates interrupted, with Reconnect (PAT-15).
+
+## Data
+
+Run, events after a cursor with the live stream, result.
+
+## Narrow screens
+
+The facts column moves under the steps; the failure panel's actions go full width.

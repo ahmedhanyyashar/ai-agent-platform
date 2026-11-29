@@ -1,29 +1,29 @@
 # Create agent (SRF-3)
 
-```
-+------------------------------------------------+
-| Create agent                                   |
-| What should the agent do?                      |
-| {Describe the chore, including when ...      } |
-|                                                |
-| Examples: <Summarize my inbox every morning>   |
-| Templates: <Inbox digest> <Meeting notes>      |
-|            <Channel digest> <Weekly report>    |
-| [Continue]                                     |
-+------------------------------------------------+
+Serves top tasks T3, T10. Preview: [create-agent.html](../previews/create-agent.html).
 
-+------------------------------------------------+
-| Question 2 of at most 5                        |
-| Which calendar do you use?                     |
-| (Calendar A)  (Calendar B)  (Other: {     })   |
-| [Back]                        [Continue]       |
-+------------------------------------------------+
-```
+## Content, in priority order
 
-- Content: a prompt field with examples and four templates that fill the prompt (FR-96), then one clarification question at a time (PAT-1), then progress while generating (PAT-2) (UX-2, UX-3, UX-4). The limit in the question counter comes from the clarification limit (P-3).
-- Actions: Continue is unavailable while the field is empty; Back; Cancel while generating.
-- States: loading while the first question or draft is prepared; error keeps prompt and answers with Retry (FR-15); quota refusal uses PAT-11; empty is the blank prompt.
-- Data: creation sessions (submit, next question, answer, draft), progress and cancel (CR-13).
-- Narrow: single column, options stacked. Elements: DS-6, DS-7, DS-13.
+1. The question "What chore should an agent do for you?" and a large prompt field with an example.
+2. A hint on what to say: what to read, what to produce and when.
+3. Four templates, each saying what it delivers.
 
-Reviewed against: 7c46060
+## Primary action
+
+Create draft.
+
+## States
+
+- Describe the chore.
+- A clarifying question: one at a time, options as a radio group with "Something else", Skip, and the original sentence above (PAT-1).
+- Writing the draft: named stages with the current one live, and Cancel (PAT-2, DS-13, CR-13).
+- Could not write a draft: the cause, the description kept, Try again.
+- At the agent limit: the limit and the way out, before any typing (PAT-11).
+
+## Data
+
+Creation sessions: submit, next question, answer, draft; progress and cancel (CR-13).
+
+## Narrow screens
+
+The focused flow keeps its single column; options and templates stack.

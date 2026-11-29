@@ -12,43 +12,48 @@ All interface text is English (UX-14, A-10). Labels use the glossary's terms and
 
 One vocabulary for every surface (PAT-4). The icon is named by meaning; each is shown with its text.
 
-| Subject    | State            | Label                     | Icon meaning       |
-| ---------- | ---------------- | ------------------------- | ------------------ |
-| Agent      | active           | Active                    | check              |
-| Agent      | paused           | Paused                    | pause              |
-| Agent      | needs connection | Needs connection          | plug with warning  |
-| Run        | queued           | Queued                    | clock              |
-| Run        | running          | Running                   | activity           |
-| Run        | completed        | Completed                 | check              |
-| Run        | failed           | Failed                    | cross              |
-| Run        | cancelled        | Cancelled                 | stop               |
-| Run        | skipped          | Skipped                   | skip               |
-| Connection | connected        | Connected                 | check              |
-| Connection | expired          | Expired                   | clock with warning |
-| Connection | revoked          | Revoked                   | cross              |
-| Connection | none             | Not connected             | plug               |
-| Schedule   | manual only      | Manual only               | hand               |
-| Schedule   | scheduled        | Scheduled, next {time}    | calendar           |
-| Schedule   | finished         | Finished                  | check              |
-| Draft      | clarifying       | Waiting for your answer   | question           |
-| Draft      | generating       | Building your agent       | activity           |
-| Draft      | ready            | Draft ready               | check              |
-| Draft      | failed           | Could not build the draft | cross              |
-| Account    | active           | Active                    | check              |
-| Account    | suspended        | Suspended                 | pause              |
+| Subject    | State            | Label                     | Icon meaning      |
+| ---------- | ---------------- | ------------------------- | ----------------- |
+| Agent      | active           | Active                    | check             |
+| Agent      | paused           | Paused                    | pause             |
+| Agent      | needs connection | Needs connection          | plug with warning |
+| Run        | queued           | Queued                    | clock             |
+| Run        | running          | Running                   | activity          |
+| Run        | completed        | Completed                 | check             |
+| Run        | failed           | Failed                    | cross             |
+| Run        | partly completed | Partly completed          | warning           |
+| Run        | cancelled        | Cancelled                 | stop              |
+| Run        | skipped          | Skipped                   | skip              |
+| Connection | connected        | Connected                 | check             |
+| Connection | expired          | Needs reconnecting        | plug with warning |
+| Connection | revoked          | Revoked                   | cross             |
+| Connection | none             | Not connected             | plug              |
+| Schedule   | manual only      | Manual only               | hand              |
+| Schedule   | scheduled        | Scheduled, next {time}    | calendar          |
+| Schedule   | finished         | Finished                  | check             |
+| Draft      | clarifying       | Waiting for your answer   | question          |
+| Draft      | generating       | Building your agent       | activity          |
+| Draft      | ready            | Draft ready               | check             |
+| Draft      | failed           | Could not build the draft | cross             |
+| Account    | active           | Active                    | check             |
+| Account    | suspended        | Suspended                 | pause             |
+
+## Run steps and results
+
+A step is a sentence in the person's words: what the agent did, to which item, in which app, with a short plain detail (CR-21): "Read 14 new messages in Mail", "Posted the report to #team in Chat". A running step uses the present ("Reading Meeting notes"); a waiting step names what comes next. A step that failed says what could not be done and, when an app caused it, names the app ("Could not post to #team in Chat"). Identifiers, action names and versions appear only behind Details. A result card's footer is one line of what the agent did; the briefing on the home is one sentence that counts runs only to say whether anything needs the person.
 
 ## Failed runs
 
 Reason code, message and next action (FR-47, UX-7).
 
-| Reason code                | Message                                                                                    | Next action                           |
-| -------------------------- | ------------------------------------------------------------------------------------------ | ------------------------------------- |
-| timed_out                  | This run was stopped because it took too long.                                             | Run again, or edit the instructions   |
-| invalid_result             | The agent finished, but its result did not contain every section of the output format.     | Run again, or edit the output format  |
-| connection_invalid         | Access to {app} stopped working during this run.                                           | Reconnect {app}                       |
-| app_error                  | {app} returned a problem: {detail}                                                         | Run again                             |
-| app_error, unknown outcome | {app} did not confirm whether the last action finished, so the platform did not repeat it. | Check {app}, then run again if needed |
-| service_error              | A service the platform depends on was unavailable.                                         | Run again later                       |
+| Reason code                | Message                                                                                                                          | Next action                           |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
+| timed_out                  | This run was stopped because it took too long.                                                                                   | Run again, or edit the instructions   |
+| invalid_result             | The agent finished, but its result did not contain every section of the output format.                                           | Run again, or edit the output format  |
+| connection_invalid         | {app} stopped accepting the agent's access at {time}. This is a connection problem, not a problem with the agent's instructions. | Reconnect {app}                       |
+| app_error                  | {app} returned a problem: {detail}                                                                                               | Run again                             |
+| app_error, unknown outcome | {app} did not confirm whether the last action finished, so the platform did not repeat it.                                       | Check {app}, then run again if needed |
+| service_error              | A service the platform depends on was unavailable.                                                                               | Run again later                       |
 
 ## Skipped runs and refused requests
 
@@ -97,19 +102,19 @@ Causes have no reason codes yet (CR-15). The first column is the cause.
 
 ## Connections
 
-| Situation            | Message                                                                             |
-| -------------------- | ----------------------------------------------------------------------------------- |
-| Connected            | {app} is connected.                                                                 |
-| Authorization denied | {app} was not connected because access was denied.                                  |
-| App unavailable      | {app} is unavailable. Try again later.                                              |
-| Lost while idle      | Access to {app} needs attention. Agents that use it are paused until you reconnect. |
+| Situation            | Message                                                                         |
+| -------------------- | ------------------------------------------------------------------------------- |
+| Connected            | {app} is connected.                                                             |
+| Authorization denied | {app} was not connected because access was denied.                              |
+| App unavailable      | {app} is unavailable. Try again later.                                          |
+| Lost while idle      | {app} needs reconnecting. Agents that use it cannot run until you reconnect it. |
 
 ## Chat
 
-| Situation            | Message                                                                                       |
-| -------------------- | --------------------------------------------------------------------------------------------- |
-| Write request        | In chat I can only read from your apps. To make this happen, run the agent.                   |
-| Connection not valid | I cannot read from {app} because its connection needs attention. Reconnect {app} to continue. |
+| Situation            | Message                                                                                 |
+| -------------------- | --------------------------------------------------------------------------------------- |
+| Write request        | In chat I can only read from your apps. To make this happen, run the agent.             |
+| Connection not valid | I cannot read from {app} because {app} needs reconnecting. Reconnect {app} to continue. |
 
 ## System
 

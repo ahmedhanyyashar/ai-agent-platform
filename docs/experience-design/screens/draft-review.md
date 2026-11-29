@@ -1,28 +1,29 @@
 # Draft review (SRF-4)
 
-```
-+-------------------------------------------------+
-| Review your agent             [Save] [Discard]  |
-| Name {Inbox summary}   Image [Change]           |
-| Description {...}                               |
-| Objective {...}                                 |
-| Instructions {...}                              |
-| Skills                                          |
-|   Read mail   [Remove]                          |
-|   Post to chat [Remove]        [Add skill]      |
-| Required apps                                   |
-|   Mail  *Connected*                             |
-|   Chat  *Not connected*  [Connect Chat]         |
-| Output format: sections in order                |
-|   Summary (text)  Items (list)  [Add section]   |
-| Schedule  <PAT-9 schedule picker>               |
-+-------------------------------------------------+
-```
+Serves top tasks T3, T6. Preview: [draft-review.html](../previews/draft-review.html).
 
-- Content: all fields of the draft, assumptions the platform made, unsupported apps named (FR-12, FR-14) (UX-5).
-- Actions: edit in place, add or remove skills and output sections with buttons, connect apps, save, discard. Leaving with unsaved changes asks first (PAT-3, PAT-6).
-- States: saving; error marks fields and moves focus; empty fields are marked on save.
-- Data: creation session draft, catalog actions per app, connection status.
-- Narrow: sections stacked; Save and Discard at the top and repeated at the end. Elements: DS-6, DS-7, DS-8, DS-14.
+## Content, in priority order
 
-Reviewed against: 7c46060
+1. The agent's mark, name and one-line purpose.
+2. What it does, when it runs with the first run, what it can do per app with what it cannot, each with Edit in place (PAT-3).
+3. What the platform assumed, in plain words.
+4. A sticky action bar: Save, and Save and run now, with "Nothing runs until you save".
+
+## Primary action
+
+Save and run now, so the first result arrives in the same sitting.
+
+## States
+
+- The draft, ready to check.
+- An app needs connecting: Connect on that app's row; Save stays possible and Run now explains why it waits.
+- A field needs fixing: the summary banner and the error under the field (ED-9).
+- Leaving with unsaved changes: the leaving guard dialog (PAT-3).
+
+## Data
+
+Creation session draft, catalog actions per app, connection status.
+
+## Narrow screens
+
+Cards stack; the action bar stays at the foot with full-width buttons.

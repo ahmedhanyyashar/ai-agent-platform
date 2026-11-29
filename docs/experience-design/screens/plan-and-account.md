@@ -1,9 +1,26 @@
-# Plan and account (SRF-11)
+# Account (SRF-11)
 
-- Content: plan name, usage meters with numbers for agents and runs this month and the reset time (FR-68), timezone with a Change control, a separate section for deleting the account (UX-15, UX-8).
-- Actions: change timezone (schedules adjust, FR-6), delete account with confirmation naming consequences (PAT-6).
-- States: error with retry.
-- Data: plan, usage, account.
-- Narrow: stacked. Elements: DS-17, DS-6, DS-11.
+Serves top tasks T10. Preview: [plan-and-account.html](../previews/plan-and-account.html).
 
-Reviewed against: 7c46060
+## Content, in priority order
+
+1. The plan with each quota as numbers first and a meter, and when runs reset (DS-17).
+2. Preferences: time zone with the current time, appearance.
+3. Help and legal links, Sign out, and Delete account last.
+
+## Primary action
+
+None by default; at a limit, the limit's own next step.
+
+## States
+
+- Plan, usage and settings, with one quota at its limit.
+- Delete account confirmation, typed to confirm (PAT-6).
+
+## Data
+
+Plan, usage, account.
+
+## Narrow screens
+
+One column; meters full width.

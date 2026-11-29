@@ -1,23 +1,29 @@
 # Sign-in (SRF-1)
 
-```
-+--------------------------------------------+
-| Agent Platform                             |
-| Describe a chore. An agent does it.        |
-|                                            |
-| [Continue with <provider>]                 |
-| [Continue with <provider>]                 |
-| <Try the demo>                             |
-| ~ sign-ups are paused, if they are ~       |
-|                                            |
-| ~ reason for the last failure, if any ~    |
-+--------------------------------------------+
-```
+Serves top tasks T3. Preview: [sign-in.html](../previews/sign-in.html).
 
-- Content: product name, one sentence, one button per identity provider, Try the demo (FR-88), a notice when sign-ups are paused (FR-91), links to the privacy notice and terms (FR-93), a region for the last failure reason (UX-1).
-- Actions: choose a provider or Try the demo. No password field.
-- States: loading while redirecting; error shows the reason from the [content](../content.md) section (FR-5, FR-8); empty does not occur; partial does not occur.
-- Data: none before sign-in.
-- Narrow: single column, buttons full width. Elements: DS-5, DS-12.
+## Content, in priority order
 
-Reviewed against: 7c46060
+1. The promise in one sentence, then what agents do, in the person's words.
+2. Try the demo, no sign-up, with what the demo holds and that it is deleted after 24 hours.
+3. The sign-in providers, below an "or" rule.
+4. A footer of plain links: Privacy and terms, Help.
+
+## Primary action
+
+Try the demo, no sign-up.
+
+## States
+
+- Sign in or try the demo.
+- Demo sign-ups paused: a warning banner says the demo is full for the next hour; the providers stay.
+- Session ended: a banner says the person was signed out after a long time away and unsaved edits are kept (PAT-15).
+- A provider refused: the banner names the provider and offers the others.
+
+## Data
+
+None before sign-in; the demo limit and the provider list from configuration.
+
+## Narrow screens
+
+The same single 440 px column; the headline drops to the page-title size.

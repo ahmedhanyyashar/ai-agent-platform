@@ -1,18 +1,27 @@
 # Apps (SRF-10)
 
-```
-+--------------------------------------------------+
-| Apps                                             |
-| Mail      *Connected*       [Disconnect Mail]    |
-| Chat      *Expired*         [Reconnect Chat]     |
-| Calendar  *Not connected*   [Connect Calendar]   |
-+--------------------------------------------------+
-```
+Serves top tasks T6. Preview: [apps.html](../previews/apps.html).
 
-- Content: every catalog app with its status, its actions and the agents that use it (FR-25) (UX-17).
-- Actions: one primary action per app (PAT-12). Disconnect confirms (PAT-6).
-- States: loading; error with retry; returning from authorization shows a banner.
-- Data: catalog and connections.
-- Narrow: one app per card. Elements: DS-9, DS-8, DS-5.
+## Content, in priority order
 
-Reviewed against: 7c46060
+1. A card per connected app: status, which agents use it, and what agents may and may not do there.
+2. An app that needs reconnecting comes first with its fix.
+3. Connect your own: the apps not yet connected, each with what agents could do.
+
+## Primary action
+
+Reconnect on an app that needs it; otherwise Connect on the first unconnected app.
+
+## States
+
+- Connected, needs reconnecting, not connected.
+- Reconnected: a success banner naming the agents that work again, with Run it now.
+- Disconnect confirmation naming the agents that stop working (PAT-6).
+
+## Data
+
+Catalog and connections.
+
+## Narrow screens
+
+Cards stack; the action moves under the app's text.

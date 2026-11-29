@@ -1,29 +1,31 @@
-# Dashboard (SRF-2)
+# Home (SRF-2)
 
-```
-+----------------------------------------------------------+
-| Dashboard                       [Create agent]   <Notes 2> |
-+----------------------------------------------------------+
-| Needs attention                                          |
-|  *Failed*  Inbox summary    Access to Mail stopped       |
-|            [Reconnect Mail]                              |
-|  *Needs connection*  Weekly report   [Connect Chat]      |
-+----------------------------------------------------------+
-| Counts for the period: Completed 12 | Failed 1 | Running 0 | Skipped 2 |
-| Agents with a schedule: 4                                |
-+----------------------------------------------------------+
-| Briefing                                                 |
-|  Generated from your recent runs ...                     |
-+----------------------------------------------------------+
-| Latest results            | Upcoming runs                |
-|  Inbox summary, today     |  Weekly report, Mon 09:00    |
-+----------------------------------------------------------+
-```
+Serves top tasks T1, T2, T5, T3 when empty. Preview: [dashboard.html](../previews/dashboard.html).
 
-- Content, in this order (PAT-8): needing attention, counts and number of active agents with a schedule, briefing, latest results, upcoming runs (UX-10). Every item links to its agent or run.
-- Actions: Create agent, open an item, open notifications (PAT-14).
-- States: loading uses placeholders (DS-18); empty is the first-run state with the create action (FR-65); error shows a retry; partial shows an error only in the failed section (PAT-7).
-- Data: dashboard summary, notifications, live account updates.
-- Narrow: one column in the same order; counts wrap onto two lines. Elements: DS-8, DS-9, DS-16, DS-17.
+## Content, in priority order
 
-Reviewed against: 7c46060
+1. A greeting and the briefing sentence: how many agents ran and whether anything needs the person (PAT-8).
+2. Needs you: one item per failed run, lost connection or near limit, each with its one fix (DS-25); "All clear" when empty.
+3. Latest results: a result card per recent run, the useful part readable in place (PAT-16, CR-20).
+4. Coming up: the next runs as a short timeline, with a warning on a run that cannot start.
+
+## Primary action
+
+The fix on the first needs-you item; with nothing to fix, opening the newest result.
+
+## States
+
+- Something needs you, with results.
+- All clear, with results.
+- First visit, no agents: the creation prompt and four templates (FR-65).
+- Agents saved, no runs yet: the next run and Run now.
+- Loading: skeletons in the final shape.
+- One section could not load: that section's banner with Try again, the rest shown (PAT-7).
+
+## Data
+
+Dashboard summary with the first section of each latest result (CR-20), notifications, live account updates.
+
+## Narrow screens
+
+One column: briefing, Needs you, Latest results, then Coming up. The bottom bar replaces the sidebar.

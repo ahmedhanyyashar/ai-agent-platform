@@ -20,9 +20,14 @@ export type AccountScope = {
 // and sessions before any account is known; operator: the operator
 // functions, which read account metadata and append audit records;
 // purger: the deletion pipeline, which removes the rows of accounts whose
-// deletion was requested.
+// deletion was requested; retention: the purge of data past its retention.
 export type SystemIdentity =
-  "worker" | "auth" | "gateway" | "operator" | "purger"
+  | "worker"
+  | "auth"
+  | "gateway"
+  | "operator"
+  | "purger"
+  | "retention"
 
 export type SystemScope = {
   readonly kind: "system"
@@ -37,6 +42,7 @@ const roles = {
   gateway: "platform_gateway",
   operator: "platform_operator",
   purger: "platform_purger",
+  retention: "platform_retention",
 } as const
 
 export function withAccount<T>(

@@ -25,3 +25,7 @@ Agents with status, last result headline (CR-24) and next due time.
 ## Narrow screens
 
 One card per row, full width.
+
+## Components
+
+DS-8, DS-9, DS-16, DS-18, DS-21, DS-22, DS-24, on the shell and foundations of DS-1 to DS-4 and DS-19.

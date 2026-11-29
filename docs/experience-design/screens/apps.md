@@ -25,3 +25,7 @@ Catalog and connections.
 ## Narrow screens
 
 Cards stack; the action moves under the app's text.
+
+## Components
+
+DS-8, DS-11, DS-12, DS-22, on the shell and foundations of DS-1 to DS-4 and DS-19.

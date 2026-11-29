@@ -38,7 +38,7 @@ Each surface has one purpose. Rank of the top task decides prominence: T1 and T2
 
 ## Navigation
 
-On wide screens (1024 px and over) a sidebar: the wordmark and the bell, the Create agent button, then Home, Agents, Runs and Apps; at its foot a usage line ("34 of 100 runs this month") and the account menu (Account, Privacy and terms, Help, Sign out). Between 640 and 1023 px the sidebar narrows to icons with labels on focus and hover. On phones a top bar holds the wordmark, the bell and the account button, and a bottom bar holds Home, Agents, Create, Runs and Apps, with Create in the middle (ED-13).
+On wide screens (1024 px and over) a sidebar: the wordmark and the bell, the Create agent button, then Home, Agents, Runs and Apps; at its foot a usage line ("34 of 100 runs this month", P-8) and the account menu (Account, Privacy and terms, Help, Sign out). Between 640 and 1023 px the sidebar narrows to icons with labels on focus and hover. On phones a top bar holds the wordmark, the bell and the account button, and a bottom bar holds Home, Agents, Create, Runs and Apps, with Create in the middle (ED-13).
 
 Four destinations match the objects people return to: what happened (Home, Runs), what does it (Agents), where it works (Apps). Chat and Setup sit inside the agent because people ask about and change one agent at a time.
 

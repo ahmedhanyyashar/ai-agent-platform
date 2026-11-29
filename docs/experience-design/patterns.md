@@ -210,8 +210,6 @@ Announced: reconnecting politely, session expiry as an alert.
 
 Content: say what is happening and that nothing was lost.
 
-Reviewed against: 7c46060
-
 ## PAT-16 Result card
 
 Serves: UX-10, FR-55, FR-64, J-10.

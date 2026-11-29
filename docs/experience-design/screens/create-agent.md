@@ -27,3 +27,7 @@ Creation sessions: submit, next question, answer, draft; progress and cancel (CR
 ## Narrow screens
 
 The focused flow keeps its single column; options and templates stack.
+
+## Components
+
+DS-5, DS-6, DS-7, DS-12, DS-13, on the shell and foundations of DS-1 to DS-4 and DS-19.

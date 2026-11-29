@@ -28,3 +28,7 @@ Run, events after a cursor with the live stream, result.
 ## Narrow screens
 
 The facts column moves under the steps; the failure panel's actions go full width.
+
+## Components
+
+DS-8, DS-12, DS-15, DS-20, DS-22, on the shell and foundations of DS-1 to DS-4 and DS-19.

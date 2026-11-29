@@ -24,3 +24,7 @@ Operator resources of the contract (IF-6).
 ## Narrow screens
 
 Figures two per row; the table becomes stacked label and value rows.
+
+## Components
+
+DS-6, DS-10, DS-11, on the shell and foundations of DS-1 to DS-4 and DS-19.

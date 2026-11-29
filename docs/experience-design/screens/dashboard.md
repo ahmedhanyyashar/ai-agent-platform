@@ -29,3 +29,7 @@ Dashboard summary with the first section of each latest result (CR-20), notifica
 ## Narrow screens
 
 One column: briefing, Needs you, Latest results, then Coming up. The bottom bar replaces the sidebar.
+
+## Components
+
+DS-8, DS-9, DS-16, DS-18, DS-20, DS-21, DS-25, on the shell and foundations of DS-1 to DS-4 and DS-19.

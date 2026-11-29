@@ -27,3 +27,7 @@ Creation session draft, catalog actions per app, connection status.
 ## Narrow screens
 
 Cards stack; the action bar stays at the foot with full-width buttons.
+
+## Components
+
+DS-6, DS-9, DS-11, DS-12, DS-22, on the shell and foundations of DS-1 to DS-4 and DS-19.

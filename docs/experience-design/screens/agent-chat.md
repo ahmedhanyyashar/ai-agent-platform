@@ -26,3 +26,7 @@ Chat thread and messages, replies streamed.
 ## Narrow screens
 
 Bubbles take up to 85 % of the width; the composer sits above the bottom bar.
+
+## Components
+
+DS-6, DS-23, DS-27, on the shell and foundations of DS-1 to DS-4 and DS-19.

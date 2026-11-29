@@ -22,3 +22,7 @@ Notifications (CR-16).
 ## Narrow screens
 
 A full-width sheet from the top bar.
+
+## Components
+
+DS-10, DS-16, on the shell and foundations of DS-1 to DS-4 and DS-19.

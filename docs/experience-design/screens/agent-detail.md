@@ -28,3 +28,7 @@ Agent, versions, schedule, runs, connections.
 ## Narrow screens
 
 The facts column moves under the latest result; tabs stay; the header button goes full width under the title.
+
+## Components
+
+DS-10, DS-11, DS-12, DS-14, DS-20, DS-21, DS-22, DS-23, DS-28, on the shell and foundations of DS-1 to DS-4 and DS-19.

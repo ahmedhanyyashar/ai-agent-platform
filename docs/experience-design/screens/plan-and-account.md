@@ -24,3 +24,7 @@ Plan, usage, account.
 ## Narrow screens
 
 One column; meters full width.
+
+## Components
+
+DS-11, DS-17, DS-26, DS-28, on the shell and foundations of DS-1 to DS-4 and DS-19.

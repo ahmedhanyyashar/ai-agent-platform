@@ -21,3 +21,7 @@ None.
 ## Narrow screens
 
 The same reading column with a 16 px gutter.
+
+## Components
+
+DS-1, DS-2, on the shell and foundations of DS-1 to DS-4 and DS-19.

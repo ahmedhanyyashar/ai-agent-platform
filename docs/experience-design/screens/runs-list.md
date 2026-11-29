@@ -26,3 +26,7 @@ Runs with filters, cursor paging.
 ## Narrow screens
 
 Rows stack status above the agent and phrase; filters scroll sideways inside their own row only.
+
+## Components
+
+DS-8, DS-10, DS-16, DS-21, DS-28, on the shell and foundations of DS-1 to DS-4 and DS-19.

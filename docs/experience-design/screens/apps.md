@@ -14,3 +14,5 @@
 - States: loading; error with retry; returning from authorization shows a banner.
 - Data: catalog and connections.
 - Narrow: one app per card. Elements: DS-9, DS-8, DS-5.
+
+Reviewed against: 7c46060

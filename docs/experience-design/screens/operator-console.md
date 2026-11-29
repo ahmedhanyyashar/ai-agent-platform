@@ -5,3 +5,5 @@
 - States: empty lookup prompt; error with retry; no result found.
 - Data: operator resources of the contract (IF-6).
 - Narrow: stacked; used mainly on wide screens but works narrow. Elements: DS-10, DS-5, DS-11.
+
+Reviewed against: 7c46060

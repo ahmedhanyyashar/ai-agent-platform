@@ -5,3 +5,5 @@
 - States: empty says nothing needs attention; error with retry.
 - Data: notifications (CR-16).
 - Narrow: a full-screen list with a Close control. Elements: DS-12, DS-9.
+
+Reviewed against: 7c46060

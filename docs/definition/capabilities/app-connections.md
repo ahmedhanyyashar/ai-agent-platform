@@ -18,3 +18,5 @@ The catalog of apps and the user's authorizations for them.
 | FR-83 | WHEN the user disconnects an app that supports revocation, the platform SHALL revoke its own access at that app.                                             | Given an app that supports revocation, when disconnected, then the app no longer lists the platform as authorized.                 | BR-19, ACT-4        | Should   |
 | FR-98 | The platform SHALL offer sample apps (mail, documents and chat) over seeded data in the catalog of every account, with the actions of the apps they imitate. | Given any account, when the catalog opens, then the sample apps are listed as connected and their actions can be chosen as skills. | D-33, BR-34         | Must     |
 | FR-99 | IF a demo account tries to connect a real app, THEN the platform SHALL refuse and say that demo accounts use the sample apps.                                | Given a demo account, when it starts a connection to a real app, then it is refused with that statement and no connection exists.  | BR-34, D-33         | Must     |
+
+Reviewed against: 7c46060

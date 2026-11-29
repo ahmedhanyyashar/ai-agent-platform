@@ -30,3 +30,5 @@ When each quality target and each dedicated suite first runs, and what passes. T
 | Privacy notice              | FR-93  | SL-50                                       | A signed-out visitor reads the notice; the audit passes        | Local               | None                       |
 
 Test data kinds: synthetic accounts, seeded credentials, the fixed reference prompt set, the adversarial set, a fake reasoning provider for repeatable tests, and the fixed run histories for the briefing.
+
+Reviewed against: 7c46060

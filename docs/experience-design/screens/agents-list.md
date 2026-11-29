@@ -5,3 +5,5 @@
 - States: empty shows the create action; loading placeholders; error with retry.
 - Data: agents with status and last run.
 - Narrow: cards stacked. Elements: DS-9, DS-8.
+
+Reviewed against: 7c46060

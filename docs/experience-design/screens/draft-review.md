@@ -24,3 +24,5 @@
 - States: saving; error marks fields and moves focus; empty fields are marked on save.
 - Data: creation session draft, catalog actions per app, connection status.
 - Narrow: sections stacked; Save and Discard at the top and repeated at the end. Elements: DS-6, DS-7, DS-8, DS-14.
+
+Reviewed against: 7c46060

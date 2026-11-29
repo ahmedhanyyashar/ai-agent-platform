@@ -33,3 +33,5 @@ Install, typecheck, lint, test, integration test, build, secret scan, apply migr
 
 - Screens use Tailwind CSS and the stock shadcn/ui components in `src/components/ui`; the colour, type, spacing and radius roles are theme tokens in `src/app/globals.css`, and lint refuses `className` overrides on `Button`.
 - Model calls go through the model gateway over Vercel AI SDK language models; tests script the model with `ai/test` mocks through `tests/support/model.ts`.
+
+Reviewed against: 7c46060

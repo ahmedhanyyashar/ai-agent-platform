@@ -210,3 +210,5 @@ One record per built slice: status, evidence, deviations from the plan, change r
 - Deviations: none; chat reads from apps through read-only runs of the worker (BD-33, BD-38) and answers stream (BD-39).
 - Change requests: none.
 - Not verified: answers of a real reasoning service.
+
+Reviewed against: 7c46060

@@ -71,3 +71,5 @@ Cost per completed run is model usage plus an infrastructure share. Action calls
 ## Releases
 
 Rolling releases with backward-compatible data changes in two phases (add, then remove), so old and new versions run together. Workers drain: they stop claiming, finish or hand back runs through their leases. Release 2 browsing ships behind a feature switch.
+
+Reviewed against: 7c46060

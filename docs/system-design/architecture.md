@@ -87,3 +87,5 @@ Where each business rule is enforced.
 | Browsing sandbox without credential entry (release 2)                                              | BR-21               | COMP-9, COMP-10           |
 | Output validation against the output format before a run completes                                 | BR-22               | COMP-9, COMP-8            |
 | Metadata-only operator views                                                                       | BR-28               | COMP-13                   |
+
+Reviewed against: 7c46060

@@ -18,3 +18,5 @@
 - States: error with retry; partial when recent runs fail to load; paused and needs connection are shown as statuses (PAT-4).
 - Data: agent, versions, schedule, runs, connections.
 - Narrow: sections stacked with a jump list at the top. Elements: DS-5, DS-8, DS-9, DS-14.
+
+Reviewed against: 7c46060

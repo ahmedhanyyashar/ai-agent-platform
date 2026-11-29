@@ -25,3 +25,5 @@ Project-specific technology decisions. Every area not listed here uses its defau
 | Notifications                   | In-product only, no external channel (A-11)                                                                                                                                                              | A-11                                                                                   | Not used         |
 | File storage                    | Not used in release 1                                                                                                                                                                                    | Results are stored in the primary store                                                | Not used         |
 | Dark mode                       | Available in the client surface, not required in release 1                                                                                                                                               | No requirement asks for it                                                             | Not used         |
+
+Reviewed against: 7c46060

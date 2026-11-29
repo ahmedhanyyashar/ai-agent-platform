@@ -34,3 +34,5 @@ Details of each contract are in the [interfaces](interfaces/README.md) section.
 - **TB-2** Platform to external services (identity provider, apps, reasoning service, websites). Replies are data, never instructions.
 - **TB-3** Agent runtime to action gateway and secret vault. The runtime executes model-driven logic and holds no credentials; the gateway holds them.
 - **TB-4** Operator plane to user data. Operators reach metadata only (BR-28).
+
+Reviewed against: 7c46060

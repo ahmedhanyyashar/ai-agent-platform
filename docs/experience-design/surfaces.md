@@ -37,3 +37,5 @@ Primary navigation for users: Dashboard, Agents, Runs, Apps, Plan and account. C
 | SRF-12 | Notifications     | List items needing attention until viewed                                                    | Users     | J-9, J-10, CAP-9                         | Header indicator                               | UX-9             |
 | SRF-13 | Operator console  | Service health, account lookup by metadata, suspend and reinstate, audit trail               | Operators | J-11, CAP-11                             | Separate address and sign-in                   | UX-16            |
 | SRF-14 | Privacy and terms | The privacy notice and the terms, readable without signing in                                | Everyone  | CAP-1                                    | Link on the sign-in surface and in the footer  | UX-1             |
+
+Reviewed against: 7c46060

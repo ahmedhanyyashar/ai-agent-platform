@@ -25,3 +25,5 @@
 - States: loading uses placeholders (DS-18); empty is the first-run state with the create action (FR-65); error shows a retry; partial shows an error only in the failed section (PAT-7).
 - Data: dashboard summary, notifications, live account updates.
 - Narrow: one column in the same order; counts wrap onto two lines. Elements: DS-8, DS-9, DS-16, DS-17.
+
+Reviewed against: 7c46060

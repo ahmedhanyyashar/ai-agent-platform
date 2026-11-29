@@ -22,3 +22,5 @@
 | Every quality target has its evidence                                    | SL-44 | Release review record                                 |
 | Support path                                                             | SL-42 | Named contact and a way for users to reach it (CR-19) |
 | Accepted risks                                                           | SL-44 | Includes the exfiltration risk of CR-9                |
+
+Reviewed against: 7c46060

@@ -9,3 +9,5 @@
 | ACT-7 | Visited website    | External system        | Serve pages to browsing agents (release 2).                                                |
 
 A demo visitor is a User with a throwaway demo account and a sample workspace, created by Try the demo without an identity provider; the account is deleted after its lifetime (P-18).
+
+Reviewed against: 7c46060

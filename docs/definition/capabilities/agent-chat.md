@@ -11,3 +11,5 @@ Read-only conversation with an agent about its work.
 | FR-59 | IF a message asks for a create, change, delete or send action in an app, THEN the platform SHALL decline in chat and point to running the agent.         | Given "send a message to the team", when sent in chat, then nothing is sent and the answer points to running the agent. | BR-18, A-13   | Must     |
 | FR-60 | WHEN the user asks about the latest run, the platform SHALL answer with its status, result, failure reason and actions taken as recorded.                | Given a failed latest run, when asked what happened, then the answer states the recorded reason code and explanation.   | ENT-7, ENT-8  | Must     |
 | FR-61 | IF an answer needs an app whose connection is not valid, THEN the platform SHALL say which connection and how to restore it.                             | Given a revoked connection, when asked for data from it, then the answer names it and points to reconnecting.           | BR-4          | Must     |
+
+Reviewed against: 7c46060

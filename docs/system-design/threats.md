@@ -64,3 +64,5 @@ Checked against the OWASP Top 10 for LLM Applications, 2025 edition. Names for r
 | Data and model poisoning         | No: the platform trains nothing                                                  | n/a                                           |
 | Vector and embedding weaknesses  | No: no retrieval store in release 1                                              | n/a                                           |
 | Misinformation                   | Partly: result correctness is best effort                                        | A-6, NFR-21                                   |
+
+Reviewed against: 7c46060

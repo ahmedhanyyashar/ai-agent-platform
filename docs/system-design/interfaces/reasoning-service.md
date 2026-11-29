@@ -10,3 +10,5 @@ The model gateway (COMP-14) is the one path to the reasoning service, which is a
 - Known secrets are redacted from prompts; prompts carry the minimum content needed (TH-20).
 - Usage is read from the AI SDK result and recorded for every call (CR-3).
 - Providers are interchangeable by configuration (AD-11).
+
+Reviewed against: 7c46060

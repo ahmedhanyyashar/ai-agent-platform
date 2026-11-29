@@ -68,3 +68,5 @@ States and transitions of each stateful entity. "Needs connection" is a flag on 
 | Active              | Operator suspends           | BR-25, BR-30 | Suspended | Sign-in refused; no runs start; queued runs cancelled                                                           |
 | Suspended           | Operator reinstates         | none         | Active    | Schedules resume with next due recalculated (FR-74)                                                             |
 | Active or Suspended | User requests deletion      | BR-30        | Removed   | Queued and running runs cancelled; all data removed within the deletion deadline (P-6, BR-24)                   |
+
+Reviewed against: 7c46060

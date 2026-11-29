@@ -5,3 +5,5 @@
 - States: loading earlier messages; empty shows example questions; error per message.
 - Data: chat thread and messages, replies streamed.
 - Narrow: field fixed at the bottom without covering the focused message. Elements: DS-6, DS-12.
+
+Reviewed against: 7c46060

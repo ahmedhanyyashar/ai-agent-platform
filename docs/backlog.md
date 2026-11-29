@@ -322,3 +322,5 @@ Every family of the product map, with what the product does about it. `done`: bu
 | Essential and accidental complexity | done           | the simplest form that meets the drivers (BD records)                                 |
 | Economics of software               | done           | [business model](strategy/business-model.md)                                          |
 | Empirical research                  | deferred       | learnability test with real participants (SL-39)                                      |
+
+Reviewed against: 7c46060

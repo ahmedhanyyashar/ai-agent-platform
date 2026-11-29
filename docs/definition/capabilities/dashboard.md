@@ -12,3 +12,5 @@ Overview of run status, a briefing, latest results and upcoming runs.
 | FR-65 | WHEN the user has no agents, the platform SHALL show an empty state offering agent creation.                                                                                        | Given an account with no agents, when the dashboard opens, then the empty state with a create action shows.    | J-1                      | Must     |
 | FR-66 | WHEN a run fails, the platform SHALL show an in-product notification until the user views the run.                                                                                  | Given a failed run, when the user opens the dashboard, then a notification links to it and clears once viewed. | A-11, D-23               | Must     |
 | FR-67 | Each dashboard item SHALL link to its agent or run.                                                                                                                                 | Given any dashboard item, when chosen, then the related agent or run opens.                                    | ENT-2, ENT-7             | Must     |
+
+Reviewed against: 7c46060

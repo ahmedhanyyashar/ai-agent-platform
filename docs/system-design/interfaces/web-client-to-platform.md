@@ -23,3 +23,5 @@ Resource-oriented requests over encrypted connections, versioned by path prefix,
 - **Idempotency window.** Keys are remembered per account and operation for a limited window set by configuration; a repeat inside the window returns the first outcome.
 - **Lists.** Cursor-based paging.
 - **Rate limits.** Exceeding a limit returns a reply stating when to retry.
+
+Reviewed against: 7c46060

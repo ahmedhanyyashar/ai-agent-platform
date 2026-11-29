@@ -39,3 +39,5 @@ An account is a demo account or a full account. A demo account holds only sample
 ## Deletion and backups
 
 Deleting an account removes its rows by pipeline and destroys its connection credentials. Backups are retained for less than the deletion deadline (P-6), so deleted data leaves them on its own (AD-13).
+
+Reviewed against: 7c46060

@@ -11,3 +11,5 @@ What a completed run produces and how it is shown.
 | FR-55  | The platform SHALL present results as structured content (headings, lists, tables, links) as the output format defines, not as undifferentiated text. | Given an output format with a list section, when the result is shown, then the section renders as a list.                     | ENT-9                   | Must     |
 | FR-56  | WHEN a result includes items the run produced in apps, the platform SHALL show each with its app and a link to it.                                    | Given a run that created a document, when the result is shown, then the document appears with its app and link.               | ENT-9, ENT-4            | Must     |
 | FR-101 | WHERE an app gives a link to an item an agent used, the platform SHALL list the link in a links section of the result.                                | Given a run that read three repository issues, when its result opens, then the links section lists the address of each issue. | D-29, D-15, A-6         | Must     |
+
+Reviewed against: 7c46060

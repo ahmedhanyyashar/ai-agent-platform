@@ -45,3 +45,5 @@ One engineer working with AI. The size unit is the working session: what one imp
 ## Reference for interface slices
 
 The surfaces, patterns and content of the experience design are the provisional reference for interface slices, so slices cite it for content and states, and no slice waits for it.
+
+Reviewed against: 7c46060

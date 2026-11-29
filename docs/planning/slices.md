@@ -458,3 +458,5 @@ Blocked by: SL-41, SL-45.
 Acceptance: Every adapter passes the connector kit; Google's verification of restricted scopes is complete before real users connect.
 Verification: The kit, run per adapter; the verification record.
 Size: M. Refs: IF-2, A-21.
+
+Reviewed against: 7c46060

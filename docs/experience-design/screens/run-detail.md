@@ -24,3 +24,5 @@
 - States: queued and running show the timeline growing; stream interrupted uses PAT-15; result absent for failed runs; long sections are collapsed with an expand control (CR-18).
 - Data: run, events after a cursor with live stream, result.
 - Narrow: panel first, then result, then events; event rows wrap. Elements: DS-15, DS-20, DS-8, DS-12.
+
+Reviewed against: 7c46060

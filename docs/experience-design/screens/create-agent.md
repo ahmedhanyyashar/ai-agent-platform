@@ -25,3 +25,5 @@
 - States: loading while the first question or draft is prepared; error keeps prompt and answers with Retry (FR-15); quota refusal uses PAT-11; empty is the blank prompt.
 - Data: creation sessions (submit, next question, answer, draft), progress and cancel (CR-13).
 - Narrow: single column, options stacked. Elements: DS-6, DS-7, DS-13.
+
+Reviewed against: 7c46060

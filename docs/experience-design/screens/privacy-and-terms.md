@@ -16,3 +16,5 @@
 - States: ideal only; loading is a static page, and empty, error and partial do not occur.
 - Data: none.
 - Narrow: single column, headings and paragraphs stack. Elements: DS-1, DS-2.
+
+Reviewed against: 7c46060

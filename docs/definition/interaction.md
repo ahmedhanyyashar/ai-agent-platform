@@ -20,3 +20,5 @@ Surfaces: sign-in, dashboard, create agent, draft review, agents list, agent det
 | UX-16 | Operator console | It is separate from the user interface. It shows no result or chat content. Every account action requires a reason.                                                                               | CAP-11, J-11          |
 | UX-17 | Apps             | Each app shows a status and one primary action: connect, reconnect or disconnect.                                                                                                                 | J-4, CAP-4            |
 | UX-18 | All              | Primary tasks work at 360 px width without horizontal scrolling.                                                                                                                                  | J-5, A-16             |
+
+Reviewed against: 7c46060

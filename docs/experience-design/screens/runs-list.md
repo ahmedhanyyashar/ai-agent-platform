@@ -5,3 +5,5 @@
 - States: empty explains that runs appear here; loading placeholders; error with retry.
 - Data: runs with filters, cursor paging.
 - Narrow: a stacked card per run. Elements: DS-10, DS-8.
+
+Reviewed against: 7c46060

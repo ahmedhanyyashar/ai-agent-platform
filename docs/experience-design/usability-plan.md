@@ -50,3 +50,5 @@ A walkthrough of each task over the screen specs, step by step: will the user se
 
 - Testing with users needs a working interface, so the learnability test belongs to the first built increment. Until then only the walkthrough and heuristic review are possible.
 - The walkthrough method is from memory and was not verified.
+
+Reviewed against: 7c46060

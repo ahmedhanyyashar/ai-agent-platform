@@ -126,3 +126,5 @@ Causes have no reason codes yet (CR-15). The first column is the cause.
 | --------------------- | ----------------------------------------------------------- |
 | Reason required       | Enter a reason to continue. It is saved in the audit trail. |
 | Content not available | Content is not shown in the operator console.               |
+
+Reviewed against: 7c46060

@@ -36,3 +36,5 @@ With one implementer and one slice in progress (PD-3), "parallel" means only tha
 - The claim mechanism, the live streams and the gateway are the least proven choices, so SP-1, SP-2 and SP-5 come first.
 - Unattended runs are the promise of the product, so they follow the core path and before anything that only wraps them.
 - Hardening comes last, but each slice already carries its own tests, so it adds suites and measurement rather than first tests.
+
+Reviewed against: 7c46060

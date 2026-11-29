@@ -66,3 +66,5 @@ Increment 4 (limits, suspension, deletion, operator console, privacy): the plan 
 Increment 5, as built (retention, demo expiry, adapters, accessibility, browser matrix): nothing has a screen apart from the privacy page and the accessibility fixes of BD-45.
 
 Not viewed: the answers of a real reasoning service (creation, chat streaming, run results with sections), the GitHub, Slack and Notion authorization flows and the provider sign-in, which need keys the development stack does not have.
+
+Reviewed against: 7c46060

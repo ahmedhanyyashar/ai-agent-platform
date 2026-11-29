@@ -41,3 +41,5 @@ Scope: how the product is built so that it meets the definition. The definition 
 | CR-9  | After an injection, a permitted write action can send data to an attacker-chosen destination. The design cannot prevent that generically; recipient controls or approval are product decisions.                 | Definition         | NFR-20, A-5, D-19            |
 | CR-10 | The design applies per-run step and token budgets, but the definition states no limit on steps, tokens, result size, event count or message size.                                                               | Definition         | NFR-16, ENT-8, ENT-9, ENT-12 |
 | CR-11 | Session lifetime and idle policy are set by D-30 (P-19, P-20). The design makes sessions server-side and revocable and takes values from the security policy.                                                   | Definition         | D-30, FR-4, BR-25            |
+
+Reviewed against: 7c46060

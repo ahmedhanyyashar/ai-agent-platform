@@ -22,3 +22,5 @@
 - A slice larger than its class is split before work continues, and the order is rechecked.
 - A spike that fails is closed with its "if no" outcome, and the affected design decision is reopened as a change request for the design.
 - Unfinished work at the end of a time box returns to planning; it is not extended (PD-2).
+
+Reviewed against: 7c46060

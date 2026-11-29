@@ -209,3 +209,5 @@ Keyboard: the banner is not a focus trap.
 Announced: reconnecting politely, session expiry as an alert.
 
 Content: say what is happening and that nothing was lost.
+
+Reviewed against: 7c46060

@@ -69,3 +69,5 @@ Each behavioral value is stated here once. Rules, lifecycles, requirements and U
 | P-23 | Model token budget per account per UTC day (starting value, tuned by cost measurement SL-40) | 200000                                                                             | tokens       | A-15   |
 | P-24 | Demo sign-ins per client address per hour                                                    | 5                                                                                  | sign-ins     | A-19   |
 | P-25 | Live demo accounts at one time, platform-wide                                                | 200                                                                                | accounts     | A-19   |
+
+Reviewed against: 7c46060

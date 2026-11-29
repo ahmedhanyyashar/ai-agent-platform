@@ -45,3 +45,5 @@ Owner is the actor responsible for the entity's data. Rules that constrain entit
 - A run references the configuration version that executed it (BR-10).
 - A finished run, its events and result never change (BR-9).
 - A draft has no existence as an agent (BR-17).
+
+Reviewed against: 7c46060

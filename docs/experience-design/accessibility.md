@@ -8,16 +8,18 @@ How the product meets WCAG 2.2 AA (NFR-12) and works on narrow screens (UX-18, A
 | Progress with cancel           | PAT-2  | Cancel is the first stop after the text                     | Progress text is a status                         | Stage changes, politely                    |
 | Editable draft                 | PAT-3  | Form order; Add and Remove are buttons                      | Each remove button names its item                 | Count of problems, then focus on the first |
 | Status language                | PAT-4  | Not interactive                                             | Text always present with the icon                 | The text                                   |
-| Live run view                  | PAT-5  | List readable; primary action first after the panel         | Events are a labelled list                        | Batches politely; failure as an alert once |
+| Run story                      | PAT-5  | Result or failure first; Details is a disclosure button     | Steps are a numbered, labelled list               | Batches politely; failure as an alert once |
 | Destructive confirmation       | PAT-6  | Focus kept inside; Escape cancels                           | Dialog named by its title                         | Title and message on open                  |
 | Loading, empty, error, partial | PAT-7  | Next action first in the block                              | Busy state on the loading region                  | Error as an alert                          |
-| Attention-first dashboard      | PAT-8  | Reading order with headings                                 | Sections have headings                            | Section names                              |
+| Results home                   | PAT-8  | Reading order with headings; each fix in order              | Sections have headings; briefing is plain text    | Section names                              |
 | Schedule picker                | PAT-9  | Native-style controls; no dragging                          | Sentence summary tied to the controls             | Summary and due times, politely            |
 | Chat                           | PAT-10 | Enter sends; Shift plus Enter adds a line                   | Message list is a log                             | Completed replies politely                 |
 | Quota and refusals             | PAT-11 | Next step directly after the message                        | Message is an alert                               | The message                                |
 | Connection status              | PAT-12 | One primary control per app                                 | Control name includes the app                     | Banner politely                            |
 | Operator action                | PAT-13 | Confirm stays disabled until a reason is typed, and says so | Helper text linked to the field                   | Requirement as helper text                 |
 | Notifications                  | PAT-14 | Open with one control, close with Escape                    | Count as text in the control's name               | New items politely                         |
+| Result card                    | PAT-16 | Title link, then Open run                                   | Heading names the agent and when                  | Nothing extra                              |
+| Agent card                     | PAT-17 | Name link, Run now, then the menu                           | Menu button names the agent                       | State word with the heading                |
 | Connection loss and expiry     | PAT-15 | Banner never traps focus                                    | Banner is a status; expiry is an alert            | As stated                                  |
 
 ## New criteria of WCAG 2.2
@@ -33,6 +35,10 @@ Mapped by name, because the sources disagree on the split by level.
 | Redundant entry           | The prompt and answers are kept after a failure (FR-15); an expired session restores the edit (PAT-15); the draft is kept until saved or discarded |
 | Accessible authentication | Sign-in happens at the identity provider; the platform adds no puzzle or memory test and allows pasting                                            |
 | Focus appearance          | The focus indicator is stronger than the baseline requirement (DS-4)                                                                               |
+
+## Contrast
+
+Every text pair of the [design system](design-system.md) colour table meets 4.5:1 and every input outline, focus ring and filled button meets 3:1 against the surface, in light and dark: 58 pairs, computed from the table with the WCAG relative-luminance formula.
 
 ## Other checks at AA
 

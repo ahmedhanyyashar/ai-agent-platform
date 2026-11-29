@@ -56,19 +56,19 @@ Announced: the text of the status.
 
 Content: the label is the lifecycle state in plain words.
 
-## PAT-5 Live run view and failure panel
+## PAT-5 Run story: result first, steps as sentences
 
 Serves: UX-7, J-5, J-9.
 
-Rule: events appear in order as they happen, each with time, step and outcome. New events are added at the end and announced in batches. A control stops automatic scrolling. A failed run shows a panel with the reason label, the explanation and one primary action that matches the cause (reconnect, edit, run again). Release 2 browsing runs also list visited addresses (CAP-12, FR-78).
+Rule: a run page opens on what matters: the result (DS-20) when the run completed, the failure panel when it failed, the live step list (DS-15) while it runs. Steps are numbered sentences in the person's words with the app and a link to the item touched ("Read 14 new messages in Mail", "Posted a summary to #team in Chat", CR-21); identifiers, action names and versions sit behind Details. A run that did part of its work says so per step ("Posted to #team; could not read Docs") rather than a single failure. A failure caused by an app says so and names the app ("Chat stopped accepting the agent's access at 06:00"), so the agent is not blamed for an outage it does not control; the panel carries one primary action that matches the cause (Reconnect Chat, Edit the agent, Run again). New steps are added at the end and announced in batches; a control stops automatic scrolling. Release 2 browsing runs also list visited addresses (CAP-12, FR-78).
 
-States: queued, running, completed, failed, cancelled, skipped, stream interrupted (PAT-15).
+States: queued, running, completed, partly completed, failed, cancelled, skipped, stream interrupted (PAT-15).
 
-Keyboard: the event list is a readable region; the primary action is the first control after the panel text.
+Keyboard: the result or failure panel comes first in reading order; the primary action is the first control after the panel text; Details is a disclosure button.
 
-Announced: status changes and batches of new events politely; a failure as an alert once.
+Announced: status changes and batches of new steps politely; a failure as an alert once.
 
-Content: failure text comes from the [content](content.md) section.
+Content: step sentences and failure text come from the [content](content.md) section; never "Request failed" alone.
 
 ## PAT-6 Confirmation of destructive actions
 
@@ -98,19 +98,19 @@ Announced: loading as busy, error as an alert, empty as plain text.
 
 Content: say what happened and what to do; no blame.
 
-## PAT-8 Attention-first dashboard
+## PAT-8 Results home
 
-Serves: UX-10, J-10.
+Serves: UX-10, J-10, J-5.
 
-Rule: order is items needing attention (failures, needs connection), counts, briefing, latest results, upcoming runs. Each item links to its agent or run (FR-67).
+Rule: the home answers the moment of value in order (ED-14). A one-sentence briefing under the title ("Two agents ran overnight; one needs you."). Then Needs you: one DS-25 item per failed run, lost connection or near limit, each naming the agent and the cause with its app and carrying its one fix; when empty it is one "All clear" line, never a blank. Then Latest results: a result card (PAT-16) per recent run, newest first, the useful part readable in place. Coming up: the next runs as a short timeline, a side column from 1024 px and after the results below it. Counts appear only inside the briefing sentence, never as a block of numbers.
 
-States: with attention items, without, no agents (empty state with the create action, FR-65).
+States: needs you and results; all clear and results; first visit with no agents (the creation prompt with four templates, FR-65); agents but no runs yet (each agent's next run and a Run now); loading (skeletons in the final shape); one section failed (that section's error with retry, the rest shown).
 
-Keyboard: sections in reading order with headings.
+Keyboard: sections in reading order with headings; each fix button and each result card link is reachable in order.
 
-Announced: section headings; counts as text.
+Announced: section headings; the briefing sentence as the first text after the title; a fix's outcome as a polite status.
 
-Content: counts are numbers with labels, never icons alone.
+Content: the briefing and every item use the person's words and the app names; times as people say them.
 
 ## PAT-9 Schedule picker
 
@@ -211,3 +211,31 @@ Announced: reconnecting politely, session expiry as an alert.
 Content: say what is happening and that nothing was lost.
 
 Reviewed against: 7c46060
+
+## PAT-16 Result card
+
+Serves: UX-10, FR-55, FR-64, J-10.
+
+Rule: a card per completed run shows what the agent produced, not that it ran: the agent's mark and name, when ("Today at 08:00"), the first result section cut to its size limit (CR-20, CR-18), and one line of what the agent did ("Read 14 messages in Mail"). The card title links to the run; Open run is its visible action. A run that did part of its work shows the partial badge and says what is missing.
+
+States: completed, partly completed, loading (skeleton), result too long (cut with "Show all").
+
+Keyboard: the title link, then Open run.
+
+Announced: the card's heading names the agent and when.
+
+Content: the result text exactly as produced (A-6); no counts of steps.
+
+## PAT-17 Agent card
+
+Serves: UX-10, FR-19, FR-40, J-6, J-8.
+
+Rule: a card per agent says what it produces and whether it is healthy: its mark and name, the last result's headline (CR-24), when it runs next as a sentence ("Every weekday at 08:00, next tomorrow"), the apps it uses as marks, and its health only when something is wrong (a needs-you edge as DS-25). Run now is its visible action; Pause, Edit and Delete sit in its menu (DS-24), so nothing on the card can stop or remove the agent by a slip.
+
+States: active, paused (muted with "Paused", Resume as the action), failing (danger edge with the fix), never run (the next run and Run now), loading.
+
+Keyboard: the name link, Run now, then the menu.
+
+Announced: the card's heading and its state word.
+
+Content: no instructions or configuration text on the card.

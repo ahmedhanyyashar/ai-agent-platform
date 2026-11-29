@@ -326,6 +326,9 @@ export function CreateAgent() {
           placeholder="Describe the chore, including when it should run"
           onChange={(e) => setPrompt(e.target.value)}
         />
+        <p className="text-helper text-muted-foreground">
+          Example: Summarize my inbox every morning
+        </p>
         <div className="flex gap-2">
           <Button
             type="submit"

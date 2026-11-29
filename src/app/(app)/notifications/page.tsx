@@ -29,7 +29,11 @@ export default async function NotificationsPage() {
     <main className="flex flex-col gap-6">
       <h1>Notifications</h1>
       {items.length === 0 ? (
-        <p>Nothing needs attention.</p>
+        <p>
+          Nothing needs your attention. Failed runs and
+          expired connections appear here until you view
+          them.
+        </p>
       ) : (
         <ul className="flex flex-col gap-3">
           {items.map((n) => (

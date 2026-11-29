@@ -113,6 +113,22 @@ describe("account deletion", () => {
     expect(audit.rows[0].n).toBe(1)
   })
 
+  it("FR-89: a demo account past its lifetime is removed without a request; a fresh one stays", async () => {
+    await store.pool.query(
+      "update accounts set demo = true, created_at = now() - interval '25 hours' where id = $1",
+      [a.accountId]
+    )
+    await store.pool.query(
+      "update accounts set demo = true where id = $1",
+      [b.accountId]
+    )
+    expect(await purgeDeleted(store.db, vault)).toBe(1)
+    expect(await rowsOf(a.accountId)).toEqual({})
+    expect(
+      Object.keys(await rowsOf(b.accountId)).length
+    ).toBeGreaterThan(8)
+  })
+
   it("an interrupted pass leaves the account listed and the next pass completes it", async () => {
     await requestDeletion(store.db, a.accountId)
     failOnce = true

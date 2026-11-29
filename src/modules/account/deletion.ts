@@ -1,3 +1,4 @@
+import { parameters } from "@/lib/config"
 import {
   connectionIdsOf,
   listDeletingAccounts,
@@ -32,15 +33,19 @@ export async function requestDeletion(
 // BR-24: removes every account whose deletion was requested: its
 // connection credentials first, then all its rows in one transaction, so an
 // interrupted pass leaves the account still listed and the next pass
-// completes it. Returns the number of accounts removed.
+// completes it. Demo accounts past their lifetime (FR-89, P-18) are removed
+// the same way. Returns the number of accounts removed.
 export async function purgeDeleted(
   db: Database,
-  vault: Vault
+  vault: Vault,
+  now = new Date()
 ) {
-  const ids = await withSystem(
-    db,
-    "purger",
-    listDeletingAccounts
+  const demoCutoff = new Date(
+    now.getTime() -
+      parameters.demoAccountLifetimeHours * 3_600_000
+  )
+  const ids = await withSystem(db, "purger", (scope) =>
+    listDeletingAccounts(scope, demoCutoff)
   )
   for (const id of ids) {
     await withSystem(db, "purger", async (scope) => {

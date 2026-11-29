@@ -118,7 +118,7 @@ One record per built slice: status, evidence, deviations from the plan, change r
 
 - Status: done.
 - Evidence: Try the demo, sample apps in every catalog, a demo account cannot connect a real app, a sample-app agent runs to a result, sign-in rate limit and live demo cap.
-- Deviations: the sign-up pause and the 24-hour deletion belong to SL-28 and SL-48 (BD-25).
+- Deviations: the sign-up pause belongs to SL-28 (BD-25).
 - Change requests: none.
 - Not verified: the per-address limit behind a real proxy; the demo in a browser.
 

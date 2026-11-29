@@ -4,6 +4,8 @@ import {
   inArray,
   isNotNull,
   isNull,
+  lt,
+  or,
 } from "drizzle-orm"
 
 import type { AccountScope, SystemScope } from "../context"
@@ -58,14 +60,24 @@ export async function markDeletionRequested(
   return true
 }
 
-// FR-7: the accounts whose deletion is requested and not yet complete.
+// FR-7, FR-89: the accounts whose deletion is requested and not yet
+// complete, and the demo accounts created before `demoCutoff`.
 export async function listDeletingAccounts(
-  scope: SystemScope
+  scope: SystemScope,
+  demoCutoff: Date
 ) {
   const rows = await scope.tx
     .select({ id: accounts.id })
     .from(accounts)
-    .where(isNotNull(accounts.deletionRequestedAt))
+    .where(
+      or(
+        isNotNull(accounts.deletionRequestedAt),
+        and(
+          eq(accounts.demo, true),
+          lt(accounts.createdAt, demoCutoff)
+        )
+      )
+    )
   return rows.map((r) => r.id)
 }
 

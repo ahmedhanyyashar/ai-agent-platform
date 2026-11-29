@@ -25,6 +25,7 @@ test("no surface scrolls horizontally", async ({
   }
 
   await check("/sign-in")
+  await check("/privacy")
   await page.goto("/sign-in")
   await page
     .getByRole("button", { name: "Try the demo" })

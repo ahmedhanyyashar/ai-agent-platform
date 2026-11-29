@@ -30,6 +30,7 @@ test("every surface and state passes the automated audit", async ({
 
   await audit("/sign-in")
   await audit("/operator/sign-in")
+  await audit("/privacy")
 
   await page.goto("/sign-in")
   await page

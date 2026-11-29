@@ -54,6 +54,9 @@ export default async function AppLayout({
       <div className="mx-auto max-w-3xl p-6">
         {children}
       </div>
+      <footer className="mx-auto max-w-3xl p-6">
+        <Link href="/privacy">Privacy and terms</Link>
+      </footer>
     </>
   )
 }

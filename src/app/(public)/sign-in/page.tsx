@@ -1,3 +1,5 @@
+import Link from "next/link"
+
 import { ProviderButtons } from "@/components/provider-buttons"
 import {
   Alert,
@@ -38,6 +40,9 @@ export default async function SignInPage({
           Try the demo
         </Button>
       </form>
+      <p>
+        <Link href="/privacy">Privacy and terms</Link>
+      </p>
       {paused ? (
         <Alert>
           <AlertDescription>

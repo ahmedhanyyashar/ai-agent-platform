@@ -5,6 +5,7 @@ import {
   getAgent,
   getQuotas,
   hasOpenRun,
+  isDeleting,
   isSuspended,
   type AccountScope,
 } from "@/lib/data-access"
@@ -16,6 +17,7 @@ import { missingApps } from "@/modules/agents"
 
 export type Condition =
   | "suspended"
+  | "deleting"
   | "paused"
   | "needs_connection"
   | "run_in_progress"
@@ -26,6 +28,8 @@ export const conditionMessages: Record<Condition, string> =
   {
     suspended:
       "The account is suspended, so runs cannot be requested.",
+    deleting:
+      "The account is being deleted, so runs cannot be requested.",
     paused: "The agent is paused. Resume it to run it.",
     needs_connection:
       "The agent needs an app connected before it can run.",
@@ -59,6 +63,7 @@ export async function failedCondition(
   let quota = 0
   const condition =
     await (async (): Promise<Condition | null> => {
+      if (await isDeleting(scope)) return "deleting"
       if (await isSuspended(scope)) return "suspended"
       if (agent.status === "paused") return "paused"
       if (

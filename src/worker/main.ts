@@ -2,6 +2,7 @@ import { loadConfig } from "@/lib/config"
 import { createDatabase } from "@/lib/data-access"
 import { openVault } from "@/lib/secrets"
 import { createLogger, startMetrics } from "@/lib/telemetry"
+import { purgeDeleted } from "@/modules/account"
 import { reapStuckRuns } from "@/modules/runs"
 
 import { claimLoop } from "./claim-loop"
@@ -38,6 +39,7 @@ log.info("worker started", { port: env.PORT })
 const scheduling = schedulerLoop({
   db,
   signal: stop.signal,
+  purge: () => purgeDeleted(db, vault),
   onError: (error) =>
     log.error("scheduler failed", { error: String(error) }),
   onGaps: (gaps) =>

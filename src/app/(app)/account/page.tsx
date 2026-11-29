@@ -1,5 +1,6 @@
 import { cookies } from "next/headers"
 
+import { DeleteAccount } from "@/components/delete-account"
 import { TimezoneForm } from "@/components/timezone-form"
 import {
   Card,
@@ -16,7 +17,7 @@ import { sessionContext } from "@/server/context"
 import { sessionCookie } from "@/server/session"
 
 // SRF-11: the plan, usage against each quota and when runs reset (FR-68),
-// and the timezone.
+// the timezone, and deleting the account (UX-15).
 export default async function AccountPage() {
   const context = await sessionContext(
     (await cookies()).get(sessionCookie)?.value
@@ -74,6 +75,10 @@ export default async function AccountPage() {
         </CardContent>
       </Card>
       <TimezoneForm timezone={timezone} />
+      <section className="flex flex-col gap-2">
+        <h2>Delete account</h2>
+        <DeleteAccount />
+      </section>
     </main>
   )
 }

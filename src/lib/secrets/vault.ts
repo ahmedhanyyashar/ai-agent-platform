@@ -7,8 +7,9 @@ export type VaultIdentity =
 export const permissions = {
   connections: ["store", "destroy"],
   gateway: ["read", "key"],
-  // the worker reads only the credential it presents to the gateway
-  worker: ["key"],
+  // the worker reads only the credential it presents to the gateway and
+  // destroys credentials in the account deletion pipeline
+  worker: ["key", "destroy"],
 } as const satisfies Record<
   VaultIdentity,
   readonly string[]

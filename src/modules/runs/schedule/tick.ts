@@ -22,6 +22,7 @@ const batch = 50
 
 const skipReasons: Record<Condition, string> = {
   suspended: "suspended",
+  deleting: "deleting",
   paused: "paused",
   needs_connection: "needs_connection",
   run_in_progress: "run_in_progress",

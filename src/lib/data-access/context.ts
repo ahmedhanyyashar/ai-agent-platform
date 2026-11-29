@@ -16,12 +16,13 @@ export type AccountScope = {
   readonly accountId: string
 }
 
-// operator: the operator functions, which read metadata and record audits;
 // worker: claims and journals runs; auth: sign-in, which finds identities
 // and sessions before any account is known; operator: the operator
-// functions, which read account metadata and append audit records.
+// functions, which read account metadata and append audit records;
+// purger: the deletion pipeline, which removes the rows of accounts whose
+// deletion was requested.
 export type SystemIdentity =
-  "worker" | "auth" | "gateway" | "operator"
+  "worker" | "auth" | "gateway" | "operator" | "purger"
 
 export type SystemScope = {
   readonly kind: "system"
@@ -35,6 +36,7 @@ const roles = {
   auth: "platform_auth",
   gateway: "platform_gateway",
   operator: "platform_operator",
+  purger: "platform_purger",
 } as const
 
 export function withAccount<T>(

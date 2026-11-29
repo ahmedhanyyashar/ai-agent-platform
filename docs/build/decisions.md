@@ -300,8 +300,16 @@ Reason: the runs table already records every counted run once, and a derived cou
 
 ## BD-35 Operator functions run under their own database identity
 
-Status: proposed
+Status: accepted
 
 Decision: suspension, reinstatement and the audit trail are functions of `src/modules/operations` that run as a separate `operator` identity (role `platform_operator`). It reads account metadata and the id, account and status of runs, never their content; it may set `suspended_at`, cancel queued runs, end sessions and append to `audit_records`, and nothing else. A suspension ends the account's sessions and cancels its queued runs in one transaction with its audit record; a run in progress finishes. Sign-in of a suspended account is refused with a notice. Operator authentication and the console screens come with the operator console checkpoint; until then the functions are called with the operator's identity name, and the end-to-end journey suspends through the function.
 
 Reason: a single identity with column-level grants keeps the operator path unable to read content (BR-28) and is the identity the console reuses.
+
+## BD-36 Account deletion is a request that stops the account, then a pipeline run by the worker
+
+Status: proposed
+
+Decision: the confirmed request (`DELETE /api/v1/account`) records `deletion_requested_at`, ends the sessions and cancels queued and running runs; the run guards and the scheduler treat the account as unavailable from then on. The worker's scheduler loop then removes each such account in one transaction under a `purger` database identity, after destroying its connection credentials in the vault (the worker identity may destroy credentials for this). The purger sees only accounts whose deletion was requested and every table that carries an account id; a test fails when a table lacks its purger policy. Audit records stay, naming the account by id only. An interrupted pass leaves the account listed and the next pass completes it; removal happens on the next pass, well inside the deletion deadline (P-6).
+
+Reason: stopping the account at the request satisfies FR-87 at once, and a repeatable removal needs no state beyond the request time.

@@ -170,6 +170,15 @@ export async function isSuspended(scope: AccountScope) {
   return Boolean(row?.at)
 }
 
+// FR-87: an account whose deletion was requested starts no run.
+export async function isDeleting(scope: AccountScope) {
+  const [row] = await scope.tx
+    .select({ at: accounts.deletionRequestedAt })
+    .from(accounts)
+    .where(eq(accounts.id, scope.accountId))
+  return Boolean(row?.at)
+}
+
 // BR-25 serialization: the account row is locked for the rest of the
 // transaction, so concurrent requests of one account decide one at a time.
 export async function lockAccount(scope: AccountScope) {

@@ -125,16 +125,16 @@ export function summaryFor(
         runIds: [],
       })
     }
-    for (const [status, label] of [
-      ["completed", "completed"],
-      ["failed", "failed"],
-      ["running", "are running"],
-      ["skipped", "were skipped"],
+    for (const [status, one, many] of [
+      ["completed", "completed", "completed"],
+      ["failed", "failed", "failed"],
+      ["running", "is running", "are running"],
+      ["skipped", "was skipped", "were skipped"],
     ] as const) {
       const rows = of(status)
       if (rows.length > 0) {
         briefing.push({
-          text: `${rows.length} ${rows.length === 1 ? "run" : "runs"} ${label} in the last ${parameters.briefingWindowHours} hours.`,
+          text: `${rows.length} ${rows.length === 1 ? "run" : "runs"} ${rows.length === 1 ? one : many} in the last ${parameters.briefingWindowHours} hours.`,
           runIds: rows.map((r) => r.id),
         })
       }

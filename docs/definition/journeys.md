@@ -10,6 +10,7 @@ Actor: ACT-1 · Capabilities: CAP-1, CAP-9
 4. Dashboard opens in its empty state offering to create the first agent.
 
 - 2.x Authentication fails or is cancelled: user returns to the sign-in surface with the reason shown.
+- 2.y User chooses Try the demo instead: the platform creates a demo account with a sample workspace (BR-34); a refusal (sign-ups paused, too many demo sign-ins, demo full) shows its reason on the sign-in surface.
 
 ## J-2 Create an agent from a description
 

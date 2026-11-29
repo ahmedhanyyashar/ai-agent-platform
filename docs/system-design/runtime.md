@@ -85,12 +85,12 @@ The runtime returns sections. The orchestrator checks names, order and types aga
 
 Each has one owner and is safe to repeat or interrupt.
 
-| Lifecycle                                                      | Owner  | Safe when repeated or interrupted                                                                                                                                           |
-| -------------------------------------------------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Agent: save, edit, pause, resume, delete                       | COMP-4 | Each change is one transaction with an expected-version check, so a double submit changes nothing twice; deletion is a resumable pipeline that cancels the active run first |
-| Connection: authorize, expire, revoke, reauthorize, disconnect | COMP-6 | The authorization callback is single-use; status changes are idempotent; disconnect destroys credentials first, then marks the connection, and can be retried               |
-| Creation session: clarify, generate, save, discard             | COMP-5 | Answers are keyed by question, so a repeat overwrites itself; save creates the agent and closes the session in one transaction                                              |
-| Account: suspend, reinstate, delete                            | COMP-3 | Suspension and reinstatement are idempotent; deletion is a resumable pipeline that records progress and finishes within the deadline in P-6                                 |
+| Lifecycle                                                      | Owner  | Safe when repeated or interrupted                                                                                                                                                                             |
+| -------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Agent: save, edit, pause, resume, delete                       | COMP-4 | Each change is one transaction with an expected-version check, so a double submit changes nothing twice; deletion is a resumable pipeline that cancels the active run first                                   |
+| Connection: authorize, expire, revoke, reauthorize, disconnect | COMP-6 | The authorization callback is single-use; status changes are idempotent; disconnect destroys credentials first, then marks the connection, and can be retried                                                 |
+| Creation session: clarify, generate, save, discard             | COMP-5 | Answers are keyed by question, so a repeat overwrites itself; save creates the agent and closes the session in one transaction                                                                                |
+| Account: suspend, reinstate, delete                            | COMP-3 | Suspension and reinstatement are idempotent; deletion is a resumable pipeline that records progress and finishes within the deadline in P-6; a demo account past its lifetime (P-18) enters the same pipeline |
 
 ## Skipped runs
 

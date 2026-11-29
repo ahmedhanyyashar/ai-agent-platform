@@ -361,3 +361,11 @@ Status: accepted
 Decision: `tests/integration/route-isolation.integration.test.ts` finds every `route.ts` under `src/app/api`, classifies it as open (health, sign-in, operator sign-out), operator or account, and fails when an account route does not read the session or an operator route does not read the operator session. Each account route answers 401 without a session; a route that names a resource, called with another account's session and the id of the first account's resource, answers a refusal (404, 400 or 503; 200 or 204 only for deleting and marking, which are repeatable) and leaves every row of the first account unchanged, compared as text across all tables with an account id; a list route returns none of the first account's identifiers; an operator route refuses an account session. The session check of the run request comes before the body check.
 
 Reason: a route added later is covered without editing the suite, and the row comparison fails on any change however it was reached.
+
+## BD-43 The gateway removes an echoed credential from every answer
+
+Status: accepted
+
+Decision: before an adapter's outcome leaves the gateway, any occurrence of the credential it was called with is replaced by `[redacted]`, so an app that echoes the credential in a result, an error or a link never passes it to the worker, the model, events or results. `tests/integration/credential-scan.integration.test.ts` seeds an opaque credential in the vault, runs agents against an app that echoes it in an answer, a refusal and a thrown error, has the model repeat credential-shaped text, and then asserts that no table, log line, model prompt or vault file holds the credential or the canaries in the clear.
+
+Reason: the worker and the model never hold the credential, so the gateway, the only reader, is the one place that can keep an echo out.

@@ -130,12 +130,15 @@ export async function performAction(
           "The connection to this app is missing or no longer valid.",
       }
     }
-    const outcome = await adapter.perform({
-      action: request.action,
-      arguments: request.arguments,
-      credential,
-      fetch: deps.fetch ?? fetch,
-    })
+    const outcome = withoutCredential(
+      await adapter.perform({
+        action: request.action,
+        arguments: request.arguments,
+        credential,
+        fetch: deps.fetch ?? fetch,
+      }),
+      credential
+    )
     await journal(
       outcome.status === "performed"
         ? "succeeded"
@@ -159,6 +162,21 @@ export async function performAction(
     await journal("failed")
     throw error
   }
+}
+
+// BR-19: an app may echo the credential it was given; whatever an answer
+// holds of it is replaced before the answer leaves the gateway.
+function withoutCredential<T>(
+  outcome: T,
+  credential: string | null
+): T {
+  if (!credential) return outcome
+  const text = JSON.stringify(outcome)
+  return text.includes(credential)
+    ? (JSON.parse(
+        text.split(credential).join("[redacted]")
+      ) as T)
+    : outcome
 }
 
 // FR-46, BR-23: a transient failure of a read or of an idempotent write may

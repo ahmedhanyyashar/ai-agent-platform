@@ -1,0 +1,133 @@
+/* Low-fidelity wireframe styles for the concept previews: greys only, system font. */
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font:
+    13px/1.45 system-ui,
+    sans-serif;
+  color: #222;
+  background: #eee;
+}
+.cap {
+  padding: 12px 16px;
+  font-size: 12px;
+  color: #555;
+}
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  padding: 0 16px 16px;
+}
+@media (max-width: 900px) {
+  .pair {
+    grid-template-columns: 1fr;
+  }
+}
+.frame {
+  background: #fff;
+  border: 1px solid #bbb;
+  min-height: 640px;
+  display: grid;
+  grid-template-columns: 140px 1fr;
+}
+.frame.top {
+  grid-template-columns: 1fr;
+  grid-template-rows: 40px 1fr;
+}
+.side,
+.bar {
+  background: #f3f3f3;
+  border-right: 1px solid #ccc;
+  padding: 10px;
+}
+.bar {
+  border-right: 0;
+  border-bottom: 1px solid #ccc;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.side div,
+.bar div {
+  height: 10px;
+  background: #ccc;
+  margin: 10px 0;
+  border-radius: 2px;
+}
+.bar div {
+  width: 60px;
+  margin: 0;
+}
+.main {
+  padding: 16px;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+.cols {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 12px;
+}
+.box {
+  border: 1px solid #bbb;
+  padding: 10px;
+  border-radius: 3px;
+}
+.box.hot {
+  border: 2px solid #333;
+}
+h1 {
+  font-size: 16px;
+  margin: 0;
+}
+h2 {
+  font-size: 13px;
+  margin: 0 0 6px;
+}
+.line {
+  height: 8px;
+  background: #ddd;
+  margin: 6px 0;
+  border-radius: 2px;
+}
+.line.s {
+  width: 40%;
+}
+.line.m {
+  width: 70%;
+}
+.btn {
+  display: inline-block;
+  border: 1px solid #333;
+  padding: 3px 8px;
+  font-size: 11px;
+  border-radius: 3px;
+}
+.btn.fill {
+  background: #333;
+  color: #fff;
+}
+.grid3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.tl {
+  border-left: 2px solid #999;
+  padding-left: 12px;
+  display: grid;
+  gap: 10px;
+}
+.now {
+  border-top: 2px dashed #333;
+  font-size: 11px;
+  padding-top: 4px;
+}
+.note {
+  font-size: 11px;
+  color: #666;
+}

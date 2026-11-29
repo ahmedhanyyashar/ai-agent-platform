@@ -26,15 +26,19 @@ afterAll(() => store.close())
 let accountId: string
 let agentId: string
 
-// tomorrow's due time of the daily 09:00 schedule, and offsets from it
-const due = new Date(
-  Date.UTC(
-    new Date().getUTCFullYear(),
-    new Date().getUTCMonth(),
-    new Date().getUTCDate() + 1,
+// the next due time of the daily 09:00 schedule, and offsets from it
+const due = (() => {
+  const now = new Date()
+  const today = Date.UTC(
+    now.getUTCFullYear(),
+    now.getUTCMonth(),
+    now.getUTCDate(),
     9
   )
-)
+  return new Date(
+    today > now.getTime() ? today : today + 86_400_000
+  )
+})()
 const after = (minutes: number) =>
   new Date(due.getTime() + minutes * 60_000)
 

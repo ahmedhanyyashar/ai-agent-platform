@@ -16,9 +16,12 @@ export type AccountScope = {
   readonly accountId: string
 }
 
+// operator: the operator functions, which read metadata and record audits;
 // worker: claims and journals runs; auth: sign-in, which finds identities
-// and sessions before any account is known.
-export type SystemIdentity = "worker" | "auth" | "gateway"
+// and sessions before any account is known; operator: the operator
+// functions, which read account metadata and append audit records.
+export type SystemIdentity =
+  "worker" | "auth" | "gateway" | "operator"
 
 export type SystemScope = {
   readonly kind: "system"
@@ -31,6 +34,7 @@ const roles = {
   worker: "platform_worker",
   auth: "platform_auth",
   gateway: "platform_gateway",
+  operator: "platform_operator",
 } as const
 
 export function withAccount<T>(

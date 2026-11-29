@@ -19,7 +19,13 @@ import { requestRun } from "@/modules/runs"
 import { testDatabase } from "../support/db"
 
 const store = await testDatabase()
-afterAll(() => store.close())
+afterAll(async () => {
+  await setPlanQuotas(store.db, "default", {
+    agentsQuota: 3,
+    runsQuotaPerMonth: 100,
+  })
+  await store.close()
+})
 
 let accountId: string
 let agentId: string

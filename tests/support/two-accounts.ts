@@ -12,6 +12,7 @@ import {
   insertResult,
   insertSession,
   notifyConnectionLost,
+  recordAudit,
   recordConnection,
   recordUsage,
   saveAgentVersion,
@@ -98,6 +99,14 @@ export async function twoAccounts(db: Database) {
     )
     await withSystem(db, "gateway", (scope) =>
       notifyConnectionLost(scope, accountId, "seed")
+    )
+    await withSystem(db, "operator", (scope) =>
+      recordAudit(scope, {
+        accountId,
+        operator: "seed",
+        action: "suspend",
+        reason: "seed",
+      })
     )
     return { accountId, agentId, runId: run.id }
   }

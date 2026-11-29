@@ -165,3 +165,14 @@ export async function createDemoAccount(
     .returning({ id: accounts.id })
   return { ok: true, accountId: account.id }
 }
+
+export async function accountSuspended(
+  scope: SystemScope,
+  accountId: string
+) {
+  const [row] = await scope.tx
+    .select({ at: accounts.suspendedAt })
+    .from(accounts)
+    .where(eq(accounts.id, accountId))
+  return Boolean(row?.at)
+}

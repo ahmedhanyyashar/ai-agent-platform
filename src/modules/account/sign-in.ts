@@ -1,4 +1,5 @@
 import {
+  accountSuspended,
   createAccountWithIdentity,
   findIdentityAccount,
   withSystem,
@@ -40,6 +41,7 @@ export type SignInReason =
   | "failed"
   | "provider_unavailable"
   | "not_allowed"
+  | "suspended"
 
 export const signInMessages: Record<SignInReason, string> =
   {
@@ -49,6 +51,8 @@ export const signInMessages: Record<SignInReason, string> =
       "The sign-in provider is not available right now. Try again later.",
     not_allowed:
       "This identity has no account yet. You can try the demo instead.",
+    suspended:
+      "This account is suspended, so you cannot sign in.",
   }
 
 export type SignInResult =
@@ -106,22 +110,39 @@ export async function completeSignIn(input: {
       `${provider.id}:${profile.email.toLowerCase()}`
     )
   if (!listed) return { ok: false, reason: "not_allowed" }
-  const accountId = await withSystem(
+  const found = await withSystem(
     input.db,
     "auth",
-    async (scope) =>
-      (await findIdentityAccount(
+    async (scope) => {
+      const existing = await findIdentityAccount(
         scope,
         provider.id,
         profile.subject
-      )) ??
-      createAccountWithIdentity(scope, {
-        provider: provider.id,
-        subject: profile.subject,
-        email: profile.email,
-        timezone: validTimezone(input.timezone),
-      })
+      )
+      if (existing) {
+        // FR-8, BR-25: a suspended account does not sign in
+        return {
+          accountId: existing,
+          suspended: await accountSuspended(
+            scope,
+            existing
+          ),
+        }
+      }
+      return {
+        accountId: await createAccountWithIdentity(scope, {
+          provider: provider.id,
+          subject: profile.subject,
+          email: profile.email,
+          timezone: validTimezone(input.timezone),
+        }),
+        suspended: false,
+      }
+    }
   )
+  if (found.suspended)
+    return { ok: false, reason: "suspended" }
+  const accountId = found.accountId
   return {
     ok: true,
     accountId,

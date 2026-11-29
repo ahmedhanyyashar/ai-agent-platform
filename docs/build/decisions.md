@@ -297,3 +297,11 @@ Status: accepted
 Decision: the quota values of a plan are rows of a shared `plans` table (seeded with the default plan at 3 agents and 100 runs a month) that accounts read and only an operator changes; every guard reads them at the action, so a change applies from the next one. Runs used in a month are the non-skipped runs queued since the month began (UTC), with no usage counter table, so the month reset needs no job. The plan view is the account screen (SRF-11) and `GET /api/v1/plan`; the delete control of that screen comes with the deletion pipeline.
 
 Reason: the runs table already records every counted run once, and a derived count cannot drift from it or miss a reset.
+
+## BD-35 Operator functions run under their own database identity
+
+Status: proposed
+
+Decision: suspension, reinstatement and the audit trail are functions of `src/modules/operations` that run as a separate `operator` identity (role `platform_operator`). It reads account metadata and the id, account and status of runs, never their content; it may set `suspended_at`, cancel queued runs, end sessions and append to `audit_records`, and nothing else. A suspension ends the account's sessions and cancels its queued runs in one transaction with its audit record; a run in progress finishes. Sign-in of a suspended account is refused with a notice. Operator authentication and the console screens come with the operator console checkpoint; until then the functions are called with the operator's identity name, and the end-to-end journey suspends through the function.
+
+Reason: a single identity with column-level grants keeps the operator path unable to read content (BR-28) and is the identity the console reuses.

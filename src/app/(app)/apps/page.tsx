@@ -15,6 +15,7 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { catalog } from "@/modules/adapters"
+import { agentsByApp } from "@/modules/agents"
 import {
   authorizationMessages,
   listApps,
@@ -52,6 +53,10 @@ export default async function AppsPage({
     context.db,
     context.accountId,
     catalog()
+  )
+  const usedBy = await agentsByApp(
+    context.db,
+    context.accountId
   )
   const failure =
     typeof failed === "string" &&
@@ -119,6 +124,11 @@ export default async function AppsPage({
                     </li>
                   ))}
                 </ul>
+                {usedBy[app.app]?.length ? (
+                  <p className="text-helper text-muted-foreground">
+                    Used by: {usedBy[app.app].join(", ")}
+                  </p>
+                ) : null}
               </CardContent>
             </Card>
           </li>

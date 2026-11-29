@@ -28,3 +28,8 @@ Root scripts.
 ## Pipeline stages
 
 Install, typecheck, lint, test, integration test, build, secret scan, apply migrations to staging, deploy, end-to-end and accessibility tests, release suites, credential scan of the logs. The stages are provider-neutral; the service that runs them is chosen in SL-2.
+
+## Interface and model code
+
+- Screens use Tailwind CSS and the stock shadcn/ui components in `src/components/ui`; the colour, type, spacing and radius roles are theme tokens in `src/app/globals.css`, and lint refuses `className` overrides on `Button`.
+- Model calls go through the model gateway over Vercel AI SDK language models; tests script the model with `ai/test` mocks through `tests/support/model.ts`.

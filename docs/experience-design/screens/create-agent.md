@@ -7,8 +7,8 @@
 | {Describe the chore, including when ...      } |
 |                                                |
 | Examples: <Summarize my inbox every morning>   |
-| Templates: <Inbox digest> <Repository watch>   |
-|            <Meeting notes> <Weekly report>     |
+| Templates: <Inbox digest> <Meeting notes>      |
+|            <Channel digest> <Weekly report>    |
 | [Continue]                                     |
 +------------------------------------------------+
 

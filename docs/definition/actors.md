@@ -7,3 +7,5 @@
 | ACT-5 | Identity provider  | External system        | Authenticate users.                                                                        |
 | ACT-6 | Reasoning service  | External system        | Interpret prompts, generate configurations, plan and perform run steps, answer chat.       |
 | ACT-7 | Visited website    | External system        | Serve pages to browsing agents (release 2).                                                |
+
+A demo visitor is a User with a throwaway demo account and a sample workspace, created by Try the demo without an identity provider; the account is deleted after its lifetime (P-18).

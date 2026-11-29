@@ -9,6 +9,10 @@ flowchart TB
   b -->|"failed or cancelled"| a2["SRF-1 with the reason (FR-5)"]
   b -->|"account suspended"| a3["SRF-1 with the suspension notice (FR-8)"]
   c --> d["SRF-2 Dashboard, empty state with the create action (FR-65)"]
+  a -->|"Try the demo"| e["Demo account with the sample workspace (FR-88)"]
+  a -->|"Try the demo refused"| a4["SRF-1 with the reason (limit, full or paused)"]
+  e --> d
+  a -->|"Privacy and terms"| f["SRF-14 Privacy and terms, link back to SRF-1 (FR-93)"]
 ```
 
 ## Flow for J-2 Create an agent from a description

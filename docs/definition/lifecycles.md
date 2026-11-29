@@ -60,9 +60,11 @@ States and transitions of each stateful entity. "Needs connection" is a flag on 
 
 ## Account (ENT-1)
 
-| From                | Trigger                  | Guard        | To        | Effect                                                                                        |
-| ------------------- | ------------------------ | ------------ | --------- | --------------------------------------------------------------------------------------------- |
-| none                | First successful sign-in | none         | Active    | Default plan and detected timezone set (FR-2)                                                 |
-| Active              | Operator suspends        | BR-25, BR-30 | Suspended | Sign-in refused; no runs start; queued runs cancelled                                         |
-| Suspended           | Operator reinstates      | none         | Active    | Schedules resume with next due recalculated (FR-74)                                           |
-| Active or Suspended | User requests deletion   | BR-30        | Removed   | Queued and running runs cancelled; all data removed within the deletion deadline (P-6, BR-24) |
+| From                | Trigger                     | Guard        | To        | Effect                                                                                                          |
+| ------------------- | --------------------------- | ------------ | --------- | --------------------------------------------------------------------------------------------------------------- |
+| none                | First successful sign-in    | none         | Active    | Default plan and detected timezone set (FR-2)                                                                   |
+| none                | Try the demo                | BR-33, BR-34 | Active    | Demo account with a sample workspace and no identity; sign-in limits per address and platform-wide (P-24, P-25) |
+| Active              | Demo lifetime passes (P-18) | none         | Removed   | Removed by the deletion pipeline without a request (BR-24)                                                      |
+| Active              | Operator suspends           | BR-25, BR-30 | Suspended | Sign-in refused; no runs start; queued runs cancelled                                                           |
+| Suspended           | Operator reinstates         | none         | Active    | Schedules resume with next due recalculated (FR-74)                                                             |
+| Active or Suspended | User requests deletion      | BR-30        | Removed   | Queued and running runs cancelled; all data removed within the deletion deadline (P-6, BR-24)                   |

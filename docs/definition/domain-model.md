@@ -4,7 +4,7 @@ Owner is the actor responsible for the entity's data. Rules that constrain entit
 
 | ID     | Entity           | Key attributes                                                                                                                          | Owner |
 | ------ | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ----- |
-| ENT-1  | Account          | identity reference, display name, timezone, plan, status (active, suspended)                                                            | ACT-1 |
+| ENT-1  | Account          | identity reference, display name, timezone, plan, status (active, suspended), demo flag (a throwaway account with a sample workspace)   | ACT-1 |
 | ENT-2  | Agent            | name, image, description, objective, instructions, output format, status (active, paused), configuration version, needs-connection flag | ACT-1 |
 | ENT-3  | Skill            | name, description, required app, permitted actions                                                                                      | ACT-1 |
 | ENT-4  | App              | name, available actions, authorization method, availability                                                                             | ACT-3 |

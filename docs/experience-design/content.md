@@ -78,6 +78,11 @@ Causes have no reason codes yet (CR-15). The first column is the cause.
 | Provider failed      | {provider} could not sign you in. Try again or use another provider.             |
 | Account suspended    | This account is suspended.                                                       |
 | Provider unavailable | Sign-in with {provider} is unavailable. Try again later or use another provider. |
+| Identity not allowed | This identity has no account yet. You can try the demo instead.                  |
+| Demo rate limit      | Too many demo sign-ins from this address. Try again later.                       |
+| Demo full            | The demo is full right now. Try again later.                                     |
+| Sign-ups paused      | Sign-ups are paused while support catches up. Try again later.                   |
+| Demo connection      | Demo accounts use the sample apps and cannot connect real apps.                  |
 
 ## Creation and editing
 

@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1"
+    />
+    <title>Plan and account (SRF-11) preview</title>
+    <link rel="stylesheet" href="preview.css" />
+    <script>
+      ;(function () {
+        var t = new URLSearchParams(location.search).get(
+          "theme"
+        )
+        if (t) document.documentElement.className = t
+      })()
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <nav aria-label="Primary">
+        <a class="btn ghost" href="#">Home</a
+        ><a class="btn ghost" href="#">Agents</a
+        ><a class="btn ghost" href="#">Runs</a
+        ><a class="btn ghost" href="#"
+          >Notifications (2 new)</a
+        ><a class="btn ghost" href="#">Apps</a
+        ><a
+          class="btn ghost"
+          style="background: var(--secondary)"
+          aria-current="page"
+          href="#"
+          >Account</a
+        ><a class="btn primary" href="#">Create agent</a>
+      </nav>
+    </header>
+    <main class="page">
+      <section class="state" id="ideal">
+        <span class="tag">State: ideal</span>
+        <h1>Plan and account</h1>
+        <section class="card">
+          <h2>Plan: Free</h2>
+          <div class="col">
+            <p>Agents: 2 of 3</p>
+            <div class="meter">
+              <i style="width: 66.66666666666666%"></i>
+            </div>
+            <p>Runs this month: 41 of 100</p>
+            <div class="meter">
+              <i style="width: 41%"></i>
+            </div>
+            <p class="muted">Resets 1 Dec 2026 (UTC)</p>
+          </div>
+        </section>
+        <section class="card">
+          <h2>Timezone</h2>
+          <p>Europe/London</p>
+          <a class="btn" href="#">Change timezone</a>
+        </section>
+        <section class="card">
+          <h2>Delete account</h2>
+          <p class="muted">
+            Deleting the account cancels every queued and
+            running run, signs you out everywhere and
+            removes all your agents, runs, results, chats
+            and stored app access.
+          </p>
+          <a class="btn danger" href="#">Delete account</a>
+        </section>
+      </section>
+      <section class="state" id="near">
+        <span class="tag">State: near a limit</span>
+        <h1>Plan and account</h1>
+        <section class="card">
+          <h2>Plan: Free</h2>
+          <div class="col">
+            <p>Agents: 3 of 3</p>
+            <div class="meter near">
+              <i style="width: 100%"></i>
+            </div>
+            <p>Runs this month: 92 of 100</p>
+            <div class="meter near">
+              <i style="width: 92%"></i>
+            </div>
+            <p class="muted">Resets 1 Dec 2026 (UTC)</p>
+          </div>
+          <p class="helper">
+            92 of 100 runs used. Runs stop at the limit
+            until the reset.
+          </p>
+        </section>
+        <section class="card">
+          <h2>Timezone</h2>
+          <p>Europe/London</p>
+          <a class="btn" href="#">Change timezone</a>
+        </section>
+        <section class="card">
+          <h2>Delete account</h2>
+          <p class="muted">
+            Deleting the account cancels every queued and
+            running run, signs you out everywhere and
+            removes all your agents, runs, results, chats
+            and stored app access.
+          </p>
+          <a class="btn danger" href="#">Delete account</a>
+        </section>
+      </section>
+      <section class="state" id="at">
+        <span class="tag">State: at a limit</span>
+        <h1>Plan and account</h1>
+        <section class="card">
+          <h2>Plan: Free</h2>
+          <div class="col">
+            <p>Agents: 3 of 3</p>
+            <div class="meter full">
+              <i style="width: 100%"></i>
+            </div>
+            <p>Runs this month: 100 of 100</p>
+            <div class="meter full">
+              <i style="width: 100%"></i>
+            </div>
+            <p class="muted">Resets 1 Dec 2026 (UTC)</p>
+          </div>
+          <p class="err">
+            No runs left this month. They return on 1 Dec
+            2026.
+          </p>
+        </section>
+        <section class="card">
+          <h2>Timezone</h2>
+          <p>Europe/London</p>
+          <a class="btn" href="#">Change timezone</a>
+        </section>
+        <section class="card">
+          <h2>Delete account</h2>
+          <p class="muted">
+            Deleting the account cancels every queued and
+            running run, signs you out everywhere and
+            removes all your agents, runs, results, chats
+            and stored app access.
+          </p>
+          <a class="btn danger" href="#">Delete account</a>
+        </section>
+      </section>
+      <section class="state" id="confirm">
+        <span class="tag">State: delete confirmation</span>
+        <h1>Plan and account</h1>
+        <div class="alert warn" role="status">
+          Deleting the account cancels every queued and
+          running run, signs you out everywhere and removes
+          all your agents, runs, results, chats and stored
+          app access. This cannot be undone.
+          <div class="row">
+            <a class="btn primary" href="#">Keep account</a
+            ><a class="btn danger" href="#"
+              >Delete account permanently</a
+            >
+          </div>
+        </div>
+      </section>
+      <section class="state" id="error">
+        <span class="tag">State: error</span>
+        <h1>Plan and account</h1>
+        <div class="col">
+          <div class="alert error" role="alert">
+            Your plan could not be loaded.
+          </div>
+          <a class="btn" href="#">Retry</a>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

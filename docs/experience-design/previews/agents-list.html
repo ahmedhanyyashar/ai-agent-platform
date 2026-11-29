@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1"
+    />
+    <title>Agents list (SRF-5) preview</title>
+    <link rel="stylesheet" href="preview.css" />
+    <script>
+      ;(function () {
+        var t = new URLSearchParams(location.search).get(
+          "theme"
+        )
+        if (t) document.documentElement.className = t
+      })()
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <nav aria-label="Primary">
+        <a class="btn ghost" href="#">Home</a
+        ><a
+          class="btn ghost"
+          style="background: var(--secondary)"
+          aria-current="page"
+          href="#"
+          >Agents</a
+        ><a class="btn ghost" href="#">Runs</a
+        ><a class="btn ghost" href="#"
+          >Notifications (2 new)</a
+        ><a class="btn ghost" href="#">Apps</a
+        ><a class="btn ghost" href="#">Account</a
+        ><a class="btn primary" href="#">Create agent</a>
+      </nav>
+    </header>
+    <main class="page">
+      <section class="state" id="ideal">
+        <span class="tag">State: ideal</span>
+        <h1>Agents</h1>
+        <ul class="plain">
+          <li>
+            <section class="card">
+              <div class="row between">
+                <h2>Inbox summary</h2>
+                <span class="row"
+                  ><span class="badge ok"
+                    >&#10003; Active</span
+                  ></span
+                >
+              </div>
+              <p class="muted">Scheduled, next Mon 09:00</p>
+              <p>
+                Last run:
+                <span class="badge ok"
+                  >&#10003; Completed</span
+                >
+              </p>
+              <div class="row">
+                <a class="btn" href="#"
+                  >Open Inbox summary</a
+                ><a class="btn" href="#">Run now</a
+                ><a class="btn" href="#">Pause</a>
+              </div>
+            </section>
+          </li>
+          <li>
+            <section class="card">
+              <div class="row between">
+                <h2>Weekly report</h2>
+                <span class="row"
+                  ><span class="badge bad"
+                    >&#9888; Needs connection</span
+                  ><span class="badge ok"
+                    >&#10003; Active</span
+                  ></span
+                >
+              </div>
+              <p class="muted">Manual only</p>
+              <p>
+                Last run:
+                <span class="badge bad"
+                  >&#10007; Failed</span
+                >
+              </p>
+              <div class="row">
+                <a class="btn" href="#"
+                  >Open Weekly report</a
+                ><a class="btn" href="#">Run now</a
+                ><a class="btn" href="#">Pause</a>
+              </div>
+            </section>
+          </li>
+          <li>
+            <section class="card">
+              <div class="row between">
+                <h2>Meeting notes</h2>
+                <span class="row"
+                  ><span class="badge"
+                    >&#10074;&#10074; Paused</span
+                  ></span
+                >
+              </div>
+              <p class="muted">Paused</p>
+              <p>
+                Last run:
+                <span class="badge ok"
+                  >&#10003; Completed</span
+                >
+              </p>
+              <div class="row">
+                <a class="btn" href="#"
+                  >Open Meeting notes</a
+                ><a class="btn" href="#">Run now</a
+                ><a class="btn" href="#">Pause</a>
+              </div>
+            </section>
+          </li>
+        </ul>
+      </section>
+      <section class="state" id="empty">
+        <span class="tag">State: empty</span>
+        <h1>Agents</h1>
+        <section class="card">
+          <h2>No agents yet</h2>
+          <p>Create your first agent.</p>
+          <a class="btn primary" href="#">Create agent</a>
+        </section>
+      </section>
+      <section class="state" id="loading">
+        <span class="tag">State: loading</span>
+        <h1>Agents</h1>
+        <section class="card">
+          <div aria-busy="true" class="col">
+            <div class="ph-block" style="width: 100%"></div>
+            <div class="ph-block" style="width: 88%"></div>
+            <div class="ph-block" style="width: 76%"></div>
+          </div>
+        </section>
+        <section class="card">
+          <div aria-busy="true" class="col">
+            <div class="ph-block" style="width: 100%"></div>
+            <div class="ph-block" style="width: 88%"></div>
+            <div class="ph-block" style="width: 76%"></div>
+          </div>
+        </section>
+        <section class="card">
+          <div aria-busy="true" class="col">
+            <div class="ph-block" style="width: 100%"></div>
+            <div class="ph-block" style="width: 88%"></div>
+            <div class="ph-block" style="width: 76%"></div>
+          </div>
+        </section>
+      </section>
+      <section class="state" id="error">
+        <span class="tag">State: error</span>
+        <h1>Agents</h1>
+        <div class="col">
+          <div class="alert error" role="alert">
+            Agents could not be loaded.
+          </div>
+          <a class="btn" href="#">Retry</a>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

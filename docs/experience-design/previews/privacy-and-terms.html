@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1"
+    />
+    <title>Privacy and terms (SRF-14) preview</title>
+    <link rel="stylesheet" href="preview.css" />
+    <script>
+      ;(function () {
+        var t = new URLSearchParams(location.search).get(
+          "theme"
+        )
+        if (t) document.documentElement.className = t
+      })()
+    </script>
+  </head>
+  <body>
+    <main class="page narrow">
+      <section class="state" id="ideal">
+        <span class="tag">State: ideal</span>
+        <h1>Privacy and terms</h1>
+        <h2>Privacy notice</h2>
+        <h3>What is processed</h3>
+        <p>
+          This release processes sample data only. Do not
+          enter personal or confidential information.
+        </p>
+        <h3>The model service</h3>
+        <p>
+          Agents reason with a language model service on a
+          free tier. Prompts and the content an agent reads
+          are sent to it, and its provider may keep them
+          under the terms of its free tier.
+        </p>
+        <h3>Retention and deletion</h3>
+        <p>
+          Runs, results and chat are removed 90 days after
+          they end. Unsaved drafts are removed after 7 days.
+          A demo account is removed 24 hours after it is
+          created. You can delete your account at any time.
+        </p>
+        <h2>Terms</h2>
+        <h3>Use of the demonstration</h3>
+        <p>
+          The platform is offered as a demonstration, as it
+          is, without a promise of availability or accuracy.
+        </p>
+        <p><a href="#">Back to sign-in</a></p>
+      </section>
+    </main>
+  </body>
+</html>

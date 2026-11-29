@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1"
+    />
+    <title>Agent chat (SRF-7) preview</title>
+    <link rel="stylesheet" href="preview.css" />
+    <script>
+      ;(function () {
+        var t = new URLSearchParams(location.search).get(
+          "theme"
+        )
+        if (t) document.documentElement.className = t
+      })()
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <nav aria-label="Primary">
+        <a class="btn ghost" href="#">Home</a
+        ><a
+          class="btn ghost"
+          style="background: var(--secondary)"
+          aria-current="page"
+          href="#"
+          >Agents</a
+        ><a class="btn ghost" href="#">Runs</a
+        ><a class="btn ghost" href="#"
+          >Notifications (2 new)</a
+        ><a class="btn ghost" href="#">Apps</a
+        ><a class="btn ghost" href="#">Account</a
+        ><a class="btn primary" href="#">Create agent</a>
+      </nav>
+    </header>
+    <main class="page">
+      <section class="state" id="empty">
+        <span class="tag">State: empty</span>
+        <h1>Chat with Inbox summary</h1>
+        <p class="muted">
+          Chat only reads from your apps. To have the agent
+          act, use Run now on the agent page.
+        </p>
+        <div class="chips">
+          <a
+            class="btn 0 What came in today?,What failed this week?,What runs next?"
+            href="#"
+            >What came in today?</a
+          ><a
+            class="btn 1 What came in today?,What failed this week?,What runs next?"
+            href="#"
+            >What failed this week?</a
+          ><a
+            class="btn 2 What came in today?,What failed this week?,What runs next?"
+            href="#"
+            >What runs next?</a
+          >
+        </div>
+        <div class="field">
+          <label class="label">Message</label>
+          <div class="input"></div>
+        </div>
+        <a class="btn primary disabled" href="#">Send</a>
+      </section>
+      <section class="state" id="thread">
+        <span class="tag">State: thread</span>
+        <h1>Chat with Inbox summary</h1>
+        <p class="muted">Chat only reads from your apps.</p>
+        <div class="msg">
+          <strong>You</strong>
+          <p>What came in today?</p>
+        </div>
+        <div class="msg">
+          <strong>Agent</strong>
+          <p>
+            Three messages: planning, an invoice and release
+            notes.
+          </p>
+        </div>
+        <div class="field">
+          <label class="label">Message</label>
+          <div class="input"></div>
+        </div>
+        <a class="btn primary" href="#">Send</a>
+      </section>
+      <section class="state" id="loading">
+        <span class="tag"
+          >State: loading earlier messages</span
+        >
+        <h1>Chat with Inbox summary</h1>
+        <div aria-busy="true" class="col">
+          <div class="ph-block" style="width: 100%"></div>
+          <div class="ph-block" style="width: 88%"></div>
+          <div class="ph-block" style="width: 76%"></div>
+        </div>
+        <div class="field">
+          <label class="label">Message</label>
+          <div class="input"></div>
+        </div>
+        <a class="btn primary" href="#">Send</a>
+      </section>
+      <section class="state" id="error">
+        <span class="tag">State: error on a message</span>
+        <h1>Chat with Inbox summary</h1>
+        <div class="msg">
+          <strong>You</strong>
+          <p>What came in today?</p>
+        </div>
+        <div class="alert error" role="alert">
+          That message was not sent.
+          <div><a class="btn" href="#">Retry</a></div>
+        </div>
+        <div class="field">
+          <label class="label">Message</label>
+          <div class="input"></div>
+        </div>
+        <a class="btn primary" href="#">Send</a>
+      </section>
+      <section class="state" id="decline">
+        <span class="tag"
+          >State: decline of a write request</span
+        >
+        <h1>Chat with Inbox summary</h1>
+        <div class="msg">
+          <strong>You</strong>
+          <p>Send Ana a reply.</p>
+        </div>
+        <div class="msg">
+          <strong>Agent</strong>
+          <p>
+            Chat only reads from your apps, so I cannot send
+            mail. Use Run now to have the agent act.
+          </p>
+        </div>
+        <a class="btn" href="#">Run now</a>
+        <div class="field">
+          <label class="label">Message</label>
+          <div class="input"></div>
+        </div>
+        <a class="btn primary" href="#">Send</a>
+      </section>
+    </main>
+  </body>
+</html>

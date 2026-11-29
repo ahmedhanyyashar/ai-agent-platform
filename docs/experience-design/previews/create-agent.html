@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1"
+    />
+    <title>Create agent (SRF-3) preview</title>
+    <link rel="stylesheet" href="preview.css" />
+    <script>
+      ;(function () {
+        var t = new URLSearchParams(location.search).get(
+          "theme"
+        )
+        if (t) document.documentElement.className = t
+      })()
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <nav aria-label="Primary">
+        <a class="btn ghost" href="#">Home</a
+        ><a
+          class="btn ghost"
+          style="background: var(--secondary)"
+          aria-current="page"
+          href="#"
+          >Agents</a
+        ><a class="btn ghost" href="#">Runs</a
+        ><a class="btn ghost" href="#"
+          >Notifications (2 new)</a
+        ><a class="btn ghost" href="#">Apps</a
+        ><a class="btn ghost" href="#">Account</a
+        ><a class="btn primary" href="#">Create agent</a>
+      </nav>
+    </header>
+    <main class="page">
+      <section class="state" id="empty">
+        <span class="tag">State: empty prompt</span>
+        <h1>Create agent</h1>
+        <div class="field">
+          <label class="label"
+            >What should the agent do?</label
+          >
+          <div class="input area ph">
+            Describe the chore, including when it should run
+          </div>
+        </div>
+        <p class="helper muted">
+          Examples: Summarize my inbox every morning
+        </p>
+        <h2>Start from a template</h2>
+        <div class="chips">
+          <a class="btn" href="#">Inbox digest</a
+          ><a class="btn" href="#">Meeting notes</a
+          ><a class="btn" href="#">Channel digest</a
+          ><a class="btn" href="#">Weekly report</a>
+        </div>
+        <a class="btn primary disabled" href="#"
+          >Continue</a
+        >
+      </section>
+      <section class="state" id="filled">
+        <span class="tag">State: prompt entered</span>
+        <h1>Create agent</h1>
+        <div class="field">
+          <label class="label"
+            >What should the agent do?</label
+          >
+          <div class="input area">
+            Summarise my inbox every morning
+          </div>
+        </div>
+        <h2>Start from a template</h2>
+        <div class="chips">
+          <a class="btn" href="#">Inbox digest</a
+          ><a class="btn" href="#">Meeting notes</a
+          ><a class="btn" href="#">Channel digest</a
+          ><a class="btn" href="#">Weekly report</a>
+        </div>
+        <a class="btn primary" href="#">Continue</a>
+      </section>
+      <section class="state" id="loading">
+        <span class="tag"
+          >State: preparing the first question</span
+        >
+        <h1>Create agent</h1>
+        <div class="alert info" role="status">
+          Building your agent. This takes a few seconds.
+        </div>
+        <div aria-busy="true" class="col">
+          <div class="ph-block" style="width: 100%"></div>
+          <div class="ph-block" style="width: 88%"></div>
+        </div>
+        <a class="btn" href="#">Cancel</a>
+      </section>
+      <section class="state" id="question">
+        <span class="tag"
+          >State: clarification question</span
+        >
+        <h2>Question 2 of at most 5</h2>
+        <p>Which calendar do you use?</p>
+        <div class="opts">
+          <span class="opt sel">Calendar A</span
+          ><span class="opt">Calendar B</span
+          ><span class="opt">Other</span>
+        </div>
+        <div class="field">
+          <label class="label">Other</label>
+          <div class="input"></div>
+        </div>
+        <div class="row between">
+          <a class="btn" href="#">Back</a
+          ><a class="btn primary" href="#">Continue</a>
+        </div>
+      </section>
+      <section class="state" id="generating">
+        <span class="tag">State: generating the draft</span>
+        <h1>Building your agent</h1>
+        <ol class="col">
+          <li>&#10003; Understanding the chore</li>
+          <li>&#8635; Choosing apps and skills</li>
+          <li class="muted">Writing the draft</li>
+        </ol>
+        <a class="btn" href="#">Cancel</a>
+      </section>
+      <section class="state" id="error">
+        <span class="tag">State: error, answers kept</span>
+        <h1>Create agent</h1>
+        <div class="alert error" role="alert">
+          Could not build the draft. Your prompt and answers
+          are kept.
+        </div>
+        <a class="btn primary" href="#">Retry</a>
+      </section>
+      <section class="state" id="quota">
+        <span class="tag">State: quota refusal</span>
+        <h1>Create agent</h1>
+        <div class="alert warn" role="status">
+          You have 3 of 3 agents. Delete one to create
+          another.
+        </div>
+        <a class="btn" href="#">Open agents</a>
+      </section>
+    </main>
+  </body>
+</html>

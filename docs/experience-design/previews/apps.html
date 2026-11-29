@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1"
+    />
+    <title>Apps (SRF-10) preview</title>
+    <link rel="stylesheet" href="preview.css" />
+    <script>
+      ;(function () {
+        var t = new URLSearchParams(location.search).get(
+          "theme"
+        )
+        if (t) document.documentElement.className = t
+      })()
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <nav aria-label="Primary">
+        <a class="btn ghost" href="#">Home</a
+        ><a class="btn ghost" href="#">Agents</a
+        ><a class="btn ghost" href="#">Runs</a
+        ><a class="btn ghost" href="#"
+          >Notifications (2 new)</a
+        ><a
+          class="btn ghost"
+          style="background: var(--secondary)"
+          aria-current="page"
+          href="#"
+          >Apps</a
+        ><a class="btn ghost" href="#">Account</a
+        ><a class="btn primary" href="#">Create agent</a>
+      </nav>
+    </header>
+    <main class="page">
+      <section class="state" id="ideal">
+        <span class="tag">State: ideal</span>
+        <h1>Apps</h1>
+        <ul class="plain">
+          <li>
+            <section class="card">
+              <div class="row between">
+                <h2>Mail</h2>
+                <span class="row"
+                  ><span class="badge ok"
+                    >&#10003; Connected</span
+                  ><a class="btn" href="#"
+                    >Disconnect Mail</a
+                  ></span
+                >
+              </div>
+              <ul class="plain muted">
+                <li>Read mail (read)</li>
+                <li>Send mail (write)</li>
+              </ul>
+              <p class="helper">Used by: Inbox summary</p>
+            </section>
+          </li>
+          <li>
+            <section class="card">
+              <div class="row between">
+                <h2>Chat</h2>
+                <span class="row"
+                  ><span class="badge warn"
+                    >&#9888; Expired</span
+                  ><a class="btn primary" href="#"
+                    >Reconnect Chat</a
+                  ></span
+                >
+              </div>
+              <ul class="plain muted">
+                <li>Read messages (read)</li>
+                <li>Post a message (write)</li>
+              </ul>
+              <p class="helper">Used by: Inbox summary</p>
+            </section>
+          </li>
+          <li>
+            <section class="card">
+              <div class="row between">
+                <h2>Calendar</h2>
+                <span class="row"
+                  ><span class="badge">Not connected</span
+                  ><a class="btn primary" href="#"
+                    >Connect Calendar</a
+                  ></span
+                >
+              </div>
+              <ul class="plain muted">
+                <li>Read events (read)</li>
+              </ul>
+              <p class="helper">Used by: Inbox summary</p>
+            </section>
+          </li>
+        </ul>
+      </section>
+      <section class="state" id="loading">
+        <span class="tag">State: loading</span>
+        <h1>Apps</h1>
+        <section class="card">
+          <div aria-busy="true" class="col">
+            <div class="ph-block" style="width: 100%"></div>
+            <div class="ph-block" style="width: 88%"></div>
+            <div class="ph-block" style="width: 76%"></div>
+          </div>
+        </section>
+        <section class="card">
+          <div aria-busy="true" class="col">
+            <div class="ph-block" style="width: 100%"></div>
+            <div class="ph-block" style="width: 88%"></div>
+            <div class="ph-block" style="width: 76%"></div>
+          </div>
+        </section>
+        <section class="card">
+          <div aria-busy="true" class="col">
+            <div class="ph-block" style="width: 100%"></div>
+            <div class="ph-block" style="width: 88%"></div>
+            <div class="ph-block" style="width: 76%"></div>
+          </div>
+        </section>
+      </section>
+      <section class="state" id="error">
+        <span class="tag">State: error</span>
+        <h1>Apps</h1>
+        <div class="col">
+          <div class="alert error" role="alert">
+            Apps could not be loaded.
+          </div>
+          <a class="btn" href="#">Retry</a>
+        </div>
+      </section>
+      <section class="state" id="returned">
+        <span class="tag"
+          >State: returning from authorization</span
+        >
+        <h1>Apps</h1>
+        <div class="alert info" role="status">
+          Chat is connected.
+        </div>
+        <ul class="plain">
+          <li>
+            <section class="card">
+              <div class="row between">
+                <h2>Mail</h2>
+                <span class="row"
+                  ><span class="badge ok"
+                    >&#10003; Connected</span
+                  ><a class="btn" href="#"
+                    >Disconnect Mail</a
+                  ></span
+                >
+              </div>
+              <ul class="plain muted">
+                <li>Read mail (read)</li>
+                <li>Send mail (write)</li>
+              </ul>
+              <p class="helper">Used by: Inbox summary</p>
+            </section>
+          </li>
+          <li>
+            <section class="card">
+              <div class="row between">
+                <h2>Chat</h2>
+                <span class="row"
+                  ><span class="badge warn"
+                    >&#9888; Expired</span
+                  ><a class="btn primary" href="#"
+                    >Reconnect Chat</a
+                  ></span
+                >
+              </div>
+              <ul class="plain muted">
+                <li>Read messages (read)</li>
+                <li>Post a message (write)</li>
+              </ul>
+              <p class="helper">Used by: Inbox summary</p>
+            </section>
+          </li>
+          <li>
+            <section class="card">
+              <div class="row between">
+                <h2>Calendar</h2>
+                <span class="row"
+                  ><span class="badge">Not connected</span
+                  ><a class="btn primary" href="#"
+                    >Connect Calendar</a
+                  ></span
+                >
+              </div>
+              <ul class="plain muted">
+                <li>Read events (read)</li>
+              </ul>
+              <p class="helper">Used by: Inbox summary</p>
+            </section>
+          </li>
+        </ul>
+      </section>
+      <section class="state" id="denied">
+        <span class="tag">State: authorization denied</span>
+        <h1>Apps</h1>
+        <div class="alert error" role="alert">
+          Chat was not connected because access was denied.
+        </div>
+        <ul class="plain">
+          <li>
+            <section class="card">
+              <div class="row between">
+                <h2>Mail</h2>
+                <span class="row"
+                  ><span class="badge ok"
+                    >&#10003; Connected</span
+                  ><a class="btn" href="#"
+                    >Disconnect Mail</a
+                  ></span
+                >
+              </div>
+              <ul class="plain muted">
+                <li>Read mail (read)</li>
+                <li>Send mail (write)</li>
+              </ul>
+              <p class="helper">Used by: Inbox summary</p>
+            </section>
+          </li>
+          <li>
+            <section class="card">
+              <div class="row between">
+                <h2>Chat</h2>
+                <span class="row"
+                  ><span class="badge warn"
+                    >&#9888; Expired</span
+                  ><a class="btn primary" href="#"
+                    >Reconnect Chat</a
+                  ></span
+                >
+              </div>
+              <ul class="plain muted">
+                <li>Read messages (read)</li>
+                <li>Post a message (write)</li>
+              </ul>
+              <p class="helper">Used by: Inbox summary</p>
+            </section>
+          </li>
+          <li>
+            <section class="card">
+              <div class="row between">
+                <h2>Calendar</h2>
+                <span class="row"
+                  ><span class="badge">Not connected</span
+                  ><a class="btn primary" href="#"
+                    >Connect Calendar</a
+                  ></span
+                >
+              </div>
+              <ul class="plain muted">
+                <li>Read events (read)</li>
+              </ul>
+              <p class="helper">Used by: Inbox summary</p>
+            </section>
+          </li>
+        </ul>
+      </section>
+      <section class="state" id="confirm">
+        <span class="tag"
+          >State: disconnect confirmation</span
+        >
+        <h1>Apps</h1>
+        <div class="alert warn" role="status">
+          Disconnecting Mail deletes its stored access.
+          Agents that use it will need a connection again
+          and skip their due runs.
+          <div class="row">
+            <a class="btn primary" href="#"
+              >Keep connected</a
+            ><a class="btn danger" href="#"
+              >Disconnect permanently</a
+            >
+          </div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

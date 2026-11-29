@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1"
+    />
+    <title>Notifications (SRF-12) preview</title>
+    <link rel="stylesheet" href="preview.css" />
+    <script>
+      ;(function () {
+        var t = new URLSearchParams(location.search).get(
+          "theme"
+        )
+        if (t) document.documentElement.className = t
+      })()
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <nav aria-label="Primary">
+        <a class="btn ghost" href="#">Home</a
+        ><a class="btn ghost" href="#">Agents</a
+        ><a class="btn ghost" href="#">Runs</a
+        ><a
+          class="btn ghost"
+          style="background: var(--secondary)"
+          aria-current="page"
+          href="#"
+          >Notifications (1 new)</a
+        ><a class="btn ghost" href="#">Apps</a
+        ><a class="btn ghost" href="#">Account</a
+        ><a class="btn primary" href="#">Create agent</a>
+      </nav>
+    </header>
+    <main class="page">
+      <section class="state" id="ideal">
+        <span class="tag">State: ideal</span>
+        <h1>Notifications</h1>
+        <ul class="plain">
+          <li>
+            <section class="card">
+              <div class="row">
+                <h2>Run failed</h2>
+                <span class="badge info">New</span>
+              </div>
+              <p>
+                A run of Inbox summary failed. Access to
+                Mail stopped working during this run.
+              </p>
+              <a class="btn" href="#">Open run</a>
+            </section>
+          </li>
+          <li>
+            <section class="card">
+              <div class="row"><h2>Run failed</h2></div>
+              <p>
+                A run of Weekly report failed. A platform
+                service was unavailable during this run.
+              </p>
+              <a class="btn" href="#">Open run</a>
+            </section>
+          </li>
+        </ul>
+      </section>
+      <section class="state" id="empty">
+        <span class="tag">State: empty</span>
+        <h1>Notifications</h1>
+        <section class="card">
+          <h2>Nothing needs your attention</h2>
+          <p>
+            Failed runs and expired connections appear here
+            until you view them.
+          </p>
+        </section>
+      </section>
+      <section class="state" id="error">
+        <span class="tag">State: error</span>
+        <h1>Notifications</h1>
+        <div class="col">
+          <div class="alert error" role="alert">
+            Notifications could not be loaded.
+          </div>
+          <a class="btn" href="#">Retry</a>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1"
+    />
+    <title>Dashboard (SRF-2) preview</title>
+    <link rel="stylesheet" href="preview.css" />
+    <script>
+      ;(function () {
+        var t = new URLSearchParams(location.search).get(
+          "theme"
+        )
+        if (t) document.documentElement.className = t
+      })()
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <nav aria-label="Primary">
+        <a
+          class="btn ghost"
+          style="background: var(--secondary)"
+          aria-current="page"
+          href="#"
+          >Home</a
+        ><a class="btn ghost" href="#">Agents</a
+        ><a class="btn ghost" href="#">Runs</a
+        ><a class="btn ghost" href="#"
+          >Notifications (2 new)</a
+        ><a class="btn ghost" href="#">Apps</a
+        ><a class="btn ghost" href="#">Account</a
+        ><a class="btn primary" href="#">Create agent</a>
+      </nav>
+    </header>
+    <main class="page">
+      <section class="state" id="ideal">
+        <span class="tag">State: ideal</span>
+        <div class="row between">
+          <h1>Dashboard</h1>
+          <span class="row"
+            ><a class="btn primary" href="#">Create agent</a
+            ><a class="btn" href="#"
+              >Notifications (2 new)</a
+            ></span
+          >
+        </div>
+        <section class="card attention">
+          <h2>Needs attention</h2>
+          <ul class="plain">
+            <li>
+              <div class="row">
+                <span class="badge bad"
+                  >&#10007; Failed</span
+                ><strong>Inbox summary</strong>
+              </div>
+              <p class="muted">
+                Access to Mail stopped working during this
+                run.
+              </p>
+              <a class="btn" href="#">Reconnect Mail</a>
+            </li>
+            <li>
+              <div class="row">
+                <span class="badge bad"
+                  >&#9888; Needs connection</span
+                ><strong>Weekly report</strong>
+              </div>
+              <a class="btn" href="#">Connect Chat</a>
+            </li>
+          </ul>
+        </section>
+        <section class="card">
+          <h2>Last 7 days</h2>
+          <p>
+            Completed 12 | Failed 1 | Running 0 | Skipped 2
+          </p>
+          <p class="muted">Agents with a schedule: 4</p>
+        </section>
+        <section class="card">
+          <h2>Briefing</h2>
+          <p>Generated from your recent runs.</p>
+          <p>
+            12 runs completed in the last 24 hours. Inbox
+            summary failed: access to Mail stopped.
+          </p>
+        </section>
+        <div class="grid2">
+          <section class="card">
+            <h2>Latest results</h2>
+            <p><a href="#">Inbox summary</a>, today</p>
+            <p><a href="#">Meeting notes</a>, yesterday</p>
+          </section>
+          <section class="card">
+            <h2>Upcoming runs</h2>
+            <p><a href="#">Weekly report</a>, Mon 09:00</p>
+          </section>
+        </div>
+      </section>
+      <section class="state" id="empty">
+        <span class="tag">State: empty (first run)</span>
+        <div class="row between">
+          <h1>Dashboard</h1>
+          <span class="row"
+            ><a class="btn primary" href="#">Create agent</a
+            ><a class="btn" href="#"
+              >Notifications (2 new)</a
+            ></span
+          >
+        </div>
+        <section class="card">
+          <h2>No agents yet</h2>
+          <p>Describe a chore and an agent will do it.</p>
+          <a class="btn primary" href="#">Create agent</a>
+        </section>
+      </section>
+      <section class="state" id="loading">
+        <span class="tag">State: loading</span>
+        <div class="row between">
+          <h1>Dashboard</h1>
+          <span class="row"
+            ><a class="btn primary" href="#">Create agent</a
+            ><a class="btn" href="#"
+              >Notifications (2 new)</a
+            ></span
+          >
+        </div>
+        <section class="card">
+          <div aria-busy="true" class="col">
+            <div class="ph-block" style="width: 100%"></div>
+            <div class="ph-block" style="width: 88%"></div>
+            <div class="ph-block" style="width: 76%"></div>
+          </div>
+        </section>
+        <section class="card">
+          <div aria-busy="true" class="col">
+            <div class="ph-block" style="width: 100%"></div>
+            <div class="ph-block" style="width: 88%"></div>
+            <div class="ph-block" style="width: 76%"></div>
+          </div>
+        </section>
+        <section class="card">
+          <div aria-busy="true" class="col">
+            <div class="ph-block" style="width: 100%"></div>
+            <div class="ph-block" style="width: 88%"></div>
+            <div class="ph-block" style="width: 76%"></div>
+          </div>
+        </section>
+      </section>
+      <section class="state" id="error">
+        <span class="tag">State: error</span>
+        <div class="row between">
+          <h1>Dashboard</h1>
+          <span class="row"
+            ><a class="btn primary" href="#">Create agent</a
+            ><a class="btn" href="#"
+              >Notifications (2 new)</a
+            ></span
+          >
+        </div>
+        <div class="col">
+          <div class="alert error" role="alert">
+            The dashboard could not be loaded.
+          </div>
+          <a class="btn" href="#">Retry</a>
+        </div>
+      </section>
+      <section class="state" id="partial">
+        <span class="tag"
+          >State: partial (one section failed)</span
+        >
+        <div class="row between">
+          <h1>Dashboard</h1>
+          <span class="row"
+            ><a class="btn primary" href="#">Create agent</a
+            ><a class="btn" href="#"
+              >Notifications (2 new)</a
+            ></span
+          >
+        </div>
+        <section class="card attention">
+          <h2>Needs attention</h2>
+          <ul class="plain">
+            <li>
+              <div class="row">
+                <span class="badge bad"
+                  >&#10007; Failed</span
+                ><strong>Inbox summary</strong>
+              </div>
+              <p class="muted">
+                Access to Mail stopped working during this
+                run.
+              </p>
+              <a class="btn" href="#">Reconnect Mail</a>
+            </li>
+            <li>
+              <div class="row">
+                <span class="badge bad"
+                  >&#9888; Needs connection</span
+                ><strong>Weekly report</strong>
+              </div>
+              <a class="btn" href="#">Connect Chat</a>
+            </li>
+          </ul>
+        </section>
+        <section class="card">
+          <h2>Last 7 days</h2>
+          <p>
+            Completed 12 | Failed 1 | Running 0 | Skipped 2
+          </p>
+          <p class="muted">Agents with a schedule: 4</p>
+        </section>
+        <section class="card">
+          <h2>Briefing</h2>
+          <p>Generated from your recent runs.</p>
+          <p>
+            12 runs completed in the last 24 hours. Inbox
+            summary failed: access to Mail stopped.
+          </p>
+        </section>
+        <div class="grid2">
+          <section class="card">
+            <h2>Latest results</h2>
+            <p><a href="#">Inbox summary</a>, today</p>
+            <p><a href="#">Meeting notes</a>, yesterday</p>
+          </section>
+          <section class="card">
+            <h2>Upcoming runs</h2>
+            <div class="col">
+              <div class="alert error" role="alert">
+                Upcoming runs could not be loaded.
+              </div>
+              <a class="btn" href="#">Retry</a>
+            </div>
+          </section>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

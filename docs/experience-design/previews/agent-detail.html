@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1"
+    />
+    <title>Agent detail (SRF-6) preview</title>
+    <link rel="stylesheet" href="preview.css" />
+    <script>
+      ;(function () {
+        var t = new URLSearchParams(location.search).get(
+          "theme"
+        )
+        if (t) document.documentElement.className = t
+      })()
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <nav aria-label="Primary">
+        <a class="btn ghost" href="#">Home</a
+        ><a
+          class="btn ghost"
+          style="background: var(--secondary)"
+          aria-current="page"
+          href="#"
+          >Agents</a
+        ><a class="btn ghost" href="#">Runs</a
+        ><a class="btn ghost" href="#"
+          >Notifications (2 new)</a
+        ><a class="btn ghost" href="#">Apps</a
+        ><a class="btn ghost" href="#">Account</a
+        ><a class="btn primary" href="#">Create agent</a>
+      </nav>
+    </header>
+    <main class="page">
+      <section class="state" id="ideal">
+        <span class="tag">State: ideal</span>
+        <div class="row between">
+          <h1>Inbox summary</h1>
+          <span class="row"
+            ><span class="badge ok">&#10003; Active</span
+            ><a class="btn primary" href="#">Run now</a
+            ><a class="btn" href="#">Pause</a
+            ><a class="btn" href="#">More</a></span
+          >
+        </div>
+        <p class="muted">
+          Next run: Mon 09:00 &nbsp; Last run:
+          <span class="badge ok">&#10003; Completed</span>
+        </p>
+        <section class="card">
+          <h2>Configuration</h2>
+          <p>
+            <strong>Objective</strong> Summarise new mail
+            each morning
+          </p>
+          <p>
+            <strong>Instructions</strong> Read the inbox and
+            list what needs a reply.
+          </p>
+          <p>
+            <strong>Output format</strong> Summary (text),
+            Items (list)
+          </p>
+          <a class="btn" href="#">Edit</a>
+        </section>
+        <section class="card">
+          <h2>Skills and apps</h2>
+          <p>
+            Mail
+            <span class="badge ok">&#10003; Connected</span>
+          </p>
+          <p>
+            Chat
+            <span class="badge bad"
+              >&#9888; Needs connection</span
+            >
+          </p>
+        </section>
+        <section class="card">
+          <h2>Schedule</h2>
+          <p>Weekly Mon, Wed 09:00</p>
+          <a class="btn" href="#">Change</a>
+        </section>
+        <section class="card">
+          <h2>Recent runs</h2>
+          <ul class="plain">
+            <li>
+              <a href="#">Mon 09:00</a>
+              <span class="badge ok"
+                >&#10003; Completed</span
+              >
+            </li>
+            <li>
+              <a href="#">Sun 09:00</a>
+              <span class="badge ok"
+                >&#10003; Completed</span
+              >
+            </li>
+          </ul>
+          <a href="#">All runs</a>
+        </section>
+        <section class="card">
+          <h2>Versions</h2>
+          <p>
+            Version 3: Inbox summary, 12 Nov 2026, 09:14
+          </p>
+          <p>Version 2: Inbox summary, 3 Nov 2026, 18:02</p>
+        </section>
+        <p><a class="btn" href="#">Open chat</a></p>
+      </section>
+      <section class="state" id="paused">
+        <span class="tag">State: paused</span>
+        <div class="row between">
+          <h1>Inbox summary</h1>
+          <span class="row"
+            ><span class="badge"
+              >&#10074;&#10074; Paused</span
+            ><a class="btn primary" href="#">Run now</a
+            ><a class="btn" href="#">Resume</a
+            ><a class="btn" href="#">More</a></span
+          >
+        </div>
+        <p class="muted">
+          Next run: Mon 09:00 &nbsp; Last run:
+          <span class="badge ok">&#10003; Completed</span>
+        </p>
+        <div class="alert info" role="status">
+          Paused: no new runs start until you resume.
+        </div>
+        <section class="card">
+          <h2>Configuration</h2>
+          <p>
+            <strong>Objective</strong> Summarise new mail
+            each morning
+          </p>
+          <p>
+            <strong>Instructions</strong> Read the inbox and
+            list what needs a reply.
+          </p>
+          <p>
+            <strong>Output format</strong> Summary (text),
+            Items (list)
+          </p>
+          <a class="btn" href="#">Edit</a>
+        </section>
+        <section class="card">
+          <h2>Skills and apps</h2>
+          <p>
+            Mail
+            <span class="badge ok">&#10003; Connected</span>
+          </p>
+          <p>
+            Chat
+            <span class="badge bad"
+              >&#9888; Needs connection</span
+            >
+          </p>
+        </section>
+        <section class="card">
+          <h2>Schedule</h2>
+          <p>Weekly Mon, Wed 09:00</p>
+          <a class="btn" href="#">Change</a>
+        </section>
+        <section class="card">
+          <h2>Recent runs</h2>
+          <ul class="plain">
+            <li>
+              <a href="#">Mon 09:00</a>
+              <span class="badge ok"
+                >&#10003; Completed</span
+              >
+            </li>
+            <li>
+              <a href="#">Sun 09:00</a>
+              <span class="badge ok"
+                >&#10003; Completed</span
+              >
+            </li>
+          </ul>
+          <a href="#">All runs</a>
+        </section>
+        <section class="card">
+          <h2>Versions</h2>
+          <p>
+            Version 3: Inbox summary, 12 Nov 2026, 09:14
+          </p>
+          <p>Version 2: Inbox summary, 3 Nov 2026, 18:02</p>
+        </section>
+        <p><a class="btn" href="#">Open chat</a></p>
+      </section>
+      <section class="state" id="needs">
+        <span class="tag">State: needs connection</span>
+        <div class="row between">
+          <h1>Inbox summary</h1>
+          <span class="row"
+            ><span class="badge bad"
+              >&#9888; Needs connection</span
+            ><a class="btn primary" href="#">Run now</a
+            ><a class="btn" href="#">Pause</a
+            ><a class="btn" href="#">More</a></span
+          >
+        </div>
+        <p class="muted">
+          Next run: Mon 09:00 &nbsp; Last run:
+          <span class="badge ok">&#10003; Completed</span>
+        </p>
+        <div class="alert error" role="alert">
+          Needs connection: reconnect Chat on the Apps page.
+          Due runs are skipped until then.
+        </div>
+        <section class="card">
+          <h2>Configuration</h2>
+          <p>
+            <strong>Objective</strong> Summarise new mail
+            each morning
+          </p>
+          <p>
+            <strong>Instructions</strong> Read the inbox and
+            list what needs a reply.
+          </p>
+          <p>
+            <strong>Output format</strong> Summary (text),
+            Items (list)
+          </p>
+          <a class="btn" href="#">Edit</a>
+        </section>
+        <section class="card">
+          <h2>Skills and apps</h2>
+          <p>
+            Mail
+            <span class="badge ok">&#10003; Connected</span>
+          </p>
+          <p>
+            Chat
+            <span class="badge bad"
+              >&#9888; Needs connection</span
+            >
+          </p>
+        </section>
+        <section class="card">
+          <h2>Schedule</h2>
+          <p>Weekly Mon, Wed 09:00</p>
+          <a class="btn" href="#">Change</a>
+        </section>
+        <section class="card">
+          <h2>Recent runs</h2>
+          <ul class="plain">
+            <li>
+              <a href="#">Mon 09:00</a>
+              <span class="badge ok"
+                >&#10003; Completed</span
+              >
+            </li>
+            <li>
+              <a href="#">Sun 09:00</a>
+              <span class="badge ok"
+                >&#10003; Completed</span
+              >
+            </li>
+          </ul>
+          <a href="#">All runs</a>
+        </section>
+        <section class="card">
+          <h2>Versions</h2>
+          <p>
+            Version 3: Inbox summary, 12 Nov 2026, 09:14
+          </p>
+          <p>Version 2: Inbox summary, 3 Nov 2026, 18:02</p>
+        </section>
+        <p><a class="btn" href="#">Open chat</a></p>
+      </section>
+      <section class="state" id="confirm">
+        <span class="tag">State: delete confirmation</span>
+        <div class="row between">
+          <h1>Inbox summary</h1>
+          <span class="row"
+            ><span class="badge ok">&#10003; Active</span
+            ><a class="btn primary" href="#">Run now</a
+            ><a class="btn" href="#">Pause</a
+            ><a class="btn" href="#">More</a></span
+          >
+        </div>
+        <p class="muted">
+          Next run: Mon 09:00 &nbsp; Last run:
+          <span class="badge ok">&#10003; Completed</span>
+        </p>
+        <div class="alert warn" role="status">
+          Deleting this agent removes its schedule, runs,
+          results and chat. This cannot be undone.
+          <div class="row">
+            <a class="btn primary" href="#">Keep agent</a
+            ><a class="btn danger" href="#"
+              >Delete permanently</a
+            >
+          </div>
+        </div>
+      </section>
+      <section class="state" id="error">
+        <span class="tag">State: error</span>
+        <h1>Inbox summary</h1>
+        <div class="col">
+          <div class="alert error" role="alert">
+            The agent could not be loaded.
+          </div>
+          <a class="btn" href="#">Retry</a>
+        </div>
+      </section>
+      <section class="state" id="partial">
+        <span class="tag"
+          >State: partial (recent runs failed)</span
+        >
+        <div class="row between">
+          <h1>Inbox summary</h1>
+          <span class="row"
+            ><span class="badge ok">&#10003; Active</span
+            ><a class="btn primary" href="#">Run now</a
+            ><a class="btn" href="#">Pause</a
+            ><a class="btn" href="#">More</a></span
+          >
+        </div>
+        <p class="muted">
+          Next run: Mon 09:00 &nbsp; Last run:
+          <span class="badge ok">&#10003; Completed</span>
+        </p>
+        <section class="card">
+          <h2>Configuration</h2>
+          <p>
+            <strong>Objective</strong> Summarise new mail
+            each morning
+          </p>
+          <p>
+            <strong>Instructions</strong> Read the inbox and
+            list what needs a reply.
+          </p>
+          <p>
+            <strong>Output format</strong> Summary (text),
+            Items (list)
+          </p>
+          <a class="btn" href="#">Edit</a>
+        </section>
+        <section class="card">
+          <h2>Skills and apps</h2>
+          <p>
+            Mail
+            <span class="badge ok">&#10003; Connected</span>
+          </p>
+          <p>
+            Chat
+            <span class="badge bad"
+              >&#9888; Needs connection</span
+            >
+          </p>
+        </section>
+        <section class="card">
+          <h2>Schedule</h2>
+          <p>Weekly Mon, Wed 09:00</p>
+          <a class="btn" href="#">Change</a>
+        </section>
+        <section class="card">
+          <h2>Recent runs</h2>
+          <div class="col">
+            <div class="alert error" role="alert">
+              Recent runs could not be loaded.
+            </div>
+            <a class="btn" href="#">Retry</a>
+          </div>
+        </section>
+        <section class="card">
+          <h2>Versions</h2>
+          <p>
+            Version 3: Inbox summary, 12 Nov 2026, 09:14
+          </p>
+          <p>Version 2: Inbox summary, 3 Nov 2026, 18:02</p>
+        </section>
+        <p><a class="btn" href="#">Open chat</a></p>
+      </section>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1"
+    />
+    <title>Operator console (SRF-13) preview</title>
+    <link rel="stylesheet" href="preview.css" />
+    <script>
+      ;(function () {
+        var t = new URLSearchParams(location.search).get(
+          "theme"
+        )
+        if (t) document.documentElement.className = t
+      })()
+    </script>
+  </head>
+  <body>
+    <main class="page">
+      <section class="state" id="prompt">
+        <span class="tag">State: empty lookup prompt</span>
+        <div class="row between">
+          <h1>Operator console</h1>
+          <a class="btn" href="#">Sign out</a>
+        </div>
+        <section class="card">
+          <h2>Service, last 7 days</h2>
+          <div class="chips">
+            <a class="btn" href="#">1 day</a
+            ><a class="btn primary" href="#">7 days</a
+            ><a class="btn" href="#">30 days</a>
+          </div>
+          <p>Scheduled runs started on time: 99.6%</p>
+          <p>Queue depth: 0</p>
+          <h3>Failures by reason</h3>
+          <p>service_error: 2 &nbsp; app_error: 1</p>
+        </section>
+        <section class="card">
+          <h2>Account lookup</h2>
+          <div class="row">
+            <div class="field">
+              <label class="label"
+                >Account id or address</label
+              >
+              <div class="input"></div>
+            </div>
+            <a class="btn primary" href="#">Look up</a>
+          </div>
+        </section>
+        <section class="card">
+          <h2>Audit trail</h2>
+          <p class="muted">No actions yet.</p>
+        </section>
+      </section>
+      <section class="state" id="result">
+        <span class="tag">State: account found</span>
+        <div class="row between">
+          <h1>Operator console</h1>
+          <a class="btn" href="#">Sign out</a>
+        </div>
+        <section class="card">
+          <h2>Service, last 7 days</h2>
+          <div class="chips">
+            <a class="btn" href="#">1 day</a
+            ><a class="btn primary" href="#">7 days</a
+            ><a class="btn" href="#">30 days</a>
+          </div>
+          <p>Scheduled runs started on time: 99.6%</p>
+          <p>Queue depth: 0</p>
+          <h3>Failures by reason</h3>
+          <p>service_error: 2 &nbsp; app_error: 1</p>
+        </section>
+        <section class="card">
+          <h2>Account lookup</h2>
+          <p class="identifier">
+            6f1c2e0a-0000-4000-8000-3530297220f6
+          </p>
+          <p>
+            Full account, plan Free, timezone Europe/London,
+            created 2 Nov 2026
+          </p>
+          <p>Not suspended</p>
+          <p>4 agents; runs: completed 21, failed 3</p>
+          <p>failed (service_error), failed (app_error)</p>
+          <div class="field">
+            <label class="label">Reason</label>
+            <div class="input"></div>
+          </div>
+          <a class="btn danger" href="#">Suspend account</a>
+        </section>
+      </section>
+      <section class="state" id="none">
+        <span class="tag">State: no result</span>
+        <div class="row between">
+          <h1>Operator console</h1>
+          <a class="btn" href="#">Sign out</a>
+        </div>
+        <section class="card">
+          <h2>Account lookup</h2>
+          <div class="row">
+            <div class="field">
+              <label class="label"
+                >Account id or address</label
+              >
+              <div class="input"></div>
+            </div>
+            <a class="btn primary" href="#">Look up</a>
+          </div>
+        </section>
+        <div class="alert info" role="status">
+          No account matches that id or address.
+        </div>
+      </section>
+      <section class="state" id="error">
+        <span class="tag">State: error</span>
+        <div class="row between">
+          <h1>Operator console</h1>
+          <a class="btn" href="#">Sign out</a>
+        </div>
+        <div class="col">
+          <div class="alert error" role="alert">
+            The console could not be loaded.
+          </div>
+          <a class="btn" href="#">Retry</a>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

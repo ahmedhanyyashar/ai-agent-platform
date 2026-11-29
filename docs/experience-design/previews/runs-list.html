@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1"
+    />
+    <title>Runs list (SRF-8) preview</title>
+    <link rel="stylesheet" href="preview.css" />
+    <script>
+      ;(function () {
+        var t = new URLSearchParams(location.search).get(
+          "theme"
+        )
+        if (t) document.documentElement.className = t
+      })()
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <nav aria-label="Primary">
+        <a class="btn ghost" href="#">Home</a
+        ><a class="btn ghost" href="#">Agents</a
+        ><a
+          class="btn ghost"
+          style="background: var(--secondary)"
+          aria-current="page"
+          href="#"
+          >Runs</a
+        ><a class="btn ghost" href="#"
+          >Notifications (2 new)</a
+        ><a class="btn ghost" href="#">Apps</a
+        ><a class="btn ghost" href="#">Account</a
+        ><a class="btn primary" href="#">Create agent</a>
+      </nav>
+    </header>
+    <main class="page">
+      <section class="state" id="ideal">
+        <span class="tag">State: ideal</span>
+        <h1>Runs</h1>
+        <div class="chips">
+          <a class="btn primary" href="#">All</a
+          ><a class="btn" href="#">Queued</a
+          ><a class="btn" href="#">Running</a
+          ><a class="btn" href="#">Completed</a
+          ><a class="btn" href="#">Failed</a
+          ><a class="btn" href="#">Cancelled</a
+          ><a class="btn" href="#">Skipped</a>
+        </div>
+        <ul class="plain">
+          <li>
+            <section class="card">
+              <div class="row">
+                <span class="badge ok"
+                  >&#10003; Completed</span
+                ><strong>Inbox summary</strong>
+              </div>
+              <p>Scheduled</p>
+              <p class="muted">
+                Queued 24 Nov 2026, 09:00 UTC; started
+                09:00; ended 09:01
+              </p>
+              <p class="muted">Configuration version 3</p>
+              <a class="btn" href="#">Open run</a>
+            </section>
+          </li>
+          <li>
+            <section class="card">
+              <div class="row">
+                <span class="badge bad"
+                  >&#10007; Failed</span
+                ><strong>Inbox summary</strong>
+              </div>
+              <p>Manual</p>
+              <p class="muted">
+                Queued 23 Nov 2026, 14:20 UTC; started
+                14:20; ended 14:21
+              </p>
+              <p class="muted">Configuration version 3</p>
+              <a class="btn" href="#">Open run</a>
+            </section>
+          </li>
+          <li>
+            <section class="card">
+              <div class="row">
+                <span class="badge">&#8631; Skipped</span
+                ><strong>Weekly report</strong>
+              </div>
+              <p>
+                3 skipped runs (agent paused), due 20 Nov to
+                22 Nov
+              </p>
+            </section>
+          </li>
+        </ul>
+      </section>
+      <section class="state" id="empty">
+        <span class="tag">State: empty</span>
+        <h1>Runs</h1>
+        <div class="chips">
+          <a class="btn primary" href="#">All</a
+          ><a class="btn" href="#">Queued</a
+          ><a class="btn" href="#">Running</a
+          ><a class="btn" href="#">Completed</a
+          ><a class="btn" href="#">Failed</a
+          ><a class="btn" href="#">Cancelled</a
+          ><a class="btn" href="#">Skipped</a>
+        </div>
+        <section class="card">
+          <h2>No runs yet</h2>
+          <p>Runs appear here once an agent has run.</p>
+        </section>
+      </section>
+      <section class="state" id="loading">
+        <span class="tag">State: loading</span>
+        <h1>Runs</h1>
+        <div class="chips">
+          <a class="btn primary" href="#">All</a
+          ><a class="btn" href="#">Queued</a
+          ><a class="btn" href="#">Running</a
+          ><a class="btn" href="#">Completed</a
+          ><a class="btn" href="#">Failed</a
+          ><a class="btn" href="#">Cancelled</a
+          ><a class="btn" href="#">Skipped</a>
+        </div>
+        <section class="card">
+          <div aria-busy="true" class="col">
+            <div class="ph-block" style="width: 100%"></div>
+            <div class="ph-block" style="width: 88%"></div>
+            <div class="ph-block" style="width: 76%"></div>
+          </div>
+        </section>
+        <section class="card">
+          <div aria-busy="true" class="col">
+            <div class="ph-block" style="width: 100%"></div>
+            <div class="ph-block" style="width: 88%"></div>
+            <div class="ph-block" style="width: 76%"></div>
+          </div>
+        </section>
+        <section class="card">
+          <div aria-busy="true" class="col">
+            <div class="ph-block" style="width: 100%"></div>
+            <div class="ph-block" style="width: 88%"></div>
+            <div class="ph-block" style="width: 76%"></div>
+          </div>
+        </section>
+      </section>
+      <section class="state" id="error">
+        <span class="tag">State: error</span>
+        <h1>Runs</h1>
+        <div class="chips">
+          <a class="btn primary" href="#">All</a
+          ><a class="btn" href="#">Queued</a
+          ><a class="btn" href="#">Running</a
+          ><a class="btn" href="#">Completed</a
+          ><a class="btn" href="#">Failed</a
+          ><a class="btn" href="#">Cancelled</a
+          ><a class="btn" href="#">Skipped</a>
+        </div>
+        <div class="col">
+          <div class="alert error" role="alert">
+            Runs could not be loaded.
+          </div>
+          <a class="btn" href="#">Retry</a>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

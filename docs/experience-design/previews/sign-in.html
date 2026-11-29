@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1"
+    />
+    <title>Sign-in (SRF-1) preview</title>
+    <link rel="stylesheet" href="preview.css" />
+    <script>
+      ;(function () {
+        var t = new URLSearchParams(location.search).get(
+          "theme"
+        )
+        if (t) document.documentElement.className = t
+      })()
+    </script>
+  </head>
+  <body>
+    <main class="page narrow">
+      <section class="state" id="ideal">
+        <span class="tag">State: ideal</span>
+        <h1>Agent Platform</h1>
+        <p>Describe a chore. An agent does it.</p>
+        <div class="col">
+          <a class="btn block" href="#"
+            >Continue with Google</a
+          ><a class="btn block" href="#"
+            >Continue with Microsoft</a
+          ><a class="btn block" href="#">Try the demo</a>
+        </div>
+        <p><a href="#">Privacy and terms</a></p>
+      </section>
+      <section class="state" id="paused">
+        <span class="tag">State: sign-ups paused</span>
+        <h1>Agent Platform</h1>
+        <p>Describe a chore. An agent does it.</p>
+        <div class="col">
+          <a class="btn block" href="#"
+            >Continue with Google</a
+          ><a class="btn block" href="#">Try the demo</a>
+        </div>
+        <div class="alert info" role="status">
+          Sign-ups are paused while support catches up. Try
+          again later.
+        </div>
+        <p><a href="#">Privacy and terms</a></p>
+      </section>
+      <section class="state" id="failure">
+        <span class="tag">State: last failure shown</span>
+        <h1>Agent Platform</h1>
+        <p>Describe a chore. An agent does it.</p>
+        <div class="col">
+          <a class="btn block" href="#"
+            >Continue with Google</a
+          ><a class="btn block" href="#">Try the demo</a>
+        </div>
+        <div class="alert error" role="alert">
+          Google could not sign you in. Try again or use
+          another provider.
+        </div>
+        <p><a href="#">Privacy and terms</a></p>
+      </section>
+      <section class="state" id="suspended">
+        <span class="tag">State: account suspended</span>
+        <h1>Agent Platform</h1>
+        <p>Describe a chore. An agent does it.</p>
+        <div class="col">
+          <a class="btn block" href="#"
+            >Continue with Google</a
+          >
+        </div>
+        <div class="alert error" role="alert">
+          This account is suspended.
+        </div>
+        <p><a href="#">Privacy and terms</a></p>
+      </section>
+      <section class="state" id="demo-refused">
+        <span class="tag">State: demo refused</span>
+        <h1>Agent Platform</h1>
+        <p>Describe a chore. An agent does it.</p>
+        <div class="col">
+          <a class="btn block" href="#"
+            >Continue with Google</a
+          ><a class="btn block" href="#">Try the demo</a>
+        </div>
+        <div class="alert error" role="alert">
+          Too many demo sign-ins from this address. Try
+          again later.
+        </div>
+        <p><a href="#">Privacy and terms</a></p>
+      </section>
+    </main>
+  </body>
+</html>

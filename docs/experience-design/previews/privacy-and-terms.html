@@ -1,55 +1,31 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta
-      name="viewport"
-      content="width=device-width,initial-scale=1"
-    />
-    <title>Privacy and terms (SRF-14) preview</title>
-    <link rel="stylesheet" href="preview.css" />
-    <script>
-      ;(function () {
-        var t = new URLSearchParams(location.search).get(
-          "theme"
-        )
-        if (t) document.documentElement.className = t
-      })()
-    </script>
-  </head>
-  <body>
-    <main class="page narrow">
-      <section class="state" id="ideal">
-        <span class="tag">State: ideal</span>
-        <h1>Privacy and terms</h1>
-        <h2>Privacy notice</h2>
-        <h3>What is processed</h3>
-        <p>
-          This release processes sample data only. Do not
-          enter personal or confidential information.
-        </p>
-        <h3>The model service</h3>
-        <p>
-          Agents reason with a language model service on a
-          free tier. Prompts and the content an agent reads
-          are sent to it, and its provider may keep them
-          under the terms of its free tier.
-        </p>
-        <h3>Retention and deletion</h3>
-        <p>
-          Runs, results and chat are removed 90 days after
-          they end. Unsaved drafts are removed after 7 days.
-          A demo account is removed 24 hours after it is
-          created. You can delete your account at any time.
-        </p>
-        <h2>Terms</h2>
-        <h3>Use of the demonstration</h3>
-        <p>
-          The platform is offered as a demonstration, as it
-          is, without a promise of availability or accuracy.
-        </p>
-        <p><a href="#">Back to sign-in</a></p>
-      </section>
-    </main>
-  </body>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Privacy and terms (SRF-14)</title>
+<link rel="stylesheet" href="preview.css">
+</head>
+<body>
+
+<section class="st" data-state="Readable without signing in" data-shell="none">
+  <div class="public" style="align-items:stretch">
+    <div class="prose" style="margin:0 auto;width:100%">
+      <a class="mark" href="sign-in.html" style="margin-bottom:40px;color:var(--text)"><span class="logo"><i data-i="spark" class="sm"></i></span>Agent Platform</a>
+      <h1 style="font-size:var(--text-lg);line-height:var(--text-lg-lh)">Privacy and terms</h1>
+      <p class="xs muted" style="margin-top:4px">Applies to the demonstration of Agent Platform</p>
+      <h2>What we keep</h2>
+      <p>Your agents, their runs and results, and the connections to the apps you choose. Runs, chat and results are kept for 90 days, unsaved drafts for 7 days, and demo accounts for 24 hours.</p>
+      <h2>What agents read</h2>
+      <p>Only what an agent's skills allow in the apps you connect, at the times it runs. Text it reads is sent to the model service to write the result and is not used to train it.</p>
+      <h2>Deleting your data</h2>
+      <p>Delete your account from Account. Everything is deleted within 24 hours of the request.</p>
+      <h2>Terms of use</h2>
+      <p>The demonstration is provided as is, with sample data. Do not connect accounts that hold information you may not share with a third-party service.</p>
+    </div>
+  </div>
+</section>
+
+<script src="preview.js"></script>
+</body>
 </html>

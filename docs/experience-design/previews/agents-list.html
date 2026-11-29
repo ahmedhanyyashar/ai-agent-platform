@@ -1,168 +1,61 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta
-      name="viewport"
-      content="width=device-width,initial-scale=1"
-    />
-    <title>Agents list (SRF-5) preview</title>
-    <link rel="stylesheet" href="preview.css" />
-    <script>
-      ;(function () {
-        var t = new URLSearchParams(location.search).get(
-          "theme"
-        )
-        if (t) document.documentElement.className = t
-      })()
-    </script>
-  </head>
-  <body>
-    <header class="nav">
-      <nav aria-label="Primary">
-        <a class="btn ghost" href="#">Home</a
-        ><a
-          class="btn ghost"
-          style="background: var(--secondary)"
-          aria-current="page"
-          href="#"
-          >Agents</a
-        ><a class="btn ghost" href="#">Runs</a
-        ><a class="btn ghost" href="#"
-          >Notifications (2 new)</a
-        ><a class="btn ghost" href="#">Apps</a
-        ><a class="btn ghost" href="#">Account</a
-        ><a class="btn primary" href="#">Create agent</a>
-      </nav>
-    </header>
-    <main class="page">
-      <section class="state" id="ideal">
-        <span class="tag">State: ideal</span>
-        <h1>Agents</h1>
-        <ul class="plain">
-          <li>
-            <section class="card">
-              <div class="row between">
-                <h2>Inbox summary</h2>
-                <span class="row"
-                  ><span class="badge ok"
-                    >&#10003; Active</span
-                  ></span
-                >
-              </div>
-              <p class="muted">Scheduled, next Mon 09:00</p>
-              <p>
-                Last run:
-                <span class="badge ok"
-                  >&#10003; Completed</span
-                >
-              </p>
-              <div class="row">
-                <a class="btn" href="#"
-                  >Open Inbox summary</a
-                ><a class="btn" href="#">Run now</a
-                ><a class="btn" href="#">Pause</a>
-              </div>
-            </section>
-          </li>
-          <li>
-            <section class="card">
-              <div class="row between">
-                <h2>Weekly report</h2>
-                <span class="row"
-                  ><span class="badge bad"
-                    >&#9888; Needs connection</span
-                  ><span class="badge ok"
-                    >&#10003; Active</span
-                  ></span
-                >
-              </div>
-              <p class="muted">Manual only</p>
-              <p>
-                Last run:
-                <span class="badge bad"
-                  >&#10007; Failed</span
-                >
-              </p>
-              <div class="row">
-                <a class="btn" href="#"
-                  >Open Weekly report</a
-                ><a class="btn" href="#">Run now</a
-                ><a class="btn" href="#">Pause</a>
-              </div>
-            </section>
-          </li>
-          <li>
-            <section class="card">
-              <div class="row between">
-                <h2>Meeting notes</h2>
-                <span class="row"
-                  ><span class="badge"
-                    >&#10074;&#10074; Paused</span
-                  ></span
-                >
-              </div>
-              <p class="muted">Paused</p>
-              <p>
-                Last run:
-                <span class="badge ok"
-                  >&#10003; Completed</span
-                >
-              </p>
-              <div class="row">
-                <a class="btn" href="#"
-                  >Open Meeting notes</a
-                ><a class="btn" href="#">Run now</a
-                ><a class="btn" href="#">Pause</a>
-              </div>
-            </section>
-          </li>
-        </ul>
-      </section>
-      <section class="state" id="empty">
-        <span class="tag">State: empty</span>
-        <h1>Agents</h1>
-        <section class="card">
-          <h2>No agents yet</h2>
-          <p>Create your first agent.</p>
-          <a class="btn primary" href="#">Create agent</a>
-        </section>
-      </section>
-      <section class="state" id="loading">
-        <span class="tag">State: loading</span>
-        <h1>Agents</h1>
-        <section class="card">
-          <div aria-busy="true" class="col">
-            <div class="ph-block" style="width: 100%"></div>
-            <div class="ph-block" style="width: 88%"></div>
-            <div class="ph-block" style="width: 76%"></div>
-          </div>
-        </section>
-        <section class="card">
-          <div aria-busy="true" class="col">
-            <div class="ph-block" style="width: 100%"></div>
-            <div class="ph-block" style="width: 88%"></div>
-            <div class="ph-block" style="width: 76%"></div>
-          </div>
-        </section>
-        <section class="card">
-          <div aria-busy="true" class="col">
-            <div class="ph-block" style="width: 100%"></div>
-            <div class="ph-block" style="width: 88%"></div>
-            <div class="ph-block" style="width: 76%"></div>
-          </div>
-        </section>
-      </section>
-      <section class="state" id="error">
-        <span class="tag">State: error</span>
-        <h1>Agents</h1>
-        <div class="col">
-          <div class="alert error" role="alert">
-            Agents could not be loaded.
-          </div>
-          <a class="btn" href="#">Retry</a>
-        </div>
-      </section>
-    </main>
-  </body>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agents (SRF-5)</title>
+<link rel="stylesheet" href="preview.css">
+</head>
+<body data-nav="agents">
+
+<section class="st" data-state="Agents with results, one failing, one paused">
+  <div class="ph"><div><h1>Agents</h1><p class="meta">4 agents · 3 active, 1 paused</p></div></div>
+  <div class="agents">
+    <article class="card ac">
+      <div class="row"><span class="agentmark"><i data-i="inbox"></i></span><div class="grow"><a class="name" href="agent-detail.html">Inbox summary</a><div class="xs muted">Every weekday at 08:00 · next tomorrow</div></div></div>
+      <p class="headline">Three messages need a reply: the Halden lease renewal, Priya's invoice question and the venue hold for 12 December.</p>
+      <div class="foot"><div class="apps"><span class="appmark"><span class="tile" title="Mail"><i data-i="mail" class="sm"></i></span></span></div><div class="row"><button class="btn sm"><i data-i="play" class="sm"></i>Run now</button><button class="btn quiet sm icon" title="More actions for Inbox summary" aria-label="More actions for Inbox summary"><i data-i="more"></i></button></div></div>
+    </article>
+    <article class="card ac failing">
+      <div class="row"><span class="agentmark"><i data-i="chat"></i></span><div class="grow"><a class="name" href="agent-detail.html">Channel catch-up</a><div class="xs muted">Every weekday at 17:30 · next today</div></div></div>
+      <p class="headline" style="color:var(--danger)">Could not read Chat this morning. Reconnect Chat so tonight's run works.</p>
+      <div class="foot"><div class="apps"><span class="tile appmark" title="Chat"><i data-i="chat" class="sm"></i></span></div><div class="row"><a class="btn primary sm" href="apps.html">Reconnect Chat</a><button class="btn quiet sm icon" title="More actions for Channel catch-up" aria-label="More actions for Channel catch-up"><i data-i="more"></i></button></div></div>
+    </article>
+    <article class="card ac">
+      <div class="row"><span class="agentmark"><i data-i="doc"></i></span><div class="grow"><a class="name" href="agent-detail.html">Weekly team report</a><div class="xs muted">Fridays at 16:00 · next in 3 days</div></div></div>
+      <p class="headline">Four documents changed this week. The roadmap gained a December milestone and the onboarding guide was rewritten.</p>
+      <div class="foot"><div class="apps"><span class="tile appmark" title="Docs"><i data-i="doc" class="sm"></i></span><span class="tile appmark" title="Chat"><i data-i="chat" class="sm"></i></span></div><div class="row"><button class="btn sm"><i data-i="play" class="sm"></i>Run now</button><button class="btn quiet sm icon" title="More actions for Weekly team report" aria-label="More actions for Weekly team report"><i data-i="more"></i></button></div></div>
+    </article>
+    <article class="card ac paused">
+      <div class="row"><span class="agentmark"><i data-i="cal"></i></span><div class="grow"><a class="name" href="agent-detail.html">Meeting prep</a><div class="xs muted">Paused · runs on request</div></div><span class="badge">Paused</span></div>
+      <p class="headline muted">Last result 2 weeks ago: notes and open threads for the Halden call.</p>
+      <div class="foot"><div class="apps"><span class="tile appmark" title="Docs"><i data-i="doc" class="sm"></i></span><span class="tile appmark" title="Mail"><i data-i="mail" class="sm"></i></span></div><div class="row"><button class="btn sm">Resume</button><button class="btn quiet sm icon" title="More actions for Meeting prep" aria-label="More actions for Meeting prep"><i data-i="more"></i></button></div></div>
+    </article>
+  </div>
+</section>
+
+<section class="st" data-state="Menu open on a card">
+  <div class="ph"><div><h1>Agents</h1></div></div>
+  <div class="row" style="align-items:flex-start;gap:16px">
+    <article class="card ac" style="width:360px">
+      <div class="row"><span class="agentmark"><i data-i="inbox"></i></span><div class="grow"><a class="name" href="agent-detail.html">Inbox summary</a><div class="xs muted">Every weekday at 08:00 · next tomorrow</div></div></div>
+      <p class="headline">Three messages need a reply: the Halden lease renewal, Priya's invoice question and the venue hold.</p>
+      <div class="foot"><span></span><div class="row"><button class="btn sm"><i data-i="play" class="sm"></i>Run now</button><button class="btn quiet sm icon" aria-expanded="true" title="More actions for Inbox summary" aria-label="More actions for Inbox summary"><i data-i="more"></i></button></div></div>
+    </article>
+    <div class="menu" role="menu"><a href="agent-detail.html" role="menuitem"><i data-i="edit"></i>Edit setup</a><a href="#" role="menuitem"><i data-i="pause"></i>Pause</a><a href="agent-chat.html" role="menuitem"><i data-i="chat"></i>Ask about its work</a><hr><a href="#" class="bad" role="menuitem"><i data-i="trash"></i>Delete agent…</a></div>
+  </div>
+</section>
+
+<section class="st" data-state="No agents yet" data-bell="0" data-usage="0/100">
+  <div class="ph"><div><h1>Agents</h1></div></div>
+  <div class="card"><div class="state"><span class="circ"><i data-i="agent"></i></span><p class="t">No agents yet</p><p>An agent does a chore for you on a schedule or when you ask, in the apps you connect. Describe one in a sentence to get started.</p><a class="btn primary" href="create-agent.html"><i data-i="plus"></i>Create agent</a></div></div>
+</section>
+
+<section class="st" data-state="Loading">
+  <div class="ph"><div><h1>Agents</h1></div></div>
+  <div class="agents" aria-busy="true"><div class="card ac"><div class="row"><div class="sk" style="width:32px;height:32px"></div><div class="grow"><div class="sk l" style="width:120px"></div><div class="sk l" style="width:180px"></div></div></div><div class="sk l"></div><div class="sk l" style="width:70%"></div></div><div class="card ac"><div class="row"><div class="sk" style="width:32px;height:32px"></div><div class="grow"><div class="sk l" style="width:120px"></div><div class="sk l" style="width:180px"></div></div></div><div class="sk l"></div><div class="sk l" style="width:70%"></div></div></div>
+</section>
+
+<script src="preview.js"></script>
+</body>
 </html>

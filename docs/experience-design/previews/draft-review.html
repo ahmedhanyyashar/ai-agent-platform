@@ -1,299 +1,59 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta
-      name="viewport"
-      content="width=device-width,initial-scale=1"
-    />
-    <title>Draft review (SRF-4) preview</title>
-    <link rel="stylesheet" href="preview.css" />
-    <script>
-      ;(function () {
-        var t = new URLSearchParams(location.search).get(
-          "theme"
-        )
-        if (t) document.documentElement.className = t
-      })()
-    </script>
-  </head>
-  <body>
-    <header class="nav">
-      <nav aria-label="Primary">
-        <a class="btn ghost" href="#">Home</a
-        ><a
-          class="btn ghost"
-          style="background: var(--secondary)"
-          aria-current="page"
-          href="#"
-          >Agents</a
-        ><a class="btn ghost" href="#">Runs</a
-        ><a class="btn ghost" href="#"
-          >Notifications (2 new)</a
-        ><a class="btn ghost" href="#">Apps</a
-        ><a class="btn ghost" href="#">Account</a
-        ><a class="btn primary" href="#">Create agent</a>
-      </nav>
-    </header>
-    <main class="page">
-      <section class="state" id="ideal">
-        <span class="tag">State: ideal</span>
-        <div class="row between">
-          <h1>Review your agent</h1>
-          <span class="row"
-            ><a class="btn primary" href="#">Save agent</a
-            ><a class="btn" href="#">Discard</a></span
-          >
-        </div>
-        <section class="card">
-          <h2>Assumptions</h2>
-          <ul>
-            <li>You want mail from the last day only.</li>
-          </ul>
-        </section>
-        <div class="alert info" role="status">
-          Not supported yet: Calendar.
-        </div>
-        <section class="card">
-          <h2>Required apps</h2>
-          <p>
-            Mail
-            <span class="badge ok">&#10003; Connected</span>
-          </p>
-          <p>
-            Chat <span class="badge">Not connected</span>
-            <a class="btn" href="#">Connect Chat</a>
-          </p>
-        </section>
-        <div class="field">
-          <label class="label">Name</label>
-          <div class="input">Inbox summary</div>
-        </div>
-        <div class="field">
-          <label class="label">Description</label>
-          <div class="input">Summarises the inbox</div>
-        </div>
-        <div class="field">
-          <label class="label">Objective</label>
-          <div class="input area">
-            Summarise new mail each morning
-          </div>
-        </div>
-        <div class="field">
-          <label class="label">Instructions</label>
-          <div class="input area">
-            Read the inbox and list what needs a reply.
-          </div>
-        </div>
-        <div class="col">
-          <h3>Skills</h3>
-          <div class="row between">
-            <span>Read mail</span
-            ><a class="btn" href="#">Remove</a>
-          </div>
-          <div class="row between">
-            <span>Post to chat</span
-            ><a class="btn" href="#">Remove</a>
-          </div>
-          <a class="btn" href="#">Add skill</a>
-        </div>
-        <div class="col">
-          <h3>Output format</h3>
-          <div class="row">
-            <span class="opt">Summary (text)</span
-            ><span class="opt">Items (list)</span
-            ><a class="btn" href="#">Add section</a>
-          </div>
-        </div>
-        <div class="col">
-          <h3>Schedule</h3>
-          <p>Weekly on Monday and Wednesday at 09:00</p>
-          <p class="muted helper">
-            Next due times (Europe/London): Mon 09:00, Wed
-            09:00, Mon 09:00
-          </p>
-        </div>
-        <div class="row">
-          <a class="btn primary" href="#">Save agent</a
-          ><a class="btn" href="#">Discard</a>
-        </div>
-      </section>
-      <section class="state" id="saving">
-        <span class="tag">State: saving</span>
-        <div class="row between">
-          <h1>Review your agent</h1>
-          <span class="row"
-            ><a class="btn primary disabled" href="#"
-              >Saving...</a
-            ><a class="btn" href="#">Discard</a></span
-          >
-        </div>
-        <section class="card">
-          <h2>Assumptions</h2>
-          <ul>
-            <li>You want mail from the last day only.</li>
-          </ul>
-        </section>
-        <div class="alert info" role="status">
-          Not supported yet: Calendar.
-        </div>
-        <section class="card">
-          <h2>Required apps</h2>
-          <p>
-            Mail
-            <span class="badge ok">&#10003; Connected</span>
-          </p>
-          <p>
-            Chat <span class="badge">Not connected</span>
-            <a class="btn" href="#">Connect Chat</a>
-          </p>
-        </section>
-        <div class="field">
-          <label class="label">Name</label>
-          <div class="input">Inbox summary</div>
-        </div>
-        <div class="field">
-          <label class="label">Description</label>
-          <div class="input">Summarises the inbox</div>
-        </div>
-        <div class="field">
-          <label class="label">Objective</label>
-          <div class="input area">
-            Summarise new mail each morning
-          </div>
-        </div>
-        <div class="field">
-          <label class="label">Instructions</label>
-          <div class="input area">
-            Read the inbox and list what needs a reply.
-          </div>
-        </div>
-        <div class="col">
-          <h3>Skills</h3>
-          <div class="row between">
-            <span>Read mail</span
-            ><a class="btn" href="#">Remove</a>
-          </div>
-          <div class="row between">
-            <span>Post to chat</span
-            ><a class="btn" href="#">Remove</a>
-          </div>
-          <a class="btn" href="#">Add skill</a>
-        </div>
-        <div class="col">
-          <h3>Output format</h3>
-          <div class="row">
-            <span class="opt">Summary (text)</span
-            ><span class="opt">Items (list)</span
-            ><a class="btn" href="#">Add section</a>
-          </div>
-        </div>
-        <div class="col">
-          <h3>Schedule</h3>
-          <p>Weekly on Monday and Wednesday at 09:00</p>
-          <p class="muted helper">
-            Next due times (Europe/London): Mon 09:00, Wed
-            09:00, Mon 09:00
-          </p>
-        </div>
-      </section>
-      <section class="state" id="invalid">
-        <span class="tag"
-          >State: empty fields marked on save</span
-        >
-        <div class="row between">
-          <h1>Review your agent</h1>
-          <span class="row"
-            ><a class="btn primary" href="#">Save agent</a
-            ><a class="btn" href="#">Discard</a></span
-          >
-        </div>
-        <div class="alert error" role="alert">
-          Two fields need your attention.
-        </div>
-        <section class="card">
-          <h2>Assumptions</h2>
-          <ul>
-            <li>You want mail from the last day only.</li>
-          </ul>
-        </section>
-        <div class="alert info" role="status">
-          Not supported yet: Calendar.
-        </div>
-        <section class="card">
-          <h2>Required apps</h2>
-          <p>
-            Mail
-            <span class="badge ok">&#10003; Connected</span>
-          </p>
-          <p>
-            Chat <span class="badge">Not connected</span>
-            <a class="btn" href="#">Connect Chat</a>
-          </p>
-        </section>
-        <div class="field">
-          <label class="label">Name</label>
-          <div class="input invalid"></div>
-          <span class="err">Name is required.</span>
-        </div>
-        <div class="field">
-          <label class="label">Description</label>
-          <div class="input">Summarises the inbox</div>
-        </div>
-        <div class="field">
-          <label class="label">Objective</label>
-          <div class="input area invalid"></div>
-          <span class="err">Objective is required.</span>
-        </div>
-        <div class="field">
-          <label class="label">Instructions</label>
-          <div class="input area">
-            Read the inbox and list what needs a reply.
-          </div>
-        </div>
-        <div class="col">
-          <h3>Skills</h3>
-          <div class="row between">
-            <span>Read mail</span
-            ><a class="btn" href="#">Remove</a>
-          </div>
-          <div class="row between">
-            <span>Post to chat</span
-            ><a class="btn" href="#">Remove</a>
-          </div>
-          <a class="btn" href="#">Add skill</a>
-        </div>
-        <div class="col">
-          <h3>Output format</h3>
-          <div class="row">
-            <span class="opt">Summary (text)</span
-            ><span class="opt">Items (list)</span
-            ><a class="btn" href="#">Add section</a>
-          </div>
-        </div>
-        <div class="col">
-          <h3>Schedule</h3>
-          <p>Weekly on Monday and Wednesday at 09:00</p>
-          <p class="muted helper">
-            Next due times (Europe/London): Mon 09:00, Wed
-            09:00, Mon 09:00
-          </p>
-        </div>
-      </section>
-      <section class="state" id="leave">
-        <span class="tag"
-          >State: leaving with unsaved changes</span
-        >
-        <h1>Review your agent</h1>
-        <div class="alert warn" role="status">
-          You have unsaved changes. Leaving discards the
-          draft.
-          <div class="row">
-            <a class="btn primary" href="#">Keep editing</a
-            ><a class="btn danger" href="#">Leave</a>
-          </div>
-        </div>
-      </section>
-    </main>
-  </body>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Draft review (SRF-4)</title>
+<link rel="stylesheet" href="preview.css">
+</head>
+<body>
+
+<section class="st" data-state="The draft, ready to check" data-shell="none">
+  <div class="flow">
+    <div class="flow-top"><a class="btn quiet sm" href="create-agent.html"><i data-i="left"></i>Back</a><span class="xs muted">Check your draft</span><a class="btn quiet sm" href="dashboard.html"><i data-i="x"></i>Discard</a></div>
+    <div class="flow-col" style="max-width:720px">
+      <div class="row" style="gap:12px"><span class="agentmark s40"><i data-i="inbox" class="lg"></i></span><div><h1>Inbox summary</h1><p class="muted">Each morning, what needs a reply today</p></div></div>
+      <div class="stack" style="margin-top:24px">
+        <div class="card"><div class="row between"><h2 class="gh" style="margin:0">What it does</h2><button class="btn quiet sm"><i data-i="edit" class="sm"></i>Edit</button></div><p style="margin-top:8px">Reads the new messages in your inbox since the last run and lists what needs a reply today, newest first, with what can wait below.</p></div>
+        <div class="card"><div class="row between"><h2 class="gh" style="margin:0">When it runs</h2><button class="btn quiet sm"><i data-i="edit" class="sm"></i>Edit</button></div><p style="margin-top:8px">Every weekday at 08:00.</p><p class="xs muted">First run: tomorrow at 08:00</p></div>
+        <div class="card"><div class="row between"><h2 class="gh" style="margin:0">What it can do</h2><button class="btn quiet sm"><i data-i="edit" class="sm"></i>Edit</button></div>
+          <div class="list" style="margin-top:12px"><div class="li"><span class="appmark"><span class="tile"><i data-i="mail" class="sm"></i></span>Mail <span class="sample">Sample</span></span><span class="grow muted">Read messages</span><span class="badge ok">Ready</span></div></div>
+          <p class="xs muted" style="margin-top:8px">It cannot send, delete or move messages.</p></div>
+        <div class="card"><h2 class="gh">What the platform assumed</h2><ul style="margin:0;padding-left:18px"><li>"Today" means the messages from the last 24 hours.</li><li>Newsletters and notifications go under "Can wait".</li></ul></div>
+      </div>
+      </div>
+    <div class="flow-actions"><span class="xs muted grow" style="align-self:center">Nothing runs until you save.</span><button class="btn">Save</button><button class="btn primary"><i data-i="play"></i>Save and run now</button></div>
+  </div>
+</section>
+
+<section class="st" data-state="An app needs connecting" data-shell="none">
+  <div class="flow">
+    <div class="flow-top"><a class="btn quiet sm" href="#"><i data-i="left"></i>Back</a><span class="xs muted">Check your draft</span><a class="btn quiet sm" href="dashboard.html"><i data-i="x"></i>Discard</a></div>
+    <div class="flow-col" style="max-width:720px">
+      <h1>Pull request digest</h1>
+      <div class="card" style="margin-top:24px"><h2 class="gh">What it can do</h2>
+        <div class="list"><div class="li"><span class="appmark"><span class="tile"><i data-i="git" class="sm"></i></span>GitHub</span><span class="grow muted">Read pull requests and reviews</span><a class="btn primary sm" href="apps.html">Connect GitHub</a></div></div>
+        <p class="xs muted" style="margin-top:8px">You can save now and connect later; the agent waits until GitHub is connected.</p></div>
+      <div class="row" style="margin-top:24px;justify-content:flex-end"><button class="btn">Save</button><button class="btn primary" disabled>Save and run now</button></div>
+      <p class="xs muted" style="text-align:right;margin-top:6px">Run now needs GitHub connected.</p>
+    </div>
+  </div>
+</section>
+
+<section class="st" data-state="A field needs fixing" data-shell="none">
+  <div class="flow">
+    <div class="flow-top"><span></span><span class="xs muted">Check your draft</span><span></span></div>
+    <div class="flow-col" style="max-width:720px">
+      <div class="banner bad"><span class="ic"><i data-i="bad"></i></span><div class="grow">One thing needs fixing before you save.</div></div>
+      <div class="card" style="margin-top:16px"><div class="field"><label for="n">Name</label><input id="n" class="input" aria-invalid="true" value=""><span class="err"><i data-i="bad" class="sm"></i>Give the agent a name, for example "Inbox summary".</span></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="st" data-state="Leaving with unsaved changes" data-shell="none">
+  <div class="overlay"><div class="dialog" role="dialog" aria-labelledby="lv"><h2 id="lv">Leave without saving?</h2><p>Your draft of Inbox summary is lost if you leave now.</p><div class="acts"><button class="btn">Keep editing</button><button class="btn danger">Leave and discard</button></div></div></div>
+</section>
+
+<script src="preview.js"></script>
+</body>
 </html>

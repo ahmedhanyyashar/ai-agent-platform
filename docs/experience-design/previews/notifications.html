@@ -1,90 +1,33 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta
-      name="viewport"
-      content="width=device-width,initial-scale=1"
-    />
-    <title>Notifications (SRF-12) preview</title>
-    <link rel="stylesheet" href="preview.css" />
-    <script>
-      ;(function () {
-        var t = new URLSearchParams(location.search).get(
-          "theme"
-        )
-        if (t) document.documentElement.className = t
-      })()
-    </script>
-  </head>
-  <body>
-    <header class="nav">
-      <nav aria-label="Primary">
-        <a class="btn ghost" href="#">Home</a
-        ><a class="btn ghost" href="#">Agents</a
-        ><a class="btn ghost" href="#">Runs</a
-        ><a
-          class="btn ghost"
-          style="background: var(--secondary)"
-          aria-current="page"
-          href="#"
-          >Notifications (1 new)</a
-        ><a class="btn ghost" href="#">Apps</a
-        ><a class="btn ghost" href="#">Account</a
-        ><a class="btn primary" href="#">Create agent</a>
-      </nav>
-    </header>
-    <main class="page">
-      <section class="state" id="ideal">
-        <span class="tag">State: ideal</span>
-        <h1>Notifications</h1>
-        <ul class="plain">
-          <li>
-            <section class="card">
-              <div class="row">
-                <h2>Run failed</h2>
-                <span class="badge info">New</span>
-              </div>
-              <p>
-                A run of Inbox summary failed. Access to
-                Mail stopped working during this run.
-              </p>
-              <a class="btn" href="#">Open run</a>
-            </section>
-          </li>
-          <li>
-            <section class="card">
-              <div class="row"><h2>Run failed</h2></div>
-              <p>
-                A run of Weekly report failed. A platform
-                service was unavailable during this run.
-              </p>
-              <a class="btn" href="#">Open run</a>
-            </section>
-          </li>
-        </ul>
-      </section>
-      <section class="state" id="empty">
-        <span class="tag">State: empty</span>
-        <h1>Notifications</h1>
-        <section class="card">
-          <h2>Nothing needs your attention</h2>
-          <p>
-            Failed runs and expired connections appear here
-            until you view them.
-          </p>
-        </section>
-      </section>
-      <section class="state" id="error">
-        <span class="tag">State: error</span>
-        <h1>Notifications</h1>
-        <div class="col">
-          <div class="alert error" role="alert">
-            Notifications could not be loaded.
-          </div>
-          <a class="btn" href="#">Retry</a>
-        </div>
-      </section>
-    </main>
-  </body>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Notifications (SRF-12)</title>
+<link rel="stylesheet" href="preview.css">
+</head>
+<body data-nav="home">
+
+<section class="st" data-state="Panel open from the bell">
+  <div class="row" style="justify-content:flex-end">
+    <div class="panel" role="dialog" aria-labelledby="nt">
+      <div class="panel-h"><h2 id="nt" style="font-weight:600">Notifications</h2><button class="btn quiet sm icon" title="Close" aria-label="Close notifications"><i data-i="x"></i></button></div>
+      <div class="list" style="border:0;border-radius:0">
+        <a class="li" href="run-detail.html" style="align-items:flex-start"><span style="color:var(--danger);display:grid;padding-top:2px"><i data-i="bad"></i></span><span class="grow"><span class="main-t">Channel catch-up failed</span><span class="xs muted" style="display:block">Chat stopped accepting its access · today at 06:00</span></span><span class="dot" style="color:var(--accent);margin-top:8px" aria-label="New"></span></a>
+        <a class="li" href="run-detail.html" style="align-items:flex-start"><span style="color:var(--success);display:grid;padding-top:2px"><i data-i="ok"></i></span><span class="grow"><span class="main-t">Inbox summary has a result</span><span class="xs muted" style="display:block">3 messages need a reply · today at 08:00</span></span><span class="dot" style="color:var(--accent);margin-top:8px" aria-label="New"></span></a>
+        <a class="li" href="run-detail.html" style="align-items:flex-start"><span style="color:var(--success);display:grid;padding-top:2px"><i data-i="ok"></i></span><span class="grow"><span class="main-t" style="font-weight:400">Weekly team report has a result</span><span class="xs muted" style="display:block">Friday at 16:00</span></span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="st" data-state="Nothing new" data-bell="0">
+  <div class="row" style="justify-content:flex-end">
+    <div class="panel"><div class="panel-h"><h2 style="font-weight:600">Notifications</h2><button class="btn quiet sm icon" title="Close" aria-label="Close notifications"><i data-i="x"></i></button></div>
+      <div class="state" style="padding:32px 24px"><span class="circ"><i data-i="bell"></i></span><p>Nothing new. Failures and new results appear here until you open them.</p></div></div>
+  </div>
+</section>
+
+<script src="preview.js"></script>
+</body>
 </html>

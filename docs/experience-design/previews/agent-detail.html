@@ -1,383 +1,85 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta
-      name="viewport"
-      content="width=device-width,initial-scale=1"
-    />
-    <title>Agent detail (SRF-6) preview</title>
-    <link rel="stylesheet" href="preview.css" />
-    <script>
-      ;(function () {
-        var t = new URLSearchParams(location.search).get(
-          "theme"
-        )
-        if (t) document.documentElement.className = t
-      })()
-    </script>
-  </head>
-  <body>
-    <header class="nav">
-      <nav aria-label="Primary">
-        <a class="btn ghost" href="#">Home</a
-        ><a
-          class="btn ghost"
-          style="background: var(--secondary)"
-          aria-current="page"
-          href="#"
-          >Agents</a
-        ><a class="btn ghost" href="#">Runs</a
-        ><a class="btn ghost" href="#"
-          >Notifications (2 new)</a
-        ><a class="btn ghost" href="#">Apps</a
-        ><a class="btn ghost" href="#">Account</a
-        ><a class="btn primary" href="#">Create agent</a>
-      </nav>
-    </header>
-    <main class="page">
-      <section class="state" id="ideal">
-        <span class="tag">State: ideal</span>
-        <div class="row between">
-          <h1>Inbox summary</h1>
-          <span class="row"
-            ><span class="badge ok">&#10003; Active</span
-            ><a class="btn primary" href="#">Run now</a
-            ><a class="btn" href="#">Pause</a
-            ><a class="btn" href="#">More</a></span
-          >
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent (SRF-6)</title>
+<link rel="stylesheet" href="preview.css">
+</head>
+<body data-nav="agents">
+
+<section class="st" data-state="Overview: latest result, recent runs, schedule">
+  <a class="xs muted row" href="agents-list.html" style="margin-bottom:12px"><i data-i="left" class="sm"></i>Agents</a>
+  <div class="ph">
+    <div class="row" style="gap:12px;align-items:flex-start"><span class="agentmark s40"><i data-i="inbox" class="lg"></i></span><div><h1>Inbox summary</h1><p class="meta">Each morning, what needs a reply today</p></div></div>
+    <div class="row"><button class="btn primary"><i data-i="play"></i>Run now</button><button class="btn icon" title="More actions for Inbox summary" aria-label="More actions for Inbox summary"><i data-i="more"></i></button></div>
+  </div>
+  <nav class="tabs"><a href="#" aria-current="page">Overview</a><a href="#setup">Setup</a><a href="agent-chat.html">Chat</a></nav>
+  <div class="cols-detail">
+    <div class="stack">
+      <article class="card">
+        <div class="row between" style="margin-bottom:12px"><h2 class="gh" style="margin:0">Latest result</h2><span class="xs muted">Today at 08:00</span></div>
+        <div class="rc-body"><div class="rc-sec">Needs a reply today</div><ul><li><b>Halden Properties</b>: the lease renewal needs your signature by Friday.</li><li><b>Priya Nair</b> asks whether invoice 2041 includes the November retainer.</li><li><b>The Lantern Room</b> is holding 12 December until Wednesday.</li></ul></div>
+        <div class="rc-foot"><span class="xs muted">Read 14 new messages in Mail</span><a class="btn sm" href="run-detail.html">Open run</a></div>
+      </article>
+      <div>
+        <h2 class="gh">Recent runs <a href="runs-list.html">All runs</a></h2>
+        <div class="list">
+          <a class="li" href="run-detail.html"><span class="badge ok"><i data-i="ok" class="sm"></i>Completed</span><span class="grow">Today at 08:00 · 3 need a reply</span><span class="xs muted">by its schedule</span></a>
+          <a class="li" href="run-detail.html"><span class="badge ok"><i data-i="ok" class="sm"></i>Completed</span><span class="grow">Yesterday at 08:00 · 1 needs a reply</span><span class="xs muted">by its schedule</span></a>
+          <a class="li" href="run-detail.html"><span class="badge ok"><i data-i="ok" class="sm"></i>Completed</span><span class="grow">Yesterday at 11:42 · 2 need a reply</span><span class="xs muted">by you</span></a>
         </div>
-        <p class="muted">
-          Next run: Mon 09:00 &nbsp; Last run:
-          <span class="badge ok">&#10003; Completed</span>
-        </p>
-        <section class="card">
-          <h2>Configuration</h2>
-          <p>
-            <strong>Objective</strong> Summarise new mail
-            each morning
-          </p>
-          <p>
-            <strong>Instructions</strong> Read the inbox and
-            list what needs a reply.
-          </p>
-          <p>
-            <strong>Output format</strong> Summary (text),
-            Items (list)
-          </p>
-          <a class="btn" href="#">Edit</a>
-        </section>
-        <section class="card">
-          <h2>Skills and apps</h2>
-          <p>
-            Mail
-            <span class="badge ok">&#10003; Connected</span>
-          </p>
-          <p>
-            Chat
-            <span class="badge bad"
-              >&#9888; Needs connection</span
-            >
-          </p>
-        </section>
-        <section class="card">
-          <h2>Schedule</h2>
-          <p>Weekly Mon, Wed 09:00</p>
-          <a class="btn" href="#">Change</a>
-        </section>
-        <section class="card">
-          <h2>Recent runs</h2>
-          <ul class="plain">
-            <li>
-              <a href="#">Mon 09:00</a>
-              <span class="badge ok"
-                >&#10003; Completed</span
-              >
-            </li>
-            <li>
-              <a href="#">Sun 09:00</a>
-              <span class="badge ok"
-                >&#10003; Completed</span
-              >
-            </li>
-          </ul>
-          <a href="#">All runs</a>
-        </section>
-        <section class="card">
-          <h2>Versions</h2>
-          <p>
-            Version 3: Inbox summary, 12 Nov 2026, 09:14
-          </p>
-          <p>Version 2: Inbox summary, 3 Nov 2026, 18:02</p>
-        </section>
-        <p><a class="btn" href="#">Open chat</a></p>
-      </section>
-      <section class="state" id="paused">
-        <span class="tag">State: paused</span>
-        <div class="row between">
-          <h1>Inbox summary</h1>
-          <span class="row"
-            ><span class="badge"
-              >&#10074;&#10074; Paused</span
-            ><a class="btn primary" href="#">Run now</a
-            ><a class="btn" href="#">Resume</a
-            ><a class="btn" href="#">More</a></span
-          >
-        </div>
-        <p class="muted">
-          Next run: Mon 09:00 &nbsp; Last run:
-          <span class="badge ok">&#10003; Completed</span>
-        </p>
-        <div class="alert info" role="status">
-          Paused: no new runs start until you resume.
-        </div>
-        <section class="card">
-          <h2>Configuration</h2>
-          <p>
-            <strong>Objective</strong> Summarise new mail
-            each morning
-          </p>
-          <p>
-            <strong>Instructions</strong> Read the inbox and
-            list what needs a reply.
-          </p>
-          <p>
-            <strong>Output format</strong> Summary (text),
-            Items (list)
-          </p>
-          <a class="btn" href="#">Edit</a>
-        </section>
-        <section class="card">
-          <h2>Skills and apps</h2>
-          <p>
-            Mail
-            <span class="badge ok">&#10003; Connected</span>
-          </p>
-          <p>
-            Chat
-            <span class="badge bad"
-              >&#9888; Needs connection</span
-            >
-          </p>
-        </section>
-        <section class="card">
-          <h2>Schedule</h2>
-          <p>Weekly Mon, Wed 09:00</p>
-          <a class="btn" href="#">Change</a>
-        </section>
-        <section class="card">
-          <h2>Recent runs</h2>
-          <ul class="plain">
-            <li>
-              <a href="#">Mon 09:00</a>
-              <span class="badge ok"
-                >&#10003; Completed</span
-              >
-            </li>
-            <li>
-              <a href="#">Sun 09:00</a>
-              <span class="badge ok"
-                >&#10003; Completed</span
-              >
-            </li>
-          </ul>
-          <a href="#">All runs</a>
-        </section>
-        <section class="card">
-          <h2>Versions</h2>
-          <p>
-            Version 3: Inbox summary, 12 Nov 2026, 09:14
-          </p>
-          <p>Version 2: Inbox summary, 3 Nov 2026, 18:02</p>
-        </section>
-        <p><a class="btn" href="#">Open chat</a></p>
-      </section>
-      <section class="state" id="needs">
-        <span class="tag">State: needs connection</span>
-        <div class="row between">
-          <h1>Inbox summary</h1>
-          <span class="row"
-            ><span class="badge bad"
-              >&#9888; Needs connection</span
-            ><a class="btn primary" href="#">Run now</a
-            ><a class="btn" href="#">Pause</a
-            ><a class="btn" href="#">More</a></span
-          >
-        </div>
-        <p class="muted">
-          Next run: Mon 09:00 &nbsp; Last run:
-          <span class="badge ok">&#10003; Completed</span>
-        </p>
-        <div class="alert error" role="alert">
-          Needs connection: reconnect Chat on the Apps page.
-          Due runs are skipped until then.
-        </div>
-        <section class="card">
-          <h2>Configuration</h2>
-          <p>
-            <strong>Objective</strong> Summarise new mail
-            each morning
-          </p>
-          <p>
-            <strong>Instructions</strong> Read the inbox and
-            list what needs a reply.
-          </p>
-          <p>
-            <strong>Output format</strong> Summary (text),
-            Items (list)
-          </p>
-          <a class="btn" href="#">Edit</a>
-        </section>
-        <section class="card">
-          <h2>Skills and apps</h2>
-          <p>
-            Mail
-            <span class="badge ok">&#10003; Connected</span>
-          </p>
-          <p>
-            Chat
-            <span class="badge bad"
-              >&#9888; Needs connection</span
-            >
-          </p>
-        </section>
-        <section class="card">
-          <h2>Schedule</h2>
-          <p>Weekly Mon, Wed 09:00</p>
-          <a class="btn" href="#">Change</a>
-        </section>
-        <section class="card">
-          <h2>Recent runs</h2>
-          <ul class="plain">
-            <li>
-              <a href="#">Mon 09:00</a>
-              <span class="badge ok"
-                >&#10003; Completed</span
-              >
-            </li>
-            <li>
-              <a href="#">Sun 09:00</a>
-              <span class="badge ok"
-                >&#10003; Completed</span
-              >
-            </li>
-          </ul>
-          <a href="#">All runs</a>
-        </section>
-        <section class="card">
-          <h2>Versions</h2>
-          <p>
-            Version 3: Inbox summary, 12 Nov 2026, 09:14
-          </p>
-          <p>Version 2: Inbox summary, 3 Nov 2026, 18:02</p>
-        </section>
-        <p><a class="btn" href="#">Open chat</a></p>
-      </section>
-      <section class="state" id="confirm">
-        <span class="tag">State: delete confirmation</span>
-        <div class="row between">
-          <h1>Inbox summary</h1>
-          <span class="row"
-            ><span class="badge ok">&#10003; Active</span
-            ><a class="btn primary" href="#">Run now</a
-            ><a class="btn" href="#">Pause</a
-            ><a class="btn" href="#">More</a></span
-          >
-        </div>
-        <p class="muted">
-          Next run: Mon 09:00 &nbsp; Last run:
-          <span class="badge ok">&#10003; Completed</span>
-        </p>
-        <div class="alert warn" role="status">
-          Deleting this agent removes its schedule, runs,
-          results and chat. This cannot be undone.
-          <div class="row">
-            <a class="btn primary" href="#">Keep agent</a
-            ><a class="btn danger" href="#"
-              >Delete permanently</a
-            >
-          </div>
-        </div>
-      </section>
-      <section class="state" id="error">
-        <span class="tag">State: error</span>
-        <h1>Inbox summary</h1>
-        <div class="col">
-          <div class="alert error" role="alert">
-            The agent could not be loaded.
-          </div>
-          <a class="btn" href="#">Retry</a>
-        </div>
-      </section>
-      <section class="state" id="partial">
-        <span class="tag"
-          >State: partial (recent runs failed)</span
-        >
-        <div class="row between">
-          <h1>Inbox summary</h1>
-          <span class="row"
-            ><span class="badge ok">&#10003; Active</span
-            ><a class="btn primary" href="#">Run now</a
-            ><a class="btn" href="#">Pause</a
-            ><a class="btn" href="#">More</a></span
-          >
-        </div>
-        <p class="muted">
-          Next run: Mon 09:00 &nbsp; Last run:
-          <span class="badge ok">&#10003; Completed</span>
-        </p>
-        <section class="card">
-          <h2>Configuration</h2>
-          <p>
-            <strong>Objective</strong> Summarise new mail
-            each morning
-          </p>
-          <p>
-            <strong>Instructions</strong> Read the inbox and
-            list what needs a reply.
-          </p>
-          <p>
-            <strong>Output format</strong> Summary (text),
-            Items (list)
-          </p>
-          <a class="btn" href="#">Edit</a>
-        </section>
-        <section class="card">
-          <h2>Skills and apps</h2>
-          <p>
-            Mail
-            <span class="badge ok">&#10003; Connected</span>
-          </p>
-          <p>
-            Chat
-            <span class="badge bad"
-              >&#9888; Needs connection</span
-            >
-          </p>
-        </section>
-        <section class="card">
-          <h2>Schedule</h2>
-          <p>Weekly Mon, Wed 09:00</p>
-          <a class="btn" href="#">Change</a>
-        </section>
-        <section class="card">
-          <h2>Recent runs</h2>
-          <div class="col">
-            <div class="alert error" role="alert">
-              Recent runs could not be loaded.
-            </div>
-            <a class="btn" href="#">Retry</a>
-          </div>
-        </section>
-        <section class="card">
-          <h2>Versions</h2>
-          <p>
-            Version 3: Inbox summary, 12 Nov 2026, 09:14
-          </p>
-          <p>Version 2: Inbox summary, 3 Nov 2026, 18:02</p>
-        </section>
-        <p><a class="btn" href="#">Open chat</a></p>
-      </section>
-    </main>
-  </body>
+      </div>
+    </div>
+    <aside class="facts card tight">
+      <dl class="fact"><dt>Runs</dt><dd>Every weekday at 08:00</dd><dd class="xs muted">Next: tomorrow at 08:00</dd></dl>
+      <dl class="fact"><dt>Uses</dt><dd><span class="appmark"><span class="tile"><i data-i="mail" class="sm"></i></span>Mail <span class="sample">Sample</span></span></dd><dd class="xs muted">Reads messages. Cannot send or delete.</dd></dl>
+      <dl class="fact"><dt>Status</dt><dd><span class="badge ok">Active</span></dd></dl>
+      <a class="btn sm" href="#setup">Change schedule</a>
+    </aside>
+  </div>
+</section>
+
+<section class="st" data-state="Setup: read first, edit in place">
+  <a class="xs muted row" href="agents-list.html" style="margin-bottom:12px"><i data-i="left" class="sm"></i>Agents</a>
+  <div class="ph">
+    <div class="row" style="gap:12px;align-items:flex-start"><span class="agentmark s40"><i data-i="inbox" class="lg"></i></span><div><h1>Inbox summary</h1><p class="meta">Each morning, what needs a reply today</p></div></div>
+    <div class="row"><button class="btn primary"><i data-i="play"></i>Run now</button><button class="btn icon" title="More actions" aria-label="More actions for Inbox summary"><i data-i="more"></i></button></div>
+  </div>
+  <nav class="tabs"><a href="#">Overview</a><a href="#setup" aria-current="page">Setup</a><a href="agent-chat.html">Chat</a></nav>
+  <div class="stack" style="max-width:760px">
+    <div class="card"><div class="row between"><h2 class="gh" style="margin:0">What it does</h2><button class="btn quiet sm"><i data-i="edit" class="sm"></i>Edit</button></div><p style="margin-top:8px">Reads the new messages in your inbox since the last run and lists what needs a reply today, newest first, with what can wait below.</p></div>
+    <div class="card"><div class="row between"><h2 class="gh" style="margin:0">When it runs</h2><button class="btn quiet sm"><i data-i="edit" class="sm"></i>Edit</button></div><p style="margin-top:8px">Every weekday at 08:00, Europe/Belgrade.</p><p class="xs muted">Next: tomorrow, Thursday and Friday at 08:00</p></div>
+    <div class="card"><div class="row between"><h2 class="gh" style="margin:0">What it can do</h2><button class="btn quiet sm"><i data-i="edit" class="sm"></i>Edit</button></div>
+      <div class="list" style="margin-top:12px"><div class="li"><span class="appmark"><span class="tile"><i data-i="mail" class="sm"></i></span>Mail</span><span class="grow muted">Read messages</span><span class="badge ok">Connected</span></div></div></div>
+    <div class="card"><div class="row between"><h2 class="gh" style="margin:0">What the result contains</h2><button class="btn quiet sm"><i data-i="edit" class="sm"></i>Edit</button></div><ul style="margin:8px 0 0;padding-left:18px"><li>Needs a reply today: a list</li><li>Can wait: a list</li></ul></div>
+  </div>
+</section>
+
+<section class="st" data-state="Setup: editing one section">
+  <div class="ph"><div><h1>Inbox summary</h1></div></div>
+  <nav class="tabs"><a href="#">Overview</a><a href="#setup" aria-current="page">Setup</a><a href="agent-chat.html">Chat</a></nav>
+  <div class="card" style="max-width:760px">
+    <h2 class="gh">When it runs</h2>
+    <div class="stack-sm">
+      <div class="seg" role="group" aria-label="How often"><button>On request</button><button>Once</button><button>Daily</button><button aria-pressed="true">Weekly</button><button>Monthly</button></div>
+      <div class="field"><span class="lbl">On these days</span><div class="daytoggles"><span class="on">Mon</span><span class="on">Tue</span><span class="on">Wed</span><span class="on">Thu</span><span class="on">Fri</span><span>Sat</span><span>Sun</span></div></div>
+      <div class="field" style="max-width:200px"><label for="tm">At</label><input id="tm" class="input" value="07:30"></div>
+      <p><b>Every weekday at 07:30.</b> <span class="muted">Next: tomorrow, Thursday and Friday at 07:30.</span></p>
+    </div>
+    <div class="row" style="margin-top:20px"><button class="btn primary">Save schedule</button><button class="btn quiet">Cancel</button></div>
+  </div>
+</section>
+
+<section class="st" data-state="Paused">
+  <div class="ph"><div class="row" style="gap:12px"><span class="agentmark s40"><i data-i="cal" class="lg"></i></span><div><h1>Meeting prep</h1><p class="meta">Notes and open threads before a meeting</p></div></div><button class="btn primary">Resume</button></div>
+  <div class="banner" style="max-width:760px"><span class="ic"><i data-i="pause"></i></span><div class="grow">This agent is paused. It does not run on its schedule until you resume it; Run now still works.</div></div>
+</section>
+
+<section class="st" data-state="Delete confirmation" data-shell="none">
+  <div class="overlay"><div class="dialog" role="dialog" aria-labelledby="dt"><h2 id="dt">Delete Inbox summary?</h2><p>The agent and its 42 runs and results are deleted. Its apps stay connected. This cannot be undone.</p><div class="acts"><button class="btn">Cancel</button><button class="btn danger">Delete agent</button></div></div></div>
+</section>
+
+<script src="preview.js"></script>
+</body>
 </html>

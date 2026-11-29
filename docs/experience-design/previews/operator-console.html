@@ -1,131 +1,38 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta
-      name="viewport"
-      content="width=device-width,initial-scale=1"
-    />
-    <title>Operator console (SRF-13) preview</title>
-    <link rel="stylesheet" href="preview.css" />
-    <script>
-      ;(function () {
-        var t = new URLSearchParams(location.search).get(
-          "theme"
-        )
-        if (t) document.documentElement.className = t
-      })()
-    </script>
-  </head>
-  <body>
-    <main class="page">
-      <section class="state" id="prompt">
-        <span class="tag">State: empty lookup prompt</span>
-        <div class="row between">
-          <h1>Operator console</h1>
-          <a class="btn" href="#">Sign out</a>
-        </div>
-        <section class="card">
-          <h2>Service, last 7 days</h2>
-          <div class="chips">
-            <a class="btn" href="#">1 day</a
-            ><a class="btn primary" href="#">7 days</a
-            ><a class="btn" href="#">30 days</a>
-          </div>
-          <p>Scheduled runs started on time: 99.6%</p>
-          <p>Queue depth: 0</p>
-          <h3>Failures by reason</h3>
-          <p>service_error: 2 &nbsp; app_error: 1</p>
-        </section>
-        <section class="card">
-          <h2>Account lookup</h2>
-          <div class="row">
-            <div class="field">
-              <label class="label"
-                >Account id or address</label
-              >
-              <div class="input"></div>
-            </div>
-            <a class="btn primary" href="#">Look up</a>
-          </div>
-        </section>
-        <section class="card">
-          <h2>Audit trail</h2>
-          <p class="muted">No actions yet.</p>
-        </section>
-      </section>
-      <section class="state" id="result">
-        <span class="tag">State: account found</span>
-        <div class="row between">
-          <h1>Operator console</h1>
-          <a class="btn" href="#">Sign out</a>
-        </div>
-        <section class="card">
-          <h2>Service, last 7 days</h2>
-          <div class="chips">
-            <a class="btn" href="#">1 day</a
-            ><a class="btn primary" href="#">7 days</a
-            ><a class="btn" href="#">30 days</a>
-          </div>
-          <p>Scheduled runs started on time: 99.6%</p>
-          <p>Queue depth: 0</p>
-          <h3>Failures by reason</h3>
-          <p>service_error: 2 &nbsp; app_error: 1</p>
-        </section>
-        <section class="card">
-          <h2>Account lookup</h2>
-          <p class="identifier">
-            6f1c2e0a-0000-4000-8000-3530297220f6
-          </p>
-          <p>
-            Full account, plan Free, timezone Europe/London,
-            created 2 Nov 2026
-          </p>
-          <p>Not suspended</p>
-          <p>4 agents; runs: completed 21, failed 3</p>
-          <p>failed (service_error), failed (app_error)</p>
-          <div class="field">
-            <label class="label">Reason</label>
-            <div class="input"></div>
-          </div>
-          <a class="btn danger" href="#">Suspend account</a>
-        </section>
-      </section>
-      <section class="state" id="none">
-        <span class="tag">State: no result</span>
-        <div class="row between">
-          <h1>Operator console</h1>
-          <a class="btn" href="#">Sign out</a>
-        </div>
-        <section class="card">
-          <h2>Account lookup</h2>
-          <div class="row">
-            <div class="field">
-              <label class="label"
-                >Account id or address</label
-              >
-              <div class="input"></div>
-            </div>
-            <a class="btn primary" href="#">Look up</a>
-          </div>
-        </section>
-        <div class="alert info" role="status">
-          No account matches that id or address.
-        </div>
-      </section>
-      <section class="state" id="error">
-        <span class="tag">State: error</span>
-        <div class="row between">
-          <h1>Operator console</h1>
-          <a class="btn" href="#">Sign out</a>
-        </div>
-        <div class="col">
-          <div class="alert error" role="alert">
-            The console could not be loaded.
-          </div>
-          <a class="btn" href="#">Retry</a>
-        </div>
-      </section>
-    </main>
-  </body>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Operator console (SRF-13)</title>
+<link rel="stylesheet" href="preview.css">
+</head>
+<body>
+
+<section class="st" data-state="Service view and account lookup" data-shell="none">
+  <div class="flow">
+    <div class="flow-top"><span class="mark"><span class="logo" style="background:var(--text)"><i data-i="shield" class="sm"></i></span>Operator console</span><span class="xs muted">ops@agentplatform.example · <a href="#">Sign out</a></span></div>
+    <div class="main"><div class="inner stack">
+      <div class="agents" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+        <div class="card tight"><div class="xs muted">Runs today</div><div style="font-size:var(--text-lg);font-weight:600">1,284</div><div class="xs muted">2.1% failed</div></div>
+        <div class="card tight"><div class="xs muted">Queue wait, 95th percentile</div><div style="font-size:var(--text-lg);font-weight:600">4 s</div><div class="xs" style="color:var(--success)">Within target</div></div>
+        <div class="card tight"><div class="xs muted">Model service</div><div style="font-size:var(--text-lg);font-weight:600">Up</div><div class="xs muted">Errors 0.3% in the last hour</div></div>
+        <div class="card tight" style="border-left:3px solid var(--warning)"><div class="xs muted">Chat app</div><div style="font-size:var(--text-lg);font-weight:600">Degraded</div><div class="xs" style="color:var(--warning)">41 expired connections today</div></div>
+      </div>
+      <div class="card">
+        <h2 class="gh">Find an account</h2>
+        <div class="row"><div class="field grow"><label for="q" class="sr">Account email or identifier</label><input id="q" class="input" value="mira@"></div><button class="btn primary">Find</button></div>
+        <table class="dt" style="margin-top:16px"><thead><tr><th>Account</th><th>Created</th><th>Agents</th><th>Runs this month</th><th>Status</th><th></th></tr></thead>
+          <tbody><tr><td data-l="Account">mira@ilic.studio</td><td data-l="Created">12 Nov 2026</td><td data-l="Agents">3</td><td data-l="Runs">34</td><td data-l="Status"><span class="badge ok">Active</span></td><td><button class="btn sm">Suspend…</button></td></tr></tbody></table>
+        <p class="xs muted" style="margin-top:8px">Agent instructions, results and app content are never shown here.</p>
+      </div>
+    </div></div>
+  </div>
+</section>
+
+<section class="st" data-state="Suspend with a reason" data-shell="none">
+  <div class="overlay"><div class="dialog" role="dialog" aria-labelledby="sp"><h2 id="sp">Suspend mira@ilic.studio?</h2><p>Their agents stop running and they cannot sign in until reinstated. The reason is recorded in the audit trail.</p><div class="field" style="margin-top:16px"><label for="rs">Reason</label><textarea id="rs" class="input" rows="3" aria-describedby="rh"></textarea><span id="rh" class="help">Required. Say what was seen and where, for the audit trail.</span></div><div class="acts"><button class="btn">Cancel</button><button class="btn danger" disabled>Suspend account</button></div></div></div>
+</section>
+
+<script src="preview.js"></script>
+</body>
 </html>

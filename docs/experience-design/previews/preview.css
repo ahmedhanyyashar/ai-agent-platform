@@ -167,6 +167,8 @@ dl { margin: 0; }
 .li:first-child { border-top: 0; }
 a.li:hover { background: var(--surface-muted); text-decoration: none; }
 .li .main-t { font-weight: var(--weight-medium); color: var(--text); }
+.list.runs .li > .badge:first-child { min-width: 148px; }
+@media (max-width: 639px) { .list.runs .li { flex-wrap: wrap; } .list.runs .li > .badge:first-child { min-width: 0; } }
 table.dt { width: 100%; border-collapse: collapse; }
 .dt th { text-align: left; font-size: var(--text-xs); font-weight: var(--weight-strong); color: var(--text-muted); padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--border); }
 .dt td { padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--border); vertical-align: top; }

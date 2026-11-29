@@ -50,3 +50,19 @@ Open items:
 - The screens are not browser-checked beyond the journeys.
 - Chat does not read from apps and does not stream (BD-33).
 - Every reasoning-service path is tested with a scripted service only.
+
+## G13 view and click-through (increments 1 to 5, as built)
+
+Every screen was viewed at 390 and 1440 pixels wide, in light and dark, in each state the development stack reaches (demo sign-in, a throwaway Chromium session, 164 captures), with the console and network read on every page. The reasoning-service states (clarifying, generating, draft ready, failed) were shown with the creation answers intercepted in the browser; the real service answer is a 503 state and was viewed as that. The experience design holds wireframes only, so each screen was read against its wireframe and its listed states.
+
+Increment 1 (sign-in, privacy, navigation, the no-op run): the sign-in page with each failure reason, the signed-out guard, the demo sign-in and the empty dashboard match SRF-1; no differences beyond BD-47.
+
+Increment 2 (agents, creation, runs, results): the agents list, agent screen with its schedule picker in each kind, validation errors, pause and resume, delete confirmation, creation and draft review, the run screen failed, completed, running and cancelled, and the runs list. Differences fixed: the runs list and run header did not name the agent or who started the run; the agent screen had no recent runs, printed version times as raw ISO text and showed skill ids with underscores; the event times followed the browser zone while the header used UTC; the agents list ran concurrent queries on one connection (a pg deprecation warning in the console). Differences decided: BD-47.
+
+Increment 3 (scheduling, connections, dashboard, chat, notifications): the dashboard filled and empty, notifications, the apps list with a connection and its disconnect confirmation, chat with a thread and with no service, the account page with its delete confirmation. No further differences. An expired connection of an app that is not configured shows Not available and Disconnect without the expired status; this combination does not occur with a configured app.
+
+Increment 4 (limits, suspension, deletion, operator console, privacy): the plan usage on the account page, the operator sign-in and the console with a lookup, the privacy and terms page. No differences beyond BD-47.
+
+Increment 5, as built (retention, demo expiry, adapters, accessibility, browser matrix): nothing has a screen apart from the privacy page and the accessibility fixes of BD-45.
+
+Not viewed: the answers of a real reasoning service (creation, chat streaming, run results with sections), the GitHub, Slack and Notion authorization flows and the provider sign-in, which need keys the development stack does not have.

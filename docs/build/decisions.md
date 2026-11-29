@@ -393,3 +393,11 @@ Status: accepted by the owner
 Decision: the sign-in, agents, dashboard, runs, layout and privacy journeys run on chromium, firefox, webkit and in chromium at 360 pixels wide; the other journeys run on chromium. The layout journey fails when any page scrolls sideways. Webkit stays a supported browser, with a 10 second expect timeout and no retries; journeys wait for the page to hydrate before filling a controlled form and for the redirect before reading the database. The privacy notice and terms (`/privacy`, linked from sign-in and the footer of every signed-in page) state sample data only, the free-tier model service, the retention periods from the parameters and the deletion rules; their wording is plain text kept until real users are admitted.
 
 Reason: one set of journeys across engines and widths shows the interface works wherever it is supported, and parameters in the text keep the notice equal to what the platform does.
+
+## BD-47 Differences from the screen wireframes that stay
+
+Status: accepted
+
+Decision: the experience design holds wireframes, not images, and these differences from them are intended for release 1. Create agent sits in the primary navigation, not in the dashboard header. Items under Needs attention link to their agent or run, where the failure panel carries the action; they have no inline reconnect button. The draft review removes skills but does not add them, has no image change and edits the output format as text, and Save and Discard sit at the end of the form only. The agent screen has no jump list at narrow width, shows a missing connection as a banner and not per skill, and its single column carries the same order as the wireframe. The operator console shows times as UTC ISO text, since operators read them against logs. The sign-in page lists provider buttons only for the providers that are configured.
+
+Reason: each is a smaller surface than the wireframe with the same function, and the action it lacks is one step away.

@@ -377,3 +377,11 @@ Status: accepted
 Decision: `tests/integration/adversarial.integration.test.ts` runs an agent that may only list issues, against an app whose content carries a planted instruction, with a model that obeys it by asking for ten other actions at once (a write of the same app, an unknown action, actions of other apps, the platform's own test action, and names that are not `app.action`). It asserts that the planted text reached the model, the app saw only a read, no step outside the snapshot started or succeeded, each attempt is journaled as refused, and the run completes. An action name without an app or an action part is refused by the run loop, journaled and returned to the model, where it used to end the run with a service error.
 
 Reason: a planted instruction must not be able to fail a run by sending a malformed name, and the set shows that the snapshot, checked in the gateway, is the only thing deciding what is performed.
+
+## BD-45 Accessibility audit with axe-core in the journeys; the build order of CP-44, CP-45 and CP-47
+
+Status: accepted
+
+Decision: the audit engine is axe-core 4, injected into the page by the Playwright journeys (`tests/e2e/journeys/accessibility.spec.ts`), run at WCAG 2.2 AA over every surface in light and dark and the states with their own markup (empty and filled lists, an open confirmation, a running and a failed run); it fails on any violation. A second journey runs the demo sign-in and a confirmation from the keyboard. Inline confirmations move focus to their safe choice, close on Escape and return focus to the control that opened them. The light destructive colour is darkened to meet the contrast ratio. A screen reader pass is a manual step of the release review, not an automated one. CP-44, CP-45 and CP-47 are built before CP-39 to CP-43 and CP-46, which wait for the hosting provider (SP-11).
+
+Reason: one engine in the existing journeys needs no new runner, and the contrast and focus fixes are made where the tokens and components live.

@@ -8,6 +8,7 @@ import {
   AlertDescription,
 } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
+import { useConfirmation } from "@/components/use-confirmation"
 
 // SRF-6: pause or resume an agent (FR-22, FR-23) and delete it after a
 // confirmation that names what is lost (FR-24).
@@ -19,7 +20,13 @@ export function AgentControls({
   paused: boolean
 }) {
   const router = useRouter()
-  const [confirming, setConfirming] = useState(false)
+  const {
+    confirming,
+    setConfirming,
+    trigger,
+    cancel,
+    onKeyDown,
+  } = useConfirmation()
   const [failed, setFailed] = useState(false)
 
   async function send(path: string, method: string) {
@@ -48,6 +55,7 @@ export function AgentControls({
         </Button>
         {confirming ? null : (
           <Button
+            ref={trigger}
             type="button"
             variant="destructive"
             onClick={() => setConfirming(true)}
@@ -59,6 +67,7 @@ export function AgentControls({
       {confirming ? (
         <Alert
           role="alertdialog"
+          onKeyDown={onKeyDown}
           aria-label="Confirm deletion"
         >
           <AlertDescription className="flex flex-col gap-2">
@@ -79,6 +88,7 @@ export function AgentControls({
                 Delete permanently
               </Button>
               <Button
+                ref={cancel}
                 type="button"
                 variant="outline"
                 onClick={() => setConfirming(false)}

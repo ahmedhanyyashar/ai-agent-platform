@@ -8,17 +8,25 @@ import {
   AlertDescription,
 } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
+import { useConfirmation } from "@/components/use-confirmation"
 
 // SRF-11, PAT-6: deleting the account names what it removes and asks for a
 // confirmation (FR-7).
 export function DeleteAccount() {
   const router = useRouter()
-  const [confirming, setConfirming] = useState(false)
+  const {
+    confirming,
+    setConfirming,
+    trigger,
+    cancel,
+    onKeyDown,
+  } = useConfirmation()
   const [failed, setFailed] = useState(false)
 
   if (!confirming) {
     return (
       <Button
+        ref={trigger}
         type="button"
         variant="outline"
         onClick={() => setConfirming(true)}
@@ -28,7 +36,11 @@ export function DeleteAccount() {
     )
   }
   return (
-    <Alert role="alertdialog" aria-label="Delete account">
+    <Alert
+      role="alertdialog"
+      onKeyDown={onKeyDown}
+      aria-label="Delete account"
+    >
       <AlertDescription className="flex flex-col gap-2">
         <p>
           Deleting the account cancels every queued and
@@ -55,6 +67,7 @@ export function DeleteAccount() {
             Delete account permanently
           </Button>
           <Button
+            ref={cancel}
             type="button"
             variant="outline"
             onClick={() => setConfirming(false)}

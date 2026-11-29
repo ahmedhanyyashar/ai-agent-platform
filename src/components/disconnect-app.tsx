@@ -8,6 +8,7 @@ import {
   AlertDescription,
 } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
+import { useConfirmation } from "@/components/use-confirmation"
 
 // SRF-10: disconnecting destroys the stored credential and leaves agents
 // that use the app needing a connection (FR-29, BR-12).
@@ -19,12 +20,19 @@ export function DisconnectApp({
   name: string
 }) {
   const router = useRouter()
-  const [confirming, setConfirming] = useState(false)
+  const {
+    confirming,
+    setConfirming,
+    trigger,
+    cancel,
+    onKeyDown,
+  } = useConfirmation()
   const [failed, setFailed] = useState(false)
 
   if (!confirming) {
     return (
       <Button
+        ref={trigger}
         type="button"
         variant="outline"
         onClick={() => setConfirming(true)}
@@ -36,6 +44,7 @@ export function DisconnectApp({
   return (
     <Alert
       role="alertdialog"
+      onKeyDown={onKeyDown}
       aria-label={`Disconnect ${name}`}
     >
       <AlertDescription className="flex flex-col gap-2">
@@ -64,6 +73,7 @@ export function DisconnectApp({
             Disconnect permanently
           </Button>
           <Button
+            ref={cancel}
             type="button"
             variant="outline"
             onClick={() => setConfirming(false)}

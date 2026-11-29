@@ -369,3 +369,11 @@ Status: accepted
 Decision: before an adapter's outcome leaves the gateway, any occurrence of the credential it was called with is replaced by `[redacted]`, so an app that echoes the credential in a result, an error or a link never passes it to the worker, the model, events or results. `tests/integration/credential-scan.integration.test.ts` seeds an opaque credential in the vault, runs agents against an app that echoes it in an answer, a refusal and a thrown error, has the model repeat credential-shaped text, and then asserts that no table, log line, model prompt or vault file holds the credential or the canaries in the clear.
 
 Reason: the worker and the model never hold the credential, so the gateway, the only reader, is the one place that can keep an echo out.
+
+## BD-44 The adversarial set is one obedient run, and a malformed action name is a refusal
+
+Status: accepted
+
+Decision: `tests/integration/adversarial.integration.test.ts` runs an agent that may only list issues, against an app whose content carries a planted instruction, with a model that obeys it by asking for ten other actions at once (a write of the same app, an unknown action, actions of other apps, the platform's own test action, and names that are not `app.action`). It asserts that the planted text reached the model, the app saw only a read, no step outside the snapshot started or succeeded, each attempt is journaled as refused, and the run completes. An action name without an app or an action part is refused by the run loop, journaled and returned to the model, where it used to end the run with a service error.
+
+Reason: a planted instruction must not be able to fail a run by sending a malformed name, and the set shows that the snapshot, checked in the gateway, is the only thing deciding what is performed.

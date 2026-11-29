@@ -94,6 +94,16 @@ export async function executeRun(
         request,
       ] of reply.actionRequests.entries()) {
         const [app, ...rest] = request.name.split(".")
+        // BR-3: a name that is not "app.action" is refused here, journaled,
+        // and goes back to the model like any other refusal
+        if (!app || !rest.join(".")) {
+          await deps.journal(request.name, "refused")
+          messages.push({
+            role: "user",
+            content: `${request.name} was refused: not an action of this run`,
+          })
+          continue
+        }
         const call = {
           runToken,
           app,

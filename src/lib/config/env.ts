@@ -9,6 +9,20 @@ const logLevel = z
   .enum(["debug", "info", "warn", "error"])
   .default("info")
 const databaseUrl = z.url()
+// The reasoning service by configuration (SP-6, SP-10): the AI SDK provider,
+// the model name and the key. All three or none.
+const modelSettings = {
+  MODEL_PROVIDER: z
+    .enum(["openai", "anthropic", "google"])
+    .optional(),
+  MODEL_NAME: z.string().min(1).optional(),
+  MODEL_API_KEY: z.string().min(1).optional(),
+}
+const modelSource = (source: Source) => ({
+  MODEL_PROVIDER: source.MODEL_PROVIDER,
+  MODEL_NAME: source.MODEL_NAME,
+  MODEL_API_KEY: source.MODEL_API_KEY,
+})
 const telemetryEndpoint = z.url().optional()
 const secretsBackend = z
   .enum(["local", "provider"])
@@ -88,6 +102,7 @@ export function webEnv(source: Source = process.env) {
       GITHUB_CLIENT_SECRET: z.string().min(1).optional(),
       // where the web application asks the gateway to revoke a connection
       GATEWAY_URL: z.url().optional(),
+      ...modelSettings,
     },
     client: { NEXT_PUBLIC_APP_URL: z.url() },
     runtimeEnv: {
@@ -103,6 +118,7 @@ export function webEnv(source: Source = process.env) {
       GITHUB_CLIENT_ID: source.GITHUB_CLIENT_ID,
       GITHUB_CLIENT_SECRET: source.GITHUB_CLIENT_SECRET,
       GATEWAY_URL: source.GATEWAY_URL,
+      ...modelSource(source),
       NEXT_PUBLIC_APP_URL: source.NEXT_PUBLIC_APP_URL,
     },
     emptyStringAsUndefined: true,
@@ -128,9 +144,11 @@ export function workerEnv(source: Source = process.env) {
       WORKER_CREDENTIAL_KEY_ID: keyId(
         "worker-credential-1"
       ),
+      ...modelSettings,
     },
     client: {},
     runtimeEnv: {
+      ...modelSource(source),
       LOG_LEVEL: source.LOG_LEVEL,
       DATABASE_URL: source.DATABASE_URL,
       GATEWAY_URL: source.GATEWAY_URL,

@@ -148,7 +148,7 @@ Reason: one place enforces and records what a run did, and the run no longer car
 
 ## BD-16 The model gateway ships with a fake provider; the candidate waits for the owner's key
 
-Status: accepted
+Status: accepted; the provider interface and the fake provider are superseded by BD-39
 
 Decision: `generate` redacts prompts, checks the run and account-day token budgets before each attempt, aborts a call at its time limit, treats a timeout or provider error as transient, retries once (unparseable output too), and writes one `model_usage` record per attempt holding counts and the outcome only. The provider is an interface; only a scripted fake exists. Budgets are parameters P-22 (20,000 tokens per run) and P-23 (200,000 per account per UTC day), tuned in SL-40. The real candidate (SP-6, SP-10) and the daily run cap (P-16) need the owner's model key and are set when it exists.
 
@@ -324,8 +324,16 @@ Reason: the same providers and the module boundary keep the operator path small,
 
 ## BD-38 Chat read runs are runs of mode read_only that the web request waits for
 
-Status: proposed
+Status: accepted
 
 Decision: a chat question for an agent that has an app with a valid connection and read actions queues a run of mode `read_only` whose permission snapshot holds only those read actions; the worker runs it like any run (the gateway already refuses writes in that mode), stores the reply, or a plain failure message, in the thread, and the request returns it. The request waits up to 45 seconds; after that it answers 202 and the reply appears in the thread. A read-only run is not an agent run: it is outside the run list, the dashboard, the monthly quota, the one-open-run rule and the failure notifications, and it counts toward the daily run count of the platform. Questions for an agent with nothing to read from keep the in-process answer from configuration and the recorded run.
 
 Reason: it reuses the worker, the gateway and the journal unchanged, so the read-only enforcement and the credential boundary stay where they are.
+
+## BD-39 The model layer is the Vercel AI SDK
+
+Status: accepted by the owner (the SDK is adopted instead of re-inventing a provider abstraction)
+
+Decision: the reasoning service is an AI SDK `LanguageModel` (`ai` 7, `@ai-sdk/react` 4). The gateway keeps its own redaction, budgets, usage records and time limits and reads token usage from the SDK result. `generate` calls `generateText` with the run's abort signal combined with the call's time limit; the actions a model may request are tools without executors, so the runtime still has the action gateway perform and journal them (tool names use `__` for the dot of `app.action`). A structured answer, the creation clarification and draft, uses `Output.object` with the Zod schema, which replaces `generateObject` (not part of version 7); an invalid object is retried and never returned. Chat answers stream: the route returns a UI message stream built from `streamText` (through the gateway's `streamAnswer`), the thread is stored when the stream ends, and the client uses `useChat`; this settles the streaming part of BD-33 and replaces the wait-and-202 part of BD-38 with a streamed notice when a read-only run is still going after 45 seconds. The model comes from `MODEL_PROVIDER` (`openai`, `anthropic` or `google`), `MODEL_NAME` and `MODEL_API_KEY`, in the web application and the worker; with any of them missing there is no model and the answer is 503. Tests use `MockLanguageModelV4` from `ai/test`; the system prompt travels as `instructions`, since version 7 refuses system messages in `messages`.
+
+Reason: the SDK already provides provider adapters, tool calling, structured output and streaming, so SP-6 and SP-10 become configuration.

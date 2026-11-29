@@ -1,3 +1,5 @@
+import type { LanguageModel } from "ai"
+
 import { parameters } from "@/lib/config"
 import type { ReasonCode, RunEvent } from "@/lib/contracts"
 import type { Database } from "@/lib/data-access"
@@ -5,7 +7,6 @@ import type { Logger } from "@/lib/telemetry"
 import {
   generate,
   type Message,
-  type ReasoningProvider,
 } from "@/modules/model-gateway"
 
 import {
@@ -25,7 +26,9 @@ export type RuntimeDeps = {
   config?: RunConfiguration | null
   // replaces the opening messages of the conversation (a chat read run)
   opening?: Message[]
-  model?: { db: Database; provider: ReasoningProvider }
+  model?: { db: Database; model: LanguageModel }
+  // aborted when the run ends or its time limit passes
+  signal?: AbortSignal
   maxSteps?: number
 }
 
@@ -73,6 +76,7 @@ export async function executeRun(
         messages,
         actions,
         timeoutMs: modelTimeoutMs,
+        signal: deps.signal,
       })
       if (!generated.ok) {
         return { ok: false, reason: "service_error" }

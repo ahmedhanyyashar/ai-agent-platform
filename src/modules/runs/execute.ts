@@ -1,3 +1,5 @@
+import type { LanguageModel } from "ai"
+
 import { parameters } from "@/lib/config"
 import type { ReasonCode } from "@/lib/contracts"
 import {
@@ -18,7 +20,6 @@ import {
   readRunOpening,
   recordReadReply,
 } from "@/modules/chat"
-import type { ReasoningProvider } from "@/modules/model-gateway"
 import {
   executeRun,
   type GatewayClient,
@@ -39,7 +40,7 @@ export function executeClaimedRun(
     workerId: string
     gateway: GatewayClient
     log: Logger
-    provider?: ReasoningProvider
+    model?: LanguageModel
     timeLimitMs?: number
   }
 ) {
@@ -54,6 +55,7 @@ export function executeClaimedRun(
       log.info("run started")
       const stop = holdLease(db, run.id, deps.workerId)
       let timer: NodeJS.Timeout | undefined
+      const abort = new AbortController()
       try {
         const config = await withSystem(
           db,
@@ -68,11 +70,13 @@ export function executeClaimedRun(
         const timedOut = new Promise<RuntimeResult>(
           (resolve) => {
             timer = setTimeout(
-              () =>
+              () => {
+                abort.abort()
                 resolve({
                   ok: false,
                   reason: "timed_out" as ReasonCode,
-                }),
+                })
+              },
               deps.timeLimitMs ??
                 parameters.runTimeLimitMinutes * 60_000
             )
@@ -85,9 +89,10 @@ export function executeClaimedRun(
             journal: journalFor(db, run),
             config,
             opening,
-            model: deps.provider
-              ? { db, provider: deps.provider }
+            model: deps.model
+              ? { db, model: deps.model }
               : undefined,
+            signal: abort.signal,
           }),
           timedOut,
         ])
@@ -181,6 +186,7 @@ export function executeClaimedRun(
         return null
       } finally {
         clearTimeout(timer)
+        abort.abort()
         stop()
       }
     }

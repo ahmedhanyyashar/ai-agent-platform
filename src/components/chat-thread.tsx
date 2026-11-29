@@ -1,6 +1,8 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useChat } from "@ai-sdk/react"
+import { DefaultChatTransport } from "ai"
+import { useEffect, useMemo, useState } from "react"
 
 import {
   Alert,
@@ -10,92 +12,88 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 
-type Message = {
-  id: string
-  role: "user" | "agent"
-  content: string
-}
-
 const examples = [
   "What did your last run do?",
   "What is your objective?",
   "Why did the last run fail?",
 ]
 
-// SRF-7: the thread of an agent. Chat only reads from apps (PAT-10), and
-// says so; a failed send keeps the text so it can be retried.
+// The service answers a failed request with a JSON body naming the problem.
+function problemOf(error: Error) {
+  try {
+    const body = JSON.parse(error.message) as {
+      message?: string
+    }
+    return body.message ?? error.message
+  } catch {
+    return error.message
+  }
+}
+
+// SRF-7: the thread of an agent, the answer streaming in as it is written.
+// Chat only reads from apps (PAT-10), and says so; a failed send keeps the
+// text so it can be retried.
 export function ChatThread({
   agentId,
 }: {
   agentId: string
 }) {
-  const [messages, setMessages] = useState<
-    Message[] | null
-  >(null)
+  const [loaded, setLoaded] = useState(false)
   const [text, setText] = useState("")
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const [notice, setNotice] = useState<string | null>(null)
+  const [sent, setSent] = useState("")
+  const transport = useMemo(
+    () =>
+      new DefaultChatTransport({
+        api: `/api/v1/agents/${agentId}/chat`,
+      }),
+    [agentId]
+  )
+  const {
+    messages,
+    setMessages,
+    sendMessage,
+    status,
+    error,
+  } = useChat({
+    transport,
+    onError: () => {
+      // the failed question leaves the thread and returns to the field
+      setMessages((m) => m.slice(0, -1))
+      setText(sent)
+    },
+  })
+  const busy =
+    status === "submitted" || status === "streaming"
 
   useEffect(() => {
     void fetch(`/api/v1/agents/${agentId}/chat`)
       .then((r) => r.json())
-      .then((thread: { messages: Message[] }) =>
-        setMessages(thread.messages)
+      .then(
+        (thread: {
+          messages: {
+            id: string
+            role: "user" | "agent"
+            content: string
+          }[]
+        }) =>
+          setMessages(
+            thread.messages.map((m) => ({
+              id: m.id,
+              role:
+                m.role === "user" ? "user" : "assistant",
+              parts: [{ type: "text", text: m.content }],
+            }))
+          )
       )
       .catch(() => setMessages([]))
-  }, [agentId])
+      .finally(() => setLoaded(true))
+  }, [agentId, setMessages])
 
-  async function send(message: string) {
-    if (!message.trim()) return
-    setBusy(true)
-    setError(null)
-    setNotice(null)
-    setMessages((m) => [
-      ...(m ?? []),
-      {
-        id: `local-${Date.now()}`,
-        role: "user",
-        content: message,
-      },
-    ])
-    const response = await fetch(
-      `/api/v1/agents/${agentId}/chat`,
-      {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ message }),
-      }
-    )
-    setBusy(false)
-    if (response.status === 202) {
-      setNotice(
-        "Still reading from your apps. The answer will appear in this thread; reload the page to see it."
-      )
-      setText("")
-    } else if (response.ok) {
-      const { reply } = (await response.json()) as {
-        reply: string
-      }
-      setMessages((m) => [
-        ...(m ?? []),
-        {
-          id: `reply-${Date.now()}`,
-          role: "agent",
-          content: reply,
-        },
-      ])
-      setText("")
-    } else {
-      const body = (await response.json()) as {
-        message?: string
-      }
-      setError(
-        body.message ?? "The message could not be answered."
-      )
-      setText(message)
-      setMessages((m) => (m ?? []).slice(0, -1))
-    }
+  function send(message: string) {
+    if (!message.trim() || busy) return
+    setSent(message)
+    setText("")
+    void sendMessage({ text: message })
   }
 
   return (
@@ -104,7 +102,7 @@ export function ChatThread({
         Chat only reads from your apps. To have the agent
         act, use Run now on the agent page.
       </p>
-      {messages === null ? (
+      {!loaded ? (
         <p role="status">Loading messages</p>
       ) : messages.length === 0 ? (
         <div className="flex flex-col gap-2">
@@ -116,7 +114,7 @@ export function ChatThread({
                   type="button"
                   variant="outline"
                   disabled={busy}
-                  onClick={() => void send(q)}
+                  onClick={() => send(q)}
                 >
                   {q}
                 </Button>
@@ -134,26 +132,28 @@ export function ChatThread({
               <strong>
                 {m.role === "user" ? "You" : "Agent"}:
               </strong>{" "}
-              {m.content}
+              {m.parts
+                .map((p) =>
+                  p.type === "text" ? p.text : ""
+                )
+                .join("")}
             </li>
           ))}
         </ol>
       )}
-      {notice ? (
-        <Alert role="status">
-          <AlertDescription>{notice}</AlertDescription>
-        </Alert>
-      ) : null}
       {error ? (
         <Alert variant="destructive" role="alert">
-          <AlertDescription>{error}</AlertDescription>
+          <AlertDescription>
+            {problemOf(error) ||
+              "The message could not be answered."}
+          </AlertDescription>
         </Alert>
       ) : null}
       <form
         className="flex flex-col gap-2"
         onSubmit={(e) => {
           e.preventDefault()
-          void send(text)
+          send(text)
         }}
       >
         <Label htmlFor="chat-message">Message</Label>

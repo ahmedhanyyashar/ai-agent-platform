@@ -25,7 +25,6 @@ import { catalog } from "@/modules/adapters"
 import { saveAgent } from "@/modules/agents"
 import { listApps } from "@/modules/connections"
 import { validateDraft } from "@/modules/creation"
-import { fakeProvider } from "@/modules/model-gateway"
 import {
   claimRun,
   executeClaimedRun,
@@ -35,6 +34,7 @@ import { createGatewayClient } from "@/modules/runtime"
 import { getDatabase } from "@/server/context"
 
 import { testDatabase } from "../support/db"
+import { fakeModel } from "../support/model"
 import { testVault } from "../support/vault"
 
 const store = await testDatabase()
@@ -172,7 +172,7 @@ describe("sample workspace and demo accounts", () => {
       workerId: "w1",
       gateway: client,
       log,
-      provider: fakeProvider([
+      model: fakeModel([
         { text: "", actions: [{ name: "mail.read_mail" }] },
         {
           text: JSON.stringify({

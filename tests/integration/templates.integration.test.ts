@@ -21,7 +21,6 @@ import { createLogger } from "@/lib/telemetry"
 import { startDemo } from "@/modules/account"
 import { saveAgent } from "@/modules/agents"
 import { templates } from "@/modules/creation"
-import { fakeProvider } from "@/modules/model-gateway"
 import {
   claimRun,
   executeClaimedRun,
@@ -30,9 +29,10 @@ import {
 } from "@/modules/runs"
 import { createGatewayClient } from "@/modules/runtime"
 import { getDatabase } from "@/server/context"
-import { setModelProvider } from "@/server/model"
+import { setModel } from "@/server/model"
 
 import { testDatabase } from "../support/db"
+import { fakeModel } from "../support/model"
 import { testVault } from "../support/vault"
 
 const store = await testDatabase()
@@ -49,7 +49,7 @@ const client = createGatewayClient(
   workerCredential.toString("base64url")
 )
 afterAll(async () => {
-  setModelProvider(undefined)
+  setModel(undefined)
   gateway.close()
   await store.close()
   await getDatabase().$client.end()
@@ -91,8 +91,8 @@ describe("templates", () => {
         "198.51.100.20"
       )
       if (!demo.ok) throw new Error(demo.reason)
-      setModelProvider(
-        fakeProvider([
+      setModel(
+        fakeModel([
           { text: '{"ready":true}' },
           { text: JSON.stringify(template.reference) },
         ])
@@ -150,7 +150,7 @@ describe("templates", () => {
         workerId: "w1",
         gateway: client,
         log,
-        provider: fakeProvider([
+        model: fakeModel([
           { text: "", actions },
           {
             text: answerFor(

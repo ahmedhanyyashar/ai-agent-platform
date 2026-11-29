@@ -1,3 +1,8 @@
+import {
+  generateText,
+  Output,
+  type LanguageModel,
+} from "ai"
 import type { ZodType } from "zod"
 
 import type { Database } from "@/lib/data-access"
@@ -7,15 +12,15 @@ import {
   spentBudget,
   type Budget,
 } from "./budgets"
+import { actionName, toolsFor } from "./calls"
 import { meter } from "./metering"
+import { conversation, redactMessages } from "./redaction"
+import { limitedSignal } from "./timeouts"
 import type {
   ActionDefinition,
   Message,
-  ProviderReply,
-  ReasoningProvider,
-} from "./providers/interface"
-import { redactMessages } from "./redaction"
-import { withTimeout } from "./timeouts"
+  ModelReply,
+} from "./types"
 
 export type GenerateRequest = {
   purpose: string
@@ -26,53 +31,50 @@ export type GenerateRequest = {
   // values known to be secret in this call
   secrets?: string[]
   timeoutMs: number
-  // extra attempts after a transient failure or unparseable output
+  // the run's signal: aborting it ends the call
+  signal?: AbortSignal
+  // extra attempts after a transient failure or invalid output
   retries?: number
-  // when given, the reply text must be JSON that parses against it
+  // when given, the model must answer with an object of this schema, which
+  // the call validates, so an invalid object is never returned
   expect?: ZodType
   budget?: Budget
 }
 
 export type GenerateResult =
-  | { ok: true; reply: ProviderReply; parsed?: unknown }
+  | { ok: true; reply: ModelReply; parsed?: unknown }
   | {
       ok: false
       reason: "transient" | "invalid_output" | "budget"
     }
 
-function parseReply(text: string, schema: ZodType) {
-  try {
-    return schema.safeParse(JSON.parse(text))
-  } catch {
-    return { success: false as const }
-  }
-}
-
-// IF-3, IF-8: the single path to a reasoning service. Prompts are redacted,
-// budgets are checked before each call, a timeout or provider error is a
-// transient failure, unparseable output is retried, and every attempt is
-// metered.
+// IF-3, IF-8: the single path to a reasoning service, any AI SDK language
+// model. Prompts are redacted, budgets are checked before each call, a
+// timeout or provider error is a transient failure, an answer that does not
+// match the expected schema is retried, and every attempt is metered from
+// the usage the SDK reports.
 export async function generate(
-  deps: { db: Database; provider: ReasoningProvider },
+  deps: { db: Database; model: LanguageModel },
   request: GenerateRequest
 ): Promise<GenerateResult> {
-  const { db, provider } = deps
+  const { db, model } = deps
   const { accountId, runId, purpose } = request
   const record = (
     outcome: "ok" | "transient" | "invalid" | "budget",
-    reply?: ProviderReply
+    usage?: ModelReply["usage"]
   ) =>
     meter(db, accountId, {
       purpose,
       runId,
-      inputTokens: reply?.usage.inputTokens ?? 0,
-      outputTokens: reply?.usage.outputTokens ?? 0,
+      inputTokens: usage?.inputTokens ?? 0,
+      outputTokens: usage?.outputTokens ?? 0,
       outcome,
     })
   const messages = redactMessages(
     request.messages,
     request.secrets
   )
+  const tools = toolsFor(request.actions ?? [])
   const attempts = (request.retries ?? 1) + 1
 
   let last: "transient" | "invalid_output" = "transient"
@@ -88,32 +90,70 @@ export async function generate(
       await record("budget")
       return { ok: false, reason: "budget" }
     }
-    let reply: ProviderReply
+    let result
     try {
-      reply = await withTimeout(
-        request.timeoutMs,
-        (signal) =>
-          provider.generate(
-            { messages, actions: request.actions ?? [] },
-            signal
-          )
-      )
-    } catch {
-      await record("transient")
-      last = "transient"
+      result = await generateText({
+        model,
+        ...conversation(messages),
+        tools,
+        ...(request.expect
+          ? {
+              output: Output.object({
+                schema: request.expect,
+              }),
+            }
+          : {}),
+        abortSignal: limitedSignal(
+          request.timeoutMs,
+          request.signal
+        ),
+        maxRetries: 0,
+      })
+    } catch (error) {
+      // an answer that does not match the schema is not a service failure
+      const invalid =
+        request.expect !== undefined &&
+        isInvalidOutput(error)
+      await record(invalid ? "invalid" : "transient")
+      last = invalid ? "invalid_output" : "transient"
       continue
     }
-    if (!request.expect) {
-      await record("ok", reply)
-      return { ok: true, reply }
+    const usage = {
+      inputTokens: result.usage.inputTokens ?? 0,
+      outputTokens: result.usage.outputTokens ?? 0,
     }
-    const parsed = parseReply(reply.text, request.expect)
-    if (parsed.success) {
-      await record("ok", reply)
-      return { ok: true, reply, parsed: parsed.data }
+    let parsed: unknown
+    if (request.expect) {
+      try {
+        parsed = result.output
+      } catch {
+        await record("invalid", usage)
+        last = "invalid_output"
+        continue
+      }
     }
-    await record("invalid", reply)
-    last = "invalid_output"
+    await record("ok", usage)
+    return {
+      ok: true,
+      reply: {
+        text: result.text,
+        actionRequests: result.toolCalls.map((call) => ({
+          name: actionName(call.toolName),
+          arguments: call.input,
+        })),
+        usage,
+      },
+      parsed,
+    }
   }
   return { ok: false, reason: last }
+}
+
+function isInvalidOutput(error: unknown) {
+  return (
+    error instanceof Error &&
+    /output|object|schema|parse/i.test(
+      error.name + error.message
+    )
+  )
 }

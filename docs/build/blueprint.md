@@ -38,11 +38,11 @@ Every dependency is pinned at its stack-default version when the project is scaf
 
 Names only. Secrets are read from the secret vault at start-up, not kept in the environment. `PORT` is the health port of the worker (default 4001) and the listening port of the gateway (default 4002). Command-line tools that only reach the store (migrations) validate `DATABASE_URL` through `loadConfig("migrate")`.
 
-| Application | Variables                                                                                                                                                                            |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| web         | `DATABASE_URL`, `NEXT_PUBLIC_APP_URL`, `GATEWAY_URL`, `SECRETS_BACKEND`, `KEY_ID`, `MODEL_PROVIDER`, `MODEL_BASE_URL`, `LOG_LEVEL`, `TELEMETRY_ENDPOINT`, `IDP_<PROVIDER>_CLIENT_ID` |
-| worker      | `DATABASE_URL`, `GATEWAY_URL`, `MODEL_PROVIDER`, `MODEL_BASE_URL`, `WORKER_ID`, `PORT`, `LOG_LEVEL`, `TELEMETRY_ENDPOINT`                                                            |
-| gateway     | `DATABASE_URL` (from SL-7), `PORT`, `SECRETS_BACKEND`, `KEY_ID`, `RUN_TOKEN_KEY_ID`, `LOG_LEVEL`, `TELEMETRY_ENDPOINT`                                                               |
+| Application | Variables                                                                                                                                                                                         |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| web         | `DATABASE_URL`, `NEXT_PUBLIC_APP_URL`, `GATEWAY_URL`, `SECRETS_BACKEND`, `KEY_ID`, `MODEL_PROVIDER`, `MODEL_NAME`, `MODEL_API_KEY`, `LOG_LEVEL`, `TELEMETRY_ENDPOINT`, `IDP_<PROVIDER>_CLIENT_ID` |
+| worker      | `DATABASE_URL`, `GATEWAY_URL`, `MODEL_PROVIDER`, `MODEL_NAME`, `MODEL_API_KEY`, `WORKER_ID`, `PORT`, `LOG_LEVEL`, `TELEMETRY_ENDPOINT`                                                            |
+| gateway     | `DATABASE_URL` (from SL-7), `PORT`, `SECRETS_BACKEND`, `KEY_ID`, `RUN_TOKEN_KEY_ID`, `LOG_LEVEL`, `TELEMETRY_ENDPOINT`                                                                            |
 
 ## Dependency direction
 
@@ -178,11 +178,11 @@ Created by: SL-6. Extended by: SL-21.
 
 ## MOD-12 src/modules/model-gateway
 
-Purpose: the single path to the reasoning service.
+Purpose: the single path to the reasoning service, which is any Vercel AI SDK language model (`ai`, with `@ai-sdk/openai`, `@ai-sdk/anthropic` or `@ai-sdk/google`).
 Implements: COMP-14, IF-3, IF-8.
-Owns: generation calls, budgets, usage records, redaction of prompts, timeouts treated as transient failures.
-Exports: `generate(request)`, `budgetFor(run)`.
-Files: `src/modules/model-gateway/generate.ts`; `src/modules/model-gateway/budgets.ts`; `src/modules/model-gateway/metering.ts`; `src/modules/model-gateway/redaction.ts`; `src/modules/model-gateway/timeouts.ts`; `src/modules/model-gateway/providers/interface.ts`; `src/modules/model-gateway/providers/fake.ts`; `src/modules/model-gateway/providers/<candidate>.ts` (chosen in SP-6).
+Owns: generation calls over `generateText` (actions offered as AI SDK tools without executors, structured answers through `Output.object` with the caller's Zod schema), streamed answers over `streamText`, the model chosen by configuration, budgets, usage records read from the SDK's token usage, redaction of prompts, the run's abort signal and time limits treated as transient failures.
+Exports: `generate(request)`, `streamAnswer(request)`, `modelFromConfig(config)`, `budgetFor(run)`.
+Files: `src/modules/model-gateway/generate.ts`; `src/modules/model-gateway/stream.ts`; `src/modules/model-gateway/model.ts` (the provider from `MODEL_PROVIDER`, `MODEL_NAME` and `MODEL_API_KEY`; none without all three); `src/modules/model-gateway/calls.ts` (actions as tools); `src/modules/model-gateway/budgets.ts`; `src/modules/model-gateway/metering.ts`; `src/modules/model-gateway/redaction.ts`; `src/modules/model-gateway/timeouts.ts`; `src/modules/model-gateway/types.ts`. Tests use the AI SDK's `MockLanguageModelV4` from `ai/test`.
 Imports: MOD-1, MOD-2, MOD-3, MOD-4.
 Seams: a timeout is transient; a budget stops a call; every call writes a usage record.
 Created by: SL-8. Extended by: SL-40.
@@ -213,9 +213,9 @@ Created by: SL-1. Extended by: SL-12, SL-13, SL-19, SL-45.
 
 Purpose: read-only conversation with an agent about its work.
 Implements: COMP-11, ENT-11, ENT-12.
-Owns: threads, messages, answering from configuration, run history and read access, declining write requests.
-Exports: `openThread`, `sendMessage`.
-Files: `src/modules/chat/threads.ts`; `src/modules/chat/answer.ts`; `src/modules/chat/decline.ts`; `src/modules/chat/context.ts`.
+Owns: threads, messages, answering from configuration and the recorded run as a stream of UI message chunks, read-only runs for reading from apps, declining write requests.
+Exports: `openThread`, `streamMessage`.
+Files: `src/modules/chat/threads.ts`; `src/modules/chat/answer.ts`; `src/modules/chat/decline.ts`; `src/modules/chat/context.ts`; `src/modules/chat/read-run.ts`.
 Imports: MOD-1, MOD-2, MOD-3, MOD-4, MOD-8, MOD-12.
 Seams: a write request is declined and nothing changes in any app.
 Created by: SL-24.
@@ -270,7 +270,7 @@ Purpose: the Next.js application serving the client and the platform API.
 Implements: COMP-1, COMP-2, IF-5, IF-6, AD-16.
 Owns: pages, route handlers, request middleware, live streams, components and hooks.
 Exports: the application.
-Files: `src/app/layout.tsx`; `src/app/globals.css` (Tailwind and the theme tokens of the design system); `postcss.config.mjs`; `components.json`; `src/lib/utils.ts`; `src/components/ui/*` (stock shadcn/ui components: button, input, textarea, label, card, badge, alert; more are added as screens need them); `src/components/theme-provider.tsx`; `src/app/(app)/page.tsx` (starts the no-op run until the dashboard replaces it). Pages: `src/app/(public)/sign-in/page.tsx` (SRF-1); `src/app/(public)/privacy/page.tsx` (SRF-14); `src/app/(app)/page.tsx` (SRF-2); `agents/page.tsx` (SRF-5); `agents/new/page.tsx` (SRF-3); `agents/new/[sessionId]/page.tsx` (SRF-4); `agents/[agentId]/page.tsx` (SRF-6); `agents/[agentId]/chat/page.tsx` (SRF-7); `runs/page.tsx` (SRF-8); `runs/[runId]/page.tsx` (SRF-9); `apps/page.tsx` (SRF-10); `account/page.tsx` (SRF-11); `notifications/page.tsx` (SRF-12); `src/app/operator/**/page.tsx` (SRF-13). Route handlers under `src/app/api/v1/`: `auth/*`, `account`, `agents`, `agents/[id]` (read, change, delete), `agents/[id]/pause`, `agents/[id]/resume`, `agents/[id]/versions`, `agents/[id]/schedule`, `schedule/due-times`, `creation-sessions` (start, answers, draft, save, discard, cancel, events), `apps`, `connections` (start, callback, delete), `runs` (list, request), `runs/[id]` (read, cancel, events, stream), `agents/[id]/chat`, `dashboard`, `notifications`, `plan`, `operator/*`. Server code: `src/server/middleware.ts` (session and account context); `context.ts`; `rate-limit.ts`; `errors.ts`; `streams.ts`. Components: `AppShell`, `PrimaryNav`, `NotificationsIndicator`, `AttentionList`, `CountsBar`, `Briefing`, `LatestResults`, `UpcomingRuns`, `PromptForm`, `ClarificationStep`, `GenerationProgress`, `DraftForm`, `SkillList`, `RequiredApps`, `OutputFormatEditor`, `SchedulePicker`, `AgentCard`, `AgentList`, `RunHeader`, `FailurePanel`, `EventTimeline`, `ResultSections`, `ChatThread`, `AppCard`, `UsageMeter`, `DeleteAccountDialog`, `ServiceView`, `AccountLookup`, `SuspendForm`, `AuditTrail`, and the shared `ConfirmDialog`, `StatusBadge`, `StateBlock`, `Banner`, `LoadingPlaceholder`. Hooks: `useRunEvents(runId)`, `useAccountStream()`, `useCreationSession(sessionId)`, `useUnsavedGuard()`, `useScheduleSummary(schedule)`, `useNotifications()`, `useChatStream(agentId)`, `usePlan()`, `useSessionExpiry()`.
+Files: `src/app/layout.tsx`; `src/app/globals.css` (Tailwind and the theme tokens of the design system); `postcss.config.mjs`; `components.json`; `src/lib/utils.ts`; `src/components/ui/*` (stock shadcn/ui components: button, input, textarea, label, card, badge, alert; more are added as screens need them); `src/components/theme-provider.tsx`; `src/app/(app)/page.tsx` (starts the no-op run until the dashboard replaces it). Pages: `src/app/(public)/sign-in/page.tsx` (SRF-1); `src/app/(public)/privacy/page.tsx` (SRF-14); `src/app/(app)/page.tsx` (SRF-2); `agents/page.tsx` (SRF-5); `agents/new/page.tsx` (SRF-3); `agents/new/[sessionId]/page.tsx` (SRF-4); `agents/[agentId]/page.tsx` (SRF-6); `agents/[agentId]/chat/page.tsx` (SRF-7); `runs/page.tsx` (SRF-8); `runs/[runId]/page.tsx` (SRF-9); `apps/page.tsx` (SRF-10); `account/page.tsx` (SRF-11); `notifications/page.tsx` (SRF-12); `src/app/operator/**/page.tsx` (SRF-13). Route handlers under `src/app/api/v1/`: `auth/*`, `account`, `agents`, `agents/[id]` (read, change, delete), `agents/[id]/pause`, `agents/[id]/resume`, `agents/[id]/versions`, `agents/[id]/schedule`, `schedule/due-times`, `creation-sessions` (start, answers, draft, save, discard, cancel, events), `apps`, `connections` (start, callback, delete), `runs` (list, request), `runs/[id]` (read, cancel, events, stream), `agents/[id]/chat`, `dashboard`, `notifications`, `plan`, `operator/*`. Server code: `src/server/middleware.ts` (session and account context); `context.ts`; `rate-limit.ts`; `errors.ts`; `streams.ts`. Components: `AppShell`, `PrimaryNav`, `NotificationsIndicator`, `AttentionList`, `CountsBar`, `Briefing`, `LatestResults`, `UpcomingRuns`, `PromptForm`, `ClarificationStep`, `GenerationProgress`, `DraftForm`, `SkillList`, `RequiredApps`, `OutputFormatEditor`, `SchedulePicker`, `AgentCard`, `AgentList`, `RunHeader`, `FailurePanel`, `EventTimeline`, `ResultSections`, `ChatThread`, `AppCard`, `UsageMeter`, `DeleteAccountDialog`, `ServiceView`, `AccountLookup`, `SuspendForm`, `AuditTrail`, and the shared `ConfirmDialog`, `StatusBadge`, `StateBlock`, `Banner`, `LoadingPlaceholder`. Hooks: `useRunEvents(runId)`, `useAccountStream()`, `useCreationSession(sessionId)`, `useUnsavedGuard()`, `useScheduleSummary(schedule)`, `useNotifications()`, `useChat` (from `@ai-sdk/react`, over the chat route), `usePlan()`, `useSessionExpiry()`.
 Imports: MOD-1, MOD-2, MOD-3, MOD-4, MOD-7 (from SL-5), MOD-8 (from SL-9), MOD-9 (from SL-10), MOD-11 (from SL-6), MOD-13, MOD-15 (from SL-24), MOD-16 (from SL-22), MOD-17 (from SL-26).
 Uses: next, react, react-dom, zod, tailwindcss, shadcn/ui (radix-ui, class-variance-authority, lucide-react).
 Seams: every route through HTTP with a test session; a generated two-account test per route; the browser journeys.

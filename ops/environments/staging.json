@@ -15,7 +15,10 @@
         "ALLOWED_IDENTITIES",
         "OPERATOR_IDENTITIES",
         "GITHUB_CLIENT_ID",
-        "GITHUB_CLIENT_SECRET"
+        "GITHUB_CLIENT_SECRET",
+        "MODEL_PROVIDER",
+        "MODEL_NAME",
+        "MODEL_API_KEY"
       ]
     },
     "worker": {
@@ -28,7 +31,10 @@
       "supplied": [
         "DATABASE_URL",
         "GATEWAY_URL",
-        "TELEMETRY_ENDPOINT"
+        "TELEMETRY_ENDPOINT",
+        "MODEL_PROVIDER",
+        "MODEL_NAME",
+        "MODEL_API_KEY"
       ]
     },
     "gateway": {

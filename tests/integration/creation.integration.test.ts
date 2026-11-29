@@ -19,18 +19,15 @@ import {
   withSystem,
 } from "@/lib/data-access"
 import { createSession } from "@/modules/account"
-import {
-  fakeProvider,
-  type FakeStep,
-} from "@/modules/model-gateway"
 import { getDatabase } from "@/server/context"
-import { setModelProvider } from "@/server/model"
+import { setModel } from "@/server/model"
 
 import { testDatabase } from "../support/db"
+import { fakeModel, type FakeStep } from "../support/model"
 
 const store = await testDatabase()
 afterAll(async () => {
-  setModelProvider(undefined)
+  setModel(undefined)
   await store.close()
   await getDatabase().$client.end()
 })
@@ -96,8 +93,8 @@ async function begin(
   steps: FakeStep[],
   prompt = "Summarise my repos"
 ) {
-  const provider = fakeProvider(steps)
-  setModelProvider(provider)
+  const provider = fakeModel(steps)
+  setModel(provider)
   const response = await call(start, { prompt })
   return { provider, response, body: await response.json() }
 }
@@ -167,13 +164,13 @@ describe("creation", () => {
   it("FR-15: a failure keeps the prompt and answers and a retry continues", async () => {
     const { body } = await begin([question(1)])
     // the service goes down while the answer is processed
-    setModelProvider(fakeProvider([{ fail: "down" }]))
+    setModel(fakeModel([{ fail: "down" }]))
     const failed = await (
       await call(answers, { answer: "B" }, body.id)
     ).json()
     expect(failed.status).toBe("failed")
     expect(failed.prompt).toBe("Summarise my repos")
-    setModelProvider(fakeProvider([ready, draftStep]))
+    setModel(fakeModel([ready, draftStep]))
     const again = await (
       await call(retry, {}, body.id)
     ).json()
@@ -264,7 +261,7 @@ describe("creation", () => {
   })
 
   it("FR-4: refuses requests without a session", async () => {
-    setModelProvider(fakeProvider([ready]))
+    setModel(fakeModel([ready]))
     const response = await call(
       start,
       { prompt: "x" },

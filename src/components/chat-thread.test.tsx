@@ -10,20 +10,43 @@ import { ChatThread } from "./chat-thread"
 
 afterEach(() => vi.unstubAllGlobals())
 
-const thread = { json: async () => ({ messages: [] }) }
+const thread = {
+  ok: true,
+  json: async () => ({ messages: [] }),
+}
+
+// the UI message stream of an answer, as the service sends it
+function streamed(...deltas: string[]) {
+  const chunks = [
+    { type: "start" },
+    { type: "text-start", id: "r" },
+    ...deltas.map((delta) => ({
+      type: "text-delta",
+      id: "r",
+      delta,
+    })),
+    { type: "text-end", id: "r" },
+    { type: "finish" },
+  ]
+  return new Response(
+    chunks
+      .map((c) => `data: ${JSON.stringify(c)}\n\n`)
+      .join("") + "data: [DONE]\n\n",
+    { headers: { "content-type": "text/event-stream" } }
+  )
+}
 
 describe("ChatThread", () => {
-  it("PAT-10, FR-59: it says chat only reads and shows the reply to a message", async () => {
-    const fetchMock = vi
-      .fn()
-      .mockResolvedValueOnce(thread)
-      .mockResolvedValueOnce({
-        ok: true,
-        json: async () => ({
-          reply: "My objective is the digest.",
-        }),
-      })
-    vi.stubGlobal("fetch", fetchMock)
+  it("PAT-10, FR-59: it says chat only reads and shows the reply as it arrives", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi
+        .fn()
+        .mockResolvedValueOnce(thread)
+        .mockResolvedValueOnce(
+          streamed("My objective ", "is the digest.")
+        )
+    )
     render(<ChatThread agentId="a" />)
     expect(
       await screen.findByText(
@@ -47,13 +70,15 @@ describe("ChatThread", () => {
       vi
         .fn()
         .mockResolvedValueOnce(thread)
-        .mockResolvedValueOnce({
-          ok: false,
-          json: async () => ({
-            message:
-              "The reasoning service is not available right now.",
-          }),
-        })
+        .mockResolvedValueOnce(
+          new Response(
+            JSON.stringify({
+              message:
+                "The reasoning service is not available right now.",
+            }),
+            { status: 503 }
+          )
+        )
     )
     render(<ChatThread agentId="a" />)
     const field = await screen.findByLabelText("Message")

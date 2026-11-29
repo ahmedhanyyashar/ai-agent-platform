@@ -14,7 +14,8 @@ import {
 
 import { canaries } from "../../../tests/support/canaries"
 import { testDatabase } from "../../../tests/support/db"
-import { fakeProvider, generate } from "./index"
+import { fakeModel } from "../../../tests/support/model"
+import { generate } from "./index"
 
 const store = await testDatabase()
 afterAll(() => store.close())
@@ -48,11 +49,9 @@ async function usage() {
 
 describe("model gateway", () => {
   it("CR-3: a call returns usage and writes a usage record", async () => {
-    const provider = fakeProvider([
-      { text: "hi", tokens: 5 },
-    ])
+    const provider = fakeModel([{ text: "hi", tokens: 5 }])
     const result = await generate(
-      { db: store.db, provider },
+      { db: store.db, model: provider },
       base()
     )
     expect(result).toMatchObject({
@@ -63,11 +62,11 @@ describe("model gateway", () => {
   })
 
   it("FR-52: a timeout is retried, then reported as transient", async () => {
-    const provider = fakeProvider([
+    const provider = fakeModel([
       { text: "late", delayMs: 500 },
     ])
     const result = await generate(
-      { db: store.db, provider },
+      { db: store.db, model: provider },
       base()
     )
     expect(result).toEqual({
@@ -82,12 +81,12 @@ describe("model gateway", () => {
   })
 
   it("FR-52: a failed first attempt recovers on the retry", async () => {
-    const provider = fakeProvider([
+    const provider = fakeModel([
       { fail: "unavailable" },
       { text: "ok" },
     ])
     const result = await generate(
-      { db: store.db, provider },
+      { db: store.db, model: provider },
       base()
     )
     expect(result.ok).toBe(true)
@@ -98,9 +97,9 @@ describe("model gateway", () => {
   })
 
   it("IF-3: unparseable output is retried, then reported as invalid", async () => {
-    const provider = fakeProvider([{ text: "not json" }])
+    const provider = fakeModel([{ text: "not json" }])
     const result = await generate(
-      { db: store.db, provider },
+      { db: store.db, model: provider },
       { ...base(), expect: z.object({ a: z.number() }) }
     )
     expect(result).toEqual({
@@ -109,34 +108,32 @@ describe("model gateway", () => {
     })
     expect(provider.calls).toBe(2)
 
-    const good = fakeProvider([
+    const good = fakeModel([
       { text: "nope" },
       { text: '{"a":1}' },
     ])
     expect(
       await generate(
-        { db: store.db, provider: good },
+        { db: store.db, model: good },
         { ...base(), expect: z.object({ a: z.number() }) }
       )
     ).toMatchObject({ ok: true, parsed: { a: 1 } })
   })
 
   it("NFR-16: a spent budget stops the call before it is made", async () => {
-    const provider = fakeProvider([
-      { text: "x", tokens: 60 },
-    ])
+    const provider = fakeModel([{ text: "x", tokens: 60 }])
     const budget = {
       runTokens: 100,
       accountDailyTokens: 1_000,
     }
     const runId = crypto.randomUUID()
     const first = await generate(
-      { db: store.db, provider },
+      { db: store.db, model: provider },
       { ...base(), runId, budget }
     )
     expect(first.ok).toBe(true)
     const second = await generate(
-      { db: store.db, provider },
+      { db: store.db, model: provider },
       { ...base(), runId, budget }
     )
     expect(second).toEqual({ ok: false, reason: "budget" })
@@ -148,28 +145,26 @@ describe("model gateway", () => {
   })
 
   it("NFR-16: the account's daily budget stops calls across runs", async () => {
-    const provider = fakeProvider([
-      { text: "x", tokens: 60 },
-    ])
+    const provider = fakeModel([{ text: "x", tokens: 60 }])
     const budget = {
       runTokens: 1_000,
       accountDailyTokens: 100,
     }
     await generate(
-      { db: store.db, provider },
+      { db: store.db, model: provider },
       { ...base(), budget }
     )
     const next = await generate(
-      { db: store.db, provider },
+      { db: store.db, model: provider },
       { ...base(), budget }
     )
     expect(next).toEqual({ ok: false, reason: "budget" })
   })
 
   it("TH-20: known secrets and credential shapes are redacted from prompts", async () => {
-    const provider = fakeProvider([{ text: "ok" }])
+    const provider = fakeModel([{ text: "ok" }])
     await generate(
-      { db: store.db, provider },
+      { db: store.db, model: provider },
       {
         ...base(),
         messages: [
@@ -192,7 +187,7 @@ describe("model gateway", () => {
     await generate(
       {
         db: store.db,
-        provider: fakeProvider([{ text: "reply text" }]),
+        model: fakeModel([{ text: "reply text" }]),
       },
       base()
     )

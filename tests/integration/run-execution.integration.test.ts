@@ -23,10 +23,6 @@ import {
 import { createLogger } from "@/lib/telemetry"
 import { deleteAgent, saveAgent } from "@/modules/agents"
 import {
-  fakeProvider,
-  type FakeStep,
-} from "@/modules/model-gateway"
-import {
   claimRun,
   executeClaimedRun,
   reapStuckRuns,
@@ -35,6 +31,7 @@ import {
 import { createGatewayClient } from "@/modules/runtime"
 
 import { testDatabase } from "../support/db"
+import { fakeModel, type FakeStep } from "../support/model"
 import { testVault } from "../support/vault"
 
 const store = await testDatabase()
@@ -101,7 +98,7 @@ async function execute(
     workerId: "w1",
     gateway: client,
     log,
-    provider: steps ? fakeProvider(steps) : undefined,
+    model: steps ? fakeModel(steps) : undefined,
     timeLimitMs,
   })
   return withAccount(
@@ -142,7 +139,7 @@ describe("retries", () => {
       workerId: "w1",
       gateway: flaky(answers),
       log,
-      provider: fakeProvider([
+      model: fakeModel([
         { text: "", actions: [{ name: "fake.noop" }] },
         { text: "done" },
       ]),
@@ -191,7 +188,7 @@ describe("run execution", () => {
         workerId: "w1",
         gateway: client,
         log,
-        provider: fakeProvider([
+        model: fakeModel([
           { text: "", actions: [{ name: "fake.noop" }] },
           { text: "done" },
         ]),

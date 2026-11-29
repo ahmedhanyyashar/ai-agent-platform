@@ -201,11 +201,12 @@ One record per built slice: status, evidence, deviations from the plan, change r
 - Deviations: none.
 - Change requests: none.
 - Not verified: latency at 1,000 concurrent users (SL-33).
+- Suspected flaky test: the dashboard journey failed once in a full run of the journeys, with the failing step not captured, and passed alone and in four later full runs. The journey seeds runs by direct insert and reads the page with exact-text assertions (`Failed`, `Completed 1 | Failed 1`), so an extra element or a run created by another process at that moment would fail it; the cause is not found. If it fails again, keep the Playwright trace (`retain-on-failure`) of that run.
 
 ## SL-24 Agent chat (CP-28)
 
 - Status: done, without reads from apps.
 - Evidence: the thread is created once, a write request is declined with no model call and nothing in any app, the answer carries the configuration and the recorded failure of the latest run, an invalid connection is named, deletion removes the thread; the gateway refuses a write for a read-only run (SL-7 test); component tests and an end-to-end journey.
-- Deviations: replies are not streamed and chat does not read from apps (BD-33).
+- Deviations: none; chat reads from apps through read-only runs of the worker (BD-33, BD-38) and answers stream (BD-39).
 - Change requests: none.
 - Not verified: answers of a real reasoning service.

@@ -1,3 +1,5 @@
+import type { LanguageModel } from "ai"
+
 import { parameters } from "@/lib/config"
 import { agentInput } from "@/lib/contracts"
 import {
@@ -16,10 +18,7 @@ import {
 import { validateSchedule } from "@/lib/schedule"
 import { agentsQuotaMessage } from "@/modules/account"
 import type { CatalogEntry } from "@/modules/connections"
-import {
-  generate,
-  type ReasoningProvider,
-} from "@/modules/model-gateway"
+import { generate } from "@/modules/model-gateway"
 
 import { clarifyPrompt, clarifyReply } from "./clarify"
 import {
@@ -31,7 +30,7 @@ import { agentsQuotaReached } from "./limits"
 
 export type CreationDeps = {
   db: Database
-  provider: ReasoningProvider
+  model: LanguageModel
   catalog: CatalogEntry[]
 }
 

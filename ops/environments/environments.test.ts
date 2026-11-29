@@ -37,6 +37,9 @@ const supplied: Record<string, string> = {
   OPERATOR_IDENTITIES: "google:owner@example.com",
   GITHUB_CLIENT_ID: "client",
   GITHUB_CLIENT_SECRET: "secret",
+  MODEL_PROVIDER: "openai",
+  MODEL_NAME: "a-model",
+  MODEL_API_KEY: "a-key",
 }
 
 describe.each(["development", "staging"])(

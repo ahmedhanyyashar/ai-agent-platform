@@ -1,6 +1,7 @@
+import { createUIMessageStreamResponse } from "ai"
 import { z } from "zod"
 
-import { openThread, sendMessage } from "@/modules/chat"
+import { openThread, streamMessage } from "@/modules/chat"
 import { requestContext } from "@/server/context"
 import {
   errorResponse,
@@ -32,9 +33,25 @@ export const GET = withRequestContext(
   }
 )
 
-const body = z.object({ message: z.string().trim().min(1) })
+// What useChat sends: the thread so far, whose last entry is the new
+// message.
+const body = z.object({
+  messages: z
+    .array(
+      z.object({
+        role: z.string(),
+        parts: z.array(
+          z.object({
+            type: z.string(),
+            text: z.string().optional(),
+          })
+        ),
+      })
+    )
+    .min(1),
+})
 
-// FR-58 to FR-61: sends a message and answers it.
+// FR-58 to FR-61: sends a message and streams the answer.
 export const POST = withRequestContext(
   async (
     request: Request,
@@ -47,26 +64,30 @@ export const POST = withRequestContext(
       await request.json().catch(() => null)
     )
     if (!z.uuid().safeParse(id).success) return missing()
-    if (!parsed.success) {
+    const last = parsed.success
+      ? parsed.data.messages.at(-1)
+      : undefined
+    const text = last?.parts
+      .map((p) => (p.type === "text" ? (p.text ?? "") : ""))
+      .join("")
+      .trim()
+    if (!last || last.role !== "user" || !text) {
       return errorResponse(
         400,
         "invalid_request",
         "Write a message to send."
       )
     }
-    const result = await sendMessage(
+    const result = await streamMessage(
       chatDeps(),
       context.accountId,
       id,
-      parsed.data.message
+      text
     )
-    if (result.ok)
-      return Response.json({ reply: result.reply })
-    if (result.reason === "pending") {
-      return Response.json(
-        { pending: true },
-        { status: 202 }
-      )
+    if (result.ok) {
+      return createUIMessageStreamResponse({
+        stream: result.stream,
+      })
     }
     return result.reason === "not_found"
       ? missing()

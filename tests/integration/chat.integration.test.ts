@@ -11,10 +11,11 @@ import {
   withSystem,
 } from "@/lib/data-access"
 import { deleteAgent, saveAgent } from "@/modules/agents"
-import { openThread, sendMessage } from "@/modules/chat"
-import { fakeProvider } from "@/modules/model-gateway"
+import { openThread, streamMessage } from "@/modules/chat"
 
+import { ask } from "../support/chat"
 import { testDatabase } from "../support/db"
+import { fakeModel } from "../support/model"
 
 const store = await testDatabase()
 afterAll(() => store.close())
@@ -77,11 +78,11 @@ describe("chat", () => {
   })
 
   it("FR-59, BR-18: a write request is declined and points to running the agent, with no model call and nothing in any app", async () => {
-    const provider = fakeProvider([
+    const provider = fakeModel([
       { text: "should not be used" },
     ])
-    const result = await sendMessage(
-      { db: store.db, provider },
+    const result = await ask(
+      { db: store.db, model: provider },
       accountId,
       agentId,
       "Please send a message to the team"
@@ -104,11 +105,11 @@ describe("chat", () => {
        values ($1, $2, 'failed', now(), 'service_error', 'A platform service was unavailable during this run.')`,
       [accountId, agentId]
     )
-    const provider = fakeProvider([
+    const provider = fakeModel([
       { text: "It failed because a service was down." },
     ])
-    const result = await sendMessage(
-      { db: store.db, provider },
+    const result = await ask(
+      { db: store.db, model: provider },
       accountId,
       agentId,
       "What happened in your last run?"
@@ -126,12 +127,48 @@ describe("chat", () => {
     )
   })
 
+  it("IF-8: the answer streams in pieces, is stored whole and is metered once", async () => {
+    const model = fakeModel([
+      { text: "It has not run yet, so nothing happened." },
+    ])
+    const streamed = await streamMessage(
+      { db: store.db, model },
+      accountId,
+      agentId,
+      "What happened?"
+    )
+    if (!streamed.ok) throw new Error("not streamed")
+    const deltas: string[] = []
+    for await (const chunk of streamed.stream) {
+      if (chunk.type === "text-delta")
+        deltas.push(chunk.delta)
+    }
+    expect(deltas.length).toBeGreaterThan(1)
+    expect(deltas.join("")).toContain(
+      "It has not run yet, so nothing happened."
+    )
+    const thread = await openThread(
+      store.db,
+      accountId,
+      agentId
+    )
+    expect(thread?.messages.at(-1)?.content).toContain(
+      "nothing happened"
+    )
+    const { rows } = await store.pool.query(
+      "select purpose, outcome from model_usage"
+    )
+    expect(rows).toEqual([
+      { purpose: "chat", outcome: "ok" },
+    ])
+  })
+
   it("FR-61: an app without a valid connection is named with how to restore it", async () => {
-    const provider = fakeProvider([
+    const provider = fakeModel([
       { text: "I cannot see the issues." },
     ])
-    const result = await sendMessage(
-      { db: store.db, provider },
+    const result = await ask(
+      { db: store.db, model: provider },
       accountId,
       agentId,
       "List the open issues"
@@ -146,7 +183,7 @@ describe("chat", () => {
 
   it("without a reasoning service the question is kept and the answer is unavailable", async () => {
     expect(
-      await sendMessage(
+      await ask(
         { db: store.db },
         accountId,
         agentId,
@@ -160,7 +197,7 @@ describe("chat", () => {
   })
 
   it("deleting the agent removes its thread and messages", async () => {
-    await sendMessage(
+    await ask(
       { db: store.db },
       accountId,
       agentId,

@@ -1,4 +1,10 @@
 import {
+  createUIMessageStream,
+  type LanguageModel,
+  type UIMessageChunk,
+} from "ai"
+
+import {
   addMessage,
   ensureThread,
   getAgent,
@@ -8,39 +14,55 @@ import {
 } from "@/lib/data-access"
 import type { CatalogEntry } from "@/modules/connections"
 import {
-  generate,
+  streamAnswer,
   type Message,
-  type ReasoningProvider,
 } from "@/modules/model-gateway"
 
 import { chatContext } from "./context"
 import { declineMessage, isWriteRequest } from "./decline"
 import { awaitReadReply, queueReadRun } from "./read-run"
 
-const modelTimeoutMs = 20_000
+const modelTimeoutMs = 60_000
 const historyShown = 10
+const pendingNotice =
+  "Still reading from your apps. The answer will appear in this thread; reload the page to see it."
+
+export type ChatDeps = {
+  db: Database
+  model?: LanguageModel
+  // with the catalog, a question for an agent that has apps to read from
+  // is answered by a read-only run of the worker (BD-33)
+  catalog?: CatalogEntry[]
+}
 
 export type SendResult =
-  | { ok: true; reply: string }
-  | {
-      ok: false
-      reason: "not_found" | "unavailable" | "pending"
-    }
+  | { ok: true; stream: ReadableStream<UIMessageChunk> }
+  | { ok: false; reason: "not_found" | "unavailable" }
 
-// FR-58 to FR-61, BR-18: stores the message, then answers it. A write
-// request is declined without asking the model. Otherwise the model answers
-// from the configuration and the recorded latest run, and when an app the
-// agent needs has no valid connection the answer names it and how to
-// restore it. Without a reasoning service the question is kept and the
-// answer is unavailable.
-export async function sendMessage(
-  deps: {
-    db: Database
-    provider?: ReasoningProvider
-    // with the catalog, a question for an agent that has apps to read from
-    // is answered by a read-only run of the worker (BD-33)
-    catalog?: CatalogEntry[]
-  },
+// A stream that carries one finished text.
+function textStream(text: string) {
+  return createUIMessageStream({
+    execute: ({ writer }) => {
+      writer.write({ type: "text-start", id: "reply" })
+      writer.write({
+        type: "text-delta",
+        id: "reply",
+        delta: text,
+      })
+      writer.write({ type: "text-end", id: "reply" })
+    },
+  })
+}
+
+// FR-58 to FR-61, BR-18: stores the message, then answers it as a stream of
+// UI message chunks. A write request is declined without asking the model.
+// An agent with apps to read from is answered by a read-only run of the
+// worker. Otherwise the model answers from the configuration and the
+// recorded latest run, token by token; when an app the agent needs has no
+// valid connection the answer names it and how to restore it. Without a
+// reasoning service the question is kept and the answer is unavailable.
+export async function streamMessage(
+  deps: ChatDeps,
   accountId: string,
   agentId: string,
   text: string
@@ -74,7 +96,7 @@ export async function sendMessage(
 
   if (isWriteRequest(text)) {
     await store(declineMessage)
-    return { ok: true, reply: declineMessage }
+    return { ok: true, stream: textStream(declineMessage) }
   }
   if (deps.catalog) {
     const run = await queueReadRun(
@@ -84,18 +106,32 @@ export async function sendMessage(
       deps.catalog
     )
     if (run) {
-      const reply = await awaitReadReply(
-        db,
-        accountId,
-        agentId,
-        run.id
-      )
-      return reply
-        ? { ok: true, reply }
-        : { ok: false, reason: "pending" }
+      return {
+        ok: true,
+        stream: createUIMessageStream({
+          execute: async ({ writer }) => {
+            const reply = await awaitReadReply(
+              db,
+              accountId,
+              agentId,
+              run.id
+            )
+            writer.write({
+              type: "text-start",
+              id: "reply",
+            })
+            writer.write({
+              type: "text-delta",
+              id: "reply",
+              delta: reply ?? pendingNotice,
+            })
+            writer.write({ type: "text-end", id: "reply" })
+          },
+        }),
+      }
     }
   }
-  if (!deps.provider)
+  if (!deps.model)
     return { ok: false, reason: "unavailable" }
   const messages: Message[] = [
     { role: "system", content: prepared.system },
@@ -104,22 +140,54 @@ export async function sendMessage(
       content: m.content,
     })),
   ]
-  const generated = await generate(
-    { db, provider: deps.provider },
+  const note =
+    prepared.invalidApps.length > 0
+      ? `\n\nNote: the connection to ${prepared.invalidApps.join(", ")} is not valid, so I could not read from it. Reconnect it on the Apps page.`
+      : ""
+  const answer = await streamAnswer(
+    { db, model: deps.model },
     {
       purpose: "chat",
       accountId,
       messages,
       timeoutMs: modelTimeoutMs,
+      onEnd: async (full) => {
+        await store(full + note)
+      },
     }
   )
-  if (!generated.ok)
-    return { ok: false, reason: "unavailable" }
-  const note =
-    prepared.invalidApps.length > 0
-      ? `\n\nNote: the connection to ${prepared.invalidApps.join(", ")} is not valid, so I could not read from it. Reconnect it on the Apps page.`
-      : ""
-  const reply = generated.reply.text + note
-  await store(reply)
-  return { ok: true, reply }
+  if (!answer) return { ok: false, reason: "unavailable" }
+  return {
+    ok: true,
+    stream: createUIMessageStream({
+      execute: async ({ writer }) => {
+        writer.write({ type: "text-start", id: "reply" })
+        try {
+          for await (const delta of answer.textStream) {
+            writer.write({
+              type: "text-delta",
+              id: "reply",
+              delta,
+            })
+          }
+          await answer.text
+        } catch {
+          writer.write({
+            type: "error",
+            errorText:
+              "The reasoning service did not answer. Try again.",
+          })
+          return
+        }
+        if (note) {
+          writer.write({
+            type: "text-delta",
+            id: "reply",
+            delta: note,
+          })
+        }
+        writer.write({ type: "text-end", id: "reply" })
+      },
+    }),
+  }
 }

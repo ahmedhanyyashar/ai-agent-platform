@@ -3,6 +3,7 @@ import { createDatabase } from "@/lib/data-access"
 import { openVault } from "@/lib/secrets"
 import { createLogger, startMetrics } from "@/lib/telemetry"
 import { purgeDeleted } from "@/modules/account"
+import { modelFromConfig } from "@/modules/model-gateway"
 import { reapStuckRuns } from "@/modules/runs"
 
 import { claimLoop } from "./claim-loop"
@@ -54,6 +55,11 @@ await claimLoop({
     workerCredential,
     workerId: env.WORKER_ID,
     log,
+    model: modelFromConfig({
+      provider: env.MODEL_PROVIDER,
+      name: env.MODEL_NAME,
+      apiKey: env.MODEL_API_KEY,
+    }),
   }),
   signal: stop.signal,
   beforeClaim: () => reapStuckRuns(db),

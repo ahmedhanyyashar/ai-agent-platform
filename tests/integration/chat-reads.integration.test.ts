@@ -21,11 +21,7 @@ import {
 import { createLogger } from "@/lib/telemetry"
 import { sampleAdapters } from "@/modules/adapters/sample"
 import { saveAgent } from "@/modules/agents"
-import { openThread, sendMessage } from "@/modules/chat"
-import {
-  fakeProvider,
-  type FakeStep,
-} from "@/modules/model-gateway"
+import { openThread } from "@/modules/chat"
 import {
   claimRun,
   executeClaimedRun,
@@ -33,7 +29,9 @@ import {
 } from "@/modules/runs"
 import { createGatewayClient } from "@/modules/runtime"
 
+import { ask as askChat } from "../support/chat"
 import { testDatabase } from "../support/db"
+import { fakeModel, type FakeStep } from "../support/model"
 import { testVault } from "../support/vault"
 
 const store = await testDatabase()
@@ -94,7 +92,7 @@ async function worker(steps: FakeStep[] | null) {
         workerId: "w1",
         gateway: client,
         log,
-        provider: steps ? fakeProvider(steps) : undefined,
+        model: steps ? fakeModel(steps) : undefined,
       })
       return run
     }
@@ -104,7 +102,7 @@ async function worker(steps: FakeStep[] | null) {
 }
 
 const ask = (text: string) =>
-  sendMessage(
+  askChat(
     { db: store.db, catalog },
     accountId,
     agentId,
@@ -219,13 +217,11 @@ describe("chat reads through the worker", () => {
       skills: [{ app: "github", actions: ["list_issues"] }],
     })
     if (!github.ok) throw new Error("save")
-    const answered = await sendMessage(
+    const answered = await askChat(
       {
         db: store.db,
         catalog,
-        provider: fakeProvider([
-          { text: "from configuration" },
-        ]),
+        model: fakeModel([{ text: "from configuration" }]),
       },
       accountId,
       github.id,

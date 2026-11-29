@@ -167,3 +167,15 @@ Options: (A) results feed; (B) agent board; (C) day timeline. Criteria: moment o
 Outcome: A's home (briefing, Needs you, latest results read in place) with C's Coming up as a second column, B's card as the Agents list, and the run page result-first with C's numbered steps.
 
 Consequences: Good: T1, T2 and T5 on the home. Bad: the home has two columns to hold at 1024 px; below that it stacks.
+
+## ED-15 Visual direction: calm and precise
+
+Status: accepted. Serves: CR-17, UX-6, NFR-12.
+
+Context: there is no brand brief (CR-17). Three style tiles in [style tiles](previews/style-tiles.html) set type, colour, space and components around one real result and one failure.
+
+Options: (A) calm and precise: cool neutrals, hairlines, one cobalt accent, Geist; (B) warm and plain: stone neutrals, forest green, IBM Plex Sans; (C) dense and technical: near-black, lime accent, Inter Tight at 13 px. Criteria: the occasional non-technical visitor (A-1), the principles Quiet until needed and Results first, an accent distinct from every status colour, contrast in both modes.
+
+Outcome: A, written as the theme note in the [design system](design-system.md), starting from the hairline theme with less density and a larger body size.
+
+Consequences: Good: results read first, failures are the only loud thing, the primary action never reads as success. Bad: a quiet look stands out less among the category's loud brands; the wordmark and the agent marks carry the identity until a brand brief exists.

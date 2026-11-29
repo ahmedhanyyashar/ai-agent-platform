@@ -94,7 +94,8 @@ export default async function RunsPage({
               <Card>
                 <CardHeader>
                   <CardTitle>
-                    <StatusBadge status={e.status} />
+                    <StatusBadge status={e.status} />{" "}
+                    {e.agentName}
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="flex flex-col gap-1">

@@ -1,5 +1,7 @@
 import {
   cancelOpenRun,
+  getRun,
+  listAgentRows,
   listRuns,
   withAccount,
   type Database,
@@ -9,6 +11,7 @@ import {
 export type RunListEntry = {
   id: string
   agentId: string
+  agentName: string
   startCause: "manual" | "scheduled"
   status: RunRow["status"]
   agentVersion: number
@@ -39,6 +42,12 @@ export function listRunEntries(
   const limit = filter.limit ?? 50
   return withAccount(db, accountId, async (scope) => {
     const rows = await listRuns(scope, { ...filter, limit })
+    const names = new Map(
+      (await listAgentRows(scope)).map((a) => [
+        a.id,
+        a.name,
+      ])
+    )
     const entries: RunListEntry[] = []
     for (const row of rows) {
       const last = entries.at(-1)
@@ -56,6 +65,8 @@ export function listRunEntries(
       entries.push({
         id: row.id,
         agentId: row.agentId,
+        agentName:
+          names.get(row.agentId) ?? "Removed agent",
         startCause: row.dueAt ? "scheduled" : "manual",
         status: row.status,
         agentVersion: row.agentVersion,
@@ -91,4 +102,27 @@ export function cancelRun(
     async (scope) =>
       (await cancelOpenRun(scope, runId, now)) !== null
   )
+}
+
+// SRF-9: who ran what and when, for the header of a run; null when the run is
+// not the account's.
+export function runHeader(
+  db: Database,
+  accountId: string,
+  runId: string
+) {
+  return withAccount(db, accountId, async (scope) => {
+    const run = await getRun(scope, runId)
+    if (!run) return null
+    const agent = (await listAgentRows(scope)).find(
+      (a) => a.id === run.agentId
+    )
+    return {
+      agentName: agent?.name ?? "Removed agent",
+      startCause: run.dueAt
+        ? ("scheduled" as const)
+        : ("manual" as const),
+      queuedAt: run.queuedAt,
+    }
+  })
 }

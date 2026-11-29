@@ -2,6 +2,7 @@ import { cookies } from "next/headers"
 
 import { RunView } from "@/components/run-view"
 import { markViewed } from "@/modules/dashboard"
+import { runHeader } from "@/modules/runs"
 import { sessionContext } from "@/server/context"
 import { sessionCookie } from "@/server/session"
 
@@ -18,9 +19,32 @@ export default async function RunPage({
       runId,
     })
   }
+  const header =
+    context && /^[0-9a-f-]{36}$/i.test(runId)
+      ? await runHeader(
+          context.db,
+          context.accountId,
+          runId
+        )
+      : null
   return (
     <main className="flex flex-col gap-6">
-      <h1>Run</h1>
+      <h1>{header ? header.agentName : "Run"}</h1>
+      {header ? (
+        <p className="text-muted-foreground">
+          Run of{" "}
+          {header.queuedAt.toLocaleString("en-GB", {
+            dateStyle: "medium",
+            timeStyle: "short",
+            timeZone: "UTC",
+          })}{" "}
+          UTC. Started by{" "}
+          {header.startCause === "scheduled"
+            ? "its schedule"
+            : "you"}
+          .
+        </p>
+      ) : null}
       <RunView runId={runId} />
     </main>
   )

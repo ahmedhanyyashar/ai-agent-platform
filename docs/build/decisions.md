@@ -406,6 +406,6 @@ Reason: each is a smaller surface than the wireframe with the same function, and
 
 Status: accepted
 
-Decision: the previews in `docs/experience-design/previews` are the reference for the screens. Besides BD-47, these differences stay for release 1. Agent cards on the list open the agent; Run now and Pause are on the agent screen. The agent screen keeps Delete beside Pause, not under More, and shows the next and last scheduled run in its Schedule card. The dashboard has no Notifications button of its own, since the navigation carries the count. The plan is shown under its stored name, `default`, until a second plan exists. A failed run caused by a lost connection links to the Apps page and has no inline Reconnect button.
+Decision: the previews in `docs/experience-design/previews` are the reference for the screens. Besides BD-47, these differences stay for release 1. Agent cards on the list open the agent; Run now and Pause are on the agent screen (accepted by the owner). The agent screen keeps Delete beside Pause, not under More, and shows the next and last scheduled run in its Schedule card. The dashboard has no Notifications button of its own, since the navigation carries the count. The plan is shown as Free by a display label, while its stored name stays `default`. A failed run caused by a lost connection links to the Apps page and has no inline Reconnect button.
 
 Reason: each is a smaller surface with the same function, one step from the action the preview shows.

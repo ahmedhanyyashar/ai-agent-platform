@@ -24,7 +24,7 @@ export default async function AppLayout({
       <header className="border-b">
         <nav
           aria-label="Primary"
-          className="mx-auto flex max-w-3xl gap-2 p-2"
+          className="mx-auto flex max-w-3xl flex-wrap gap-2 p-2"
         >
           <Button asChild variant="ghost">
             <Link href="/">Home</Link>

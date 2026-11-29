@@ -17,6 +17,7 @@ test.describe("runs", () => {
     await page
       .getByRole("button", { name: "Try the demo" })
       .click()
+    await expect(page).toHaveURL("/")
     // the skeleton agent performs the no-op action without a reasoning
     // service
     const { rows } = await pool.query(
@@ -58,6 +59,7 @@ test.describe("runs", () => {
     await page
       .getByRole("button", { name: "Try the demo" })
       .click()
+    await expect(page).toHaveURL("/")
     const accountId = await demoAccountId()
     const agentId = await seedAgent(accountId, "Watcher")
     const runId = await seedRunningRun(accountId, agentId)
@@ -93,6 +95,7 @@ test.describe("runs", () => {
     await page
       .getByRole("button", { name: "Try the demo" })
       .click()
+    await expect(page).toHaveURL("/")
     const accountId = await demoAccountId()
     const agentId = await seedAgent(accountId, "Reporter")
     // a configured agent fails with service_error without a reasoning service

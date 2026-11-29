@@ -19,8 +19,8 @@ test("every surface and state passes the automated audit", async ({
     for (const scheme of ["light", "dark"] as const) {
       await page.emulateMedia({ colorScheme: scheme })
       if (path) await page.goto(path)
-      await page.waitForLoadState("networkidle")
-      // colour transitions and the dialog's fade have to be over
+      await expect(page.locator("main")).toBeVisible()
+      // the colour transition after a scheme switch has to be over (it has no event to wait for)
       await page.waitForTimeout(600)
       for (const v of await violations(page)) {
         found.push(`${name} (${scheme}) ${v}`)

@@ -21,13 +21,17 @@ test("a user edits, pauses, resumes and deletes an agent", async ({
   await expect(
     page.getByText("Version 1: Inbox digest")
   ).toBeVisible()
-  await page.getByLabel("Name").fill("Morning digest")
-  await page
-    .getByRole("button", { name: "Save changes" })
-    .click()
-  await expect(
-    page.getByText("Version 2: Morning digest")
-  ).toBeVisible()
+  // the form is controlled: a fill before hydration is put back to the old
+  // value, so the edit is repeated until a saved version carries the new name
+  await expect(async () => {
+    await page.getByLabel("Name").fill("Morning digest")
+    await page
+      .getByRole("button", { name: "Save changes" })
+      .click()
+    await expect(
+      page.getByText(/Version \d+: Morning digest/)
+    ).toBeVisible({ timeout: 3_000 })
+  }).toPass()
 
   await page
     .getByRole("button", { name: "Pause agent" })

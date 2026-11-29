@@ -1,4 +1,9 @@
-import { defineConfig } from "@playwright/test"
+import { defineConfig, devices } from "@playwright/test"
+
+// SL-38, NFR-11: the primary journeys run on every supported browser and at
+// the narrow width; the whole set runs on chromium.
+const primary =
+  /(sign-in|agents|dashboard|runs|layout)\.spec\.ts/
 
 // The journeys run against the development stack: the web application, the
 // worker and the gateway on the development database (docker/compose.yaml,
@@ -9,6 +14,8 @@ export default defineConfig({
   fullyParallel: false,
   workers: 1,
   retries: 0,
+  // a cold development build is slow on webkit
+  expect: { timeout: 10_000 },
   reporter: [["list"]],
   use: {
     baseURL: "http://localhost:3000",
@@ -16,6 +23,25 @@ export default defineConfig({
   },
   projects: [
     { name: "chromium", use: { browserName: "chromium" } },
+    {
+      name: "firefox",
+      use: { ...devices["Desktop Firefox"] },
+      testMatch: primary,
+    },
+    {
+      name: "webkit",
+      use: { ...devices["Desktop Safari"] },
+      testMatch: primary,
+    },
+    {
+      name: "narrow",
+      use: {
+        browserName: "chromium",
+        viewport: { width: 360, height: 740 },
+        hasTouch: true,
+      },
+      testMatch: primary,
+    },
   ],
   webServer: [
     {

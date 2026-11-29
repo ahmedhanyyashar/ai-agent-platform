@@ -385,3 +385,11 @@ Status: accepted
 Decision: the audit engine is axe-core 4, injected into the page by the Playwright journeys (`tests/e2e/journeys/accessibility.spec.ts`), run at WCAG 2.2 AA over every surface in light and dark and the states with their own markup (empty and filled lists, an open confirmation, a running and a failed run); it fails on any violation. A second journey runs the demo sign-in and a confirmation from the keyboard. Inline confirmations move focus to their safe choice, close on Escape and return focus to the control that opened them. The light destructive colour is darkened to meet the contrast ratio. A screen reader pass is a manual step of the release review, not an automated one. CP-44, CP-45 and CP-47 are built before CP-39 to CP-43 and CP-46, which wait for the hosting provider (SP-11).
 
 Reason: one engine in the existing journeys needs no new runner, and the contrast and focus fixes are made where the tokens and components live.
+
+## BD-46 The journeys run on three engines and at the narrow width; the privacy wording is provisional
+
+Status: accepted by the owner
+
+Decision: the sign-in, agents, dashboard, runs, layout and privacy journeys run on chromium, firefox, webkit and in chromium at 360 pixels wide; the other journeys run on chromium. The layout journey fails when any page scrolls sideways. Webkit stays a supported browser, with a 10 second expect timeout and no retries; journeys wait for the page to hydrate before filling a controlled form and for the redirect before reading the database. The privacy notice and terms (`/privacy`, linked from sign-in and the footer of every signed-in page) state sample data only, the free-tier model service, the retention periods from the parameters and the deletion rules; their wording is plain text kept until real users are admitted.
+
+Reason: one set of journeys across engines and widths shows the interface works wherever it is supported, and parameters in the text keep the notice equal to what the platform does.

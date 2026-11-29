@@ -20,6 +20,7 @@ import {
 import { parseStoredSchedule } from "@/lib/contracts"
 import { describeSchedule, dueTimes } from "@/lib/schedule"
 import { getAgent, versionsOf } from "@/modules/agents"
+import { listRunEntries } from "@/modules/runs"
 import { sessionContext } from "@/server/context"
 import { sessionCookie } from "@/server/session"
 
@@ -42,6 +43,11 @@ export default async function AgentPage({
     context.db,
     context.accountId,
     agentId
+  )
+  const { entries: recent } = await listRunEntries(
+    context.db,
+    context.accountId,
+    { agentId, limit: 5 }
   )
   const c = agent.configuration
   const schedule = parseStoredSchedule(c.schedule)
@@ -122,6 +128,39 @@ export default async function AgentPage({
       <Card>
         <CardHeader>
           <CardTitle>
+            <h2>Recent runs</h2>
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-2">
+          {recent.length === 0 ? (
+            <p>No runs yet.</p>
+          ) : (
+            <ul className="flex flex-col gap-2">
+              {recent.map((r) => (
+                <li key={r.id}>
+                  <Link href={`/runs/${r.id}`}>
+                    {r.status}, queued{" "}
+                    {new Date(r.queuedAt).toLocaleString(
+                      "en-GB",
+                      {
+                        timeZone,
+                        dateStyle: "medium",
+                        timeStyle: "short",
+                      }
+                    )}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+          <p>
+            <Link href="/runs">All runs</Link>
+          </p>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader>
+          <CardTitle>
             <h2>Versions</h2>
           </CardTitle>
         </CardHeader>
@@ -131,7 +170,11 @@ export default async function AgentPage({
               <li key={v.id}>
                 Version {v.version}: {v.name},{" "}
                 <time dateTime={v.createdAt.toISOString()}>
-                  {v.createdAt.toISOString()}
+                  {v.createdAt.toLocaleString("en-GB", {
+                    timeZone,
+                    dateStyle: "medium",
+                    timeStyle: "short",
+                  })}
                 </time>
               </li>
             ))}

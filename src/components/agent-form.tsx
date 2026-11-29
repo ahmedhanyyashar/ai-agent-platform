@@ -173,7 +173,10 @@ export function AgentForm({
             className="flex items-center justify-between gap-2"
           >
             <span>
-              {skill.app}: {skill.actions.join(", ")}
+              {skill.app}:{" "}
+              {skill.actions
+                .map((a) => a.replaceAll("_", " "))
+                .join(", ")}
             </span>
             <Button
               type="button"

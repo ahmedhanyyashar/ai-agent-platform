@@ -13,9 +13,11 @@ export function listAgents(
   db: Database,
   accountId: string
 ) {
-  return withAccount(db, accountId, async (scope) =>
-    Promise.all(
-      (await listAgentRows(scope)).map(async (agent) => ({
+  // one query at a time: the scope is a single transaction connection
+  return withAccount(db, accountId, async (scope) => {
+    const agents = []
+    for (const agent of await listAgentRows(scope)) {
+      agents.push({
         id: agent.id,
         name: agent.name,
         image: agent.image,
@@ -26,9 +28,10 @@ export function listAgents(
           agent.id,
           agent.currentVersion
         ),
-      }))
-    )
-  )
+      })
+    }
+    return agents
+  })
 }
 
 // The agent with its current configuration; null when it is not the

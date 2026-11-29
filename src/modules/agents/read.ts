@@ -1,10 +1,13 @@
+import { parseStoredSchedule } from "@/lib/contracts"
 import {
   getAgentVersion,
   listAgentRows,
   listAgentVersions,
+  listRuns,
   withAccount,
   type Database,
 } from "@/lib/data-access"
+import { describeSchedule } from "@/lib/schedule"
 
 import { missingApps } from "./needs-connection"
 
@@ -17,7 +20,22 @@ export function listAgents(
   return withAccount(db, accountId, async (scope) => {
     const agents = []
     for (const agent of await listAgentRows(scope)) {
+      const configuration = await getAgentVersion(
+        scope,
+        agent.id,
+        agent.currentVersion
+      )
+      const [lastRun] = await listRuns(scope, {
+        agentId: agent.id,
+        limit: 1,
+      })
       agents.push({
+        schedule: configuration
+          ? describeSchedule(
+              parseStoredSchedule(configuration.schedule)
+            )
+          : "Manual only",
+        lastRunStatus: lastRun?.status ?? null,
         id: agent.id,
         name: agent.name,
         image: agent.image,
@@ -73,4 +91,25 @@ export function versionsOf(
   return withAccount(db, accountId, (scope) =>
     listAgentVersions(scope, agentId)
   )
+}
+
+// FR-25: the names of the agents that use each app, by app.
+export function agentsByApp(
+  db: Database,
+  accountId: string
+) {
+  return withAccount(db, accountId, async (scope) => {
+    const byApp: Record<string, string[]> = {}
+    for (const agent of await listAgentRows(scope)) {
+      const configuration = await getAgentVersion(
+        scope,
+        agent.id,
+        agent.currentVersion
+      )
+      for (const skill of configuration?.skills ?? []) {
+        ;(byApp[skill.app] ??= []).push(agent.name)
+      }
+    }
+    return byApp
+  })
 }

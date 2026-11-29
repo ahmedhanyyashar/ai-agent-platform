@@ -1,11 +1,13 @@
 import { cookies } from "next/headers"
 import Link from "next/link"
 
+import { StatusBadge } from "@/components/status-badge"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
   Card,
   CardAction,
+  CardContent,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
@@ -65,6 +67,21 @@ export default async function AgentsPage() {
                     </Button>
                   </CardAction>
                 </CardHeader>
+                <CardContent className="flex flex-col gap-1">
+                  <p className="text-muted-foreground">
+                    {agent.schedule}
+                  </p>
+                  <p>
+                    Last run:{" "}
+                    {agent.lastRunStatus ? (
+                      <StatusBadge
+                        status={agent.lastRunStatus}
+                      />
+                    ) : (
+                      "none yet"
+                    )}
+                  </p>
+                </CardContent>
               </Card>
             </li>
           ))}

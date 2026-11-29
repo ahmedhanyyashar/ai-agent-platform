@@ -353,3 +353,11 @@ Status: accepted
 Decision: `runConformanceKit(adapter, samples)` returns the failed checks of an adapter: unique actions each read or write with a permission and description, no write-only scope shared with a read permission, an unknown action refused before any call, a 401 mapped to `connection_invalid`, a 500, 429 or network failure to `service_error`, no credential in any outcome, and an authorization address that carries the state and the requested scopes. One test runs it for every adapter. Slack reads public channels and posts with `channels:read`, `channels:history` and `chat:write`; it maps the error codes of a 200 answer (`token_revoked`, `invalid_auth` and similar) to an invalid connection. Notion grants access page by page at authorization, so it requests no scopes; it searches, reads and appends to pages. Neither has a revocation call at the platform's side; the grant stays until the user removes it in the app (FR-83 covers GitHub). Both appear in the catalog as unavailable until `SLACK_CLIENT_ID`, `SLACK_CLIENT_SECRET`, `NOTION_CLIENT_ID` and `NOTION_CLIENT_SECRET` are set.
 
 Reason: one kit and one failure mapping keep every adapter alike, so a new adapter needs only its file and a catalog line.
+
+## BD-42 The route isolation suite reads the route table from the source tree
+
+Status: accepted
+
+Decision: `tests/integration/route-isolation.integration.test.ts` finds every `route.ts` under `src/app/api`, classifies it as open (health, sign-in, operator sign-out), operator or account, and fails when an account route does not read the session or an operator route does not read the operator session. Each account route answers 401 without a session; a route that names a resource, called with another account's session and the id of the first account's resource, answers a refusal (404, 400 or 503; 200 or 204 only for deleting and marking, which are repeatable) and leaves every row of the first account unchanged, compared as text across all tables with an account id; a list route returns none of the first account's identifiers; an operator route refuses an account session. The session check of the run request comes before the body check.
+
+Reason: a route added later is covered without editing the suite, and the row comparison fails on any change however it was reached.

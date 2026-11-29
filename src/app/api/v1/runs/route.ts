@@ -10,6 +10,14 @@ import { errorResponse } from "@/server/errors"
 import { withRequestContext } from "@/server/middleware"
 
 export const POST = withRequestContext(async (request) => {
+  const context = await requestContext(request)
+  if (!context) {
+    return errorResponse(
+      401,
+      "unauthenticated",
+      "Sign in to continue."
+    )
+  }
   const parsed = requestRunBody.safeParse(
     await request.json().catch(() => undefined)
   )
@@ -18,14 +26,6 @@ export const POST = withRequestContext(async (request) => {
       400,
       "invalid_request",
       "The request needs an agentId."
-    )
-  }
-  const context = await requestContext(request)
-  if (!context) {
-    return errorResponse(
-      401,
-      "unauthenticated",
-      "Sign in to continue."
     )
   }
   const { db, accountId } = context

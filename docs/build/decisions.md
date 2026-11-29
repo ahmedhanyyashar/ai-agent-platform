@@ -396,8 +396,16 @@ Reason: one set of journeys across engines and widths shows the interface works 
 
 ## BD-47 Differences from the screen wireframes that stay
 
-Status: accepted
+Status: accepted by the owner (the draft review ships as described for release 1, with add-skill only if the learnability test SL-39 shows the need; needs-attention items keep linking)
 
 Decision: the experience design holds wireframes, not images, and these differences from them are intended for release 1. Create agent sits in the primary navigation, not in the dashboard header. Items under Needs attention link to their agent or run, where the failure panel carries the action; they have no inline reconnect button. The draft review removes skills but does not add them, has no image change and edits the output format as text, and Save and Discard sit at the end of the form only. The agent screen has no jump list at narrow width, shows a missing connection as a banner and not per skill, and its single column carries the same order as the wireframe. The operator console shows times as UTC ISO text, since operators read them against logs. The sign-in page lists provider buttons only for the providers that are configured.
 
 Reason: each is a smaller surface than the wireframe with the same function, and the action it lacks is one step away.
+
+## BD-48 Differences from the previews that stay
+
+Status: accepted
+
+Decision: the previews in `docs/experience-design/previews` are the reference for the screens. Besides BD-47, these differences stay for release 1. Agent cards on the list open the agent; Run now and Pause are on the agent screen. The agent screen keeps Delete beside Pause, not under More, and shows the next and last scheduled run in its Schedule card. The dashboard has no Notifications button of its own, since the navigation carries the count. The plan is shown under its stored name, `default`, until a second plan exists. A failed run caused by a lost connection links to the Apps page and has no inline Reconnect button.
+
+Reason: each is a smaller surface with the same function, one step from the action the preview shows.

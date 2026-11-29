@@ -68,3 +68,5 @@ Increment 5, as built (retention, demo expiry, adapters, accessibility, browser 
 Not viewed: the answers of a real reasoning service (creation, chat streaming, run results with sections), the GitHub, Slack and Notion authorization flows and the provider sign-in, which need keys the development stack does not have.
 
 Reviewed against: 7c46060
+
+G13 against the previews: the rendered previews of every surface and state (`docs/experience-design/previews`) were compared with the screens at both widths and themes. Differences fixed: the agents list lacked the schedule summary and last run; the apps page did not name the agents that use each app; the chat screen did not name its agent; the notifications empty state and the creation example line differed from the preview copy. Differences decided: BD-47 and BD-48. The states that need a reasoning service or provider keys are viewed only through the previews and the intercepted captures.

@@ -62,6 +62,12 @@ export const POST = withRequestContext(
     )
     if (result.ok)
       return Response.json({ reply: result.reply })
+    if (result.reason === "pending") {
+      return Response.json(
+        { pending: true },
+        { status: 202 }
+      )
+    }
     return result.reason === "not_found"
       ? missing()
       : noModelService()

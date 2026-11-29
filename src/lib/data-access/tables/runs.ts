@@ -83,6 +83,8 @@ export const runs = pgTable(
       .where(sql`${table.dueAt} is not null`),
     uniqueIndex("runs_one_open_per_agent")
       .on(table.agentId)
-      .where(sql`${table.status} in ('queued', 'running')`),
+      .where(
+        sql`${table.status} in ('queued', 'running') and ${table.mode} = 'run'`
+      ),
   ]
 )

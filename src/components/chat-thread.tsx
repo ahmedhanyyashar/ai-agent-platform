@@ -35,6 +35,7 @@ export function ChatThread({
   const [text, setText] = useState("")
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [notice, setNotice] = useState<string | null>(null)
 
   useEffect(() => {
     void fetch(`/api/v1/agents/${agentId}/chat`)
@@ -49,6 +50,7 @@ export function ChatThread({
     if (!message.trim()) return
     setBusy(true)
     setError(null)
+    setNotice(null)
     setMessages((m) => [
       ...(m ?? []),
       {
@@ -66,7 +68,12 @@ export function ChatThread({
       }
     )
     setBusy(false)
-    if (response.ok) {
+    if (response.status === 202) {
+      setNotice(
+        "Still reading from your apps. The answer will appear in this thread; reload the page to see it."
+      )
+      setText("")
+    } else if (response.ok) {
       const { reply } = (await response.json()) as {
         reply: string
       }
@@ -132,6 +139,11 @@ export function ChatThread({
           ))}
         </ol>
       )}
+      {notice ? (
+        <Alert role="status">
+          <AlertDescription>{notice}</AlertDescription>
+        </Alert>
+      ) : null}
       {error ? (
         <Alert variant="destructive" role="alert">
           <AlertDescription>{error}</AlertDescription>

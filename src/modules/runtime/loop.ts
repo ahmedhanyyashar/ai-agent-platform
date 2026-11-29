@@ -23,6 +23,8 @@ export type RuntimeDeps = {
   ): Promise<void>
   // the agent's configuration version; null for the skeleton agent
   config?: RunConfiguration | null
+  // replaces the opening messages of the conversation (a chat read run)
+  opening?: Message[]
   model?: { db: Database; provider: ReasoningProvider }
   maxSteps?: number
 }
@@ -51,11 +53,11 @@ export async function executeRun(
   if (!deps.model)
     return { ok: false, reason: "service_error" }
   const { config, model, gateway, log } = deps
-  const { messages: opening, actions } = buildContext(
+  const { messages: built, actions } = buildContext(
     config,
     run.permissionSnapshot
   )
-  const messages: Message[] = [...opening]
+  const messages: Message[] = [...(deps.opening ?? built)]
   let retries = 0
   try {
     const runToken = await gateway.issueToken(run.id)

@@ -14,6 +14,10 @@ import {
   withCorrelation,
   type Logger,
 } from "@/lib/telemetry"
+import {
+  readRunOpening,
+  recordReadReply,
+} from "@/modules/chat"
 import type { ReasoningProvider } from "@/modules/model-gateway"
 import {
   executeRun,
@@ -56,6 +60,11 @@ export function executeClaimedRun(
           "worker",
           (scope) => getRunConfiguration(scope, run)
         )
+        // BD-33: a chat read-only run answers into the thread instead
+        const reading = run.mode === "read_only"
+        const opening = reading
+          ? ((await readRunOpening(db, run)) ?? undefined)
+          : undefined
         const timedOut = new Promise<RuntimeResult>(
           (resolve) => {
             timer = setTimeout(
@@ -75,12 +84,43 @@ export function executeClaimedRun(
             log,
             journal: journalFor(db, run),
             config,
+            opening,
             model: deps.provider
               ? { db, provider: deps.provider }
               : undefined,
           }),
           timedOut,
         ])
+        if (reading) {
+          const finished = await withSystem(
+            db,
+            "worker",
+            (scope) =>
+              finishRun(
+                scope,
+                run.id,
+                raced.ok
+                  ? { status: "completed" }
+                  : {
+                      status: "failed",
+                      reason: raced.reason,
+                    }
+              )
+          )
+          if (finished) {
+            await recordReadReply(
+              db,
+              run,
+              raced.ok
+                ? { ok: true, text: raced.output ?? "" }
+                : { ok: false, reason: raced.reason }
+            )
+          }
+          log.info("read run finished", {
+            status: finished?.status,
+          })
+          return finished
+        }
         // BR-22, FR-54: a configured agent completes only with a result
         // that holds every section of its output format
         const stored =

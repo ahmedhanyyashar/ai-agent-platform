@@ -7,7 +7,7 @@ import {
   results,
   runs,
 } from "../tables"
-import { hasSchedule } from "./runs"
+import { agentRun, hasSchedule } from "./runs"
 
 // FR-62: runs of the account queued since a time, by status.
 export async function runCountsSince(
@@ -20,6 +20,7 @@ export async function runCountsSince(
     .where(
       and(
         eq(runs.accountId, scope.accountId),
+        agentRun,
         gte(runs.queuedAt, since)
       )
     )
@@ -64,6 +65,7 @@ export function newestRunPerAgent(scope: AccountScope) {
       r.failure_explanation, r.ended_at
     from runs r join agents a on a.id = r.agent_id
     where r.account_id = ${scope.accountId} and r.status <> 'skipped'
+      and r.mode = 'run'
     order by r.agent_id, r.queued_at desc`)
 }
 
@@ -110,6 +112,7 @@ export function finishedRunsSince(
     .where(
       and(
         eq(runs.accountId, scope.accountId),
+        agentRun,
         gte(runs.queuedAt, since)
       )
     )

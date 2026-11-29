@@ -9,6 +9,7 @@ import {
   runs,
 } from "../tables"
 import { getAgent } from "./agents"
+import { agentRun } from "./runs"
 
 // FR-57: the thread of an agent, created when it has none. Null when the
 // agent is not the account's.
@@ -82,7 +83,8 @@ export async function latestRunRecord(
     .where(
       and(
         eq(runs.accountId, scope.accountId),
-        eq(runs.agentId, agentId)
+        eq(runs.agentId, agentId),
+        agentRun
       )
     )
     .orderBy(desc(runs.queuedAt))

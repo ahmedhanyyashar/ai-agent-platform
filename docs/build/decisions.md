@@ -316,8 +316,16 @@ Reason: stopping the account at the request satisfies FR-87 at once, and a repea
 
 ## BD-37 Operator console: listed identities, own sessions, shared tables, server-rendered views
 
-Status: proposed
+Status: accepted
 
 Decision: operators are the identities in `OPERATOR_IDENTITIES` (`provider:address`, verified), signing in through the same providers with a flow marked for the operator console; the session is a row in `operator_sessions` (hash of the cookie token) that ends after P-21 hours. The console is one server-rendered page under `/operator` (service view, lookup, apps, support count, audit trail) whose actions post to `/api/v1/operator/*`; there are no JSON read routes. A scheduled run is on time when it starts within 60 seconds of its due time (NFR-3). A disabled app is a row in `disabled_apps` shared by all accounts: agents needing it need a connection, and the gateway treats its connections as invalid. The open support count is a row in `support_counts`; the latest above P-17 pauses demo sign-ups and shows a notice on the sign-in page. The operator identity reads run timing and failure reasons and account metadata, and nothing of results, chat or agent configuration; every action appends an audit record, naming the account or the app. The stack has no identity provider, so the end-to-end journey carries an operator session made by the module in the cookie.
 
 Reason: the same providers and the module boundary keep the operator path small, and column grants make the metadata-only rule a property of the database.
+
+## BD-38 Chat read runs are runs of mode read_only that the web request waits for
+
+Status: proposed
+
+Decision: a chat question for an agent that has an app with a valid connection and read actions queues a run of mode `read_only` whose permission snapshot holds only those read actions; the worker runs it like any run (the gateway already refuses writes in that mode), stores the reply, or a plain failure message, in the thread, and the request returns it. The request waits up to 45 seconds; after that it answers 202 and the reply appears in the thread. A read-only run is not an agent run: it is outside the run list, the dashboard, the monthly quota, the one-open-run rule and the failure notifications, and it counts toward the daily run count of the platform. Questions for an agent with nothing to read from keep the in-process answer from configuration and the recorded run.
+
+Reason: it reuses the worker, the gateway and the journal unchanged, so the read-only enforcement and the credential boundary stay where they are.

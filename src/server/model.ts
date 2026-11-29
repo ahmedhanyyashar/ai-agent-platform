@@ -23,5 +23,5 @@ export function creationDeps(): CreationDeps | null {
 // The chat answers with the same reasoning service; without one only the
 // declines and the thread work.
 export function chatDeps() {
-  return { db: getDatabase(), provider }
+  return { db: getDatabase(), provider, catalog: catalog() }
 }

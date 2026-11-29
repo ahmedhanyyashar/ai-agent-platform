@@ -29,6 +29,11 @@ import { notifyRunFailed } from "./notifications"
 
 export type RunRow = typeof runs.$inferSelect
 
+// A chat read-only run is the worker's way of reading for an answer; it is
+// not an agent run, so it takes no part in the run list, the dashboard, the
+// quota, the open-run rule or the failure notifications.
+export const agentRun = eq(runs.mode, "run")
+
 // Null when the agent is not the account's.
 export async function createRun(
   scope: AccountScope,
@@ -37,6 +42,7 @@ export async function createRun(
   options: {
     agentVersion?: number
     requestKey?: string
+    mode?: "run" | "read_only"
   } = {}
 ) {
   if (!(await getAgent(scope, agentId))) return null
@@ -48,6 +54,7 @@ export async function createRun(
       permissionSnapshot,
       agentVersion: options.agentVersion ?? 0,
       requestKey: options.requestKey ?? null,
+      mode: options.mode ?? "run",
     })
     .returning()
   return row
@@ -105,7 +112,7 @@ export async function finishRun(
     })
     .where(and(eq(runs.id, id), eq(runs.status, "running")))
     .returning()
-  if (row?.status === "failed")
+  if (row?.status === "failed" && row.mode === "run")
     await notifyRunFailed(scope, row)
   return row ?? null
 }
@@ -137,6 +144,7 @@ export async function hasOpenRun(
       and(
         eq(runs.accountId, scope.accountId),
         eq(runs.agentId, agentId),
+        agentRun,
         inArray(runs.status, ["queued", "running"])
       )
     )
@@ -156,6 +164,7 @@ export async function countQueuedRunsSince(
       and(
         eq(runs.accountId, scope.accountId),
         gte(runs.queuedAt, since),
+        agentRun,
         ne(runs.status, "skipped")
       )
     )
@@ -438,6 +447,7 @@ export async function listRuns(
     .where(
       and(
         eq(runs.accountId, scope.accountId),
+        agentRun,
         filter.agentId
           ? eq(runs.agentId, filter.agentId)
           : undefined,

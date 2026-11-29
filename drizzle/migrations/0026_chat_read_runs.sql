@@ -1,0 +1,2 @@
+DROP INDEX "runs_one_open_per_agent";--> statement-breakpoint
+CREATE UNIQUE INDEX "runs_one_open_per_agent" ON "runs" USING btree ("agent_id") WHERE "runs"."status" in ('queued', 'running') and "runs"."mode" = 'run';

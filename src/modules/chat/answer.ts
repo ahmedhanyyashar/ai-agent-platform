@@ -6,6 +6,7 @@ import {
   withAccount,
   type Database,
 } from "@/lib/data-access"
+import type { CatalogEntry } from "@/modules/connections"
 import {
   generate,
   type Message,
@@ -14,13 +15,17 @@ import {
 
 import { chatContext } from "./context"
 import { declineMessage, isWriteRequest } from "./decline"
+import { awaitReadReply, queueReadRun } from "./read-run"
 
 const modelTimeoutMs = 20_000
 const historyShown = 10
 
 export type SendResult =
   | { ok: true; reply: string }
-  | { ok: false; reason: "not_found" | "unavailable" }
+  | {
+      ok: false
+      reason: "not_found" | "unavailable" | "pending"
+    }
 
 // FR-58 to FR-61, BR-18: stores the message, then answers it. A write
 // request is declined without asking the model. Otherwise the model answers
@@ -29,7 +34,13 @@ export type SendResult =
 // restore it. Without a reasoning service the question is kept and the
 // answer is unavailable.
 export async function sendMessage(
-  deps: { db: Database; provider?: ReasoningProvider },
+  deps: {
+    db: Database
+    provider?: ReasoningProvider
+    // with the catalog, a question for an agent that has apps to read from
+    // is answered by a read-only run of the worker (BD-33)
+    catalog?: CatalogEntry[]
+  },
   accountId: string,
   agentId: string,
   text: string
@@ -64,6 +75,25 @@ export async function sendMessage(
   if (isWriteRequest(text)) {
     await store(declineMessage)
     return { ok: true, reply: declineMessage }
+  }
+  if (deps.catalog) {
+    const run = await queueReadRun(
+      db,
+      accountId,
+      agentId,
+      deps.catalog
+    )
+    if (run) {
+      const reply = await awaitReadReply(
+        db,
+        accountId,
+        agentId,
+        run.id
+      )
+      return reply
+        ? { ok: true, reply }
+        : { ok: false, reason: "pending" }
+    }
   }
   if (!deps.provider)
     return { ok: false, reason: "unavailable" }

@@ -287,4 +287,38 @@ Every family of the product map, with what the product does about it. `done`: bu
 | Licensing            | deferred       | when the repository is shared; trigger: first external contributor or publication        |
 | Ethics               | done           | read-only chat, permission snapshot, privacy notice (BD-33, SL-50)                       |
 
-Product kinds and foundations are not families of their own and carry no rows.
+## Product kinds
+
+| Family                  | Disposition    | Where or why                                                                                         |
+| ----------------------- | -------------- | ---------------------------------------------------------------------------------------------------- |
+| Web application         | done           | the web interface ([surfaces](experience-design/surfaces.md))                                        |
+| Mobile application      | not applicable | the web interface works at 360 pixels (SL-38); no native app is planned ([scope](strategy/scope.md)) |
+| Desktop application     | not applicable | web only ([scope](strategy/scope.md))                                                                |
+| Command-line tool       | not applicable | no command-line surface for users                                                                    |
+| Library                 | not applicable | the product is a service, not a package                                                              |
+| Backend service         | done           | web, worker and gateway ([architecture](system-design/architecture.md))                              |
+| Data pipeline           | not applicable | no analytical pipeline in release 1                                                                  |
+| Machine learning system | not applicable | no model is trained; a hosted model is called                                                        |
+| Agent system            | done           | runs, permission snapshot, journal, read-only mode (SL-7, SL-12, BD-33)                              |
+| AI-assisted application | done           | creation from a description, chat, draft review (SL-10, SL-24)                                       |
+| Embedded system         | not applicable | no hardware                                                                                          |
+| Real-time system        | not applicable | live run events are best effort, no deadline ([runtime](system-design/runtime.md))                   |
+| Game                    | not applicable | not a game                                                                                           |
+| Platform                | deferred       | third-party adapters and a public API when outside developers are wanted (release 2, SL-51)          |
+
+## Foundations
+
+| Family                              | Disposition    | Where or why                                                                          |
+| ----------------------------------- | -------------- | ------------------------------------------------------------------------------------- |
+| Algorithms                          | not applicable | no custom algorithm beyond the schedule evaluator (SL-15)                             |
+| Data structures                     | not applicable | standard structures only                                                              |
+| Computational complexity            | not applicable | no hot path of super-linear cost; the load test covers throughput (SL-33)             |
+| Computer architecture               | not applicable | the product depends on no hardware behaviour                                          |
+| Operating systems                   | not applicable | runs in containers on the host's system                                               |
+| Computer networks                   | not applicable | standard HTTP; the gateway's private network is in Networking above                   |
+| Programming language theory         | not applicable | the language is chosen in [technology](system-design/technology.md)                   |
+| Formal logic                        | not applicable | no formal proofs are needed                                                           |
+| Systems thinking                    | done           | [architecture](system-design/architecture.md) and [runtime](system-design/runtime.md) |
+| Essential and accidental complexity | done           | the simplest form that meets the drivers (BD records)                                 |
+| Economics of software               | done           | [business model](strategy/business-model.md)                                          |
+| Empirical research                  | deferred       | learnability test with real participants (SL-39)                                      |

@@ -12,7 +12,7 @@ import {
   getAccountTimezone,
   withAccount,
 } from "@/lib/data-access"
-import { planFor } from "@/modules/account"
+import { planFor, planLabel } from "@/modules/account"
 import { sessionContext } from "@/server/context"
 import { sessionCookie } from "@/server/session"
 
@@ -51,7 +51,7 @@ export default async function AccountPage() {
       <Card>
         <CardHeader>
           <CardTitle>
-            <h2>Plan: {plan.plan}</h2>
+            <h2>Plan: {planLabel(plan.plan)}</h2>
           </CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-3">

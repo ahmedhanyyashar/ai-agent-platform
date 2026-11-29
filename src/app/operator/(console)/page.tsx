@@ -16,6 +16,7 @@ import {
   latestSupportCount,
   withSystem,
 } from "@/lib/data-access"
+import { planLabel } from "@/modules/account"
 import {
   auditTrail,
   disabledApps,
@@ -121,8 +122,8 @@ export default async function OperatorPage({
               <h3>{a.id}</h3>
               <p>
                 {a.demo ? "Demo account" : "Account"}, plan{" "}
-                {a.plan}, timezone {a.timezone}, created{" "}
-                {a.createdAt.toISOString()}
+                {planLabel(a.plan)}, timezone {a.timezone},
+                created {a.createdAt.toISOString()}
               </p>
               <p>
                 Identities:{" "}

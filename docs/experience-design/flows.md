@@ -125,3 +125,5 @@ flowchart TB
   r -->|"confirm"| s["Suspended; audit record shown"]
   r -->|"cancel"| m
 ```
+
+Reviewed against: 3f8b7e1

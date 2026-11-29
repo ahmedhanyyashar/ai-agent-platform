@@ -40,3 +40,5 @@ The design-lead critique of the previews: each round reviewed the rendered previ
 
 - Motion and live behaviour: the previews are static; step arrival, skeleton shimmer and the toast are judged in the built product.
 - Real model output: result text is realistic copy; the built product shows what the model produces (A-6).
+
+Reviewed against: 3f8b7e1

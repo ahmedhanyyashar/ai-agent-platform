@@ -36,3 +36,5 @@ Three structurally different concepts of the home and the top-task screen (the r
 ## Merged direction
 
 The home takes A's structure: a one-sentence briefing, "Needs you" first with the fix on each item, then the latest results readable in place. From C it takes "Coming up", a short timeline of the next runs, in a second column on wide screens and after the results on phones. From B it takes the agent card, which becomes the Agents list: each card says what the agent produces (its last result headline), when it runs next, and its health. The run page takes A's order (result or failure first) with C's steps as a numbered list of sentences. Recorded as ED-14.
+
+Reviewed against: 3f8b7e1

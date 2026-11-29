@@ -345,3 +345,11 @@ Status: accepted
 Decision: the purge connects as `platform_retention`, which sees only the columns it needs to decide (run status and times, ids and creation times) and may delete from runs, run events, results, chat messages and creation sessions. It removes finished runs older than P-5 days with their events and results, chat messages older than P-5 days and creation sessions that are not saved and older than P-4 days, in batches of 1,000 so a pass stays small. The scheduler loop runs it hourly, inside the P-14 purge delay; a pass is repeatable.
 
 Reason: a separate role keeps the deletion rights off the worker identity, and one loop avoids a second process.
+
+## BD-41 Slack and Notion adapters and the conformance kit
+
+Status: accepted
+
+Decision: `runConformanceKit(adapter, samples)` returns the failed checks of an adapter: unique actions each read or write with a permission and description, no write-only scope shared with a read permission, an unknown action refused before any call, a 401 mapped to `connection_invalid`, a 500, 429 or network failure to `service_error`, no credential in any outcome, and an authorization address that carries the state and the requested scopes. One test runs it for every adapter. Slack reads public channels and posts with `channels:read`, `channels:history` and `chat:write`; it maps the error codes of a 200 answer (`token_revoked`, `invalid_auth` and similar) to an invalid connection. Notion grants access page by page at authorization, so it requests no scopes; it searches, reads and appends to pages. Neither has a revocation call at the platform's side; the grant stays until the user removes it in the app (FR-83 covers GitHub). Both appear in the catalog as unavailable until `SLACK_CLIENT_ID`, `SLACK_CLIENT_SECRET`, `NOTION_CLIENT_ID` and `NOTION_CLIENT_SECRET` are set.
+
+Reason: one kit and one failure mapping keep every adapter alike, so a new adapter needs only its file and a catalog line.

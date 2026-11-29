@@ -39,6 +39,10 @@ const env = {
   ...loadConfig("web").env,
   GITHUB_CLIENT_ID: "client-id",
   GITHUB_CLIENT_SECRET: "client-secret",
+  SLACK_CLIENT_ID: "client-id",
+  SLACK_CLIENT_SECRET: "client-secret",
+  NOTION_CLIENT_ID: "client-id",
+  NOTION_CLIENT_SECRET: "client-secret",
 }
 const entries: CatalogEntry[] = catalog(env)
 const redirectUri =
@@ -118,7 +122,7 @@ describe("authorization", () => {
         const requested = (
           result.url.searchParams.get("scope") ?? ""
         )
-          .split(" ")
+          .split(/[ ,]/)
           .filter(Boolean)
           .sort()
         expect(requested).toEqual(

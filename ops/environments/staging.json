@@ -16,6 +16,10 @@
         "OPERATOR_IDENTITIES",
         "GITHUB_CLIENT_ID",
         "GITHUB_CLIENT_SECRET",
+        "SLACK_CLIENT_ID",
+        "SLACK_CLIENT_SECRET",
+        "NOTION_CLIENT_ID",
+        "NOTION_CLIENT_SECRET",
         "MODEL_PROVIDER",
         "MODEL_NAME",
         "MODEL_API_KEY"

@@ -13,6 +13,8 @@ import {
 } from "@/lib/data-access"
 import type { Vault } from "@/lib/secrets"
 import { githubAdapter } from "@/modules/adapters/adapters/github"
+import { notionAdapter } from "@/modules/adapters/adapters/notion"
+import { slackAdapter } from "@/modules/adapters/adapters/slack"
 import type { Adapter } from "@/modules/adapters/contract"
 import { sampleAdapters } from "@/modules/adapters/sample"
 
@@ -26,11 +28,13 @@ type GatewayAdapter = Pick<
   "app" | "actions" | "requiresCredential" | "perform"
 >
 
-// The apps the gateway can perform actions for. The GitHub adapter's
+// The apps the gateway can perform actions for. The adapters'
 // perform path does not use the OAuth client settings.
 const adapters: GatewayAdapter[] = [
   fakeAdapter,
   githubAdapter({ clientId: "", clientSecret: "" }),
+  slackAdapter({ clientId: "", clientSecret: "" }),
+  notionAdapter({ clientId: "", clientSecret: "" }),
   ...sampleAdapters,
 ]
 

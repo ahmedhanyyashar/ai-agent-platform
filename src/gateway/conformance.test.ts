@@ -1,49 +1,102 @@
 import { describe, expect, it } from "vitest"
 
 import { githubAdapter } from "@/modules/adapters/adapters/github"
+import { notionAdapter } from "@/modules/adapters/adapters/notion"
+import { slackAdapter } from "@/modules/adapters/adapters/slack"
 import type { Adapter } from "@/modules/adapters/contract"
+import {
+  runConformanceKit,
+  type Samples,
+} from "@/modules/adapters/kit/conformance"
 import { sampleAdapters } from "@/modules/adapters/sample"
 
 import { fakeAdapter } from "./fake-adapter"
 
-type Checked = Pick<
-  Adapter,
-  "app" | "actions" | "requiresCredential" | "perform"
->
+const none = { clientId: "id", clientSecret: "secret" }
+const page = "0123456789abcdef0123456789abcdef"
 
-// The conformance checks every adapter passes (NFR-14): each action is
-// unique, marked read or write with a permission, and an unknown action is
-// refused before any call to the app.
-const adapters: Checked[] = [
-  fakeAdapter,
-  githubAdapter({ clientId: "", clientSecret: "" }),
-  ...sampleAdapters,
+// Every adapter passes the same kit (NFR-14). Apps that call out give sample
+// arguments so the kit can exercise their failure mapping.
+const adapters: [Adapter, Samples][] = [
+  [
+    {
+      ...fakeAdapter,
+      name: "Fake",
+      scopesFor: () => [],
+      authorization: null,
+    },
+    {},
+  ],
+  [
+    githubAdapter(none),
+    {
+      list_pull_requests: { repository: "o/r" },
+      list_issues: { repository: "o/r" },
+      comment_on_issue: {
+        repository: "o/r",
+        number: 1,
+        body: "hi",
+      },
+    },
+  ],
+  [
+    slackAdapter(none),
+    {
+      list_channels: {},
+      read_channel_messages: { channel: "C0123" },
+      post_message: { channel: "C0123", text: "hi" },
+    },
+  ],
+  [
+    notionAdapter(none),
+    {
+      search_pages: { query: "x" },
+      read_page: { page },
+      append_to_page: { page, text: "hi" },
+    },
+  ],
+  ...sampleAdapters.map((a): [Adapter, Samples] => [a, {}]),
 ]
 
-describe.each(adapters)("adapter $app", (adapter) => {
-  it("NFR-14: declares unique actions, each read or write with a permission", () => {
-    const ids = adapter.actions.map((a) => a.id)
-    expect(new Set(ids).size).toBe(ids.length)
-    for (const action of adapter.actions) {
-      expect(["read", "write"]).toContain(action.kind)
-      expect(action.permission).toBeTruthy()
-    }
-  })
-
-  it("NFR-14: refuses an unknown action without calling the app", async () => {
-    let calls = 0
-    const outcome = await adapter.perform({
-      action: "no_such_action",
-      arguments: { repository: "o/r" },
-      credential: adapter.requiresCredential
-        ? "token"
-        : null,
-      fetch: (async () => {
-        calls += 1
-        return Response.json([])
-      }) as unknown as typeof fetch,
+describe.each(adapters)(
+  "adapter $0.app",
+  (adapter, samples) => {
+    it("NFR-14: conforms to the contract kit", async () => {
+      expect(
+        await runConformanceKit(adapter, samples)
+      ).toEqual([])
     })
-    expect(outcome.status).toBe("refused")
-    expect(calls).toBe(0)
+  }
+)
+
+describe("the kit", () => {
+  it("reports an adapter that leaks, repeats or shares scopes", async () => {
+    const bad: Adapter = {
+      ...githubAdapter(none),
+      actions: [
+        {
+          id: "a",
+          description: "d",
+          kind: "read",
+          permission: "p.read",
+        },
+        {
+          id: "a",
+          description: "d",
+          kind: "write",
+          permission: "p.write",
+        },
+      ],
+      scopesFor: () => ["same"],
+      perform: async (input) => ({
+        status: "failed",
+        reason: "app_error",
+        message: String(input.credential),
+      }),
+    }
+    const failures = await runConformanceKit(bad, {
+      a: {},
+    })
+    expect(failures.length).toBeGreaterThanOrEqual(3)
   })
 })

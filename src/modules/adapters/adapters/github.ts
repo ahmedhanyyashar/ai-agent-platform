@@ -3,69 +3,20 @@ import type {
   PerformInput,
   PerformOutcome,
 } from "../contract"
+import { call as request } from "./http"
 
 const api = "https://api.github.com"
 const repository = /^[\w.-]+\/[\w.-]+$/
 
-// Maps GitHub's answers to the outcomes the platform knows (IF-2): a
-// rejected credential is an invalid connection, a refusal or missing item
-// is the app's error, an outage is a platform service failure.
-function failure(status: number): PerformOutcome {
-  if (status === 401) {
-    return {
-      status: "failed",
-      reason: "connection_invalid",
-      message: "GitHub no longer accepts the connection.",
-    }
-  }
-  if (status >= 500 || status === 429) {
-    return {
-      status: "failed",
-      reason: "service_error",
-      message: "GitHub is not answering right now.",
-    }
-  }
-  return {
-    status: "failed",
-    reason: "app_error",
-    message: `GitHub refused the request (${status}).`,
-  }
-}
-
-async function call(
+const call = (
   input: PerformInput,
   path: string,
   init: { method: string; body?: unknown }
-): Promise<
-  | { ok: true; body: unknown }
-  | { ok: false; outcome: PerformOutcome }
-> {
-  try {
-    const response = await input.fetch(`${api}${path}`, {
-      method: init.method,
-      headers: {
-        accept: "application/vnd.github+json",
-        "content-type": "application/json",
-        ...(input.credential
-          ? { authorization: `Bearer ${input.credential}` }
-          : {}),
-      },
-      body:
-        init.body === undefined
-          ? undefined
-          : JSON.stringify(init.body),
-    })
-    if (!response.ok) {
-      return {
-        ok: false,
-        outcome: failure(response.status),
-      }
-    }
-    return { ok: true, body: await response.json() }
-  } catch {
-    return { ok: false, outcome: failure(503) }
-  }
-}
+) =>
+  request("GitHub", input, `${api}${path}`, {
+    ...init,
+    headers: { accept: "application/vnd.github+json" },
+  })
 
 type Item = {
   number: number

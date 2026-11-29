@@ -10,7 +10,10 @@ import {
 // key, so a record outlives the account it names.
 export const auditRecords = pgTable("audit_records", {
   id: uuid("id").primaryKey().defaultRandom(),
-  accountId: uuid("account_id").notNull(),
+  // null for an action on no account (an app, the support count)
+  accountId: uuid("account_id"),
+  // what the action named when it named no account
+  target: text("target"),
   operator: text("operator").notNull(),
   action: text("action").notNull(),
   reason: text("reason").notNull(),

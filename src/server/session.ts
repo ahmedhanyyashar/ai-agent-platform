@@ -4,6 +4,7 @@ import { oidcProvider } from "@/modules/account"
 
 export const sessionCookie = "session"
 export const flowCookie = "sign_in_flow"
+export const operatorCookie = "operator_session"
 
 export function readCookie(request: Request, name: string) {
   for (const part of (

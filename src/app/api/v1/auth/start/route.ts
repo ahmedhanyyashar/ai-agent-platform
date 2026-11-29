@@ -48,6 +48,10 @@ export const GET = withRequestContext(async (request) => {
     JSON.stringify({
       provider: provider.id,
       timezone: validTimezone(query.get("tz")),
+      scope:
+        query.get("scope") === "operator"
+          ? "operator"
+          : "user",
       ...checks,
     })
   ).toString("base64url")

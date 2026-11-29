@@ -6,8 +6,10 @@ import { Button } from "@/components/ui/button"
 // it (FR-2).
 export function ProviderButtons({
   providers,
+  operator = false,
 }: {
   providers: { id: string; name: string }[]
+  operator?: boolean
 }) {
   return (
     <div className="flex flex-col gap-2">
@@ -21,7 +23,7 @@ export function ProviderButtons({
                 .timeZone
             // a full navigation to a route handler that redirects away
             // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-            window.location.href = `/api/v1/auth/start?provider=${encodeURIComponent(provider.id)}&tz=${encodeURIComponent(tz)}`
+            window.location.href = `/api/v1/auth/start?provider=${encodeURIComponent(provider.id)}&tz=${encodeURIComponent(tz)}${operator ? "&scope=operator" : ""}`
           }}
         >
           Continue with {provider.name}

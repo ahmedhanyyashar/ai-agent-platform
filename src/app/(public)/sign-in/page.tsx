@@ -8,8 +8,10 @@ import { loadConfig } from "@/lib/config"
 import {
   demoRefusals,
   signInMessages,
+  signUpsPaused,
   type SignInReason,
 } from "@/modules/account"
+import { getDatabase } from "@/server/context"
 
 export default async function SignInPage({
   searchParams,
@@ -21,6 +23,8 @@ export default async function SignInPage({
         demoRefusals[reason as keyof typeof demoRefusals] ??
         null)
       : null
+  // FR-91: sign-ups are paused while support has too many open items
+  const paused = await signUpsPaused(getDatabase())
   const providers = loadConfig(
     "web"
   ).env.AUTH_PROVIDERS.map(({ id, name }) => ({ id, name }))
@@ -34,6 +38,13 @@ export default async function SignInPage({
           Try the demo
         </Button>
       </form>
+      {paused ? (
+        <Alert>
+          <AlertDescription>
+            {demoRefusals.signups_paused}
+          </AlertDescription>
+        </Alert>
+      ) : null}
       {message ? (
         <Alert variant="destructive">
           <AlertDescription>{message}</AlertDescription>

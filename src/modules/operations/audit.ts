@@ -1,15 +1,18 @@
 import {
-  listAudit,
+  recentAudit,
   withSystem,
   type Database,
 } from "@/lib/data-access"
 
-// FR-75: the audit records of an account, newest first.
+// FR-75: the newest audit records, of one account when given.
 export function auditTrail(
   db: Database,
-  accountId: string
+  options: { accountId?: string; limit?: number } = {}
 ) {
   return withSystem(db, "operator", (scope) =>
-    listAudit(scope, accountId)
+    recentAudit(scope, {
+      accountId: options.accountId,
+      limit: options.limit ?? 50,
+    })
   )
 }

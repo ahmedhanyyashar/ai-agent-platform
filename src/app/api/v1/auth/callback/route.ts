@@ -1,12 +1,14 @@
 import { z } from "zod"
 
-import { loadConfig } from "@/lib/config"
+import { loadConfig, parameters } from "@/lib/config"
 import { completeSignIn } from "@/modules/account"
+import { completeOperatorSignIn } from "@/modules/operations"
 import { getDatabase } from "@/server/context"
 import { withRequestContext } from "@/server/middleware"
 import {
   flowCookie,
   identityProviders,
+  operatorCookie,
   readCookie,
   redirect,
   sessionCookie,
@@ -16,6 +18,7 @@ import {
 
 const flowSchema = z.object({
   provider: z.string(),
+  scope: z.enum(["user", "operator"]).default("user"),
   timezone: z.string(),
   state: z.string(),
   nonce: z.string(),
@@ -56,6 +59,41 @@ export const GET = withRequestContext(async (request) => {
     called.pathname + called.search,
     env.NEXT_PUBLIC_APP_URL
   )
+  if (flow.data.scope === "operator") {
+    const operator = await completeOperatorSignIn({
+      db: getDatabase(),
+      provider,
+      callbackUrl,
+      checks: flow.data,
+      operators: env.OPERATOR_IDENTITIES,
+    })
+    const response = redirect(
+      new URL(
+        operator.ok
+          ? "/operator"
+          : `/operator/sign-in?reason=${operator.reason}`,
+        env.NEXT_PUBLIC_APP_URL
+      )
+    )
+    response.headers.append(
+      "set-cookie",
+      setCookie(flowCookie, "", {
+        path: "/api/v1/auth",
+        maxAgeSeconds: 0,
+      })
+    )
+    if (operator.ok) {
+      response.headers.append(
+        "set-cookie",
+        setCookie(operatorCookie, operator.token, {
+          path: "/",
+          maxAgeSeconds:
+            parameters.operatorSessionHours * 3600,
+        })
+      )
+    }
+    return response
+  }
   const result = await completeSignIn({
     db: getDatabase(),
     provider,

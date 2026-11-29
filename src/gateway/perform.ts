@@ -7,6 +7,7 @@ import {
   expireConnection,
   getConnectionForGateway,
   getRunForGateway,
+  listDisabledApps,
   withSystem,
   type Database,
 } from "@/lib/data-access"
@@ -224,13 +225,26 @@ async function credentialFor(
   accountId: string
 ) {
   if (!adapter.requiresCredential) return null
-  const connection = await withSystem(
+  const { connection, disabled } = await withSystem(
     deps.db,
     "gateway",
-    (scope) =>
-      getConnectionForGateway(scope, accountId, adapter.app)
+    async (scope) => ({
+      connection: await getConnectionForGateway(
+        scope,
+        accountId,
+        adapter.app
+      ),
+      // FR-76: an app an operator disabled has no valid connection
+      disabled: (await listDisabledApps(scope)).some(
+        (d) => d.app === adapter.app
+      ),
+    })
   )
-  if (!connection || connection.status !== "connected") {
+  if (
+    !connection ||
+    connection.status !== "connected" ||
+    disabled
+  ) {
     return "invalid" as const
   }
   try {

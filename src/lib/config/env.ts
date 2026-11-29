@@ -74,6 +74,8 @@ export function webEnv(source: Source = process.env) {
       KEY_ID: keyId("local-1"),
       AUTH_PROVIDERS: authProviders,
       ALLOWED_IDENTITIES: allowedIdentities,
+      // identities that may sign in to the operator console (D-32)
+      OPERATOR_IDENTITIES: allowedIdentities,
       // proxies in front of the web application that each append the
       // address they saw to x-forwarded-for; 0 means none
       TRUSTED_PROXY_HOPS: z.coerce
@@ -96,6 +98,7 @@ export function webEnv(source: Source = process.env) {
       KEY_ID: source.KEY_ID,
       AUTH_PROVIDERS: source.AUTH_PROVIDERS,
       ALLOWED_IDENTITIES: source.ALLOWED_IDENTITIES,
+      OPERATOR_IDENTITIES: source.OPERATOR_IDENTITIES,
       TRUSTED_PROXY_HOPS: source.TRUSTED_PROXY_HOPS,
       GITHUB_CLIENT_ID: source.GITHUB_CLIENT_ID,
       GITHUB_CLIENT_SECRET: source.GITHUB_CLIENT_SECRET,

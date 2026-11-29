@@ -30,8 +30,9 @@ const { rows: tables } = await store.pool.query<{
          c.relrowsecurity and c.relforcerowsecurity as secured
   from pg_class c
   where c.relnamespace = 'public'::regnamespace and c.relkind = 'r'
-    -- plans is shared reference data (ENT-13): no account owns a row
-    and c.relname <> 'plans'
+    -- plans, apps disabled and support counts are shared data and operator
+    -- sessions belong to operators: no account owns a row
+    and c.relname not in ('plans', 'operator_sessions', 'disabled_apps', 'support_counts')
   order by c.relname`)
 
 afterAll(() => store.close())

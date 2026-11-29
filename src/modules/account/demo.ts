@@ -8,6 +8,7 @@ import {
 } from "@/lib/data-access"
 
 import { createSession } from "./sessions"
+import { signUpsPaused } from "./signups"
 
 export const demoMessage =
   "Demo accounts use the sample apps and cannot connect real apps."
@@ -17,6 +18,8 @@ export const demoRefusals = {
   rate_limited:
     "Too many demo sign-ins from this address. Try again later.",
   demo_full: "The demo is full right now. Try again later.",
+  signups_paused:
+    "Sign-ups are paused while support catches up. Try again later.",
 } as const
 
 // The client address from x-forwarded-for: the entry the trusted proxy
@@ -54,6 +57,12 @@ export async function startDemo(
   address: string | null,
   now = new Date()
 ) {
+  if (await signUpsPaused(db)) {
+    return {
+      ok: false as const,
+      reason: "signups_paused" as const,
+    }
+  }
   const made = await withSystem(db, "auth", (scope) =>
     createDemoAccount(scope, {
       origin: originOf(address),

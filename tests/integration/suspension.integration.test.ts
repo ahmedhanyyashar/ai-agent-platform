@@ -121,7 +121,7 @@ describe("suspension", () => {
       condition: "suspended",
     })
     expect(
-      await auditTrail(store.db, accountId)
+      await auditTrail(store.db, { accountId })
     ).toMatchObject([
       {
         operator: "op:ada",
@@ -164,7 +164,7 @@ describe("suspension", () => {
     const again = await signIn()
     expect(again).toMatchObject({ ok: true, accountId })
     expect(
-      (await auditTrail(store.db, accountId))
+      (await auditTrail(store.db, { accountId }))
         .map((r) => r.action)
         .sort()
     ).toEqual(["reinstate", "suspend"])

@@ -1,10 +1,4 @@
-import {
-  and,
-  desc,
-  eq,
-  isNotNull,
-  isNull,
-} from "drizzle-orm"
+import { and, eq, isNotNull, isNull } from "drizzle-orm"
 
 import type { SystemScope } from "../context"
 import {
@@ -75,23 +69,12 @@ export async function liftSuspension(
 export async function recordAudit(
   scope: SystemScope,
   record: {
-    accountId: string
+    accountId?: string
+    target?: string
     operator: string
     action: string
     reason: string
   }
 ) {
   await scope.tx.insert(auditRecords).values(record)
-}
-
-// FR-75: the records of one account, newest first.
-export async function listAudit(
-  scope: SystemScope,
-  accountId: string
-) {
-  return scope.tx
-    .select()
-    .from(auditRecords)
-    .where(eq(auditRecords.accountId, accountId))
-    .orderBy(desc(auditRecords.at))
 }

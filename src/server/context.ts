@@ -4,8 +4,13 @@ import {
   type Database,
 } from "@/lib/data-access"
 import { resolveSession } from "@/modules/account"
+import { resolveOperator } from "@/modules/operations"
 
-import { readCookie, sessionCookie } from "./session"
+import {
+  operatorCookie,
+  readCookie,
+  sessionCookie,
+} from "./session"
 
 let database: Database | undefined
 
@@ -32,3 +37,16 @@ export async function sessionContext(
     ? { db, accountId: session.accountId }
     : null
 }
+
+// The operator of the request's operator session, or null (FR-95).
+export async function operatorContext(
+  token: string | null | undefined
+) {
+  if (!token) return null
+  const db = getDatabase()
+  const operator = await resolveOperator(db, token)
+  return operator ? { db, operator } : null
+}
+
+export const requestOperator = (request: Request) =>
+  operatorContext(readCookie(request, operatorCookie))

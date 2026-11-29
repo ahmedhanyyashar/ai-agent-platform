@@ -308,8 +308,16 @@ Reason: a single identity with column-level grants keeps the operator path unabl
 
 ## BD-36 Account deletion is a request that stops the account, then a pipeline run by the worker
 
-Status: proposed
+Status: accepted
 
 Decision: the confirmed request (`DELETE /api/v1/account`) records `deletion_requested_at`, ends the sessions and cancels queued and running runs; the run guards and the scheduler treat the account as unavailable from then on. The worker's scheduler loop then removes each such account in one transaction under a `purger` database identity, after destroying its connection credentials in the vault (the worker identity may destroy credentials for this). The purger sees only accounts whose deletion was requested and every table that carries an account id; a test fails when a table lacks its purger policy. Audit records stay, naming the account by id only. An interrupted pass leaves the account listed and the next pass completes it; removal happens on the next pass, well inside the deletion deadline (P-6).
 
 Reason: stopping the account at the request satisfies FR-87 at once, and a repeatable removal needs no state beyond the request time.
+
+## BD-37 Operator console: listed identities, own sessions, shared tables, server-rendered views
+
+Status: proposed
+
+Decision: operators are the identities in `OPERATOR_IDENTITIES` (`provider:address`, verified), signing in through the same providers with a flow marked for the operator console; the session is a row in `operator_sessions` (hash of the cookie token) that ends after P-21 hours. The console is one server-rendered page under `/operator` (service view, lookup, apps, support count, audit trail) whose actions post to `/api/v1/operator/*`; there are no JSON read routes. A scheduled run is on time when it starts within 60 seconds of its due time (NFR-3). A disabled app is a row in `disabled_apps` shared by all accounts: agents needing it need a connection, and the gateway treats its connections as invalid. The open support count is a row in `support_counts`; the latest above P-17 pauses demo sign-ups and shows a notice on the sign-in page. The operator identity reads run timing and failure reasons and account metadata, and nothing of results, chat or agent configuration; every action appends an audit record, naming the account or the app. The stack has no identity provider, so the end-to-end journey carries an operator session made by the module in the cookie.
+
+Reason: the same providers and the module boundary keep the operator path small, and column grants make the metadata-only rule a property of the database.

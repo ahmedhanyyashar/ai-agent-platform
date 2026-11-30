@@ -69,7 +69,7 @@ export function SchedulePicker({
 
   return (
     <fieldset className="flex flex-col gap-3">
-      <legend className="text-label font-semibold">
+      <legend className="text-sm font-semibold">
         Schedule
       </legend>
       <div className="flex flex-col gap-1.5">
@@ -179,7 +179,7 @@ export function SchedulePicker({
       <p>{describeSchedule(value)}</p>
       {shown?.ok ? (
         <div>
-          <p className="text-helper text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             Next due times ({shown.timezone}):
           </p>
           <ul className="list-disc pl-5">
@@ -194,10 +194,7 @@ export function SchedulePicker({
         </div>
       ) : null}
       {shown && !shown.ok ? (
-        <ul
-          role="alert"
-          className="text-helper text-destructive"
-        >
+        <ul role="alert" className="text-xs text-danger">
           {shown.problems.map((p) => (
             <li key={p.field + p.message}>{p.message}</li>
           ))}

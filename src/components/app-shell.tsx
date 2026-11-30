@@ -1,0 +1,282 @@
+"use client"
+
+import { cn } from "cn"
+import {
+  Bell,
+  Bot,
+  House,
+  Plus,
+  Sparkles,
+  UserRound,
+  Zap,
+} from "lucide-react"
+import Link from "next/link"
+import { usePathname } from "next/navigation"
+import { useSyncExternalStore } from "react"
+
+import {
+  Avatar,
+  AvatarFallback,
+} from "@/components/ui/avatar"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { Progress } from "@/components/ui/progress"
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarHeader,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarProvider,
+} from "@/components/ui/sidebar"
+
+const nav = [
+  { href: "/", label: "Home", icon: House },
+  { href: "/agents", label: "Agents", icon: Bot },
+  { href: "/runs", label: "Runs", icon: Zap },
+  { href: "/apps", label: "Apps", icon: Sparkles },
+] as const
+
+function subscribe(onChange: () => void) {
+  const query = window.matchMedia("(min-width: 1024px)")
+  query.addEventListener("change", onChange)
+  return () => query.removeEventListener("change", onChange)
+}
+
+// DS-19: the sidebar from 1024 px, the icon rail from 640 px, the bars below.
+function useWide() {
+  return useSyncExternalStore(
+    subscribe,
+    () => window.matchMedia("(min-width: 1024px)").matches,
+    () => true
+  )
+}
+
+function current(pathname: string, href: string) {
+  return href === "/"
+    ? pathname === "/"
+    : pathname === href || pathname.startsWith(`${href}/`)
+}
+
+function Wordmark() {
+  return (
+    <span className="flex items-center gap-2 font-semibold">
+      <span className="grid size-5.5 place-items-center rounded-md bg-primary text-primary-foreground">
+        <Sparkles aria-hidden="true" className="size-3.5" />
+      </span>
+      <span className="group-data-[collapsible=icon]:hidden">
+        Agent Platform
+      </span>
+    </span>
+  )
+}
+
+function NotificationsBell({
+  unviewed,
+}: {
+  unviewed: number
+}) {
+  return (
+    <Button asChild variant="ghost" size="icon">
+      <Link
+        href="/notifications"
+        title="Notifications"
+        aria-label={`Notifications, ${unviewed} new`}
+        className="relative"
+      >
+        <Bell aria-hidden="true" />
+        {unviewed > 0 && (
+          <Badge className="absolute -top-0.5 -right-1 h-4 min-w-4 px-1">
+            {unviewed}
+          </Badge>
+        )}
+      </Link>
+    </Button>
+  )
+}
+
+function AccountMark() {
+  return (
+    <Avatar>
+      <AvatarFallback className="bg-accent text-link">
+        <UserRound aria-hidden="true" className="size-4" />
+      </AvatarFallback>
+    </Avatar>
+  )
+}
+
+export function AppShell({
+  unviewed,
+  usage,
+  plan,
+  children,
+}: {
+  unviewed: number
+  usage: { used: number; quota: number }
+  plan: string
+  children: React.ReactNode
+}) {
+  const pathname = usePathname()
+  const wide = useWide()
+  const ratio = usage.used / usage.quota
+  return (
+    <SidebarProvider
+      open={wide}
+      onOpenChange={() => {}}
+      className="flex-col sm:flex-row"
+    >
+      <header className="sticky top-0 z-10 flex h-14 items-center justify-between border-b bg-card px-4 sm:hidden">
+        <Wordmark />
+        <span className="flex items-center gap-1">
+          <NotificationsBell unviewed={unviewed} />
+          <Link
+            href="/account"
+            title="Account"
+            aria-label="Account"
+          >
+            <AccountMark />
+          </Link>
+        </span>
+      </header>
+      <Sidebar collapsible="icon" aria-label="Main">
+        <SidebarHeader className="gap-4 p-3 group-data-[collapsible=icon]:items-center">
+          <div className="flex h-8 items-center justify-between px-2 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0">
+            <Wordmark />
+            <span className="group-data-[collapsible=icon]:hidden">
+              <NotificationsBell unviewed={unviewed} />
+            </span>
+          </div>
+          <div className="grid">
+            <Button
+              asChild
+              variant="outline"
+              title="Create agent"
+            >
+              <Link href="/agents/new">
+                <Plus aria-hidden="true" />
+                <span className="group-data-[collapsible=icon]:sr-only">
+                  Create agent
+                </span>
+              </Link>
+            </Button>
+          </div>
+        </SidebarHeader>
+        <SidebarContent className="p-3 pt-0">
+          <nav aria-label="Primary">
+            <SidebarMenu className="gap-0.5">
+              {nav.map(({ href, label, icon: Icon }) => {
+                const active = current(pathname, href)
+                return (
+                  <SidebarMenuItem key={href}>
+                    <SidebarMenuButton
+                      asChild
+                      isActive={active}
+                      tooltip={label}
+                    >
+                      <Link
+                        href={href}
+                        aria-current={
+                          active ? "page" : undefined
+                        }
+                      >
+                        <Icon aria-hidden="true" />
+                        <span>{label}</span>
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                )
+              })}
+            </SidebarMenu>
+          </nav>
+        </SidebarContent>
+        <SidebarFooter className="gap-3 p-3">
+          <div className="flex flex-col gap-1.5 px-2 text-xs group-data-[collapsible=icon]:hidden">
+            <span className="text-muted-foreground">
+              {usage.used} of {usage.quota} runs this month
+            </span>
+            <Progress
+              value={Math.min(100, ratio * 100)}
+              variant={
+                ratio >= 1
+                  ? "at-limit"
+                  : ratio >= 0.8
+                    ? "near-limit"
+                    : "default"
+              }
+              aria-label="Runs this month"
+            />
+          </div>
+          <Link
+            href="/account"
+            title="Account"
+            aria-label="Account"
+            className="flex items-center gap-2 rounded-lg p-2 hover:bg-card group-data-[collapsible=icon]:justify-center"
+          >
+            <AccountMark />
+            <span className="flex flex-col group-data-[collapsible=icon]:hidden">
+              <span className="font-medium">Account</span>
+              <span className="text-xs text-muted-foreground">
+                {plan}
+              </span>
+            </span>
+          </Link>
+        </SidebarFooter>
+      </Sidebar>
+      <div className="min-w-0 flex-1 pb-16 sm:pb-0">
+        <div className="mx-auto flex max-w-(--content-max) flex-col gap-6 p-4 sm:p-6 lg:p-8">
+          {children}
+          <footer>
+            <Link href="/privacy">Privacy and terms</Link>
+          </footer>
+        </div>
+      </div>
+      <nav
+        aria-label="Main"
+        className="fixed inset-x-0 bottom-0 z-10 grid h-16 grid-cols-5 border-t bg-card sm:hidden"
+      >
+        {[nav[0], nav[1], null, nav[2], nav[3]].map(
+          (item) => {
+            if (!item)
+              return (
+                <Link
+                  key="create"
+                  href="/agents/new"
+                  className="flex flex-col items-center justify-center gap-0.5 text-xs text-muted-foreground"
+                >
+                  <span className="grid h-8 w-10 place-items-center rounded-lg bg-accent text-link">
+                    <Plus
+                      aria-hidden="true"
+                      className="size-4"
+                    />
+                  </span>
+                  Create
+                </Link>
+              )
+            const active = current(pathname, item.href)
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "flex flex-col items-center justify-center gap-0.5 text-xs",
+                  active
+                    ? "text-link"
+                    : "text-muted-foreground"
+                )}
+              >
+                <item.icon
+                  aria-hidden="true"
+                  className="size-4"
+                />
+                {item.label}
+              </Link>
+            )
+          }
+        )}
+      </nav>
+    </SidebarProvider>
+  )
+}

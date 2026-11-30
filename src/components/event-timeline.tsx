@@ -42,7 +42,7 @@ export function EventTimeline({
         >
           <time
             dateTime={event.at}
-            className="text-helper text-muted-foreground"
+            className="text-xs text-muted-foreground"
           >
             {formatTime(event.at, timeZone, "time")}
           </time>{" "}

@@ -29,12 +29,12 @@ const icons = {
 } satisfies Record<RunStatus, unknown>
 
 const variants = {
-  queued: "secondary",
-  running: "secondary",
-  completed: "default",
-  failed: "destructive",
-  cancelled: "outline",
-  skipped: "outline",
+  queued: "neutral",
+  running: "neutral",
+  completed: "success",
+  failed: "danger",
+  cancelled: "neutral",
+  skipped: "warning",
 } as const satisfies Record<RunStatus, string>
 
 // DS-8: icon and text together, never colour alone.

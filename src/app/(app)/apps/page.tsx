@@ -125,7 +125,7 @@ export default async function AppsPage({
                   ))}
                 </ul>
                 {usedBy[app.app]?.length ? (
-                  <p className="text-helper text-muted-foreground">
+                  <p className="text-xs text-muted-foreground">
                     Used by: {usedBy[app.app].join(", ")}
                   </p>
                 ) : null}

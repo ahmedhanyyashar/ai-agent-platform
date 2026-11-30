@@ -137,7 +137,7 @@ export function AgentForm({
           <p
             id={`${name}-error`}
             role="alert"
-            className="text-helper text-destructive"
+            className="text-xs text-danger"
           >
             {labels[name]} is required.
           </p>

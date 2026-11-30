@@ -95,7 +95,7 @@ export function RunView({
             </Button>
           ) : null}
           {run ? (
-            <p className="text-helper text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               Configuration version {run.agentVersion}
             </p>
           ) : null}
@@ -138,7 +138,7 @@ export function RunView({
             follow={following && live}
           />
           {live ? null : (
-            <p className="text-helper text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               The run has ended.
             </p>
           )}

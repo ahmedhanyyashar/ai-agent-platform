@@ -34,20 +34,20 @@ Every family of the product map, with what the product does about it. `done`: bu
 
 ## Finance
 
-| Family                   | Disposition    | Where or why                                                                                               |
-| ------------------------ | -------------- | ---------------------------------------------------------------------------------------------------------- |
-| Revenue                  | done           | [business model](strategy/strategy.md#business-model), [pricing](strategy/strategy.md#pricing)             |
-| Cost structure           | done           | [business model](strategy/strategy.md#business-model)                                                      |
-| Infrastructure economics | deferred       | when the hosting provider is chosen (SP-11, SL-2)                                                          |
-| AI economics             | deferred       | cost per run measured with the real reasoning service (SL-40, CP-46)                                       |
-| Budgets                  | done           | model budgets and the run cap in the model gateway (BD-39, P-16)                                           |
-| Forecasting              | deferred       | after the load test and cost measurement (SL-33, SL-40)                                                    |
-| Runway                   | not applicable | no company finances are held in the product                                                                |
-| Unit economics           | deferred       | with cost measurement (SL-40)                                                                              |
-| Billing                  | deferred       | when a paid plan is offered; plans exist with limits only (BD-34, [pricing](strategy/strategy.md#pricing)) |
-| Financial reporting      | not applicable | no revenue is recorded in release 1                                                                        |
-| Vendor dependency        | done           | the model layer swaps provider by configuration (BD-39); hosting adapter (SL-2)                            |
-| Spending governance      | deferred       | with the hosting provider and the model key (SP-6, SP-10, SP-11)                                           |
+| Family                   | Disposition    | Where or why                                                                                                                                                                                                 |
+| ------------------------ | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Revenue                  | done           | [business model](strategy/strategy.md#business-model), [pricing](strategy/strategy.md#pricing)                                                                                                               |
+| Cost structure           | done           | [business model](strategy/strategy.md#business-model)                                                                                                                                                        |
+| Infrastructure economics | deferred       | when the hosting provider is chosen (SP-11, SL-2)                                                                                                                                                            |
+| AI economics             | deferred       | cost per run measured with the real reasoning service (SL-40, CP-46)                                                                                                                                         |
+| Budgets                  | done           | model budgets and the run cap in the model gateway (BD-39, P-16)                                                                                                                                             |
+| Forecasting              | deferred       | after the load test and cost measurement (SL-33, SL-40)                                                                                                                                                      |
+| Runway                   | not applicable | no company finances are held in the product                                                                                                                                                                  |
+| Unit economics           | deferred       | with cost measurement (SL-40)                                                                                                                                                                                |
+| Billing                  | deferred       | when a paid plan is offered; plans exist with limits only (BD-34, [pricing](strategy/strategy.md#pricing))                                                                                                   |
+| Financial reporting      | not applicable | no revenue is recorded in release 1                                                                                                                                                                          |
+| Vendor dependency        | done           | the model layer swaps provider by configuration (BD-39); hosting adapter (SL-2); a second model provider as the fallback is deferred until the primary provider is chosen, with the hosting provider (SP-11) |
+| Spending governance      | deferred       | with the hosting provider and the model key (SP-6, SP-10, SP-11)                                                                                                                                             |
 
 ## Marketing
 

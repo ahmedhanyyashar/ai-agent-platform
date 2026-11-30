@@ -88,16 +88,6 @@
             </div>
           </div>
         </div>
-        <div class="msg">
-          <span class="agentmark s24"
-            ><i data-i="inbox" class="sm"></i
-          ></span>
-          <div class="b">
-            <span class="typing" aria-label="Writing"
-              ><i></i><i></i><i></i
-            ></span>
-          </div>
-        </div>
       </div>
       <div class="composer">
         <label for="c" class="sr">Message</label
@@ -172,6 +162,40 @@
             <a href="#">Retry</a>
           </div>
         </div>
+      </div>
+    </section>
+
+    <section class="st" data-state="The agent is writing">
+      <div class="chat" role="log">
+        <div class="msg me">
+          <div class="b">Summarise the last three runs</div>
+        </div>
+        <div class="msg">
+          <span class="agentmark s24"
+            ><i data-i="inbox" class="sm"></i
+          ></span>
+          <div class="b">
+            <span class="typing" aria-label="Writing"
+              ><i></i><i></i><i></i
+            ></span>
+          </div>
+        </div>
+      </div>
+      <div class="composer">
+        <label for="c4" class="sr">Message</label
+        ><textarea
+          id="c4"
+          class="input"
+          rows="1"
+          placeholder="Ask about its runs and results"
+        ></textarea
+        ><button
+          class="btn primary icon"
+          title="Send"
+          aria-label="Send"
+        >
+          <i data-i="send"></i>
+        </button>
       </div>
     </section>
 

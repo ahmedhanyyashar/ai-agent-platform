@@ -26,6 +26,71 @@
         gap: 12px;
         align-items: center;
       }
+      .swg {
+        display: grid;
+        grid-template-columns: repeat(
+          auto-fill,
+          minmax(168px, 1fr)
+        );
+        gap: 12px;
+      }
+      .swt {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: var(--text-xs);
+      }
+      .swt .chip {
+        width: 32px;
+        height: 32px;
+        border-radius: var(--radius);
+        border: 1px solid var(--border-strong);
+        flex: none;
+      }
+      .stages li.stopped {
+        color: var(--foreground);
+      }
+      .stages li.stopped .ic {
+        color: var(--danger);
+      }
+      .sheet select.sel {
+        appearance: none;
+        padding-right: 36px;
+        background: var(--card)
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23868d99' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+          no-repeat right 12px center / 16px;
+      }
+      .sheet .bb {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        width: 360px;
+        height: 64px;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+      }
+      .sheet .bb a {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        font-size: var(--text-xs);
+        color: var(--muted-foreground);
+        text-decoration: none;
+      }
+      .sheet .bb a[aria-current="page"] {
+        color: var(--link);
+      }
+      .sheet .bb a.mid .c {
+        width: 40px;
+        height: 32px;
+        border-radius: var(--radius-lg);
+        background: var(--accent);
+        color: var(--link);
+        display: grid;
+        place-items: center;
+      }
     </style>
   </head>
   <body>
@@ -320,6 +385,440 @@
                 Delete agent
               </button>
             </div>
+          </div>
+        </div>
+        <h2 class="s">
+          DS-3 Colour roles: light and dark with the theme
+          switch
+        </h2>
+        <div class="swg">
+          <div class="swt">
+            <span
+              class="chip"
+              style="background: var(--background)"
+            ></span
+            ><code>--background</code>
+          </div>
+          <div class="swt">
+            <span
+              class="chip"
+              style="background: var(--card)"
+            ></span
+            ><code>--card</code>
+          </div>
+          <div class="swt">
+            <span
+              class="chip"
+              style="background: var(--muted)"
+            ></span
+            ><code>--muted</code>
+          </div>
+          <div class="swt">
+            <span
+              class="chip"
+              style="background: var(--border)"
+            ></span
+            ><code>--border</code>
+          </div>
+          <div class="swt">
+            <span
+              class="chip"
+              style="background: var(--border-strong)"
+            ></span
+            ><code>--border-strong</code>
+          </div>
+          <div class="swt">
+            <span
+              class="chip"
+              style="background: var(--input)"
+            ></span
+            ><code>--input</code>
+          </div>
+          <div class="swt">
+            <span
+              class="chip"
+              style="background: var(--foreground)"
+            ></span
+            ><code>--foreground</code>
+          </div>
+          <div class="swt">
+            <span
+              class="chip"
+              style="background: var(--muted-foreground)"
+            ></span
+            ><code>--muted-foreground</code>
+          </div>
+          <div class="swt">
+            <span
+              class="chip"
+              style="background: var(--faint)"
+            ></span
+            ><code>--faint</code>
+          </div>
+          <div class="swt">
+            <span
+              class="chip"
+              style="background: var(--link)"
+            ></span
+            ><code>--link</code>
+          </div>
+          <div class="swt">
+            <span
+              class="chip"
+              style="background: var(--accent)"
+            ></span
+            ><code>--accent</code>
+          </div>
+          <div class="swt">
+            <span
+              class="chip"
+              style="background: var(--primary)"
+            ></span
+            ><code>--primary</code>
+          </div>
+          <div class="swt">
+            <span
+              class="chip"
+              style="background: var(--primary-hover)"
+            ></span
+            ><code>--primary-hover</code>
+          </div>
+          <div class="swt">
+            <span
+              class="chip"
+              style="background: var(--primary-foreground)"
+            ></span
+            ><code>--primary-foreground</code>
+          </div>
+          <div class="swt">
+            <span
+              class="chip"
+              style="background: var(--ring)"
+            ></span
+            ><code>--ring</code>
+          </div>
+          <div class="swt">
+            <span
+              class="chip"
+              style="background: var(--success)"
+            ></span
+            ><code>--success</code>
+          </div>
+          <div class="swt">
+            <span
+              class="chip"
+              style="background: var(--success-soft)"
+            ></span
+            ><code>--success-soft</code>
+          </div>
+          <div class="swt">
+            <span
+              class="chip"
+              style="background: var(--warning)"
+            ></span
+            ><code>--warning</code>
+          </div>
+          <div class="swt">
+            <span
+              class="chip"
+              style="background: var(--warning-soft)"
+            ></span
+            ><code>--warning-soft</code>
+          </div>
+          <div class="swt">
+            <span
+              class="chip"
+              style="background: var(--danger)"
+            ></span
+            ><code>--danger</code>
+          </div>
+          <div class="swt">
+            <span
+              class="chip"
+              style="background: var(--danger-soft)"
+            ></span
+            ><code>--danger-soft</code>
+          </div>
+          <div class="swt">
+            <span
+              class="chip"
+              style="background: var(--destructive)"
+            ></span
+            ><code>--destructive</code>
+          </div>
+          <div class="swt">
+            <span
+              class="chip"
+              style="background: var(--overlay)"
+            ></span
+            ><code>--overlay</code>
+          </div>
+        </div>
+        <h2 class="s">
+          DS-13 Progress stages: waiting, working, done,
+          failed, cancelled
+        </h2>
+        <div
+          class="g"
+          style="align-items: flex-start; gap: 48px"
+        >
+          <ol
+            class="stages"
+            style="width: 260px"
+            aria-label="Working"
+          >
+            <li class="done">
+              <span class="ic"><i data-i="ok"></i></span
+              >Understood the chore
+            </li>
+            <li class="now">
+              <span class="ic"
+                ><span class="spin"></span></span
+              >Writing the instructions
+            </li>
+            <li class="">
+              <span class="ic"><i data-i="clock"></i></span
+              >Setting the schedule
+            </li>
+          </ol>
+          <ol
+            class="stages"
+            style="width: 260px"
+            aria-label="Failed"
+          >
+            <li class="done">
+              <span class="ic"><i data-i="ok"></i></span
+              >Understood the chore
+            </li>
+            <li class="stopped">
+              <span class="ic"><i data-i="bad"></i></span
+              >Could not write the instructions
+            </li>
+            <li class="">
+              <span class="ic"><i data-i="clock"></i></span
+              >Setting the schedule
+            </li>
+          </ol>
+          <div style="width: 260px">
+            <ol class="stages" aria-label="Cancelled">
+              <li class="done">
+                <span class="ic"><i data-i="ok"></i></span
+                >Understood the chore
+              </li>
+              <li class="">
+                <span class="ic"
+                  ><i data-i="clock"></i></span
+                >Writing the instructions
+              </li>
+              <li class="">
+                <span class="ic"
+                  ><i data-i="clock"></i></span
+                >Setting the schedule
+              </li>
+            </ol>
+            <p class="xs muted" style="margin-top: 12px">
+              Cancelled. Nothing was saved.
+            </p>
+          </div>
+        </div>
+        <h2 class="s">
+          DS-19 Navigation: sidebar, icon rail, bottom bar;
+          default, hover (Agents), focus (Runs), current
+          (Home)
+        </h2>
+        <div
+          class="g"
+          style="align-items: flex-start; gap: 48px"
+        >
+          <nav
+            class="nav"
+            style="width: 200px"
+            aria-label="Sidebar"
+          >
+            <a href="#" aria-current="page"
+              ><i data-i="home"></i
+              ><span class="lbl">Home</span></a
+            ><a
+              href="#"
+              style="
+                background: var(--card);
+                color: var(--foreground);
+              "
+              ><i data-i="agent"></i
+              ><span class="lbl">Agents</span></a
+            ><a
+              href="#"
+              style="
+                outline: 2px solid var(--ring);
+                outline-offset: 2px;
+              "
+              ><i data-i="runs"></i
+              ><span class="lbl">Runs</span></a
+            ><a href="#"
+              ><i data-i="apps"></i
+              ><span class="lbl">Apps</span></a
+            >
+          </nav>
+          <nav
+            class="nav"
+            style="width: 44px"
+            aria-label="Icon rail"
+          >
+            <a
+              href="#"
+              title="Home"
+              aria-label="Home"
+              aria-current="page"
+              ><i data-i="home"></i></a
+            ><a
+              href="#"
+              title="Agents"
+              aria-label="Agents"
+              style="
+                background: var(--card);
+                color: var(--foreground);
+              "
+              ><i data-i="agent"></i></a
+            ><a
+              href="#"
+              title="Runs"
+              aria-label="Runs"
+              style="
+                outline: 2px solid var(--ring);
+                outline-offset: 2px;
+              "
+              ><i data-i="runs"></i></a
+            ><a href="#" title="Apps" aria-label="Apps"
+              ><i data-i="apps"></i
+            ></a>
+          </nav>
+          <nav class="bb" aria-label="Bottom bar">
+            <a href="#" aria-current="page"
+              ><i data-i="home"></i>Home</a
+            ><a href="#" style="color: var(--foreground)"
+              ><i data-i="agent"></i>Agents</a
+            ><a href="#" class="mid"
+              ><span class="c"><i data-i="plus"></i></span
+              >Create</a
+            ><a
+              href="#"
+              style="
+                outline: 2px solid var(--ring);
+                outline-offset: -2px;
+              "
+              ><i data-i="runs"></i>Runs</a
+            ><a href="#"><i data-i="bell"></i>Alerts</a>
+          </nav>
+        </div>
+        <h2 class="s">
+          DS-26 Select and combobox: default, focus, open,
+          invalid
+        </h2>
+        <div class="g" style="align-items: flex-start">
+          <div class="field" style="width: 260px">
+            <label for="s1">Day</label
+            ><select id="s1" class="input sel">
+              <option>Every weekday</option>
+            </select>
+          </div>
+          <div class="field" style="width: 260px">
+            <label for="s2">Day</label
+            ><select
+              id="s2"
+              class="input sel"
+              style="
+                outline: 2px solid var(--ring);
+                outline-offset: 2px;
+              "
+            >
+              <option>Every weekday</option>
+            </select>
+          </div>
+          <div class="field" style="width: 260px">
+            <label for="s3">Day</label
+            ><select
+              id="s3"
+              class="input sel"
+              aria-invalid="true"
+            >
+              <option>Choose a day</option></select
+            ><span class="err"
+              ><i data-i="bad" class="sm"></i>Choose a
+              day.</span
+            >
+          </div>
+        </div>
+        <div
+          class="g"
+          style="align-items: flex-start; margin-top: 24px"
+        >
+          <div class="field" style="width: 260px">
+            <label for="t1">Time zone</label
+            ><input
+              id="t1"
+              class="input"
+              role="combobox"
+              aria-expanded="false"
+              aria-controls="l1"
+              placeholder="Search time zones"
+            />
+          </div>
+          <div
+            class="field"
+            style="width: 260px; min-height: 220px"
+          >
+            <label for="t2">Time zone</label
+            ><input
+              id="t2"
+              class="input"
+              role="combobox"
+              aria-expanded="true"
+              aria-controls="l2"
+              value="Eur"
+              style="
+                outline: 2px solid var(--ring);
+                outline-offset: 2px;
+              "
+            />
+            <div
+              id="l2"
+              class="menu"
+              role="listbox"
+              style="width: 100%"
+            >
+              <a
+                href="#"
+                role="option"
+                aria-selected="true"
+                style="
+                  background: var(--accent);
+                  color: var(--link);
+                "
+                >Europe/Lisbon, 09:12</a
+              >
+              <a href="#" role="option"
+                >Europe/London, 09:12</a
+              >
+              <a href="#" role="option"
+                >Europe/Madrid, 10:12</a
+              >
+            </div>
+          </div>
+          <div class="field" style="width: 260px">
+            <label for="t3">Time zone</label
+            ><input
+              id="t3"
+              class="input"
+              role="combobox"
+              aria-expanded="false"
+              aria-controls="l3"
+              aria-invalid="true"
+              value="Europe/Lisbn"
+            />
+            <span class="err"
+              ><i data-i="bad" class="sm"></i>Choose a time
+              zone from the list.</span
+            >
           </div>
         </div>
       </div>

@@ -10,17 +10,11 @@ The platform is a web application with a run worker and an action gateway. Agent
 
 Try the demo on the sign-in page starts a throwaway account with a sample workspace of mail, documents and chat apps.
 
-## Screenshots
+## Screenshot
 
-| Dashboard                                          | Agents                                                         |
-| -------------------------------------------------- | -------------------------------------------------------------- |
-| ![Dashboard](docs/images/dashboard.light.png)      | ![Agents](docs/images/agents.light.png)                        |
-| **Agent**                                          | **Run result**                                                 |
-| ![Agent](docs/images/agent.light.png)              | ![Run result](docs/images/run-result.light.png)                |
-| **Failed run**                                     | **Apps**                                                       |
-| ![Failed run](docs/images/run-failed.light.png)    | ![Apps](docs/images/apps.light.png)                            |
-| **Dark theme**                                     | **Phone**                                                      |
-| ![Dashboard, dark](docs/images/dashboard.dark.png) | ![Dashboard on a phone](docs/images/dashboard.phone.light.png) |
+![Dashboard](docs/images/dashboard.light.png)
+
+More views, including dark and phone, are in [docs/images](docs/images).
 
 ## Run it locally
 

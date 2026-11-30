@@ -35,6 +35,7 @@ export default async function RunPage({
   return (
     <main>
       <RunView
+        key={runId}
         runId={runId}
         timeZone={timeZone}
         title={header ? header.agentName : "Run"}

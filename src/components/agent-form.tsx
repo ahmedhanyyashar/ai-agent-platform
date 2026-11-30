@@ -1,9 +1,7 @@
 import { useEffect, useRef, useState } from "react"
+import { toast } from "sonner"
 
-import {
-  Alert,
-  AlertDescription,
-} from "@/components/ui/alert"
+import { PendingIcon } from "@/components/action-button"
 import { Button } from "@/components/ui/button"
 import {
   Field,
@@ -12,6 +10,7 @@ import {
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
+import { usePendingAction } from "@/hooks/use-pending-action"
 import type { Schedule } from "@/lib/contracts"
 
 import { SchedulePicker } from "./schedule-picker"
@@ -63,10 +62,7 @@ export function AgentForm({
 }) {
   const [values, setValues] = useState(initial)
   const [invalid, setInvalid] = useState<string[]>([])
-  const [message, setMessage] = useState<string | null>(
-    null
-  )
-  const [saving, setSaving] = useState(false)
+  const { run, busy, spinner } = usePendingAction()
   const form = useRef<HTMLFormElement>(null)
   const dirty =
     JSON.stringify(values) !== JSON.stringify(initial)
@@ -96,20 +92,20 @@ export function AgentForm({
     const empty = required.filter((f) => !values[f].trim())
     if (empty.length) {
       setInvalid(empty)
-      setMessage(null)
       focusFirst(empty)
       return
     }
-    setSaving(true)
     setInvalid([])
-    setMessage(null)
-    const result = await onSubmit(values)
-    setSaving(false)
-    if (result?.fields?.length) {
-      setInvalid(result.fields)
-      focusFirst(result.fields)
-    }
-    if (result?.message) setMessage(result.message)
+    await run(async () => {
+      const result = await onSubmit(values)
+      if (result?.fields?.length) {
+        setInvalid(result.fields)
+        focusFirst(result.fields)
+      }
+      if (result?.message) toast.error(result.message)
+      else if (!result?.fields?.length)
+        toast.success("Saved")
+    })
   }
 
   const field = (
@@ -197,13 +193,13 @@ export function AgentForm({
           </li>
         ))}
       </ul>
-      {message ? (
-        <Alert variant="destructive">
-          <AlertDescription>{message}</AlertDescription>
-        </Alert>
-      ) : null}
       <div className="flex gap-2">
-        <Button type="submit" disabled={saving}>
+        <Button
+          type="submit"
+          disabled={busy}
+          aria-busy={busy}
+        >
+          <PendingIcon show={spinner} />
           {submitLabel}
         </Button>
         {onDiscard ? (

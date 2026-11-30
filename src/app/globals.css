@@ -39,6 +39,16 @@
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-ring;
   }
+  /* ED-19: a panel, step or badge that appears fades and slides in */
+  .enter {
+    animation: enter var(--motion-enter) both;
+  }
+  @keyframes enter {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
   @media (prefers-reduced-motion: reduce) {
     *,
     ::before,

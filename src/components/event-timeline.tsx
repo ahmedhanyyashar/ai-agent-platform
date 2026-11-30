@@ -92,6 +92,7 @@ export function EventTimeline({
         return (
           <div
             key={event.sequence}
+            className="enter"
             ref={last ? end : undefined}
           >
             <TraceLine

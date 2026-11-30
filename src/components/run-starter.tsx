@@ -1,52 +1,51 @@
 "use client"
 
 import { useRouter } from "next/navigation"
-import { useState } from "react"
+import { toast } from "sonner"
 
-import {
-  Alert,
-  AlertDescription,
-} from "@/components/ui/alert"
-import { Button } from "@/components/ui/button"
+import { ActionButton } from "@/components/action-button"
 
+// After starting a run the button stays disabled this long, so a quick
+// second click cannot queue a second request (ED-19).
+const cooldownMs = 2000
+
+// Starts a new run of the agent and opens it; a refusal is said beside it.
 export function RunStarter({
   agentId,
+  label = "Run now",
 }: {
   agentId: string
+  label?: string
 }) {
   const router = useRouter()
-  const [error, setError] = useState<string | null>(null)
 
   async function start() {
-    setError(null)
-    const response = await fetch("/api/v1/runs", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ agentId }),
-    })
-    const body = (await response.json()) as {
-      id?: string
-      message?: string
-    }
-    if (response.ok && body.id) {
-      router.push(`/runs/${body.id}`)
-    } else {
-      setError(
-        body.message ?? "The run could not be started."
-      )
+    try {
+      const response = await fetch("/api/v1/runs", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ agentId }),
+      })
+      const body = (await response.json()) as {
+        id?: string
+        message?: string
+      }
+      if (response.ok && body.id) {
+        toast.success("Run started")
+        router.push(`/runs/${body.id}`)
+      } else {
+        toast.error(
+          body.message ?? "The run could not be started."
+        )
+      }
+    } catch {
+      toast.error("The run could not be started.")
     }
   }
 
   return (
-    <>
-      <Button type="button" onClick={() => void start()}>
-        Run now
-      </Button>
-      {error ? (
-        <Alert variant="destructive">
-          <AlertDescription>{error}</AlertDescription>
-        </Alert>
-      ) : null}
-    </>
+    <ActionButton onAction={start} cooldownMs={cooldownMs}>
+      {label}
+    </ActionButton>
   )
 }

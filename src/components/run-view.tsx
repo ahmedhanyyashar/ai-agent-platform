@@ -3,13 +3,11 @@
 import { ChevronLeft, TriangleAlert } from "lucide-react"
 import Link from "next/link"
 import { useEffect, useState } from "react"
+import { toast } from "sonner"
 
+import { ActionButton } from "@/components/action-button"
 import { EventTimeline } from "@/components/event-timeline"
-import {
-  FailurePanel,
-  RunAgain,
-} from "@/components/failure-panel"
-import { ResultSections } from "@/components/result-sections"
+import { RunOutcome } from "@/components/run-outcome"
 import { StatusBadge } from "@/components/status-badge"
 import {
   Alert,
@@ -84,13 +82,18 @@ export function RunView({
           <div className="flex flex-col gap-1">
             <div className="flex flex-wrap items-center gap-3">
               <h1>{title}</h1>
-              {status ? (
-                <StatusBadge status={status} />
-              ) : (
-                <span className="text-muted-foreground">
-                  Connecting
-                </span>
-              )}
+              <span
+                key={status ?? "connecting"}
+                className="enter inline-flex min-h-6 items-center"
+              >
+                {status ? (
+                  <StatusBadge status={status} />
+                ) : (
+                  <span className="text-muted-foreground">
+                    Connecting
+                  </span>
+                )}
+              </span>
             </div>
             <p className="text-muted-foreground">
               {[
@@ -103,46 +106,33 @@ export function RunView({
                 .join(" · ")}
             </p>
           </div>
-          {active ? (
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() =>
-                void fetch(`/api/v1/runs/${runId}/cancel`, {
-                  method: "POST",
-                })
-              }
-            >
-              Cancel run
-            </Button>
-          ) : status === "cancelled" && run ? (
-            <RunAgain agentId={run.agentId} />
-          ) : null}
+          <div className="flex min-h-8 min-w-32 justify-end">
+            {active ? (
+              <ActionButton
+                key="cancel"
+                variant="outline"
+                onAction={async () => {
+                  const response = await fetch(
+                    `/api/v1/runs/${runId}/cancel`,
+                    { method: "POST" }
+                  )
+                  if (response.ok)
+                    toast.success("Run cancelled")
+                  else
+                    toast.error(
+                      "The run could not be cancelled."
+                    )
+                }}
+              >
+                Cancel run
+              </ActionButton>
+            ) : null}
+          </div>
         </div>
       </div>
-      {interrupted && live ? (
-        <Alert variant="warning" role="status">
-          <TriangleAlert aria-hidden="true" />
-          <AlertDescription>
-            The connection was lost. Reconnecting; no events
-            are missed.
-          </AlertDescription>
-        </Alert>
-      ) : null}
-      {status === "failed" &&
-      run?.failureReason &&
-      run.failureExplanation ? (
-        <FailurePanel
-          agentId={run.agentId}
-          reason={run.failureReason}
-          explanation={run.failureExplanation}
-        />
-      ) : null}
-      {run?.result ? (
-        <ResultSections result={run.result} />
-      ) : null}
+      <RunOutcome status={status} run={run} />
       <section className="flex flex-col gap-2">
-        <div className="flex items-center justify-between gap-4">
+        <div className="flex min-h-7 items-center justify-between gap-4">
           <h2 className="text-xs text-muted-foreground">
             {live
               ? "What the agent is doing"
@@ -173,6 +163,19 @@ export function RunView({
           </CardContent>
         </Card>
       </section>
+      {interrupted && live ? (
+        <Alert
+          variant="warning"
+          role="status"
+          className="enter"
+        >
+          <TriangleAlert aria-hidden="true" />
+          <AlertDescription>
+            The connection was lost. Reconnecting; no events
+            are missed.
+          </AlertDescription>
+        </Alert>
+      ) : null}
     </div>
   )
 }

@@ -95,6 +95,14 @@ These are the kit's Tailwind theme. The `--text-*` sizes are its text sizes, wit
 
 Each screen uses at most three text sizes: most use 12, 14 and 20; the creation flow uses 12, 16 and 20; sign-in uses 14, 16 and 28. Figures use tabular numerals. Under reduced motion, transitions and the skeleton shimmer are removed.
 
+### State changes
+
+- **Action buttons.** A button whose action is a request is disabled and shows a spinner before its label from the click until the request ends, so it cannot be submitted twice. The spinner appears only when the request has run for about 150 ms and, once shown, stays for at least about 500 ms. Run now and Run again stay disabled for 2 seconds after a run starts. Start, cancel, pause, resume, disconnect, delete and save buttons all follow this.
+- **Page states live in the page.** What a surface is waiting for, its result, its failure and its empty and error states are content in a section that exists from the first render and keeps its height, so the waiting line, the result and the failure replace one another in place. The run page's Outcome section holds the waiting line, the result, the failure with its one action (reconnect or run again) and the cancelled line. An alert that can appear at any time sits below the content it relates to.
+- **Action results are toasts.** The result of an action the person just took is a toast (Sonner, bottom left): Run started or the refusal reason, Run cancelled, Agent paused or resumed, Saved, App disconnected, Agent deleted. A toast never carries a page state and never holds the only copy of what the person needs to do next.
+- **Entrance.** A panel, alert, step or status badge that appears fades in and slides 4 px with `--motion-enter`; a status badge is replaced, not rewritten.
+- **Reduced motion.** Under reduced motion all of these changes, toasts included, are instant.
+
 ## Layout archetypes
 
 - **App shell:** a 232 px sidebar on `--muted` from 1024 px: the wordmark and the bell, the Create agent button, then Home, Agents, Runs and Apps with 16 px line icons; the usage line and the account button at its foot. From 640 to 1023 px the sidebar is 64 px of icons, each with its name in a tooltip and as its accessible name. Below 640 px a 56 px top bar (wordmark, bell, account) and a 64 px bottom bar (Home, Agents, Create, Runs, Apps; icon above a 12 px label).

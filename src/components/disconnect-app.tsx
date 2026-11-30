@@ -21,6 +21,7 @@ export function DisconnectApp({
       description={`Disconnecting ${name} deletes its stored access. Agents that use it will need a connection again and skip their due runs.`}
       confirmLabel="Disconnect permanently"
       keepLabel="Keep connected"
+      done={`${name} disconnected`}
       onConfirm={async () => {
         const r = await fetch(
           `/api/v1/connections/${encodeURIComponent(app)}`,

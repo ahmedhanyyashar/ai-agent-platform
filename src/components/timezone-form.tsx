@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation"
 import { useState } from "react"
 
+import { PendingIcon } from "@/components/action-button"
 import { Button } from "@/components/ui/button"
 import {
   Combobox,
@@ -18,6 +19,7 @@ import {
   FieldError,
   FieldLabel,
 } from "@/components/ui/field"
+import { usePendingAction } from "@/hooks/use-pending-action"
 
 const zones = ["UTC", ...Intl.supportedValuesOf("timeZone")]
 
@@ -30,6 +32,7 @@ export function TimezoneForm({
 }) {
   const router = useRouter()
   const [value, setValue] = useState(timezone)
+  const { run, busy, spinner } = usePendingAction()
   const [status, setStatus] = useState<
     "idle" | "saved" | "failed"
   >("idle")
@@ -39,11 +42,17 @@ export function TimezoneForm({
       className="flex flex-col gap-3"
       onSubmit={(event) => {
         event.preventDefault()
-        void fetch("/api/v1/account/timezone", {
-          method: "PUT",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ timezone: value }),
-        }).then((r) => {
+        void run(async () => {
+          const r = await fetch(
+            "/api/v1/account/timezone",
+            {
+              method: "PUT",
+              headers: {
+                "content-type": "application/json",
+              },
+              body: JSON.stringify({ timezone: value }),
+            }
+          )
           setStatus(r.ok ? "saved" : "failed")
           if (r.ok) router.refresh()
         })
@@ -85,7 +94,14 @@ export function TimezoneForm({
         ) : null}
       </Field>
       <div>
-        <Button type="submit">Change timezone</Button>
+        <Button
+          type="submit"
+          disabled={busy}
+          aria-busy={busy}
+        >
+          <PendingIcon show={spinner} />
+          Change timezone
+        </Button>
       </div>
     </form>
   )

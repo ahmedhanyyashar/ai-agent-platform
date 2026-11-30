@@ -215,3 +215,15 @@ Options: (1) keep the focused surface without the shell; (2) its own page inside
 Outcome: option 2.
 
 Consequences: Good: the navigation, the way back and the layout carry over from every other screen. Bad: the sidebar stays in view while the person types, so the column keeps the focus by its width alone.
+
+## ED-19 State changes are paced, held in place and reported by toasts
+
+Status: accepted. Serves: UX-6, UX-7, UX-9, NFR-12.
+
+Context: on the run page the Cancel and Run again buttons swapped instantly, Run again could be clicked repeatedly, the failure panel pushed the content down when it arrived, and short states flashed.
+
+Options: (A) page states held in one section that keeps its place, action results as toasts, and one shared pending button; (B) fix each screen on its own.
+
+Outcome: A, in the [design system](design-system.md#state-changes): the run page has one Outcome section from the first render, action buttons show a spinner and stay disabled while their request runs, and the result of an action is a toast.
+
+Consequences: Good: every action behaves the same and nothing moves when a state arrives. Bad: a spinner shows only for requests over 150 ms and then stays 500 ms, so a fast request can feel slightly slower than it is.

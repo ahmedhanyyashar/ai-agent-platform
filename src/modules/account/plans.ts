@@ -5,10 +5,14 @@ import {
   type AccountScope,
 } from "@/lib/data-access"
 
-// The name a person reads for a stored plan name: the one plan is the free
-// plan.
+// The name a person reads for a stored plan name: Free for the default plan,
+// Demo for the plan of the demo accounts.
 export const planLabel = (name: string) =>
-  name === "default" ? "Free" : name
+  name === "default"
+    ? "Free"
+    : name === "demo"
+      ? "Demo"
+      : name
 
 // BR-13: the calendar month (UTC) a run counts in.
 export function monthStart(now: Date) {

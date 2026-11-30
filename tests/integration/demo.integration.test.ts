@@ -78,6 +78,42 @@ async function startDemoSession(address?: string) {
 }
 
 describe("sample workspace and demo accounts", () => {
+  it("FR-88: a new demo account has the sample agents, their runs and the notification of the failed run", async () => {
+    const { accountId } = await startDemoSession()
+    const q = async (sql: string) =>
+      (await store.pool.query(sql, [accountId])).rows[0].n
+    expect(
+      await q(
+        "select count(*)::int n from agents where account_id = $1"
+      )
+    ).toBe(3)
+    expect(
+      await q(
+        "select count(*)::int n from runs where account_id = $1 and status = 'completed'"
+      )
+    ).toBe(3)
+    expect(
+      await q(
+        "select count(*)::int n from runs where account_id = $1 and status = 'failed'"
+      )
+    ).toBe(1)
+    expect(
+      await q(
+        "select count(*)::int n from runs where account_id = $1 and status = 'running'"
+      )
+    ).toBe(1)
+    expect(
+      await q(
+        "select count(*)::int n from notifications where account_id = $1"
+      )
+    ).toBe(1)
+    expect(
+      await q(
+        "select count(*)::int n from results where account_id = $1"
+      )
+    ).toBe(3)
+  })
+
   it("FR-88, BR-34: Try the demo makes a throwaway account with no identity and signs the visitor in", async () => {
     const { response, accountId } = await startDemoSession()
     expect(response.status).toBe(303)

@@ -164,7 +164,11 @@ export async function createDemoAccount(
   }
   const [account] = await scope.tx
     .insert(accounts)
-    .values({ demo: true, demoOrigin: input.origin })
+    .values({
+      demo: true,
+      demoOrigin: input.origin,
+      plan: "demo",
+    })
     .returning({ id: accounts.id })
   return { ok: true, accountId: account.id }
 }

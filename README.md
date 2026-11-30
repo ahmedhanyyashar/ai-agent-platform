@@ -28,7 +28,9 @@ pnpm db:migrate
 pnpm dev
 ```
 
-`pnpm dev` serves the web application on http://localhost:3000 and starts the worker (port 4001) and the gateway (port 4002). Open the sign-in page and choose Try the demo.
+`pnpm dev` first starts the database container if it is not running, then serves the web application on http://localhost:3000 and starts the worker (port 4001) and the gateway (port 4002). Open the sign-in page and choose Try the demo: the new demo account has three sample agents with their run history.
+
+The database is needed before the first `pnpm db:migrate`, which is why the steps above start it; later sessions need only `pnpm dev`.
 
 Settings are in `.env` (the template is `.env.example`):
 

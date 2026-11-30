@@ -8,6 +8,7 @@ import {
   type Database,
 } from "@/lib/data-access"
 
+import { seedDemoWorkspace } from "./demo-seed"
 import { createSession } from "./sessions"
 import { signUpsPaused } from "./signups"
 
@@ -64,7 +65,8 @@ export function originOf(address: string | null) {
 }
 
 // FR-88: Try the demo makes a throwaway account whose workspace is the
-// sample apps over seeded data, and signs the visitor in. Each address may
+// sample apps over the seeded workspace of demo-seed.ts, and signs the
+// visitor in. Each address may
 // make P-24 sign-ins an hour and P-25 demo accounts may be live at once, so the
 // unauthenticated door cannot be used to spend the platform's model budget
 // without limit.
@@ -90,6 +92,7 @@ export async function startDemo(
     })
   )
   if (!made.ok) return made
+  await seedDemoWorkspace(db, made.accountId, now)
   return {
     ok: true as const,
     accountId: made.accountId,

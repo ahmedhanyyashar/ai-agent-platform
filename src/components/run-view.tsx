@@ -5,7 +5,10 @@ import Link from "next/link"
 import { useEffect, useState } from "react"
 
 import { EventTimeline } from "@/components/event-timeline"
-import { FailurePanel } from "@/components/failure-panel"
+import {
+  FailurePanel,
+  RunAgain,
+} from "@/components/failure-panel"
 import { ResultSections } from "@/components/result-sections"
 import { StatusBadge } from "@/components/status-badge"
 import {
@@ -112,6 +115,8 @@ export function RunView({
             >
               Cancel run
             </Button>
+          ) : status === "cancelled" && run ? (
+            <RunAgain agentId={run.agentId} />
           ) : null}
         </div>
       </div>
@@ -163,6 +168,7 @@ export function RunView({
               events={events}
               timeZone={timeZone}
               follow={following && live}
+              status={status}
             />
           </CardContent>
         </Card>

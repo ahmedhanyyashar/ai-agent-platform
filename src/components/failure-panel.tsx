@@ -12,17 +12,8 @@ import {
 } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 
-// PAT-5: what happened in plain words, and one primary action: reconnect
-// when an app stopped working, otherwise run again (FR-47).
-export function FailurePanel({
-  agentId,
-  reason,
-  explanation,
-}: {
-  agentId: string
-  reason: string
-  explanation: string
-}) {
+// Starts a new run of the agent and opens it; a refusal is said beside it.
+export function RunAgain({ agentId }: { agentId: string }) {
   const router = useRouter()
   const [error, setError] = useState<string | null>(null)
 
@@ -47,6 +38,27 @@ export function FailurePanel({
   }
 
   return (
+    <div className="flex flex-col gap-2">
+      <Button type="button" onClick={() => void runAgain()}>
+        Run again
+      </Button>
+      {error ? <p role="alert">{error}</p> : null}
+    </div>
+  )
+}
+
+// PAT-5: what happened in plain words, and one primary action: reconnect
+// when an app stopped working, otherwise run again (FR-47).
+export function FailurePanel({
+  agentId,
+  reason,
+  explanation,
+}: {
+  agentId: string
+  reason: string
+  explanation: string
+}) {
+  return (
     <Alert variant="destructive">
       <CircleAlert aria-hidden="true" />
       <AlertTitle>What happened</AlertTitle>
@@ -59,16 +71,8 @@ export function FailurePanel({
             </Button>
           </div>
         ) : (
-          <div>
-            <Button
-              type="button"
-              onClick={() => void runAgain()}
-            >
-              Run again
-            </Button>
-          </div>
+          <RunAgain agentId={agentId} />
         )}
-        {error ? <p role="alert">{error}</p> : null}
       </AlertDescription>
     </Alert>
   )

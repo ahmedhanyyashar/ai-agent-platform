@@ -288,8 +288,11 @@ By outcome: Run again when completed; the cause's fix (for example Reconnect Cha
 
 ### States
 
+- Queued: a spinner and "Waiting to start…"; after a minute, a warning that the run service may be down and the run starts once it is back.
+- Running before its first step: a spinner and "Starting the first step…".
 - Completed.
 - Running, with steps arriving live and a note that the person can leave.
+- Cancelled, with Run again.
 - Failed, naming the app at fault so the agent is not blamed.
 - Partly completed: what worked, what did not, and the result that exists.
 - Live updates interrupted, with Reconnect (PAT-15).

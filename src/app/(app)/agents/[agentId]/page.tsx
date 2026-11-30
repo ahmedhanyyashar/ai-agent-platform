@@ -19,6 +19,8 @@ import {
 } from "@/components/ui/card"
 import { parseStoredSchedule } from "@/lib/contracts"
 import { describeSchedule, dueTimes } from "@/lib/schedule"
+import { formatTime } from "@/lib/time"
+import { accountTimezone } from "@/modules/account"
 import { getAgent, versionsOf } from "@/modules/agents"
 import { listRunEntries } from "@/modules/runs"
 import { sessionContext } from "@/server/context"
@@ -48,6 +50,10 @@ export default async function AgentPage({
     context.db,
     context.accountId,
     { agentId, limit: 5 }
+  )
+  const shownZone = await accountTimezone(
+    context.db,
+    context.accountId
   )
   const c = agent.configuration
   const schedule = parseStoredSchedule(c.schedule)
@@ -96,7 +102,7 @@ export default async function AgentPage({
           <p>{describeSchedule(schedule)}</p>
           <p className="text-muted-foreground">
             {nextDue
-              ? `Next due: ${nextDue.toLocaleString("en-GB", { timeZone, dateStyle: "medium", timeStyle: "short" })} (${timeZone})`
+              ? `Next due: ${formatTime(nextDue, shownZone)}`
               : "No run is due."}
           </p>
           <p className="text-muted-foreground">
@@ -140,14 +146,7 @@ export default async function AgentPage({
                 <li key={r.id}>
                   <Link href={`/runs/${r.id}`}>
                     {r.status}, queued{" "}
-                    {new Date(r.queuedAt).toLocaleString(
-                      "en-GB",
-                      {
-                        timeZone,
-                        dateStyle: "medium",
-                        timeStyle: "short",
-                      }
-                    )}
+                    {formatTime(r.queuedAt, shownZone)}
                   </Link>
                 </li>
               ))}
@@ -170,11 +169,7 @@ export default async function AgentPage({
               <li key={v.id}>
                 Version {v.version}: {v.name},{" "}
                 <time dateTime={v.createdAt.toISOString()}>
-                  {v.createdAt.toLocaleString("en-GB", {
-                    timeZone,
-                    dateStyle: "medium",
-                    timeStyle: "short",
-                  })}
+                  {formatTime(v.createdAt, shownZone)}
                 </time>
               </li>
             ))}

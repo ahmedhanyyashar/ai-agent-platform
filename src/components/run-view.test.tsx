@@ -62,7 +62,7 @@ afterEach(() => vi.unstubAllGlobals())
 
 describe("RunView", () => {
   it("FR-43, PAT-15: events appear without a reload, an interrupted stream is announced and resumes without duplicates", () => {
-    render(<RunView runId="r" />)
+    render(<RunView runId="r" timeZone="UTC" />)
     const source = FakeSource.last
     act(() => source.emit("run-event", event(1)))
     expect(screen.getByText("fake.noop")).toBeVisible()
@@ -83,7 +83,7 @@ describe("RunView", () => {
   })
 
   it("DS-15: the viewer can stop and resume auto-scroll", () => {
-    render(<RunView runId="r" />)
+    render(<RunView runId="r" timeZone="UTC" />)
     const toggle = screen.getByRole("button", {
       name: "Stop auto-scroll",
     })
@@ -99,6 +99,7 @@ describe("RunView", () => {
     vi.stubGlobal(
       "fetch",
       vi.fn().mockResolvedValue({
+        ok: true,
         json: async () => ({
           agentId: "a",
           agentVersion: 3,
@@ -109,7 +110,9 @@ describe("RunView", () => {
         }),
       })
     )
-    const { container } = render(<RunView runId="r" />)
+    const { container } = render(
+      <RunView runId="r" timeZone="UTC" />
+    )
     act(() =>
       FakeSource.last.emit("status", { status: "failed" })
     )
@@ -131,6 +134,7 @@ describe("RunView", () => {
     vi.stubGlobal(
       "fetch",
       vi.fn().mockResolvedValue({
+        ok: true,
         json: async () => ({
           agentId: "a",
           agentVersion: 1,
@@ -141,7 +145,7 @@ describe("RunView", () => {
         }),
       })
     )
-    render(<RunView runId="r" />)
+    render(<RunView runId="r" timeZone="UTC" />)
     act(() =>
       FakeSource.last.emit("status", { status: "failed" })
     )
@@ -162,7 +166,7 @@ describe("RunView cancel", () => {
       .fn()
       .mockResolvedValue({ ok: true })
     vi.stubGlobal("fetch", fetchMock)
-    render(<RunView runId="r" />)
+    render(<RunView runId="r" timeZone="UTC" />)
     act(() =>
       FakeSource.last.emit("status", { status: "running" })
     )

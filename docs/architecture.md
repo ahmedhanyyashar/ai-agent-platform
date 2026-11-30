@@ -204,6 +204,30 @@ Where each business rule is enforced.
 | Output validation against the output format before a run completes                                 | BR-22               | COMP-9, COMP-8            |
 | Metadata-only operator views                                                                       | BR-28               | COMP-13                   |
 
+### Codemap
+
+Where things live and where to change what. Folders are named, not linked; search for them.
+
+- `src/app` — pages and route handlers under `api/v1`; the signed-in area is `(app)`, sign-in and privacy are `(public)`, the console is `operator`. A new screen or endpoint starts here and calls a module; no SQL and no business rule lives here.
+- `src/server` — what route handlers share: the request context and session cookies (`context.ts`, `session.ts`, `middleware.ts`), the error answers (`errors.ts`), the sign-in limit (`rate-limit.ts`) and the live streams.
+- `src/components` — screen components over the stock shadcn/ui set in `components/ui`; the shared error boundary is `error-state.tsx`.
+- `src/modules/account` — sign-in, sessions, demo accounts and the client-address limits, time zone, plans, suspension and the deletion pipeline.
+- `src/modules/agents`, `creation`, `chat` — the agent and its versions, the guided creation flow, and the agent's chat with its read-only runs.
+- `src/modules/runs` — guards, run requests, the scheduler tick and reconciliation, claiming and failing the run of a job, results, retention.
+- `src/modules/runtime` — one run's step loop; `model-gateway` — the only path to the reasoning service (budgets, redaction, metering).
+- `src/modules/adapters`, `connections` — app adapters and the connection lifecycle; `dashboard` — read models and notifications; `operations` — the operator console.
+- `src/lib/data-access` — the only code that talks to the store: tables, repositories, the account and system scopes. A new table means a table file, a migration in `drizzle/migrations` with its grants and policies, and a repository.
+- `src/lib/jobs` — the run queue (pg-boss): install, enqueue, the queue's options. `src/lib/config` — environment and the parameters P-1 to P-27. `src/lib/contracts` — shared shapes and the error model. `src/lib/schedule`, `secrets`, `telemetry`, `time.ts` — schedule evaluation, the secret store, logs and metrics, time formatting.
+- `src/worker` — the worker process: the scheduler loop with upkeep and the run job workers. `src/gateway` — the action gateway process: run tokens, the permission check, adapters with credentials.
+- `scripts/migrate.ts` — the migration step, also installing the queue's schema. `ops` — environments and pipeline gates. `tests` — integration tests and support, end-to-end journeys.
+
+Invariants and boundaries:
+
+- `src/lib` imports nothing above it; `src/modules` imports only `src/lib` and other modules; neither imports `src/app`, `src/server`, components or the entry points.
+- The worker and the gateway hold no web code, and the gateway never imports the worker. Web code never imports the worker or the gateway. Lint enforces these.
+- Every store access runs in an account scope or a system identity; row policies, not callers, decide what a scope sees.
+- Credentials are read only in the gateway; a job carries only a run id; a finished run never changes.
+
 ## Data
 
 Every entity has one owning component and lives in the primary data store unless stated. All tenant rows carry the account id, are read through account-scoped repositories and are protected by row-level isolation (AD-2).
@@ -446,10 +470,10 @@ How each concern that cuts across the parts is handled, one section per concern,
 
 ### Error handling (Error handling)
 
-- **One error model.** Every interface answers an error as `{ reason, message, details? }`, defined once in `lib/contracts/errors.ts`. A reason is a run failure code (`timed_out`, `invalid_result`, `connection_invalid`, `app_error`, `service_error`) or `invalid_request`, `unauthenticated`, `not_found`, `internal`. AD-10, AD-19.
+- **One error model.** Every interface answers an error as `{ reason, message, details? }`, defined once in `lib/contracts/errors.ts`. A reason is a run failure code (`timed_out`, `invalid_result`, `connection_invalid`, `app_error`, `service_error`) or `invalid_request`, `unauthenticated`, `not_found`, `rate_limited`, `internal`. AD-10, AD-19.
 - **Server.** Route handlers run inside the request context, which logs and rethrows; typed helpers answer 400 with the failing fields, 401, 403 for a quota, 404, and 503 `service_error` when no model is configured.
 - **Runs.** Each failure reason has a stored plain-language explanation and a next action, shown by the failure panel; the content document holds the words.
-- **Interface.** Forms show the error in an Alert by the field; a lost live connection shows "interrupted" and resumes. A page that fails to render has the framework's default error page; there is no route-level error boundary.
+- **Interface.** Forms show the error in an Alert by the field; a lost live connection shows "interrupted" and resumes. Every route segment has an error boundary (`app/error.tsx`, `app/global-error.tsx` for the root layout, and the signed-in area and the operator console each their own, so a failure keeps the shell): it shows the content document's unexpected-failure message with Try again and Back to home, never a blank page. A failed refetch keeps the content already shown.
 
 ### Retries and idempotency (Resilience)
 
@@ -494,7 +518,7 @@ How each concern that cuts across the parts is handled, one section per concern,
 ### Time and locale (Localization)
 
 - **Times are stored in UTC** and shown in the account's time zone, which is validated and falls back to UTC. One locale, British English; no translation library.
-- **Known gap.** The home and the runs list format times in the browser's locale instead of the account's time zone, and the event timeline shows UTC.
+- **One formatter.** Every time on screen goes through `formatTime` in `lib/time.ts` with the account's time zone, date and time in British English or the time alone.
 
 ### Live updates (Messaging)
 

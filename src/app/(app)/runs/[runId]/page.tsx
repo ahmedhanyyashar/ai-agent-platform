@@ -1,6 +1,8 @@
 import { cookies } from "next/headers"
 
 import { RunView } from "@/components/run-view"
+import { formatTime } from "@/lib/time"
+import { accountTimezone } from "@/modules/account"
 import { markViewed } from "@/modules/dashboard"
 import { runHeader } from "@/modules/runs"
 import { sessionContext } from "@/server/context"
@@ -27,25 +29,23 @@ export default async function RunPage({
           runId
         )
       : null
+  const timeZone = context
+    ? await accountTimezone(context.db, context.accountId)
+    : "UTC"
   return (
     <main className="flex flex-col gap-6">
       <h1>{header ? header.agentName : "Run"}</h1>
       {header ? (
         <p className="text-muted-foreground">
-          Run of{" "}
-          {header.queuedAt.toLocaleString("en-GB", {
-            dateStyle: "medium",
-            timeStyle: "short",
-            timeZone: "UTC",
-          })}{" "}
-          UTC. Started by{" "}
+          Run of {formatTime(header.queuedAt, timeZone)}.
+          Started by{" "}
           {header.startCause === "scheduled"
             ? "its schedule"
             : "you"}
           .
         </p>
       ) : null}
-      <RunView runId={runId} />
+      <RunView runId={runId} timeZone={timeZone} />
     </main>
   )
 }

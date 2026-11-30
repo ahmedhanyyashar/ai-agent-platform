@@ -11,16 +11,11 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
+import { formatTime } from "@/lib/time"
+import { accountTimezone } from "@/modules/account"
 import { summaryFor } from "@/modules/dashboard"
 import { sessionContext } from "@/server/context"
 import { sessionCookie } from "@/server/session"
-
-const when = (iso: string) =>
-  `${new Date(iso).toLocaleString("en-GB", {
-    dateStyle: "medium",
-    timeStyle: "short",
-    timeZone: "UTC",
-  })} UTC`
 
 // SRF-2: what needs attention, counts, the briefing, the latest results and
 // the upcoming runs, in that order (PAT-8). Every item links to its agent or
@@ -34,6 +29,11 @@ export default async function DashboardPage() {
     context.db,
     context.accountId
   )
+  const timeZone = await accountTimezone(
+    context.db,
+    context.accountId
+  )
+  const when = (iso: string) => formatTime(iso, timeZone)
   if (!summary.hasAgents) {
     return (
       <main className="flex flex-col gap-6">

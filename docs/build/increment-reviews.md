@@ -11,6 +11,12 @@ Slices SL-1, SL-3, SL-4 and SL-2 (the provider-free part), built as checkpoints 
 | Isolation tests exist and fail when a policy is removed      | Generated two-account tests over every table                                                     |
 | Telemetry is in place                                        | Correlation ids, redacted structured logs and metrics, with tests                                |
 
+Fixes in this increment:
+
+- Every route segment has an error boundary with the content document's unexpected-failure message and next actions; a failed refetch keeps the content shown (`src/components/error-state.test.tsx`).
+- Times on every screen are shown in the account's time zone through one formatter (`src/lib/time.test.ts`, a time near midnight in Pacific/Auckland and America/Los_Angeles).
+- The architecture's structure section has a codemap with the import boundaries.
+
 ## Increment 2: core path
 
 Slices SL-5, SL-9, SL-6, SL-7, SL-8, SL-10, SL-11, SL-12, SL-13, SL-14, SL-47 and SL-49, built as checkpoints CP-6 to CP-18. The tag `inc-2` closes CP-18. Evidence per slice is in the [slice records](slice-records.md).

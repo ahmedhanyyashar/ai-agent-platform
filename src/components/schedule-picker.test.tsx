@@ -32,6 +32,7 @@ beforeEach(() => {
   vi.stubGlobal(
     "fetch",
     vi.fn().mockResolvedValue({
+      ok: true,
       json: async () => ({
         ok: true,
         timezone: "Europe/Berlin",

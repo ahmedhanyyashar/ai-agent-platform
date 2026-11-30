@@ -63,10 +63,15 @@ export function CreateAgent() {
 
   useEffect(() => {
     if (session?.status !== "draft_ready") return
+    // a failed fetch keeps the apps already shown
     void fetch("/api/v1/apps")
-      .then((r) => r.json())
+      .then((r) =>
+        r.ok
+          ? r.json()
+          : Promise.reject(new Error(String(r.status)))
+      )
       .then((list: AppStatus[]) => setApps(list))
-      .catch(() => setApps([]))
+      .catch(() => {})
   }, [session?.status])
 
   async function call(path: string, body?: unknown) {

@@ -2,6 +2,8 @@ import {
   accountSuspended,
   createAccountWithIdentity,
   findIdentityAccount,
+  getAccountTimezone,
+  withAccount,
   withSystem,
   type Database,
 } from "@/lib/data-access"
@@ -68,6 +70,16 @@ export function validTimezone(name: string | null) {
   } catch {
     return "UTC"
   }
+}
+
+// The account's time zone, in which every time is shown (FR-2).
+export function accountTimezone(
+  db: Database,
+  accountId: string
+) {
+  return withAccount(db, accountId, async (scope) =>
+    validTimezone(await getAccountTimezone(scope))
+  )
 }
 
 // FR-90: only an identity on the allow-list gets an account, and only with a

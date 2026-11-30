@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/native-select"
 import type { Schedule } from "@/lib/contracts"
 import { describeSchedule, weekdays } from "@/lib/schedule"
+import { formatTime } from "@/lib/time"
 
 const defaults: Record<Schedule["kind"], Schedule> = {
   manual: { kind: "manual" },
@@ -52,7 +53,11 @@ export function SchedulePicker({
       body: JSON.stringify({ schedule: value }),
       signal: controller.signal,
     })
-      .then((r) => r.json())
+      .then((r) =>
+        r.ok
+          ? r.json()
+          : Promise.reject(new Error(String(r.status)))
+      )
       .then((data: Preview) => setPreview(data))
       .catch(() => {})
     return () => controller.abort()
@@ -181,11 +186,7 @@ export function SchedulePicker({
             {shown.times.map((at) => (
               <li key={at}>
                 <time dateTime={at}>
-                  {new Date(at).toLocaleString("en-GB", {
-                    timeZone: shown.timezone,
-                    dateStyle: "medium",
-                    timeStyle: "short",
-                  })}
+                  {formatTime(at, shown.timezone)}
                 </time>
               </li>
             ))}

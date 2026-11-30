@@ -11,18 +11,11 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { runStatus } from "@/lib/contracts"
+import { formatTime } from "@/lib/time"
+import { accountTimezone } from "@/modules/account"
 import { listRunEntries } from "@/modules/runs"
 import { sessionContext } from "@/server/context"
 import { sessionCookie } from "@/server/session"
-
-const when = (iso: string | null) =>
-  iso
-    ? `${new Date(iso).toLocaleString("en-GB", {
-        dateStyle: "medium",
-        timeStyle: "short",
-        timeZone: "UTC",
-      })} UTC`
-    : "-"
 
 // SRF-8: runs of one agent or all, filtered by status; consecutive skips
 // with one reason are one entry (FR-49, FR-104).
@@ -33,6 +26,12 @@ export default async function RunsPage({
     (await cookies()).get(sessionCookie)?.value
   )
   if (!context) return null
+  const timeZone = await accountTimezone(
+    context.db,
+    context.accountId
+  )
+  const when = (iso: string | null) =>
+    iso ? formatTime(iso, timeZone) : "-"
   const query = await searchParams
   const one = (k: string) =>
     typeof query[k] === "string" ? query[k] : undefined

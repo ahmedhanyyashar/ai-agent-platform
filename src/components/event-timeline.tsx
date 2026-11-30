@@ -3,14 +3,17 @@
 import { useEffect, useRef } from "react"
 
 import type { RunEvent } from "@/lib/contracts"
+import { formatTime } from "@/lib/time"
 
 // DS-15: ordered events announced politely; with `follow` the list keeps its
 // newest event in view, and the viewer can stop that.
 export function EventTimeline({
   events,
+  timeZone,
   follow = false,
 }: {
   events: RunEvent[]
+  timeZone: string
   follow?: boolean
 }) {
   const end = useRef<HTMLLIElement>(null)
@@ -41,13 +44,7 @@ export function EventTimeline({
             dateTime={event.at}
             className="text-helper text-muted-foreground"
           >
-            {new Date(event.at).toLocaleTimeString(
-              "en-GB",
-              {
-                timeZone: "UTC",
-              }
-            )}{" "}
-            UTC
+            {formatTime(event.at, timeZone, "time")}
           </time>{" "}
           <span className="identifier">{event.step}</span>:{" "}
           {event.outcome}

@@ -36,7 +36,13 @@ const terminal = [
 ]
 
 // SRF-9: status, the failure panel, the result and the live events.
-export function RunView({ runId }: { runId: string }) {
+export function RunView({
+  runId,
+  timeZone,
+}: {
+  runId: string
+  timeZone: string
+}) {
   const { events, status, live, interrupted } =
     useRunEvents(runId)
   const [run, setRun] = useState<RunDetail | null>(null)
@@ -45,10 +51,15 @@ export function RunView({ runId }: { runId: string }) {
   // the run's details and result exist once it has ended (FR-47, FR-53)
   useEffect(() => {
     if (!status || !terminal.includes(status)) return
+    // a failed fetch keeps what is shown
     void fetch(`/api/v1/runs/${runId}`)
-      .then((r) => r.json())
+      .then((r) =>
+        r.ok
+          ? r.json()
+          : Promise.reject(new Error(String(r.status)))
+      )
       .then((detail: RunDetail) => setRun(detail))
-      .catch(() => setRun(null))
+      .catch(() => {})
   }, [runId, status])
 
   return (
@@ -123,6 +134,7 @@ export function RunView({ runId }: { runId: string }) {
         <CardContent className="flex flex-col gap-3">
           <EventTimeline
             events={events}
+            timeZone={timeZone}
             follow={following && live}
           />
           {live ? null : (

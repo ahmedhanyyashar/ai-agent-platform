@@ -66,8 +66,13 @@ export function ChatThread({
     status === "submitted" || status === "streaming"
 
   useEffect(() => {
+    // a failed fetch keeps the messages already shown
     void fetch(`/api/v1/agents/${agentId}/chat`)
-      .then((r) => r.json())
+      .then((r) =>
+        r.ok
+          ? r.json()
+          : Promise.reject(new Error(String(r.status)))
+      )
       .then(
         (thread: {
           messages: {
@@ -85,7 +90,7 @@ export function ChatThread({
             }))
           )
       )
-      .catch(() => setMessages([]))
+      .catch(() => {})
       .finally(() => setLoaded(true))
   }, [agentId, setMessages])
 

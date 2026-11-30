@@ -64,15 +64,15 @@ flowchart LR
 
 ### Increments
 
-| Increment                    | Purpose                                                  | Slices in order                                                                    | Spikes                        | Exit criteria                                                                                                                                                                                         |
-| ---------------------------- | -------------------------------------------------------- | ---------------------------------------------------------------------------------- | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1 Skeleton and foundations   | Prove the architecture end to end and the pipeline       | SL-1, SL-3, SL-4, SL-2                                                             | SP-3, SP-1, SP-2, SP-4, SP-11 | A no-op run crosses every unit and shows live in the browser on staging; isolation tests exist and fail when a policy is removed; telemetry is in place                                               |
-| 2 Core path                  | A user can create an agent and run it by hand            | SL-5, SL-9, SL-6, SL-7, SL-8, SL-10, SL-11, SL-12, SL-13, SL-14, SL-47, SL-49      | SP-7, SP-5, SP-6, SP-10       | On staging a visitor tries the demo, creates an agent from a template or a prompt on the sample workspace, saves, runs it, watches events live and reads the result; the owner connects GitHub        |
-| 3 Unattended runs            | Agents run without the user present and the user is told | SL-15, SL-16, SL-17, SL-18, SL-19, SL-20, SL-21, SL-22, SL-23, SL-24               | SP-9, SP-8                    | A scheduled agent runs unattended; failures and lost connections notify; the dashboard shows results; chat answers read-only                                                                          |
-| 4 Control and operations     | Limits, operators and data lifecycle                     | SL-25, SL-26, SL-27, SL-28, SL-29, SL-48                                           | none                          | Quotas enforced, accounts suspended and deleted completely, operators work without seeing content, expired data purged                                                                                |
-| 5 Hardening and verification | Evidence for every quality target                        | SL-41, SL-30, SL-31, SL-32, SL-33, SL-34, SL-35, SL-36, SL-37, SL-38, SL-39, SL-40 | none                          | Every suite in the [verification plan](plan.md#verification-plan) section has run with a recorded result; load and burst pass; accessibility shows zero failures; the learnability result is reported |
-| 6 Release readiness          | Ready to expose to users                                 | SL-50, SL-42, SL-43, SL-44                                                         | none                          | Go or no-go recorded with evidence and accepted risks                                                                                                                                                 |
-| 7 Release 2                  | Browsing and the Google and Outlook adapters             | SL-45, SL-51, SL-46                                                                | none                          | Browsing behind its switch; suites extended and green                                                                                                                                                 |
+| Increment                    | Purpose                                                  | Slices in order                                                                                  | Spikes                        | Exit criteria                                                                                                                                                                                         |
+| ---------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1 Skeleton and foundations   | Prove the architecture end to end and the pipeline       | SL-1, SL-3, SL-4, SL-2                                                                           | SP-3, SP-1, SP-2, SP-4, SP-11 | A no-op run crosses every unit and shows live in the browser on staging; isolation tests exist and fail when a policy is removed; telemetry is in place                                               |
+| 2 Core path                  | A user can create an agent and run it by hand            | SL-5, SL-9, SL-6, SL-7, SL-8, SL-10, SL-11, SL-12, SL-13, SL-14, SL-47, SL-49                    | SP-7, SP-5, SP-6, SP-10       | On staging a visitor tries the demo, creates an agent from a template or a prompt on the sample workspace, saves, runs it, watches events live and reads the result; the owner connects GitHub        |
+| 3 Unattended runs            | Agents run without the user present and the user is told | SL-15, SL-16, SL-17, SL-18, SL-19, SL-20, SL-21, SL-22, SL-23, SL-24                             | SP-9, SP-8                    | A scheduled agent runs unattended; failures and lost connections notify; the dashboard shows results; chat answers read-only                                                                          |
+| 4 Control and operations     | Limits, operators and data lifecycle                     | SL-25, SL-26, SL-27, SL-28, SL-29, SL-48                                                         | none                          | Quotas enforced, accounts suspended and deleted completely, operators work without seeing content, expired data purged                                                                                |
+| 5 Hardening and verification | Evidence for every quality target                        | SL-52, SL-53, SL-41, SL-30, SL-31, SL-32, SL-33, SL-34, SL-35, SL-36, SL-37, SL-38, SL-39, SL-40 | none                          | Every suite in the [verification plan](plan.md#verification-plan) section has run with a recorded result; load and burst pass; accessibility shows zero failures; the learnability result is reported |
+| 6 Release readiness          | Ready to expose to users                                 | SL-50, SL-42, SL-43, SL-44                                                                       | none                          | Go or no-go recorded with evidence and accepted risks                                                                                                                                                 |
+| 7 Release 2                  | Browsing and the Google and Outlook adapters             | SL-45, SL-51, SL-46                                                                              | none                          | Browsing behind its switch; suites extended and green                                                                                                                                                 |
 
 ### Critical path
 
@@ -172,6 +172,20 @@ De-risks: NFR-16, A-15.
 Time box: one session.
 Closes when: measured model usage per run for three representative agents, and starting budget values.
 If no: change the model choice per step type; if still above, raise it as a product matter.
+
+### SP-12 Job queue library
+
+Status: closed
+
+Question: Can pg-boss replace the claim loop, leases, watchdog and scheduler for runs that take minutes, per-account time zones and row-level security?
+Result: pg-boss 12.40 on PostgreSQL 17 proved a heartbeat for long jobs, retry with backoff then dead letter, one job per singleton key while it is live, cron with a time zone, and no job taken twice by two workers. Once schedules and the missed-run window do not map to its cron. Outcome: AD-22.
+
+### SP-13 Sign-in library
+
+Status: closed
+
+Question: Can Better Auth replace the product's sessions and provider sign-in while keeping hashed tokens, the idle and absolute caps, suspension at once and the operator session?
+Result: Better Auth 1.7.29 stores session tokens in plain text and has no absolute cap; a cap needs custom guards whose refresh path could not be confirmed. Outcome: AD-23.
 
 ### SP-11 Provider evaluation
 

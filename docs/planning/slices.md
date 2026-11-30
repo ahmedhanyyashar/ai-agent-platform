@@ -450,6 +450,24 @@ Acceptance: A signed-out visitor reads a notice that states the sample-data and 
 Verification: Page check; accessibility audit.
 Size: S. Refs: D-25, SRF-14.
 
+## SL-52 Runs on the job queue
+
+Outcome: Queued runs execute through pg-boss; the claim loop, lease renewal and watchdog are removed.
+Delivers: NFR-4, under AD-22.
+Blocked by: none.
+Acceptance: A run started twice with one key runs once; a worker stopped mid-run leaves the run failed or retried within the heartbeat window; two workers never execute one run; a failed run retries once, then fails with its reason; schedules start runs as before.
+Verification: Integration tests against a real PostgreSQL for each acceptance line; the isolation suite still passes.
+Size: M. Refs: AD-4, P-9.
+
+## SL-53 Sign-in rate limit and expired-row clean-up
+
+Outcome: Sign-in and demo endpoints are rate limited by counters in the database, and expired sessions and limit rows are deleted by the scheduler's upkeep.
+Delivers: NFR-4 (sign-in floods do not take the service down), under AD-23.
+Blocked by: none.
+Acceptance: The limit answers 429 with Retry-After after its threshold and resets after its window; expired rows are gone after one upkeep pass.
+Verification: Integration tests against a real PostgreSQL.
+Size: S. Refs: AD-14.
+
 ## SL-51 Google and Outlook adapters
 
 Outcome: Release 2 adapters for Gmail, Google Calendar, Google Docs, Outlook and Reddit.

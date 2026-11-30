@@ -252,6 +252,30 @@ Outcome: option 2. The gateway alone holds the run token key and verifies what i
 
 Consequences: Good: the runtime holds no key material and no new service exists. Bad: starting a run needs one call to the gateway, and a gateway outage stops runs from starting, which matches failing closed.
 
+## AD-22 A job queue library runs the runs; the scheduler stays
+
+Status: accepted. Serves: NFR-4, AD-4. Evidence: SP-12.
+
+Context: runs are claimed, leased, renewed and recovered by code the product wrote (AD-4), while the stack's default is a job queue in PostgreSQL.
+
+Options: (1) keep the hand-built claim loop, leases and watchdog; (2) pg-boss for the queue only, the product's scheduler deciding when a run is due; (3) pg-boss for the queue and its cron for schedules.
+
+Outcome: option 2. pg-boss holds one job per run with a heartbeat, one retry with backoff and a dead-letter queue; a job carries only the run id, and the worker reads the run under the account's scope. The scheduler keeps once, daily, weekly and monthly schedules in each account's time zone and the missed-run window.
+
+Consequences: Good: the claim loop, lease renewal and watchdog go, and the queue is a maintained library. Bad: its schema sits outside row-level security, so payloads hold no account data, and installing it needs a migration role with schema rights; run status is still reconciled by the product.
+
+## AD-23 Sessions stay the product's own
+
+Status: accepted. Serves: AD-14, NFR-8. Evidence: SP-13.
+
+Context: the stack's default for sign-in and sessions is Better Auth; the product signs in only through identity providers and a demo, with no passwords.
+
+Options: (1) Better Auth with custom guards; (2) the product's own sessions, with a rate limit and expired-row clean-up kept in the database.
+
+Outcome: option 2. Better Auth 1.7 stores session tokens in plain text and has no absolute session cap, both of which AD-14 requires; its main features (passwords, two factors) are not used here.
+
+Consequences: Good: tokens stay hashed at rest and the 30-day cap holds. Bad: the session code (about 600 lines) and its tests remain the product's to maintain. Revisit: when Better Auth stores session tokens hashed in a stable release (its `session.storeTokenHash` proposal), adopt it with the absolute cap checked in the product's single session read.
+
 ## Technology facts
 
 Facts about technology this project uses beyond the defaults.

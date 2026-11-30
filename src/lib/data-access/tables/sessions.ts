@@ -1,4 +1,5 @@
 import {
+  integer,
   pgTable,
   text,
   timestamp,
@@ -27,4 +28,14 @@ export const sessions = pgTable("sessions", {
   revokedAt: timestamp("revoked_at", {
     withTimezone: true,
   }),
+})
+
+// NFR-4: the sign-in requests of one client address in its current window.
+// The key is a hash of the address, never the address itself.
+export const signInLimits = pgTable("sign_in_limits", {
+  key: text("key").primaryKey(),
+  count: integer("count").notNull(),
+  windowStartedAt: timestamp("window_started_at", {
+    withTimezone: true,
+  }).notNull(),
 })

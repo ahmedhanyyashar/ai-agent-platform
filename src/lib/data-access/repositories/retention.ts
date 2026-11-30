@@ -87,3 +87,39 @@ export async function purgeExpiredSessions(
     if (n < batch) return total
   }
 }
+
+// NFR-4: removes sessions that can no longer sign anyone in (revoked, idle
+// since `idleBefore` or created before `createdBefore`), operator sessions
+// created before `operatorBefore`, and sign-in limit rows whose window began
+// before `limitBefore`. Counts per kind.
+export async function purgeExpiredSignIns(
+  scope: SystemScope,
+  cutoffs: {
+    idleBefore: Date
+    createdBefore: Date
+    operatorBefore: Date
+    limitBefore: Date
+  }
+) {
+  const sessions =
+    (
+      await scope.tx.execute(sql`
+        delete from sessions
+        where revoked_at is not null
+          or last_seen_at < ${cutoffs.idleBefore}
+          or created_at < ${cutoffs.createdBefore}`)
+    ).rowCount ?? 0
+  const operatorSessions =
+    (
+      await scope.tx.execute(sql`
+        delete from operator_sessions
+        where created_at < ${cutoffs.operatorBefore}`)
+    ).rowCount ?? 0
+  const limits =
+    (
+      await scope.tx.execute(sql`
+        delete from sign_in_limits
+        where window_started_at < ${cutoffs.limitBefore}`)
+    ).rowCount ?? 0
+  return { sessions: sessions + operatorSessions, limits }
+}

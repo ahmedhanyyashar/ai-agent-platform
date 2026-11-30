@@ -250,6 +250,18 @@ describe("sample workspace and demo accounts", () => {
     )
   })
 
+  it("P-24: demo sign-ins without a readable client address are not counted against a shared bucket", async () => {
+    for (let i = 0; i < 6; i++) {
+      expect(
+        (await startDemoSession()).accountId
+      ).toBeTruthy()
+    }
+    const { rows } = await store.pool.query(
+      "select count(*)::int as n from accounts where demo and demo_origin is null"
+    )
+    expect(rows[0].n).toBe(6)
+  })
+
   it("P-24: sign-ins older than an hour no longer count", async () => {
     for (let i = 0; i < 5; i++) {
       await startDemoSession("203.0.113.9")

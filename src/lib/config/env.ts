@@ -75,6 +75,19 @@ const allowedIdentities = z
       .filter(Boolean)
   )
 
+// The proxies in front of the web application that each append the address
+// they saw to x-forwarded-for; 0 means none. Production must name it, since
+// the sign-in limit counts by that address (NFR-4).
+const proxyHops = z.coerce.number().int().min(0).max(5)
+const requiredProxyHops = z.coerce
+  .number({
+    error:
+      "TRUSTED_PROXY_HOPS must be set in production: the number of proxies in front of the web application that append to x-forwarded-for (0 for none)",
+  })
+  .int()
+  .min(0)
+  .max(5)
+
 // Validated once at startup: a missing or malformed variable fails the boot
 // with a readable error instead of surfacing later as a runtime bug. Every
 // variable an application reads is declared here and nowhere else.
@@ -90,14 +103,10 @@ export function webEnv(source: Source = process.env) {
       ALLOWED_IDENTITIES: allowedIdentities,
       // identities that may sign in to the operator console (D-32)
       OPERATOR_IDENTITIES: allowedIdentities,
-      // proxies in front of the web application that each append the
-      // address they saw to x-forwarded-for; 0 means none
-      TRUSTED_PROXY_HOPS: z.coerce
-        .number()
-        .int()
-        .min(0)
-        .max(5)
-        .default(1),
+      TRUSTED_PROXY_HOPS:
+        source.NODE_ENV === "production"
+          ? requiredProxyHops
+          : proxyHops.default(1),
       GITHUB_CLIENT_ID: z.string().min(1).optional(),
       GITHUB_CLIENT_SECRET: z.string().min(1).optional(),
       SLACK_CLIENT_ID: z.string().min(1).optional(),

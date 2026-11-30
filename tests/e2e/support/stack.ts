@@ -78,8 +78,9 @@ const first = [
   "agents",
 ]
 
-// Demo sign-ins are limited per address and hour, so every journey starts
-// without the demo accounts earlier journeys made.
+// Demo sign-ins are limited per address and hour, and sign-in requests per
+// address and window, so every journey starts without the demo accounts and
+// the sign-in counts earlier journeys made.
 export async function clearDemoAccounts() {
   const { rows } = await pool.query<{ t: string }>(
     `select table_name as t from information_schema.columns
@@ -94,6 +95,7 @@ export async function clearDemoAccounts() {
     )
   }
   await pool.query("delete from accounts where demo")
+  await pool.query("delete from sign_in_limits")
 }
 
 // A connection of the account with its credential in the development vault.

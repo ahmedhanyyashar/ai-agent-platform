@@ -463,7 +463,8 @@ How each concern that cuts across the parts is handled, one section per concern,
 - **A job queue** (pg-boss, in its own `pgboss` schema) holds one job per run, keyed by the run id and carrying only that id, since the schema sits outside row-level security. The job is added in the transaction that creates the run. AD-22.
 - **A separate worker** takes jobs with `work()`, reads the run under the worker's scope and executes it, sending a heartbeat while it runs (30 s window). A job that throws or loses its heartbeat is retried once after a backoff (P-9), then goes to the dead-letter queue, whose handler fails the run with its reason. The job's expiry caps its active time above the run time limit. AD-1, AD-17, AD-22.
 - **The migration step** installs and upgrades the queue's schema and its queues as the owner and grants the account role only the right to add jobs; deployables start the queue without migrating it.
-- **One scheduler loop** (15 s) starts due schedules, purges expired data, completes account deletions and reconciles once a day. A run missed by more than its window (P-2) is skipped, not caught up.
+- **One scheduler loop** (15 s) starts due schedules, completes account deletions and reconciles once a day. A run missed by more than its window (P-2) is skipped, not caught up.
+- **Upkeep.** Each hour the loop's retention pass removes data past its retention, sessions that can no longer sign in (revoked, idle past P-19, older than P-20, operator sessions older than P-21) and sign-in limit rows past their window (P-27), as the retention identity.
 - **Schedules** are evaluated in the account's time zone by the schedule library.
 
 ### Logging and tracing (Monitoring)
@@ -474,14 +475,15 @@ How each concern that cuts across the parts is handled, one section per concern,
 
 ### Configuration and secrets (Configuration management, Secrets)
 
-- **Configuration** is environment variables validated with Zod at start-up, server and client apart, loaded per entry point (web, worker, gateway). Behaviour numbers are named parameters, P-1 to P-25, in one file.
+- **Configuration** is environment variables validated with Zod at start-up, server and client apart, loaded per entry point (web, worker, gateway). Behaviour numbers are named parameters, P-1 to P-27, in one file.
 - **Secrets.** App credentials sit in a secret store with envelope encryption and a permission per identity: connections store and destroy, the gateway reads. The model key is only in the environment. AD-5, AD-8.
 - **Run tokens** are signed with a key only the gateway reads, bound to the run, the account and the configuration version. AD-21.
 
 ### Authorisation and tenancy (Authorization, Multi-tenancy)
 
 - **Pooled tenancy with row-level security.** Every data access takes an account scope or a system identity; inside its transaction the connection switches to a restricted role with the account set, so the database's policies decide what is visible. AD-2.
-- **Sessions** are server-side and revocable: `session` (idle 7 days, absolute 30 days) and a separate `operator_session` (8 hours). AD-14.
+- **Sessions** are server-side and revocable: `session` (idle 7 days, absolute 30 days) and a separate `operator_session` (8 hours), both the product's own. AD-14, AD-23.
+- **Rate limiting.** Sign-in start, sign-in callback and Try the demo share one counter per client address (the entry the trusted proxy appended to `x-forwarded-for`, kept only as a hash) in the `sign_in_limits` table: P-26 requests in a fixed P-27 minute window that starts at the first request. Past it they answer 429 with `Retry-After` and the reason `rate_limited` in the shared error shape. The counter lives in the database, so the limit holds across web instances. Production must set `TRUSTED_PROXY_HOPS` (the web application refuses to start without it); a request whose address still cannot be read is not counted, by this limit or by the demo's P-24 sign-ins per address an hour (both use one address helper), and the first such request is logged, so unknown visitors never share one counter. AD-23.
 - **Agents act through the gateway**, which checks the run token and the permission snapshot taken when the run started. AD-5, AD-6.
 
 ### Model access (Integration)

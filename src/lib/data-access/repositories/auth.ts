@@ -117,7 +117,8 @@ export async function revokeAccountSessions(
 export async function createDemoAccount(
   scope: SystemScope,
   input: {
-    origin: string
+    // null when the client address is unknown: not counted per address
+    origin: string | null
     now: Date
     perAddressPerHour: number
     liveCap: number
@@ -134,18 +135,20 @@ export async function createDemoAccount(
   const liveSince = new Date(
     input.now.getTime() - input.lifetimeHours * 3_600_000
   )
-  const [recent] = await scope.tx
-    .select({ n: count() })
-    .from(accounts)
-    .where(
-      and(
-        eq(accounts.demo, true),
-        eq(accounts.demoOrigin, input.origin),
-        gte(accounts.createdAt, hourAgo)
+  if (input.origin) {
+    const [recent] = await scope.tx
+      .select({ n: count() })
+      .from(accounts)
+      .where(
+        and(
+          eq(accounts.demo, true),
+          eq(accounts.demoOrigin, input.origin),
+          gte(accounts.createdAt, hourAgo)
+        )
       )
-    )
-  if (recent.n >= input.perAddressPerHour) {
-    return { ok: false, reason: "rate_limited" }
+    if (recent.n >= input.perAddressPerHour) {
+      return { ok: false, reason: "rate_limited" }
+    }
   }
   const [live] = await scope.tx
     .select({ n: count() })
@@ -175,4 +178,42 @@ export async function accountSuspended(
     .from(accounts)
     .where(eq(accounts.id, accountId))
   return Boolean(row?.at)
+}
+
+// NFR-4: counts one sign-in request against `key` in a fixed window that
+// starts at its first request and restarts once it has passed. Returns the
+// count in the window and when the window ends.
+export async function takeSignInRequest(
+  scope: SystemScope,
+  key: string,
+  windowSeconds: number,
+  now: Date
+) {
+  const windowStart = new Date(
+    now.getTime() - windowSeconds * 1000
+  )
+  const result = await scope.tx.execute<{
+    count: number
+    window_started_at: Date | string
+  }>(sql`
+    insert into sign_in_limits (key, count, window_started_at)
+    values (${key}, 1, ${now})
+    on conflict (key) do update set
+      count = case
+        when sign_in_limits.window_started_at <= ${windowStart} then 1
+        else sign_in_limits.count + 1
+      end,
+      window_started_at = case
+        when sign_in_limits.window_started_at <= ${windowStart} then ${now}
+        else sign_in_limits.window_started_at
+      end
+    returning count, window_started_at`)
+  const row = result.rows[0]
+  return {
+    count: row.count,
+    endsAt: new Date(
+      new Date(row.window_started_at).getTime() +
+        windowSeconds * 1000
+    ),
+  }
 }

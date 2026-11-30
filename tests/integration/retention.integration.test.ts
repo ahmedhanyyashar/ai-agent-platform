@@ -174,6 +174,7 @@ describe("retention", () => {
       results: 0,
       messages: 0,
       sessions: 0,
+      signIn: { sessions: 0, limits: 0 },
     })
   })
 

@@ -17,6 +17,7 @@ describe("clientAddress", () => {
     expect(clientAddress("2.2.2.2", 0)).toBeNull()
     expect(clientAddress(null, 1)).toBeNull()
     expect(clientAddress("2.2.2.2", 2)).toBeNull()
-    expect(originOf(null)).toBe(originOf(""))
+    expect(originOf(null)).toBeNull()
+    expect(originOf(" ")).toBeNull()
   })
 })

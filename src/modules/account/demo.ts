@@ -3,6 +3,7 @@ import { createHash } from "node:crypto"
 import { parameters } from "@/lib/config"
 import {
   createDemoAccount,
+  takeSignInRequest,
   withSystem,
   type Database,
 } from "@/lib/data-access"
@@ -39,10 +40,25 @@ export function clientAddress(
   return entries[entries.length - hops] ?? null
 }
 
-// The address is kept only as a hash, to count sign-ins per address.
+let unknownAddressLogged = false
+
+// The address is kept only as a hash, to count sign-ins per address. Null
+// when the address cannot be read: the limits then count nothing, because a
+// key shared by every such request would let a few lock everyone out. The
+// first such request is logged.
 export function originOf(address: string | null) {
+  const trimmed = address?.trim()
+  if (!trimmed) {
+    if (!unknownAddressLogged) {
+      unknownAddressLogged = true
+      console.warn(
+        "sign-in limits: no client address in x-forwarded-for; requests without one are not limited per address"
+      )
+    }
+    return null
+  }
   return createHash("sha256")
-    .update(address?.trim() || "unknown")
+    .update(trimmed)
     .digest("hex")
     .slice(0, 32)
 }
@@ -79,4 +95,34 @@ export async function startDemo(
     accountId: made.accountId,
     token: await createSession(db, made.accountId),
   }
+}
+
+// NFR-4: counts a sign-in or demo request of the client address (kept only
+// as a hash) against P-26 requests in a P-27 minute window. Null while the
+// address is within the limit or unknown, otherwise the seconds until its
+// window ends.
+export async function limitSignIn(
+  db: Database,
+  address: string | null,
+  now = new Date()
+) {
+  const origin = originOf(address)
+  if (!origin) return null
+  const { count, endsAt } = await withSystem(
+    db,
+    "auth",
+    (scope) =>
+      takeSignInRequest(
+        scope,
+        origin,
+        parameters.signInWindowMinutes * 60,
+        now
+      )
+  )
+  return count <= parameters.signInRequestsPerWindow
+    ? null
+    : Math.max(
+        1,
+        Math.ceil((endsAt.getTime() - now.getTime()) / 1000)
+      )
 }

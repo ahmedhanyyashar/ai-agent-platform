@@ -107,20 +107,25 @@ export function executeClaimedRun(
             )
           }
         )
+        const running = executeRun(run, {
+          gateway: deps.gateway,
+          log,
+          journal: journalFor(db, run),
+          config,
+          opening,
+          model: deps.model
+            ? { db, model: deps.model }
+            : undefined,
+          signal: abort.signal,
+        })
         const raced = await Promise.race([
-          executeRun(run, {
-            gateway: deps.gateway,
-            log,
-            journal: journalFor(db, run),
-            config,
-            opening,
-            model: deps.model
-              ? { db, model: deps.model }
-              : undefined,
-            signal: abort.signal,
-          }),
+          running,
           timedOut,
         ])
+        // a run past its limit was aborted: its runtime stops at the abort
+        // and settles before the outcome is written, so no write of the run
+        // outlives its job (the job's expiry caps one that never settles)
+        await running.catch(() => {})
         if (reading) {
           const finished = await withSystem(
             db,

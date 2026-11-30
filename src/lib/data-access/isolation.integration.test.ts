@@ -30,9 +30,10 @@ const { rows: tables } = await store.pool.query<{
          c.relrowsecurity and c.relforcerowsecurity as secured
   from pg_class c
   where c.relnamespace = 'public'::regnamespace and c.relkind = 'r'
-    -- plans, apps disabled and support counts are shared data and operator
-    -- sessions belong to operators: no account owns a row
-    and c.relname not in ('plans', 'operator_sessions', 'disabled_apps', 'support_counts')
+    -- plans, apps disabled and support counts are shared data, operator
+    -- sessions belong to operators and sign-in limits to client addresses:
+    -- no account owns a row
+    and c.relname not in ('plans', 'operator_sessions', 'disabled_apps', 'support_counts', 'sign_in_limits')
   order by c.relname`)
 
 afterAll(() => store.close())

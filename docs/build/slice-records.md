@@ -219,4 +219,12 @@ One record per built slice: status, evidence, deviations from the plan, change r
 - Change requests: none.
 - Not verified: the heartbeat and retry timings of the deployed queue (30 s heartbeat, 30 s backoff); the tests shorten them.
 
+## SL-53 Sign-in rate limit and expired-row clean-up
+
+- Status: done.
+- Evidence: integration tests against PostgreSQL 18 in `tests/integration/sign-in-limit.integration.test.ts`: the sign-in start answers 429 with Retry-After and the reason `rate_limited` after P-26 requests, and the callback and Try the demo share the count; a request without a readable client address is not counted, by this limit or the demo's P-24 limit (`demo.integration.test.ts`); the limit resets after its P-27 window and counts each address apart; one upkeep pass removes revoked, idle and over-age sessions, expired operator sessions and limit rows past their window, and keeps the live ones. A production configuration without `TRUSTED_PROXY_HOPS` fails at start (`src/lib/config/config.test.ts`). The isolation suite passes, with `sign_in_limits` among the tables no account owns.
+- Deviations: the demo's own limit (P-24 demo accounts per address an hour) stays beside the new counter.
+- Change requests: none.
+- Not verified: the limit behind the deployed proxy; the tests forward an address as one trusted hop.
+
 Reviewed against: 7c46060

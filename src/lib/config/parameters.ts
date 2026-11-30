@@ -1,4 +1,4 @@
-// Behavioral parameters P-1 to P-25, stated once. Starting values; the
+// Behavioral parameters P-1 to P-27, stated once. Starting values; the
 // structure does not change when a value does.
 export const parameters = {
   runTimeLimitMinutes: 15, // P-1
@@ -28,6 +28,8 @@ export const parameters = {
   accountDailyTokenBudget: 200_000, // P-23
   demoSignInsPerAddressPerHour: 5, // P-24
   liveDemoAccountsCap: 200, // P-25
+  signInRequestsPerWindow: 30, // P-26
+  signInWindowMinutes: 15, // P-27
 } as const
 
 export type Parameters = typeof parameters

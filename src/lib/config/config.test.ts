@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 
 import { loadConfig } from "./index"
 
@@ -36,6 +36,25 @@ describe("loadConfig", () => {
         DATABASE_URL: valid.DATABASE_URL,
       })
     ).toThrow()
+  })
+
+  it("NFR-4: production names the trusted proxy hops", () => {
+    const production = { ...valid, NODE_ENV: "production" }
+    // the boot fails and logs which variable is missing and why
+    const logged = vi
+      .spyOn(console, "error")
+      .mockImplementation(() => {})
+    expect(() => loadConfig("web", production)).toThrow()
+    expect(JSON.stringify(logged.mock.calls)).toContain(
+      "TRUSTED_PROXY_HOPS must be set in production"
+    )
+    logged.mockRestore()
+    expect(
+      loadConfig("web", {
+        ...production,
+        TRUSTED_PROXY_HOPS: "0",
+      }).env.TRUSTED_PROXY_HOPS
+    ).toBe(0)
   })
 
   it("refuses a malformed value", () => {

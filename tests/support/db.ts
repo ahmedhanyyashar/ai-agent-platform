@@ -23,6 +23,7 @@ export async function testDatabase() {
       await pool.query(
         "truncate run_events, runs, agents, accounts, audit_records cascade"
       )
+      await pool.query("delete from sign_in_limits")
       await pool.query("delete from pgboss.job")
     },
     close: async () => {

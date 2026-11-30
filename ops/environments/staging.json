@@ -5,7 +5,8 @@
       "variables": {
         "LOG_LEVEL": "info",
         "SECRETS_BACKEND": "provider",
-        "KEY_ID": "staging-1"
+        "KEY_ID": "staging-1",
+        "TRUSTED_PROXY_HOPS": "1"
       },
       "supplied": [
         "NEXT_PUBLIC_APP_URL",

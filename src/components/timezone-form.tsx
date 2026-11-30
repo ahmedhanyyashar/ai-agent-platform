@@ -4,10 +4,25 @@ import { useRouter } from "next/navigation"
 import { useState } from "react"
 
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+import {
+  Combobox,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+} from "@/components/ui/combobox"
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+} from "@/components/ui/field"
 
-// SRF-11, FR-6: changing the timezone moves the due times of every schedule.
+const zones = ["UTC", ...Intl.supportedValuesOf("timeZone")]
+
+// DS-26, SRF-11, FR-6: changing the timezone moves the due times of every
+// schedule; the zone is picked from a searchable list.
 export function TimezoneForm({
   timezone,
 }: {
@@ -21,7 +36,7 @@ export function TimezoneForm({
 
   return (
     <form
-      className="flex flex-col gap-2"
+      className="flex flex-col gap-3"
       onSubmit={(event) => {
         event.preventDefault()
         void fetch("/api/v1/account/timezone", {
@@ -34,17 +49,44 @@ export function TimezoneForm({
         })
       }}
     >
-      <Label htmlFor="timezone">Timezone</Label>
-      <Input
-        id="timezone"
-        value={value}
-        onChange={(e) => setValue(e.target.value)}
-      />
-      {status === "failed" ? (
-        <p role="alert">That timezone is not known.</p>
-      ) : null}
-      {status === "saved" ? <p>Timezone changed.</p> : null}
-      <Button type="submit">Change timezone</Button>
+      <Field>
+        <FieldLabel htmlFor="timezone">Timezone</FieldLabel>
+        <Combobox
+          items={zones}
+          value={value}
+          onValueChange={(next) => next && setValue(next)}
+        >
+          <ComboboxInput id="timezone" />
+          <ComboboxContent>
+            <ComboboxEmpty>
+              No timezone found.
+            </ComboboxEmpty>
+            <ComboboxList>
+              {(zone: string) => (
+                <ComboboxItem key={zone} value={zone}>
+                  {zone}
+                </ComboboxItem>
+              )}
+            </ComboboxList>
+          </ComboboxContent>
+        </Combobox>
+        <FieldDescription>
+          Schedules run at their times in this zone.
+        </FieldDescription>
+        {status === "failed" ? (
+          <FieldError>
+            That timezone is not known.
+          </FieldError>
+        ) : null}
+        {status === "saved" ? (
+          <FieldDescription role="status">
+            Timezone changed.
+          </FieldDescription>
+        ) : null}
+      </Field>
+      <div>
+        <Button type="submit">Change timezone</Button>
+      </div>
     </form>
   )
 }

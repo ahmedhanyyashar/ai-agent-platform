@@ -5,11 +5,19 @@ import Link from "next/link"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyTitle,
+} from "@/components/ui/empty"
+import {
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemGroup,
+  ItemTitle,
+} from "@/components/ui/item"
 import { notificationsFor } from "@/modules/dashboard"
 import { sessionContext } from "@/server/context"
 import { sessionCookie } from "@/server/session"
@@ -29,44 +37,58 @@ export default async function NotificationsPage() {
     <main className="flex flex-col gap-6">
       <h1>Notifications</h1>
       {items.length === 0 ? (
-        <p>
-          Nothing needs your attention. Failed runs and
-          expired connections appear here until you view
-          them.
-        </p>
+        <Empty className="border">
+          <EmptyHeader>
+            <EmptyTitle>
+              Nothing needs your attention
+            </EmptyTitle>
+            <EmptyDescription>
+              Failed runs and expired connections appear
+              here until you view them.
+            </EmptyDescription>
+          </EmptyHeader>
+        </Empty>
       ) : (
-        <ul className="flex flex-col gap-3">
+        <ItemGroup className="gap-2">
           {items.map((n) => (
-            <li key={n.id}>
-              <Card>
-                <CardHeader>
-                  <CardTitle>
-                    <h2>
-                      {n.kind === "run_failed"
-                        ? "Run failed"
-                        : "Connection lost"}{" "}
-                      {n.viewed ? null : <Badge>New</Badge>}
-                    </h2>
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="flex flex-col gap-2">
-                  <p>{n.message}</p>
-                  <Button asChild variant="outline">
-                    <Link
-                      href={
-                        (n.runId
-                          ? `/runs/${n.runId}`
-                          : `/apps?viewed=${n.id}`) as Route
-                      }
-                    >
-                      {n.runId ? "Open run" : "Open apps"}
-                    </Link>
-                  </Button>
-                </CardContent>
-              </Card>
-            </li>
+            <Item
+              key={n.id}
+              variant="outline"
+              className={
+                n.kind === "run_failed"
+                  ? "border-l-3 border-l-danger"
+                  : "border-l-3 border-l-warning"
+              }
+            >
+              <ItemContent>
+                <ItemTitle>
+                  <h2 className="text-sm">
+                    {n.kind === "run_failed"
+                      ? "Run failed"
+                      : "Connection lost"}
+                  </h2>
+                  {n.viewed ? null : <Badge>New</Badge>}
+                </ItemTitle>
+                <ItemDescription>
+                  {n.message}
+                </ItemDescription>
+              </ItemContent>
+              <ItemActions>
+                <Button asChild variant="outline">
+                  <Link
+                    href={
+                      (n.runId
+                        ? `/runs/${n.runId}`
+                        : `/apps?viewed=${n.id}`) as Route
+                    }
+                  >
+                    {n.runId ? "Open run" : "Open apps"}
+                  </Link>
+                </Button>
+              </ItemActions>
+            </Item>
           ))}
-        </ul>
+        </ItemGroup>
       )}
     </main>
   )

@@ -18,6 +18,7 @@ test("a user edits, pauses, resumes and deletes an agent", async ({
   )
 
   await page.goto(`/agents/${agentId}`)
+  await page.getByRole("tab", { name: "Setup" }).click()
   await expect(
     page.getByText("Version 1: Inbox digest")
   ).toBeVisible()

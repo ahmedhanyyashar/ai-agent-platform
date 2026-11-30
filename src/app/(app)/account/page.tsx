@@ -3,11 +3,13 @@ import { cookies } from "next/headers"
 import { DeleteAccount } from "@/components/delete-account"
 import { TimezoneForm } from "@/components/timezone-form"
 import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
+  Item,
+  ItemContent,
+  ItemDescription,
+  ItemGroup,
+  ItemTitle,
+} from "@/components/ui/item"
+import { Progress } from "@/components/ui/progress"
 import {
   getAccountTimezone,
   withAccount,
@@ -46,37 +48,48 @@ export default async function AccountPage() {
     },
   ]
   return (
-    <main className="flex flex-col gap-6">
+    <main className="flex max-w-2xl flex-col gap-6">
       <h1>Plan and account</h1>
-      <Card>
-        <CardHeader>
-          <CardTitle>
-            <h2>Plan: {planLabel(plan.plan)}</h2>
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-3">
-          {meters.map((m) => (
-            <div
-              key={m.label}
-              className="flex flex-col gap-1"
-            >
-              <label htmlFor={m.label}>
-                {m.label}: {m.used} of {m.quota}
-              </label>
-              <meter
-                id={m.label}
-                min={0}
-                max={m.quota}
-                value={m.used}
-              />
-              {m.note ? <p>{m.note}</p> : null}
-            </div>
-          ))}
-        </CardContent>
-      </Card>
+      <section className="flex flex-col gap-2">
+        <h2 className="text-xs text-muted-foreground">
+          Plan: {planLabel(plan.plan)}
+        </h2>
+        <ItemGroup className="gap-2">
+          {meters.map((m) => {
+            const ratio = m.used / m.quota
+            return (
+              <Item key={m.label} variant="outline">
+                <ItemContent>
+                  <ItemTitle>
+                    {m.label}: {m.used} of {m.quota}
+                  </ItemTitle>
+                  <Progress
+                    value={Math.min(100, ratio * 100)}
+                    aria-label={m.label}
+                    variant={
+                      ratio >= 1
+                        ? "at-limit"
+                        : ratio >= 0.8
+                          ? "near-limit"
+                          : "default"
+                    }
+                  />
+                  {m.note ? (
+                    <ItemDescription>
+                      {m.note}
+                    </ItemDescription>
+                  ) : null}
+                </ItemContent>
+              </Item>
+            )
+          })}
+        </ItemGroup>
+      </section>
       <TimezoneForm timezone={timezone} />
       <section className="flex flex-col gap-2">
-        <h2>Delete account</h2>
+        <h2 className="text-xs text-muted-foreground">
+          Delete account
+        </h2>
         <DeleteAccount />
       </section>
     </main>

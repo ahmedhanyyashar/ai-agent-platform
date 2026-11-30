@@ -7,15 +7,23 @@ import {
   Alert,
   AlertDescription,
 } from "@/components/ui/alert"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
+import { Field, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import {
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemGroup,
+  ItemTitle,
+} from "@/components/ui/item"
 import { Label } from "@/components/ui/label"
+import {
+  RadioGroup,
+  RadioGroupItem,
+} from "@/components/ui/radio-group"
+import { Spinner } from "@/components/ui/spinner"
 import { Textarea } from "@/components/ui/textarea"
 import { templates } from "@/modules/creation/templates"
 
@@ -56,6 +64,7 @@ export function CreateAgent() {
     null
   )
   const [custom, setCustom] = useState("")
+  const [choice, setChoice] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [apps, setApps] = useState<AppStatus[]>([])
@@ -129,20 +138,16 @@ export function CreateAgent() {
       <section className="flex flex-col gap-6">
         <h1>Review your agent</h1>
         {assumptions.length ? (
-          <Card>
-            <CardHeader>
-              <CardTitle>
-                <h2>Assumptions</h2>
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <ul className="list-disc pl-5">
-                {assumptions.map((a) => (
-                  <li key={a}>{a}</li>
-                ))}
-              </ul>
-            </CardContent>
-          </Card>
+          <section className="flex flex-col gap-2">
+            <h2 className="text-xs text-muted-foreground">
+              Assumptions
+            </h2>
+            <ul className="list-disc pl-5">
+              {assumptions.map((a) => (
+                <li key={a}>{a}</li>
+              ))}
+            </ul>
+          </section>
         ) : null}
         {unsupportedApps.length ? (
           <Alert role="status">
@@ -152,30 +157,32 @@ export function CreateAgent() {
             </AlertDescription>
           </Alert>
         ) : null}
-        <Card>
-          <CardHeader>
-            <CardTitle>
-              <h2>Required apps</h2>
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <ul className="flex flex-col gap-2">
-              {needed.map((app) => {
-                const info = apps.find((a) => a.app === app)
-                const connected =
-                  info?.status === "connected"
-                return (
-                  <li
-                    key={app}
-                    className="flex items-center justify-between gap-2"
-                  >
-                    <span>
-                      {info?.name ?? app}:{" "}
-                      {connected
-                        ? "Connected"
-                        : "Not connected"}
-                    </span>
-                    {connected ? null : (
+        <section className="flex flex-col gap-2">
+          <h2 className="text-xs text-muted-foreground">
+            Required apps
+          </h2>
+          <ItemGroup className="gap-2">
+            {needed.map((app) => {
+              const info = apps.find((a) => a.app === app)
+              const connected = info?.status === "connected"
+              return (
+                <Item key={app} variant="outline">
+                  <ItemContent>
+                    <ItemTitle>
+                      {info?.name ?? app}
+                      <Badge
+                        variant={
+                          connected ? "success" : "warning"
+                        }
+                      >
+                        {connected
+                          ? "Connected"
+                          : "Not connected"}
+                      </Badge>
+                    </ItemTitle>
+                  </ItemContent>
+                  {connected ? null : (
+                    <ItemActions>
                       <Button asChild variant="outline">
                         <a
                           href={`/api/v1/connections/start?app=${app}`}
@@ -183,13 +190,13 @@ export function CreateAgent() {
                           Connect {info?.name ?? app}
                         </a>
                       </Button>
-                    )}
-                  </li>
-                )
-              })}
-            </ul>
-          </CardContent>
-        </Card>
+                    </ItemActions>
+                  )}
+                </Item>
+              )
+            })}
+          </ItemGroup>
+        </section>
         <AgentForm
           initial={values}
           submitLabel="Save agent"
@@ -240,38 +247,59 @@ export function CreateAgent() {
           Question {q.number} of at most {q.of}
         </h1>
         <p>{q.text}</p>
-        <div className="flex flex-wrap gap-2">
+        <RadioGroup
+          value={choice}
+          onValueChange={setChoice}
+          aria-label={q.text}
+        >
           {q.options.map((option) => (
-            <Button
-              key={option}
-              type="button"
-              variant="outline"
-              disabled={busy}
-              onClick={() => void send(option)}
-            >
-              {option}
-            </Button>
+            <Field key={option} orientation="horizontal">
+              <RadioGroupItem
+                id={`option-${option}`}
+                value={option}
+              />
+              <FieldLabel htmlFor={`option-${option}`}>
+                {option}
+              </FieldLabel>
+            </Field>
           ))}
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="other">Other</Label>
-          <Input
-            id="other"
-            value={custom}
-            onChange={(e) => setCustom(e.target.value)}
-          />
-          <div>
-            <Button
-              type="button"
-              disabled={busy || !custom.trim()}
-              onClick={() => {
-                void send(custom.trim())
-                setCustom("")
-              }}
-            >
-              Continue
-            </Button>
-          </div>
+          <Field orientation="horizontal">
+            <RadioGroupItem id="option-other" value="" />
+            <FieldLabel htmlFor="option-other">
+              Something else
+            </FieldLabel>
+          </Field>
+        </RadioGroup>
+        {choice === "" ? (
+          <Field>
+            <FieldLabel htmlFor="other">Other</FieldLabel>
+            <Input
+              id="other"
+              value={custom}
+              onChange={(e) => setCustom(e.target.value)}
+            />
+          </Field>
+        ) : null}
+        <div>
+          <Button
+            type="button"
+            disabled={
+              busy ||
+              (choice === ""
+                ? !custom.trim()
+                : choice === null)
+            }
+            onClick={() => {
+              const answer =
+                choice === "" ? custom.trim() : choice
+              if (answer === null) return
+              void send(answer)
+              setCustom("")
+              setChoice(null)
+            }}
+          >
+            Continue
+          </Button>
         </div>
         {failure}
       </section>
@@ -373,7 +401,15 @@ export function CreateAgent() {
           ))}
         </div>
       </div>
-      {busy ? <p role="status">Preparing…</p> : null}
+      {busy ? (
+        <p
+          role="status"
+          className="flex items-center gap-2 text-muted-foreground"
+        >
+          <Spinner />
+          Preparing…
+        </p>
+      ) : null}
       {failure}
     </section>
   )

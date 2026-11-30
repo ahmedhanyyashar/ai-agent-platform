@@ -4,13 +4,33 @@ import { useChat } from "@ai-sdk/react"
 import { DefaultChatTransport } from "ai"
 import { useEffect, useMemo, useState } from "react"
 
+import { AgentMark } from "@/components/agent-mark"
 import {
   Alert,
   AlertDescription,
 } from "@/components/ui/alert"
+import {
+  Bubble,
+  BubbleContent,
+} from "@/components/ui/bubble"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { Marker, MarkerIcon } from "@/components/ui/marker"
+import {
+  Message,
+  MessageAvatar,
+  MessageContent,
+  MessageGroup,
+} from "@/components/ui/message"
+import {
+  MessageScroller,
+  MessageScrollerContent,
+  MessageScrollerItem,
+  MessageScrollerProvider,
+  MessageScrollerViewport,
+} from "@/components/ui/message-scroller"
+import { Spinner } from "@/components/ui/spinner"
 
 const examples = [
   "What did your last run do?",
@@ -128,23 +148,63 @@ export function ChatThread({
           </ul>
         </div>
       ) : (
-        <ol
-          className="flex flex-col gap-2"
-          aria-live="polite"
-        >
-          {messages.map((m) => (
-            <li key={m.id}>
-              <strong>
-                {m.role === "user" ? "You" : "Agent"}:
-              </strong>{" "}
-              {m.parts
-                .map((p) =>
-                  p.type === "text" ? p.text : ""
-                )
-                .join("")}
-            </li>
-          ))}
-        </ol>
+        <MessageScrollerProvider>
+          <MessageScroller className="h-[60vh] max-h-[32rem]">
+            <MessageScrollerViewport aria-live="polite">
+              <MessageScrollerContent>
+                <MessageGroup>
+                  {messages.map((m) => {
+                    const mine = m.role === "user"
+                    return (
+                      <MessageScrollerItem key={m.id}>
+                        <Message
+                          align={mine ? "end" : "start"}
+                        >
+                          {mine ? null : (
+                            <MessageAvatar>
+                              <AgentMark />
+                            </MessageAvatar>
+                          )}
+                          <MessageContent>
+                            <Bubble
+                              align={mine ? "end" : "start"}
+                              variant={
+                                mine ? "tinted" : "outline"
+                              }
+                            >
+                              <BubbleContent>
+                                <span className="sr-only">
+                                  {mine
+                                    ? "You: "
+                                    : "Agent: "}
+                                </span>
+                                {m.parts
+                                  .map((p) =>
+                                    p.type === "text"
+                                      ? p.text
+                                      : ""
+                                  )
+                                  .join("")}
+                              </BubbleContent>
+                            </Bubble>
+                          </MessageContent>
+                        </Message>
+                      </MessageScrollerItem>
+                    )
+                  })}
+                  {status === "submitted" ? (
+                    <Marker>
+                      <MarkerIcon>
+                        <Spinner />
+                      </MarkerIcon>
+                      The agent is typing
+                    </Marker>
+                  ) : null}
+                </MessageGroup>
+              </MessageScrollerContent>
+            </MessageScrollerViewport>
+          </MessageScroller>
+        </MessageScrollerProvider>
       )}
       {error ? (
         <Alert variant="destructive" role="alert">
@@ -167,12 +227,14 @@ export function ChatThread({
           value={text}
           onChange={(e) => setText(e.target.value)}
         />
-        <Button
-          type="submit"
-          disabled={busy || !text.trim()}
-        >
-          {error ? "Retry" : "Send"}
-        </Button>
+        <div>
+          <Button
+            type="submit"
+            disabled={busy || !text.trim()}
+          >
+            {error ? "Retry" : "Send"}
+          </Button>
+        </div>
       </form>
     </section>
   )

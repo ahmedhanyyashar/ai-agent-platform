@@ -5,15 +5,21 @@ import {
   Alert,
   AlertDescription,
 } from "@/components/ui/alert"
+import {
+  Avatar,
+  AvatarFallback,
+} from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
-  Card,
-  CardAction,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemGroup,
+  ItemMedia,
+  ItemTitle,
+} from "@/components/ui/item"
 import { catalog } from "@/modules/adapters"
 import { agentsByApp } from "@/modules/agents"
 import {
@@ -24,6 +30,14 @@ import {
 import { markViewed } from "@/modules/dashboard"
 import { sessionContext } from "@/server/context"
 import { sessionCookie } from "@/server/session"
+
+const statusVariant = {
+  connected: "success",
+  expired: "warning",
+  revoked: "danger",
+  disconnecting: "neutral",
+  not_connected: "neutral",
+} as const
 
 const statusText = {
   connected: "Connected",
@@ -74,66 +88,85 @@ export default async function AppsPage({
         </Alert>
       ) : null}
       {typeof connected === "string" ? (
-        <Alert role="status">
+        <Alert variant="success" role="status">
           <AlertDescription>Connected.</AlertDescription>
         </Alert>
       ) : null}
-      <ul className="flex flex-col gap-3">
+      <ItemGroup className="gap-3">
         {apps.map((app) => (
-          <li key={app.app}>
-            <Card>
-              <CardHeader>
-                <CardTitle>
-                  <h2>{app.name}</h2>
-                </CardTitle>
-                <CardAction className="flex items-center gap-2">
-                  <Badge variant="secondary">
-                    {app.sample
-                      ? "Sample app, connected"
+          <Item key={app.app} variant="outline">
+            <ItemMedia>
+              <Avatar size="lg">
+                <AvatarFallback className="rounded-lg bg-card">
+                  {app.name.slice(0, 1)}
+                </AvatarFallback>
+              </Avatar>
+            </ItemMedia>
+            <ItemContent>
+              <ItemTitle>
+                <h2 className="text-sm">{app.name}</h2>
+                <Badge
+                  variant={
+                    app.sample
+                      ? "success"
                       : app.available
-                        ? statusText[app.status]
-                        : "Not available"}
-                  </Badge>
-                  {app.available &&
-                  !app.sample &&
-                  app.status !== "connected" ? (
-                    <Button asChild variant="outline">
-                      <a
-                        href={`/api/v1/connections/start?app=${encodeURIComponent(app.app)}`}
-                      >
-                        {app.status === "not_connected"
-                          ? `Connect ${app.name}`
-                          : `Reconnect ${app.name}`}
-                      </a>
-                    </Button>
-                  ) : null}
-                  {!app.sample &&
-                  app.status !== "not_connected" ? (
-                    <DisconnectApp
-                      app={app.app}
-                      name={app.name}
-                    />
-                  ) : null}
-                </CardAction>
-              </CardHeader>
-              <CardContent>
-                <ul className="flex flex-col gap-1">
-                  {app.actions.map((action) => (
-                    <li key={action.id}>
-                      {action.description} ({action.kind})
-                    </li>
-                  ))}
-                </ul>
-                {usedBy[app.app]?.length ? (
-                  <p className="text-xs text-muted-foreground">
-                    Used by: {usedBy[app.app].join(", ")}
-                  </p>
-                ) : null}
-              </CardContent>
-            </Card>
-          </li>
+                        ? statusVariant[app.status]
+                        : "neutral"
+                  }
+                >
+                  {app.sample
+                    ? "Sample app, connected"
+                    : app.available
+                      ? statusText[app.status]
+                      : "Not available"}
+                </Badge>
+              </ItemTitle>
+              <ItemDescription className="line-clamp-none">
+                {app.actions
+                  .map(
+                    (action) =>
+                      `${action.description} (${action.kind})`
+                  )
+                  .join("; ")}
+              </ItemDescription>
+              {usedBy[app.app]?.length ? (
+                <p className="text-xs text-muted-foreground">
+                  Used by: {usedBy[app.app].join(", ")}
+                </p>
+              ) : null}
+            </ItemContent>
+            <ItemActions>
+              {app.available &&
+              !app.sample &&
+              app.status !== "connected" ? (
+                <Button
+                  asChild
+                  variant={
+                    app.status === "not_connected"
+                      ? "default"
+                      : "outline"
+                  }
+                >
+                  <a
+                    href={`/api/v1/connections/start?app=${encodeURIComponent(app.app)}`}
+                  >
+                    {app.status === "not_connected"
+                      ? `Connect ${app.name}`
+                      : `Reconnect ${app.name}`}
+                  </a>
+                </Button>
+              ) : null}
+              {!app.sample &&
+              app.status !== "not_connected" ? (
+                <DisconnectApp
+                  app={app.app}
+                  name={app.name}
+                />
+              ) : null}
+            </ItemActions>
+          </Item>
         ))}
-      </ul>
+      </ItemGroup>
     </main>
   )
 }

@@ -5,8 +5,12 @@ import {
   AlertDescription,
 } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
+import {
+  Field,
+  FieldError,
+  FieldLabel,
+} from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import type { Schedule } from "@/lib/contracts"
 
@@ -126,23 +130,21 @@ export function AgentForm({
       ) => setValues({ ...values, [name]: e.target.value }),
     }
     return (
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor={name}>{labels[name]}</Label>
+      <Field data-invalid={bad}>
+        <FieldLabel htmlFor={name}>
+          {labels[name]}
+        </FieldLabel>
         {multiline ? (
           <Textarea {...props} />
         ) : (
           <Input {...props} />
         )}
         {bad ? (
-          <p
-            id={`${name}-error`}
-            role="alert"
-            className="text-xs text-danger"
-          >
+          <FieldError id={`${name}-error`}>
             {labels[name]} is required.
-          </p>
+          </FieldError>
         ) : null}
-      </div>
+      </Field>
     )
   }
 

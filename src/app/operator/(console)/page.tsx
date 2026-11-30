@@ -5,12 +5,8 @@ import Link from "next/link"
 import { OperatorForm } from "@/components/operator-form"
 import { OperatorSignOut } from "@/components/operator-sign-out"
 import { Button } from "@/components/ui/button"
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
 import { parameters } from "@/lib/config"
 import {
   latestSupportCount,
@@ -60,13 +56,9 @@ export default async function OperatorPage({
         <OperatorSignOut />
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>
-            <h2>Service, last {days} days</h2>
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-2">
+      <section className="flex flex-col gap-3 rounded-xl border p-4">
+        <h2>Service, last {days} days</h2>
+        <div className="flex flex-col gap-2">
           <nav aria-label="Period" className="flex gap-2">
             {periods.map((p) => (
               <Button key={p} asChild variant="outline">
@@ -95,19 +87,22 @@ export default async function OperatorPage({
               ))}
             </ul>
           )}
-        </CardContent>
-      </Card>
+        </div>
+      </section>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>
-            <h2>Account lookup</h2>
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-4">
-          <form method="get" className="flex gap-2">
-            <label htmlFor="q">Account id or address</label>
-            <input id="q" name="q" defaultValue={q} />
+      <section className="flex flex-col gap-3 rounded-xl border p-4">
+        <h2>Account lookup</h2>
+        <div className="flex flex-col gap-4">
+          <form
+            method="get"
+            className="flex flex-wrap items-end gap-2"
+          >
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="q">
+                Account id or address
+              </Label>
+              <Input id="q" name="q" defaultValue={q} />
+            </div>
             <Button type="submit">Look up</Button>
           </form>
           {q !== "" && accounts.length === 0 ? (
@@ -171,16 +166,12 @@ export default async function OperatorPage({
               />
             </section>
           ))}
-        </CardContent>
-      </Card>
+        </div>
+      </section>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>
-            <h2>Apps</h2>
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-4">
+      <section className="flex flex-col gap-3 rounded-xl border p-4">
+        <h2>Apps</h2>
+        <div className="flex flex-col gap-4">
           {apps.length === 0 ? (
             <p>No app is disabled.</p>
           ) : (
@@ -208,16 +199,12 @@ export default async function OperatorPage({
             ]}
             submit="Disable app"
           />
-        </CardContent>
-      </Card>
+        </div>
+      </section>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>
-            <h2>Support</h2>
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-2">
+      <section className="flex flex-col gap-3 rounded-xl border p-4">
+        <h2>Support</h2>
+        <div className="flex flex-col gap-2">
           <p>
             Open support items:{" "}
             {support
@@ -233,16 +220,12 @@ export default async function OperatorPage({
             ]}
             submit="Record count"
           />
-        </CardContent>
-      </Card>
+        </div>
+      </section>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>
-            <h2>Audit trail</h2>
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
+      <section className="flex flex-col gap-3 rounded-xl border p-4">
+        <h2>Audit trail</h2>
+        <div className="">
           {audit.length === 0 ? (
             <p>No operator action yet.</p>
           ) : (
@@ -256,8 +239,8 @@ export default async function OperatorPage({
               ))}
             </ul>
           )}
-        </CardContent>
-      </Card>
+        </div>
+      </section>
     </main>
   )
 }

@@ -3,8 +3,10 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 
 import { AgentControls } from "@/components/agent-controls"
+import { AgentMark } from "@/components/agent-mark"
 import { EditAgent } from "@/components/edit-agent"
 import { RunStarter } from "@/components/run-starter"
+import { StatusBadge } from "@/components/status-badge"
 import {
   Alert,
   AlertDescription,
@@ -12,11 +14,18 @@ import {
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
+  Item,
+  ItemContent,
+  ItemDescription,
+  ItemGroup,
+  ItemTitle,
+} from "@/components/ui/item"
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@/components/ui/tabs"
 import { parseStoredSchedule } from "@/lib/contracts"
 import { describeSchedule, dueTimes } from "@/lib/schedule"
 import { formatTime } from "@/lib/time"
@@ -67,56 +76,117 @@ export default async function AgentPage({
   )[0]
   return (
     <main className="flex flex-col gap-6">
-      <h1>{c.name}</h1>
-      <p>
-        <Badge variant="secondary">
-          {agent.status === "paused" ? "Paused" : "Active"}
-        </Badge>{" "}
-        Version {agent.version}
-      </p>
-      {agent.needsConnection.length > 0 ? (
-        <Alert variant="destructive">
-          <AlertDescription>
-            Needs connection: reconnect{" "}
-            {agent.needsConnection.join(", ")} on the{" "}
-            <Link href="/apps">Apps</Link> page. Due runs
-            are skipped until then.
-          </AlertDescription>
-        </Alert>
-      ) : null}
-      <RunStarter agentId={agentId} />
-      <Button asChild variant="outline">
-        <Link href={`/agents/${agentId}/chat`}>Chat</Link>
-      </Button>
-      <AgentControls
-        agentId={agentId}
-        paused={agent.status === "paused"}
-      />
-      <Card>
-        <CardHeader>
-          <CardTitle>
-            <h2>Schedule</h2>
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-1">
-          <p>{describeSchedule(schedule)}</p>
-          <p className="text-muted-foreground">
-            {nextDue
-              ? `Next due: ${formatTime(nextDue, shownZone)}`
-              : "No run is due."}
-          </p>
-          <p className="text-muted-foreground">
-            Last scheduled run: none yet.
-          </p>
-        </CardContent>
-      </Card>
-      <Card>
-        <CardHeader>
-          <CardTitle>
-            <h2>Configuration</h2>
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
+      <div className="flex flex-col gap-3">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <AgentMark size="lg" />
+            <div className="flex flex-col gap-1">
+              <div className="flex flex-wrap items-center gap-3">
+                <h1>{c.name}</h1>
+                <Badge
+                  variant={
+                    agent.status === "paused"
+                      ? "neutral"
+                      : "success"
+                  }
+                >
+                  {agent.status === "paused"
+                    ? "Paused"
+                    : "Active"}
+                </Badge>
+              </div>
+              <p className="text-muted-foreground">
+                Version {agent.version}
+                {c.description ? ` · ${c.description}` : ""}
+              </p>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-start gap-2">
+            <RunStarter agentId={agentId} />
+            <Button asChild variant="outline">
+              <Link href={`/agents/${agentId}/chat`}>
+                Chat
+              </Link>
+            </Button>
+          </div>
+        </div>
+        {agent.needsConnection.length > 0 ? (
+          <Alert variant="warning">
+            <AlertDescription>
+              Needs connection: reconnect{" "}
+              {agent.needsConnection.join(", ")} on the{" "}
+              <Link href="/apps">Apps</Link> page. Due runs
+              are skipped until then.
+            </AlertDescription>
+          </Alert>
+        ) : null}
+      </div>
+      <Tabs defaultValue="overview">
+        <TabsList variant="line">
+          <TabsTrigger value="overview">
+            Overview
+          </TabsTrigger>
+          <TabsTrigger value="setup">Setup</TabsTrigger>
+        </TabsList>
+        <TabsContent value="overview" className="pt-4">
+          <div className="grid gap-6 lg:grid-cols-3">
+            <section className="flex flex-col gap-2 lg:col-span-2">
+              <h2 className="text-xs text-muted-foreground">
+                Recent runs
+              </h2>
+              {recent.length === 0 ? (
+                <p className="text-muted-foreground">
+                  No runs yet.
+                </p>
+              ) : (
+                <ItemGroup className="gap-0 rounded-xl border">
+                  {recent.map((r) => (
+                    <Item
+                      key={r.id}
+                      asChild
+                      className="rounded-none border-0 border-b last:border-b-0"
+                    >
+                      <Link href={`/runs/${r.id}`}>
+                        <StatusBadge status={r.status} />
+                        <ItemContent>
+                          <ItemDescription>
+                            Queued{" "}
+                            {formatTime(
+                              r.queuedAt,
+                              shownZone
+                            )}
+                          </ItemDescription>
+                        </ItemContent>
+                      </Link>
+                    </Item>
+                  ))}
+                </ItemGroup>
+              )}
+              <Link href="/runs">All runs</Link>
+            </section>
+            <section className="flex flex-col gap-2">
+              <h2 className="text-xs text-muted-foreground">
+                Schedule
+              </h2>
+              <Item variant="outline">
+                <ItemContent>
+                  <ItemTitle>
+                    {describeSchedule(schedule)}
+                  </ItemTitle>
+                  <ItemDescription>
+                    {nextDue
+                      ? `Next due: ${formatTime(nextDue, shownZone)}`
+                      : "No run is due."}
+                  </ItemDescription>
+                </ItemContent>
+              </Item>
+            </section>
+          </div>
+        </TabsContent>
+        <TabsContent
+          value="setup"
+          className="flex max-w-2xl flex-col gap-6 pt-4"
+        >
           <EditAgent
             agentId={agentId}
             initial={{
@@ -129,53 +199,29 @@ export default async function AgentPage({
               skills: c.skills,
             }}
           />
-        </CardContent>
-      </Card>
-      <Card>
-        <CardHeader>
-          <CardTitle>
-            <h2>Recent runs</h2>
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-2">
-          {recent.length === 0 ? (
-            <p>No runs yet.</p>
-          ) : (
-            <ul className="flex flex-col gap-2">
-              {recent.map((r) => (
-                <li key={r.id}>
-                  <Link href={`/runs/${r.id}`}>
-                    {r.status}, queued{" "}
-                    {formatTime(r.queuedAt, shownZone)}
-                  </Link>
+          <section className="flex flex-col gap-2">
+            <h2 className="text-xs text-muted-foreground">
+              Versions
+            </h2>
+            <ol className="flex flex-col gap-1">
+              {versions.map((v) => (
+                <li key={v.id}>
+                  Version {v.version}: {v.name},{" "}
+                  <time
+                    dateTime={v.createdAt.toISOString()}
+                  >
+                    {formatTime(v.createdAt, shownZone)}
+                  </time>
                 </li>
               ))}
-            </ul>
-          )}
-          <p>
-            <Link href="/runs">All runs</Link>
-          </p>
-        </CardContent>
-      </Card>
-      <Card>
-        <CardHeader>
-          <CardTitle>
-            <h2>Versions</h2>
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <ol className="flex flex-col gap-1">
-            {versions.map((v) => (
-              <li key={v.id}>
-                Version {v.version}: {v.name},{" "}
-                <time dateTime={v.createdAt.toISOString()}>
-                  {formatTime(v.createdAt, shownZone)}
-                </time>
-              </li>
-            ))}
-          </ol>
-        </CardContent>
-      </Card>
+            </ol>
+          </section>
+          <AgentControls
+            agentId={agentId}
+            paused={agent.status === "paused"}
+          />
+        </TabsContent>
+      </Tabs>
     </main>
   )
 }

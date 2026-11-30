@@ -1,16 +1,25 @@
 import { cookies } from "next/headers"
 import Link from "next/link"
 
+import { AgentMark } from "@/components/agent-mark"
 import { StatusBadge } from "@/components/status-badge"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
-  Card,
-  CardAction,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyTitle,
+} from "@/components/ui/empty"
+import {
+  Item,
+  ItemContent,
+  ItemDescription,
+  ItemGroup,
+  ItemMedia,
+  ItemTitle,
+} from "@/components/ui/item"
 import { listAgents } from "@/modules/agents"
 import { sessionContext } from "@/server/context"
 import { sessionCookie } from "@/server/session"
@@ -26,66 +35,67 @@ export default async function AgentsPage() {
   )
   return (
     <main className="flex flex-col gap-6">
-      <h1>Agents</h1>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <h1>Agents</h1>
+        {agents.length > 0 ? (
+          <Button asChild>
+            <Link href="/agents/new">Create agent</Link>
+          </Button>
+        ) : null}
+      </div>
       {agents.length === 0 ? (
-        <Card>
-          <CardHeader>
-            <CardTitle>
-              <h2>No agents yet</h2>
-            </CardTitle>
-            <CardAction>
-              <Button asChild>
-                <Link href="/agents/new">Create agent</Link>
-              </Button>
-            </CardAction>
-          </CardHeader>
-        </Card>
+        <Empty className="border">
+          <EmptyHeader>
+            <EmptyTitle>No agents yet</EmptyTitle>
+            <EmptyDescription>
+              Describe a chore and an agent does it.
+            </EmptyDescription>
+          </EmptyHeader>
+          <EmptyContent>
+            <Button asChild>
+              <Link href="/agents/new">Create agent</Link>
+            </Button>
+          </EmptyContent>
+        </Empty>
       ) : (
-        <ul className="flex flex-col gap-3">
+        <ItemGroup className="gap-0 rounded-xl border">
           {agents.map((agent) => (
-            <li key={agent.id}>
-              <Card>
-                <CardHeader>
-                  <CardTitle>
-                    <h2>{agent.name}</h2>
-                  </CardTitle>
-                  <CardAction className="flex items-center gap-2">
-                    {agent.needsConnection.length > 0 ? (
-                      <Badge variant="destructive">
-                        Needs connection
-                      </Badge>
-                    ) : null}
-                    <Badge variant="secondary">
-                      {agent.status === "paused"
-                        ? "Paused"
-                        : "Active"}
-                    </Badge>
-                    <Button asChild variant="outline">
-                      <Link href={`/agents/${agent.id}`}>
-                        Open {agent.name}
-                      </Link>
-                    </Button>
-                  </CardAction>
-                </CardHeader>
-                <CardContent className="flex flex-col gap-1">
-                  <p className="text-muted-foreground">
+            <Item
+              key={agent.id}
+              asChild
+              className="min-h-14 rounded-none border-0 border-b last:border-b-0"
+            >
+              <Link href={`/agents/${agent.id}`}>
+                <ItemMedia>
+                  <AgentMark />
+                </ItemMedia>
+                <ItemContent>
+                  <ItemTitle>{agent.name}</ItemTitle>
+                  <ItemDescription>
                     {agent.schedule}
-                  </p>
-                  <p>
-                    Last run:{" "}
-                    {agent.lastRunStatus ? (
-                      <StatusBadge
-                        status={agent.lastRunStatus}
-                      />
-                    ) : (
-                      "none yet"
-                    )}
-                  </p>
-                </CardContent>
-              </Card>
-            </li>
+                  </ItemDescription>
+                </ItemContent>
+                {agent.needsConnection.length > 0 ? (
+                  <Badge variant="warning">
+                    Needs connection
+                  </Badge>
+                ) : null}
+                {agent.status === "paused" ? (
+                  <Badge variant="neutral">Paused</Badge>
+                ) : null}
+                {agent.lastRunStatus ? (
+                  <StatusBadge
+                    status={agent.lastRunStatus}
+                  />
+                ) : (
+                  <span className="text-xs text-muted-foreground">
+                    No runs yet
+                  </span>
+                )}
+              </Link>
+            </Item>
           ))}
-        </ul>
+        </ItemGroup>
       )}
     </main>
   )

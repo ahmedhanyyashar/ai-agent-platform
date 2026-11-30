@@ -27,6 +27,8 @@ test.describe("runs", () => {
     const started = await page.request.post(
       "/api/v1/runs",
       {
+        // a browser sends its origin; the API refuses requests without it
+        headers: { origin: "http://localhost:3000" },
         data: { agentId: rows[0].id },
       }
     )
@@ -103,6 +105,8 @@ test.describe("runs", () => {
     const started = await page.request.post(
       "/api/v1/runs",
       {
+        // a browser sends its origin; the API refuses requests without it
+        headers: { origin: "http://localhost:3000" },
         data: { agentId },
       }
     )

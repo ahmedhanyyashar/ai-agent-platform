@@ -42,6 +42,8 @@ test("the dashboard summarises the runs of the account", async ({
   const scheduled = await page.request.put(
     `/api/v1/agents/${good}/schedule`,
     {
+      // a browser sends its origin; the API refuses requests without it
+      headers: { origin: "http://localhost:3000" },
       data: { schedule: { kind: "daily", time: "09:00" } },
     }
   )

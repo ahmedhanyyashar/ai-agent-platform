@@ -35,6 +35,7 @@ export const apiError = z.object({
       "unauthenticated",
       "not_found",
       "rate_limited",
+      "forbidden",
       "internal",
     ]),
   ]),

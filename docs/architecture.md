@@ -209,6 +209,7 @@ Where each business rule is enforced.
 Where things live and where to change what. Folders are named, not linked; search for them.
 
 - `src/app` — pages and route handlers under `api/v1`; the signed-in area is `(app)`, sign-in and privacy are `(public)`, the console is `operator`. A new screen or endpoint starts here and calls a module; no SQL and no business rule lives here.
+- `src/proxy.ts` — runs before every `/api` route: the same-origin check on state-changing requests.
 - `src/server` — what route handlers share: the request context and session cookies (`context.ts`, `session.ts`, `middleware.ts`), the error answers (`errors.ts`), the sign-in limit (`rate-limit.ts`) and the live streams.
 - `src/components` — screen components over the stock shadcn/ui set in `components/ui`; the shared error boundary is `error-state.tsx`.
 - `src/modules/account` — sign-in, sessions, demo accounts and the client-address limits, time zone, plans, suspension and the deletion pipeline.
@@ -470,7 +471,7 @@ How each concern that cuts across the parts is handled, one section per concern,
 
 ### Error handling (Error handling)
 
-- **One error model.** Every interface answers an error as `{ reason, message, details? }`, defined once in `lib/contracts/errors.ts`. A reason is a run failure code (`timed_out`, `invalid_result`, `connection_invalid`, `app_error`, `service_error`) or `invalid_request`, `unauthenticated`, `not_found`, `rate_limited`, `internal`. AD-10, AD-19.
+- **One error model.** Every interface answers an error as `{ reason, message, details? }`, defined once in `lib/contracts/errors.ts`. A reason is a run failure code (`timed_out`, `invalid_result`, `connection_invalid`, `app_error`, `service_error`) or `invalid_request`, `unauthenticated`, `not_found`, `rate_limited`, `forbidden`, `internal`. AD-10, AD-19.
 - **Server.** Route handlers run inside the request context, which logs and rethrows; typed helpers answer 400 with the failing fields, 401, 403 for a quota, 404, and 503 `service_error` when no model is configured.
 - **Runs.** Each failure reason has a stored plain-language explanation and a next action, shown by the failure panel; the content document holds the words.
 - **Interface.** Forms show the error in an Alert by the field; a lost live connection shows "interrupted" and resumes. Every route segment has an error boundary (`app/error.tsx`, `app/global-error.tsx` for the root layout, and the signed-in area and the operator console each their own, so a failure keeps the shell): it shows the content document's unexpected-failure message with Try again and Back to home, never a blank page. A failed refetch keeps the content already shown.
@@ -508,6 +509,7 @@ How each concern that cuts across the parts is handled, one section per concern,
 - **Pooled tenancy with row-level security.** Every data access takes an account scope or a system identity; inside its transaction the connection switches to a restricted role with the account set, so the database's policies decide what is visible. AD-2.
 - **Sessions** are server-side and revocable: `session` (idle 7 days, absolute 30 days) and a separate `operator_session` (8 hours), both the product's own. AD-14, AD-23.
 - **Rate limiting.** Sign-in start, sign-in callback and Try the demo share one counter per client address (the entry the trusted proxy appended to `x-forwarded-for`, kept only as a hash) in the `sign_in_limits` table: P-26 requests in a fixed P-27 minute window that starts at the first request. Past it they answer 429 with `Retry-After` and the reason `rate_limited` in the shared error shape. The counter lives in the database, so the limit holds across web instances. Production must set `TRUSTED_PROXY_HOPS` (the web application refuses to start without it); a request whose address still cannot be read is not counted, by this limit or by the demo's P-24 sign-ins per address an hour (both use one address helper), and the first such request is logged, so unknown visitors never share one counter. AD-23.
+- **Cross-site request forgery.** Beyond `SameSite=Lax` cookies, one proxy in front of every `/api` route (`src/proxy.ts`), the operator console's actions included, refuses a POST, PUT, PATCH or DELETE with 403 and the reason `forbidden` unless its `Origin` is the configured app origin or, with no `Origin`, its `Sec-Fetch-Site` is `same-origin`. Reads pass, so the identity provider's sign-in callback stays guarded by its own state, nonce and proof key. TH-27.
 - **Agents act through the gateway**, which checks the run token and the permission snapshot taken when the run started. AD-5, AD-6.
 
 ### Model access (Integration)

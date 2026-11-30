@@ -1,12 +1,22 @@
 "use client"
 
+import { Check } from "lucide-react"
 import { useEffect, useRef } from "react"
 
+import { Spinner } from "@/components/ui/spinner"
+import {
+  Trace,
+  TraceDescription,
+  TraceIcon,
+  TraceLine,
+  TraceTitle,
+} from "@/components/ui/trace"
 import type { RunEvent } from "@/lib/contracts"
 import { formatTime } from "@/lib/time"
 
-// DS-15: ordered events announced politely; with `follow` the list keeps its
-// newest event in view, and the viewer can stop that.
+// DS-15: ordered steps announced politely; the newest one shows as running
+// while the run is live. With `follow` the list keeps its newest step in
+// view, and the viewer can stop that.
 export function EventTimeline({
   events,
   timeZone,
@@ -16,7 +26,7 @@ export function EventTimeline({
   timeZone: string
   follow?: boolean
 }) {
-  const end = useRef<HTMLLIElement>(null)
+  const end = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (follow)
       end.current?.scrollIntoView?.({ block: "nearest" })
@@ -24,32 +34,45 @@ export function EventTimeline({
 
   if (events.length === 0) {
     return (
-      <p className="text-muted-foreground">
-        No events yet.
-      </p>
+      <p className="text-muted-foreground">No steps yet.</p>
     )
   }
   return (
-    <ol
+    <Trace
+      role="log"
       aria-label="Run events"
-      aria-live="polite"
-      className="flex max-h-80 flex-col gap-1 overflow-y-auto"
+      className="max-h-80 overflow-y-auto"
     >
-      {events.map((event, i) => (
-        <li
-          key={event.sequence}
-          ref={i === events.length - 1 ? end : undefined}
-        >
-          <time
-            dateTime={event.at}
-            className="text-xs text-muted-foreground"
+      {events.map((event, i) => {
+        const last = i === events.length - 1
+        return (
+          <div
+            key={event.sequence}
+            ref={last ? end : undefined}
           >
-            {formatTime(event.at, timeZone, "time")}
-          </time>{" "}
-          <span className="identifier">{event.step}</span>:{" "}
-          {event.outcome}
-        </li>
-      ))}
-    </ol>
+            <TraceLine
+              status={
+                last && follow ? "running" : undefined
+              }
+            >
+              <TraceIcon>
+                {last && follow ? <Spinner /> : <Check />}
+              </TraceIcon>
+              <TraceTitle>
+                <span className="identifier">
+                  {event.step}
+                </span>
+                : {event.outcome}
+              </TraceTitle>
+              <TraceDescription>
+                <time dateTime={event.at}>
+                  {formatTime(event.at, timeZone, "time")}
+                </time>
+              </TraceDescription>
+            </TraceLine>
+          </div>
+        )
+      })}
+    </Trace>
   )
 }

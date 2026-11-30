@@ -188,7 +188,7 @@ Context: system design's technology names shadcn/ui as the interface kit; the th
 
 Options: (A) the kit's theme variables carry the product's values and each component maps to a kit component, block or custom composite; (B) the product's own token names, translated to the kit at build.
 
-Outcome: A, in the [components table](design-system.md#components): 17 components stock, 4 with an added variant, and 4 composed from kit parts where the kit has nothing that fits (creation stages, the schedule control, the bottom bar, the needs-you item); type, space and colour are the kit's theme.
+Outcome: A, in the [components table](design-system.md#components): 16 components stock, 5 with an added variant, and 4 composed from kit parts where the kit has nothing that fits (creation stages, the schedule control, the bottom bar, the needs-you item); type, space and colour are the kit's theme.
 
 Consequences: Good: build installs instead of re-creating, and the theme reaches every kit component unchanged. Bad: some names are the kit's (`--accent` is the soft selection ground, `--link` the cobalt text).
 

@@ -2,20 +2,31 @@ import type { Route } from "next"
 import { cookies } from "next/headers"
 import Link from "next/link"
 
+import { RunFilter } from "@/components/run-filter"
 import { StatusBadge } from "@/components/status-badge"
 import { Button } from "@/components/ui/button"
 import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyTitle,
+} from "@/components/ui/empty"
+import {
+  Item,
+  ItemContent,
+  ItemDescription,
+  ItemGroup,
+  ItemTitle,
+} from "@/components/ui/item"
 import { runStatus } from "@/lib/contracts"
 import { formatTime } from "@/lib/time"
 import { accountTimezone } from "@/modules/account"
 import { listRunEntries } from "@/modules/runs"
 import { sessionContext } from "@/server/context"
 import { sessionCookie } from "@/server/session"
+
+const capital = (s: string) =>
+  s.charAt(0).toUpperCase() + s.slice(1)
 
 // SRF-8: runs of one agent or all, filtered by status; consecutive skips
 // with one reason are one entry (FR-49, FR-104).
@@ -57,97 +68,93 @@ export default async function RunsPage({
       ...extra,
     }))
       if (v) params.set(k, v)
-    return `/runs?${params}` as Route
+    return `/runs?${params}`
   }
   return (
     <main className="flex flex-col gap-6">
       <h1>Runs</h1>
-      <nav
-        aria-label="Filter by status"
-        className="flex flex-wrap gap-2"
-      >
-        <Button
-          asChild
-          variant={status.success ? "outline" : "default"}
-        >
-          <Link href={link({})}>All</Link>
-        </Button>
-        {runStatus.options.map((s) => (
-          <Button
-            key={s}
-            asChild
-            variant={
-              status.data === s ? "default" : "outline"
-            }
-          >
-            <Link href={link({ status: s })}>{s}</Link>
-          </Button>
-        ))}
-      </nav>
+      <div>
+        <RunFilter
+          value={status.success ? status.data : "all"}
+          options={[
+            { value: "all", label: "All", href: link({}) },
+            ...runStatus.options.map((s) => ({
+              value: s,
+              label: capital(s),
+              href: link({ status: s }),
+            })),
+          ]}
+        />
+      </div>
       {entries.length === 0 ? (
-        <p>Runs appear here once an agent has run.</p>
+        <Empty className="border">
+          <EmptyHeader>
+            <EmptyTitle>
+              {status.success
+                ? `No ${status.data} runs`
+                : "No runs yet"}
+            </EmptyTitle>
+            <EmptyDescription>
+              Runs appear here once an agent has run.
+            </EmptyDescription>
+          </EmptyHeader>
+        </Empty>
       ) : (
-        <ul className="flex flex-col gap-3">
-          {entries.map((e) => (
-            <li key={e.id}>
-              <Card>
-                <CardHeader>
-                  <CardTitle>
-                    <StatusBadge status={e.status} />{" "}
-                    {e.agentName}
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="flex flex-col gap-1">
-                  {e.count > 1 ? (
-                    <p>
-                      {e.count} skipped runs ({e.skipReason}
-                      ), due {when(e.firstDueAt)} to{" "}
-                      {when(e.lastDueAt)}
-                    </p>
-                  ) : (
-                    <>
-                      <p>
-                        {e.startCause === "scheduled"
-                          ? "Scheduled"
-                          : "Manual"}
-                        {e.skipReason
-                          ? `, skipped: ${e.skipReason}`
-                          : ""}
-                      </p>
-                      <p className="text-muted-foreground">
-                        Queued {when(e.queuedAt)}; started{" "}
-                        {when(e.startedAt)}; ended{" "}
-                        {when(e.endedAt)}
-                      </p>
-                    </>
-                  )}
-                  <p className="text-muted-foreground">
-                    Configuration version {e.agentVersion}
-                  </p>
-                  {e.status === "skipped" ? null : (
-                    <Button asChild variant="outline">
-                      <Link href={`/runs/${e.id}`}>
-                        Open run
-                      </Link>
-                    </Button>
-                  )}
-                </CardContent>
-              </Card>
-            </li>
-          ))}
-        </ul>
+        <ItemGroup className="gap-0 rounded-xl border">
+          {entries.map((e) => {
+            const row = (
+              <>
+                <StatusBadge status={e.status} />
+                <ItemContent>
+                  <ItemTitle>{e.agentName}</ItemTitle>
+                  <ItemDescription>
+                    {e.count > 1
+                      ? `${e.count} skipped runs (${e.skipReason}), due ${when(e.firstDueAt)} to ${when(e.lastDueAt)}`
+                      : `${e.startCause === "scheduled" ? "Scheduled" : "Manual"}${e.skipReason ? `, skipped: ${e.skipReason}` : ""}. Queued ${when(e.queuedAt)}; started ${when(e.startedAt)}; ended ${when(e.endedAt)}`}
+                    {" · "}Configuration version{" "}
+                    {e.agentVersion}
+                  </ItemDescription>
+                </ItemContent>
+                {e.status === "skipped" ? null : (
+                  <span className="text-link">
+                    Open run
+                  </span>
+                )}
+              </>
+            )
+            return (
+              <Item
+                key={e.id}
+                className="min-h-14 rounded-none border-0 border-b last:border-b-0"
+                asChild={e.status !== "skipped"}
+              >
+                {e.status === "skipped" ? (
+                  <div>{row}</div>
+                ) : (
+                  <Link href={`/runs/${e.id}` as Route}>
+                    {row}
+                  </Link>
+                )}
+              </Item>
+            )
+          })}
+        </ItemGroup>
       )}
       {next ? (
-        <Button asChild variant="outline">
-          <Link
-            href={link({
-              status: status.data,
-              before: next,
-            })}
-          >
-            Older runs
-          </Link>
-        </Button>
+        <div>
+          <Button asChild variant="outline">
+            <Link
+              href={
+                link({
+                  status: status.data,
+                  before: next,
+                }) as Route
+              }
+            >
+              Older runs
+            </Link>
+          </Button>
+        </div>
       ) : null}
     </main>
   )

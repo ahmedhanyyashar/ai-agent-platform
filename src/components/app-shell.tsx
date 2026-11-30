@@ -7,17 +7,13 @@ import {
   House,
   Plus,
   Sparkles,
-  UserRound,
   Zap,
 } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useSyncExternalStore } from "react"
 
-import {
-  Avatar,
-  AvatarFallback,
-} from "@/components/ui/avatar"
+import { AccountMenu } from "@/components/account-menu"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
@@ -97,16 +93,6 @@ function NotificationsBell({
   )
 }
 
-function AccountMark() {
-  return (
-    <Avatar>
-      <AvatarFallback className="bg-accent text-link">
-        <UserRound aria-hidden="true" className="size-4" />
-      </AvatarFallback>
-    </Avatar>
-  )
-}
-
 export function AppShell({
   unviewed,
   usage,
@@ -126,18 +112,18 @@ export function AppShell({
       open={wide}
       onOpenChange={() => {}}
       className="flex-col sm:flex-row"
+      style={
+        {
+          "--sidebar-width": "14.5rem",
+          "--sidebar-width-icon": "4rem",
+        } as React.CSSProperties
+      }
     >
       <header className="sticky top-0 z-10 flex h-14 items-center justify-between border-b bg-card px-4 sm:hidden">
         <Wordmark />
         <span className="flex items-center gap-1">
           <NotificationsBell unviewed={unviewed} />
-          <Link
-            href="/account"
-            title="Account"
-            aria-label="Account"
-          >
-            <AccountMark />
-          </Link>
+          <AccountMenu plan={plan} compact />
         </span>
       </header>
       <Sidebar collapsible="icon" aria-label="Main">
@@ -208,20 +194,7 @@ export function AppShell({
               aria-label="Runs this month"
             />
           </div>
-          <Link
-            href="/account"
-            title="Account"
-            aria-label="Account"
-            className="flex items-center gap-2 rounded-lg p-2 hover:bg-card group-data-[collapsible=icon]:justify-center"
-          >
-            <AccountMark />
-            <span className="flex flex-col group-data-[collapsible=icon]:hidden">
-              <span className="font-medium">Account</span>
-              <span className="text-xs text-muted-foreground">
-                {plan}
-              </span>
-            </span>
-          </Link>
+          <AccountMenu plan={plan} />
         </SidebarFooter>
       </Sidebar>
       <div className="min-w-0 flex-1 pb-16 sm:pb-0">

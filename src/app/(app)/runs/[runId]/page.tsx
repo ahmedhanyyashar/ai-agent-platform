@@ -33,19 +33,17 @@ export default async function RunPage({
     ? await accountTimezone(context.db, context.accountId)
     : "UTC"
   return (
-    <main className="flex flex-col gap-6">
-      <h1>{header ? header.agentName : "Run"}</h1>
-      {header ? (
-        <p className="text-muted-foreground">
-          Run of {formatTime(header.queuedAt, timeZone)}.
-          Started by{" "}
-          {header.startCause === "scheduled"
-            ? "its schedule"
-            : "you"}
-          .
-        </p>
-      ) : null}
-      <RunView runId={runId} timeZone={timeZone} />
+    <main>
+      <RunView
+        runId={runId}
+        timeZone={timeZone}
+        title={header ? header.agentName : "Run"}
+        meta={
+          header
+            ? `${formatTime(header.queuedAt, timeZone)} · started by ${header.startCause === "scheduled" ? "its schedule" : "you"}`
+            : undefined
+        }
+      />
     </main>
   )
 }

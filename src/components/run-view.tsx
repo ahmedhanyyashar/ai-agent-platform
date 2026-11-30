@@ -1,5 +1,7 @@
 "use client"
 
+import { ChevronLeft, TriangleAlert } from "lucide-react"
+import Link from "next/link"
 import { useEffect, useState } from "react"
 
 import { EventTimeline } from "@/components/event-timeline"
@@ -11,12 +13,7 @@ import {
   AlertDescription,
 } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
 import { useRunEvents } from "@/hooks/use-run-events"
 import type { RunResult } from "@/lib/contracts"
 
@@ -39,9 +36,13 @@ const terminal = [
 export function RunView({
   runId,
   timeZone,
+  title = "Run",
+  meta,
 }: {
   runId: string
   timeZone: string
+  title?: string
+  meta?: string
 }) {
   const { events, status, live, interrupted } =
     useRunEvents(runId)
@@ -62,26 +63,44 @@ export function RunView({
       .catch(() => {})
   }, [runId, status])
 
+  const active = status === "queued" || status === "running"
   return (
     <div className="flex flex-col gap-6">
-      {interrupted && live ? (
-        <Alert role="status">
-          <AlertDescription>
-            The connection was lost. Reconnecting; no events
-            are missed.
-          </AlertDescription>
-        </Alert>
-      ) : null}
-      <Card>
-        <CardHeader>
-          <CardTitle>
-            {status ? (
-              <StatusBadge status={status} />
-            ) : (
-              "Connecting"
-            )}
-          </CardTitle>
-          {status === "queued" || status === "running" ? (
+      <div className="flex flex-col gap-3">
+        <Link
+          href="/runs"
+          className="flex items-center gap-1 text-xs text-muted-foreground"
+        >
+          <ChevronLeft
+            aria-hidden="true"
+            className="size-3"
+          />
+          Runs
+        </Link>
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="flex flex-col gap-1">
+            <div className="flex flex-wrap items-center gap-3">
+              <h1>{title}</h1>
+              {status ? (
+                <StatusBadge status={status} />
+              ) : (
+                <span className="text-muted-foreground">
+                  Connecting
+                </span>
+              )}
+            </div>
+            <p className="text-muted-foreground">
+              {[
+                meta,
+                run
+                  ? `Configuration version ${run.agentVersion}`
+                  : null,
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            </p>
+          </div>
+          {active ? (
             <Button
               type="button"
               variant="outline"
@@ -94,13 +113,17 @@ export function RunView({
               Cancel run
             </Button>
           ) : null}
-          {run ? (
-            <p className="text-xs text-muted-foreground">
-              Configuration version {run.agentVersion}
-            </p>
-          ) : null}
-        </CardHeader>
-      </Card>
+        </div>
+      </div>
+      {interrupted && live ? (
+        <Alert variant="warning" role="status">
+          <TriangleAlert aria-hidden="true" />
+          <AlertDescription>
+            The connection was lost. Reconnecting; no events
+            are missed.
+          </AlertDescription>
+        </Alert>
+      ) : null}
       {status === "failed" &&
       run?.failureReason &&
       run.failureExplanation ? (
@@ -113,15 +136,18 @@ export function RunView({
       {run?.result ? (
         <ResultSections result={run.result} />
       ) : null}
-      <Card>
-        <CardHeader>
-          <CardTitle>
-            <h2>Events</h2>
-          </CardTitle>
+      <section className="flex flex-col gap-2">
+        <div className="flex items-center justify-between gap-4">
+          <h2 className="text-xs text-muted-foreground">
+            {live
+              ? "What the agent is doing"
+              : "What the agent did"}
+          </h2>
           {live ? (
             <Button
               type="button"
               variant="outline"
+              size="sm"
               aria-pressed={!following}
               onClick={() => setFollowing(!following)}
             >
@@ -130,20 +156,17 @@ export function RunView({
                 : "Resume auto-scroll"}
             </Button>
           ) : null}
-        </CardHeader>
-        <CardContent className="flex flex-col gap-3">
-          <EventTimeline
-            events={events}
-            timeZone={timeZone}
-            follow={following && live}
-          />
-          {live ? null : (
-            <p className="text-xs text-muted-foreground">
-              The run has ended.
-            </p>
-          )}
-        </CardContent>
-      </Card>
+        </div>
+        <Card>
+          <CardContent>
+            <EventTimeline
+              events={events}
+              timeZone={timeZone}
+              follow={following && live}
+            />
+          </CardContent>
+        </Card>
+      </section>
     </div>
   )
 }

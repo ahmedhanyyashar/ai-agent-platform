@@ -124,7 +124,7 @@ test.describe("runs", () => {
     await expect(page.getByText("Run failed")).toBeVisible()
     await expect(
       page.getByRole("link", {
-        name: /Notifications \(1 new\)/,
+        name: /Notifications, 1 new/,
       })
     ).toBeVisible()
     await page
@@ -139,7 +139,7 @@ test.describe("runs", () => {
     await page.goto("/notifications")
     await expect(
       page.getByRole("link", {
-        name: /Notifications \(0 new\)/,
+        name: /Notifications, 0 new/,
       })
     ).toBeVisible()
 

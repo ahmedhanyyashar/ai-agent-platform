@@ -1,5 +1,6 @@
 "use client"
 
+import { CircleAlert } from "lucide-react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
@@ -47,6 +48,7 @@ export function FailurePanel({
 
   return (
     <Alert variant="destructive">
+      <CircleAlert aria-hidden="true" />
       <AlertTitle>What happened</AlertTitle>
       <AlertDescription className="flex flex-col gap-3">
         <p>{explanation}</p>

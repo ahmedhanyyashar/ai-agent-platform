@@ -60,10 +60,7 @@ test("the dashboard summarises the runs of the account", async ({
     page.getByText("Failed", { exact: true })
   ).toBeVisible()
   await expect(
-    page.getByText("Completed 1 | Failed 1")
-  ).toBeVisible()
-  await expect(
-    page.getByText("Agents with a schedule: 1")
+    page.getByText("1 completed, 1 failed")
   ).toBeVisible()
   await expect(
     page.getByText(

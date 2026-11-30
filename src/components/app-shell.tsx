@@ -7,7 +7,6 @@ import {
   House,
   Plus,
   Sparkles,
-  X,
   Zap,
 } from "lucide-react"
 import Link from "next/link"
@@ -108,30 +107,6 @@ export function AppShell({
   const pathname = usePathname()
   const wide = useWide()
   const ratio = usage.used / usage.quota
-  // the creation flow is a focused page: a top bar with a close control and
-  // one narrow column, no navigation
-  if (pathname.startsWith("/agents/new"))
-    return (
-      <div className="flex min-h-svh flex-col">
-        <header className="flex h-14 items-center justify-between border-b px-4">
-          <span className="font-semibold">
-            Create agent
-          </span>
-          <Button asChild variant="ghost" size="icon">
-            <Link
-              href="/agents"
-              title="Close"
-              aria-label="Close"
-            >
-              <X aria-hidden="true" />
-            </Link>
-          </Button>
-        </header>
-        <div className="mx-auto w-full max-w-160 p-4 sm:py-8">
-          {children}
-        </div>
-      </div>
-    )
   return (
     <SidebarProvider
       open={wide}

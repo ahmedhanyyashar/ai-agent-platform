@@ -391,9 +391,7 @@ export function CreateAgent() {
               disabled={busy}
               onClick={() => {
                 setPrompt(template.prompt)
-                void call("/api/v1/creation-sessions", {
-                  prompt: template.prompt,
-                })
+                document.getElementById("prompt")?.focus()
               }}
             >
               {template.name}

@@ -101,7 +101,7 @@ Each screen uses at most three text sizes: most use 12, 14 and 20; the creation 
 - **Page header:** a 24 px title with the object's status beside it, an optional 14 px meta line under it, and on the right at most one primary button and one menu. On phones the button moves under the title at full width.
 - **Home:** the briefing sentence under the title; then two columns from 1024 px, 2:1: Needs you and Latest results on the left, Coming up on the right. Below 1024 px one column in that order.
 - **Detail page:** header with the object's mark, name and status; tabs under it (Overview, Setup, Chat on an agent); content in one column up to `--content-max`, with a 320 px side column for facts (schedule, apps, details) from 1024 px.
-- **Focused flow:** no sidebar; a 56 px top bar with a close control and the step; one 640 px column centred, with the primary action at the column's end. Used by creation.
+- **Focused flow:** inside the app shell; a back link above one 640 px column centred, with the primary action at the column's end. Used by creation (ED-18).
 - **List page:** header, then filters as a row of segmented options with counts, then rows. Rows are 56 px minimum, hairline dividers, no zebra. Below 640 px each row stacks its parts.
 - **Public page:** sign-in and privacy: one 440 px column on `--background`, the wordmark at the top, a footer of plain links.
 

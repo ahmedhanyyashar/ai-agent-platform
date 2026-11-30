@@ -26,7 +26,7 @@ Consequences: Good: the person reads results without a click. Bad: depends on CR
 
 ## ED-3 Creation as a dedicated, focused surface
 
-Status: accepted. Serves: UX-2, UX-3, UX-4, NFR-13.
+Status: superseded by ED-18. Serves: UX-2, UX-3, UX-4, NFR-13.
 
 Context: creation mixes typing, one question at a time, waiting and a draft.
 
@@ -203,3 +203,15 @@ Options: (A) a white page where only objects carry a hairline frame, a 24 px pag
 Outcome: A, in the [design system](design-system.md) and the previews; the visual direction of ED-15 is unchanged.
 
 Consequences: Good: content leads, frames mean "this is a thing you can act on", the first glance lands on the title and its state. Bad: on a white page the hairlines carry all the grouping, so spacing between groups has to stay generous.
+
+## ED-18 Creation as its own page inside the app shell
+
+Status: accepted. Serves: UX-2, UX-3, UX-4, NFR-13. Supersedes ED-3.
+
+Context: creation without the sidebar, behind a close control, read as a different product, and the journey from the agents list had no visible way back.
+
+Options: (1) keep the focused surface without the shell; (2) its own page inside the shell, one narrow column, a back link to Agents.
+
+Outcome: option 2.
+
+Consequences: Good: the navigation, the way back and the layout carry over from every other screen. Bad: the sidebar stays in view while the person types, so the column keeps the focus by its width alone.

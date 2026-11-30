@@ -225,9 +225,6 @@ export function AppShell({
       <div className="min-w-0 flex-1 pb-16 sm:pb-0">
         <div className="mx-auto flex max-w-(--content-max) flex-col gap-6 p-4 sm:p-6 lg:p-8">
           {children}
-          <footer>
-            <Link href="/privacy">Privacy and terms</Link>
-          </footer>
         </div>
       </div>
       <nav

@@ -7,8 +7,13 @@ export const metadata = { title: "Privacy and terms" }
 // SRF-14, FR-93, D-25: readable without signing in.
 export default function PrivacyPage() {
   return (
-    <main className="flex flex-col gap-4">
-      <h1>Privacy and terms</h1>
+    <main className="flex max-w-prose flex-col gap-3 [&_h2]:mt-6 [&_h2]:text-base [&_h3]:mt-2">
+      <div>
+        <h1 className="text-xl">Privacy and terms</h1>
+        <p className="mt-1 text-xs text-muted-foreground">
+          Applies to the demonstration of Agent Platform
+        </p>
+      </div>
 
       <h2>Privacy notice</h2>
       <h3>What is processed</h3>
@@ -55,6 +60,13 @@ export default function PrivacyPage() {
         sign-ups or suspend an account that abuses it. Do
         not use the platform to break the law or to attack
         other people or services.
+      </p>
+
+      <h2 id="help">Help</h2>
+      <p>
+        Plans carry limits on agents and runs, and the plan
+        and account page shows your usage. To remove your
+        data, delete your account from that page.
       </p>
 
       <p>

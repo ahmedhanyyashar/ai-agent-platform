@@ -1,11 +1,10 @@
-import Link from "next/link"
-
 import { ProviderButtons } from "@/components/provider-buttons"
 import {
   Alert,
   AlertDescription,
 } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
+import { Separator } from "@/components/ui/separator"
 import { loadConfig } from "@/lib/config"
 import {
   demoRefusals,
@@ -31,20 +30,19 @@ export default async function SignInPage({
     "web"
   ).env.AUTH_PROVIDERS.map(({ id, name }) => ({ id, name }))
   return (
-    <main className="flex flex-col gap-4">
-      <h1>Agent Platform</h1>
-      <p>Describe a chore. An agent does it.</p>
-      <ProviderButtons providers={providers} />
-      <form action="/api/v1/auth/demo" method="post">
-        <Button type="submit" variant="outline">
-          Try the demo
-        </Button>
-      </form>
-      <p>
-        <Link href="/privacy">Privacy and terms</Link>
-      </p>
+    <main className="flex max-w-110 flex-col gap-8">
+      <div className="flex flex-col gap-3">
+        <h1 className="text-title">
+          Describe a chore. An agent does it.
+        </h1>
+        <p className="text-base text-muted-foreground">
+          Agents read your mail, documents and chat on a
+          schedule and bring back what matters, with every
+          step shown.
+        </p>
+      </div>
       {paused ? (
-        <Alert>
+        <Alert variant="warning">
           <AlertDescription>
             {demoRefusals.signups_paused}
           </AlertDescription>
@@ -55,6 +53,33 @@ export default async function SignInPage({
           <AlertDescription>{message}</AlertDescription>
         </Alert>
       ) : null}
+      <div className="flex flex-col gap-3">
+        {paused ? null : (
+          <>
+            <form
+              action="/api/v1/auth/demo"
+              method="post"
+              className="grid"
+            >
+              <Button type="submit" size="lg">
+                Try the demo
+              </Button>
+            </form>
+            <p className="text-center text-xs text-muted-foreground">
+              Sample mail, documents and chat. Deleted after
+              24 hours.
+            </p>
+            {providers.length > 0 ? (
+              <div className="flex items-center gap-3 text-xs text-muted-foreground">
+                <Separator className="flex-1" />
+                or
+                <Separator className="flex-1" />
+              </div>
+            ) : null}
+          </>
+        )}
+        <ProviderButtons providers={providers} />
+      </div>
     </main>
   )
 }

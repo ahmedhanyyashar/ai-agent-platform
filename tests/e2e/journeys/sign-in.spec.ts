@@ -14,15 +14,20 @@ test("a visitor signs in with the demo, is guarded, and signs out", async ({
     .click()
   await expect(page).toHaveURL("/")
   await expect(
-    page.getByRole("heading", { name: "Dashboard" })
+    page.getByRole("heading", { name: "Home" })
   ).toBeVisible()
   await expect(
     page.getByText("No agents yet")
   ).toBeVisible()
 
+  await page
+    .getByRole("button", { name: "Account" })
+    .click()
   await Promise.all([
     page.waitForURL(/\/sign-in/),
-    page.getByRole("button", { name: "Sign out" }).click(),
+    page
+      .getByRole("menuitem", { name: "Sign out" })
+      .click(),
   ])
   await page.goto("/agents")
   await expect(page).toHaveURL(/\/sign-in/)

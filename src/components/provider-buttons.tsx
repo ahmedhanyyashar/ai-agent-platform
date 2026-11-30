@@ -12,11 +12,13 @@ export function ProviderButtons({
   operator?: boolean
 }) {
   return (
-    <div className="flex flex-col gap-2">
+    <div className="grid gap-3">
       {providers.map((provider) => (
         <Button
           key={provider.id}
           type="button"
+          variant={operator ? "default" : "outline"}
+          size="lg"
           onClick={() => {
             const tz =
               Intl.DateTimeFormat().resolvedOptions()

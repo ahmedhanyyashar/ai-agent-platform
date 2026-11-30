@@ -3,10 +3,12 @@ import type { LanguageModel } from "ai"
 import { parameters } from "@/lib/config"
 import type { ReasonCode } from "@/lib/contracts"
 import {
+  failAbandonedRun,
   finishRun,
   getRunConfiguration,
   getRunForGateway,
   insertResult,
+  startRun,
   withSystem,
   type Database,
   type RunRow,
@@ -27,10 +29,34 @@ import {
 } from "@/modules/runtime"
 
 import { journalFor } from "./events"
-import { holdLease } from "./lease"
 import { validateResult } from "./results"
 
-// Runs a claimed run to its end and records the outcome. A run still going
+// The run of a job, now running; null when it has ended and the job has
+// nothing left to do.
+export function claimRun(db: Database, runId: string) {
+  return withSystem(db, "worker", (scope) =>
+    startRun(scope, runId)
+  )
+}
+
+// NFR-6: a run whose job died for good ends failed with its reason (FR-45).
+export function failDeadRun(
+  db: Database,
+  runId: string,
+  now = new Date()
+) {
+  return withSystem(db, "worker", (scope) =>
+    failAbandonedRun(
+      scope,
+      runId,
+      now,
+      parameters.runTimeLimitMinutes * 60
+    )
+  )
+}
+
+// Runs a claimed run to its end and records the outcome. An error it cannot
+// record while the run still runs is thrown, so the job is retried (P-9). A run still going
 // when the time limit (P-1) passes is failed with timed_out (FR-45, BR-8).
 // Every log entry of the run carries its id and account.
 export function executeClaimedRun(
@@ -53,7 +79,6 @@ export function executeClaimedRun(
     },
     async () => {
       log.info("run started")
-      const stop = holdLease(db, run.id, deps.workerId)
       let timer: NodeJS.Timeout | undefined
       const abort = new AbortController()
       try {
@@ -187,7 +212,6 @@ export function executeClaimedRun(
       } finally {
         clearTimeout(timer)
         abort.abort()
-        stop()
       }
     }
   )

@@ -6,7 +6,7 @@ import type { AccountScope, SystemScope } from "../context"
 import { runEvents } from "../tables"
 
 // One writer appends to a run's journal at a time (the worker holding its
-// lease), so the next sequence number is the current maximum plus one; the
+// job), so the next sequence number is the current maximum plus one; the
 // primary key refuses a duplicate.
 export async function appendRunEvent(
   scope: SystemScope,

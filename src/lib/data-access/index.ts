@@ -1,4 +1,3 @@
-export * from "./claims"
 export * from "./client"
 export * from "./context"
 export * from "./errors"

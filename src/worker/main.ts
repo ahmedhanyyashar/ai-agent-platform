@@ -1,14 +1,14 @@
 import { loadConfig } from "@/lib/config"
 import { createDatabase } from "@/lib/data-access"
+import { closeJobSenders, openJobQueue } from "@/lib/jobs"
 import { openVault } from "@/lib/secrets"
 import { createLogger, startMetrics } from "@/lib/telemetry"
 import { purgeDeleted } from "@/modules/account"
 import { modelFromConfig } from "@/modules/model-gateway"
-import { reapStuckRuns } from "@/modules/runs"
 
-import { claimLoop } from "./claim-loop"
 import { createHealthServer } from "./health"
 import { createRunExecutor } from "./run-executor"
+import { workRuns } from "./run-jobs"
 import { schedulerLoop } from "./scheduler-loop"
 
 const { env } = loadConfig("worker")
@@ -46,9 +46,10 @@ const scheduling = schedulerLoop({
   onGaps: (gaps) =>
     log.error("schedule reconciliation gaps", { gaps }),
 })
-await claimLoop({
+const boss = await openJobQueue(db, { supervise: true })
+await workRuns({
+  boss,
   db,
-  workerId: env.WORKER_ID,
   execute: createRunExecutor({
     db,
     gatewayUrl: env.GATEWAY_URL,
@@ -61,12 +62,12 @@ await claimLoop({
       apiKey: env.MODEL_API_KEY,
     }),
   }),
-  signal: stop.signal,
-  beforeClaim: () => reapStuckRuns(db),
-  onError: (error) =>
-    log.error("claim failed", { error: String(error) }),
 })
 await scheduling
+// drains: runs in hand finish, or their jobs are retried elsewhere after the
+// heartbeat window
+await boss.stop()
+await closeJobSenders()
 health.close()
 await pool.end()
 await stopMetrics()

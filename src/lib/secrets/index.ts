@@ -41,7 +41,7 @@ export const destroyCredential = (
   connectionId: string
 ) => vault.destroy(connectionId)
 
-// A run token names the run and its account and expires with the lease.
+// A run token names the run and its account and expires with the run's time limit.
 export type RunTokenClaims = {
   runId: string
   accountId: string

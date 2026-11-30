@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process"
-import { readFileSync } from "node:fs"
+import { existsSync, readFileSync } from "node:fs"
 import { pathToFileURL } from "node:url"
 
 export type Finding = {
@@ -65,7 +65,7 @@ export function findSecrets(path: string, text: string) {
 }
 
 // Every file Git knows about or would add: tracked and untracked, not
-// ignored.
+// ignored, and still on disk.
 export function repositoryFiles() {
   return execFileSync(
     "git",
@@ -78,7 +78,7 @@ export function repositoryFiles() {
     { encoding: "utf8" }
   )
     .split("\n")
-    .filter(Boolean)
+    .filter((path) => path && existsSync(path))
 }
 
 function main() {

@@ -22,7 +22,6 @@ import { startDemo } from "@/modules/account"
 import { saveAgent } from "@/modules/agents"
 import { templates } from "@/modules/creation"
 import {
-  claimRun,
   executeClaimedRun,
   parseOutputFormat,
   requestRun,
@@ -33,6 +32,7 @@ import { setModel } from "@/server/model"
 
 import { testDatabase } from "../support/db"
 import { fakeModel } from "../support/model"
+import { claimNext } from "../support/runs"
 import { testVault } from "../support/vault"
 
 const store = await testDatabase()
@@ -138,7 +138,7 @@ describe("templates", () => {
       expect(
         await requestRun(store.db, demo.accountId, saved.id)
       ).toMatchObject({ ok: true })
-      const run = await claimRun(store.db, "w1")
+      const run = await claimNext(store.db)
       const actions = template.reference.skills.flatMap(
         (s) =>
           s.actions.map((a) => ({

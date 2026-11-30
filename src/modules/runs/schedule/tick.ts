@@ -12,6 +12,7 @@ import {
   withSystem,
   type Database,
 } from "@/lib/data-access"
+import { enqueueRun } from "@/lib/jobs"
 import { dueTimes } from "@/lib/schedule"
 
 import { failedCondition, type Condition } from "../guards"
@@ -88,7 +89,7 @@ export async function tick(
             : checked?.condition
               ? skipReasons[checked.condition]
               : null
-          await createScheduledRun(
+          const run = await createScheduledRun(
             scope,
             {
               agentId: agent.id,
@@ -101,6 +102,8 @@ export async function tick(
             },
             now
           )
+          if (run?.status === "queued")
+            await enqueueRun(db, scope.tx, run.id)
         }
         if (due.length > 0) {
           await setScheduleCursor(

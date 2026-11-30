@@ -48,8 +48,6 @@ export async function markDeletionRequested(
     .set({
       status: "cancelled",
       endedAt: now,
-      leaseOwner: null,
-      leaseExpiresAt: null,
     })
     .where(
       and(

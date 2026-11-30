@@ -107,8 +107,6 @@ export async function finishRun(
           ? reasonExplanations[outcome.reason]
           : null,
       endedAt: new Date(),
-      leaseOwner: null,
-      leaseExpiresAt: null,
     })
     .where(and(eq(runs.id, id), eq(runs.status, "running")))
     .returning()
@@ -228,46 +226,65 @@ export async function getRunConfiguration(
   return row ?? null
 }
 
-// The watchdog: a running run past the time limit fails with timed_out; one
-// whose lease lapsed before that (its worker is gone) fails with
-// service_error. Returns the runs it ended.
-export async function failStuckRuns(
+// The worker takes the run of its job: a queued run starts, and a running
+// one whose earlier attempt died is taken again. Null when the run has ended
+// (completed, failed, cancelled) or is gone.
+export async function startRun(
   scope: SystemScope,
+  id: string
+) {
+  const [row] = await scope.tx
+    .update(runs)
+    .set({
+      status: "running",
+      startedAt: sql`coalesce(${runs.startedAt}, now())`,
+    })
+    .where(
+      and(
+        eq(runs.id, id),
+        inArray(runs.status, ["queued", "running"])
+      )
+    )
+    .returning()
+  return row ?? null
+}
+
+// A run whose job died for good (its last attempt crashed, lost its
+// heartbeat or ran out of time): past the time limit it fails with
+// timed_out, otherwise with service_error. A run that has ended stays as it
+// is.
+export async function failAbandonedRun(
+  scope: SystemScope,
+  id: string,
   now: Date,
   limitSeconds: number
 ) {
-  const ended = []
-  const rules = [
-    {
-      reason: "timed_out" as const,
-      stuck: lt(
-        runs.startedAt,
-        new Date(now.getTime() - limitSeconds * 1000)
-      ),
-    },
-    {
-      reason: "service_error" as const,
-      stuck: lt(runs.leaseExpiresAt, now),
-    },
-  ]
-  for (const { reason, stuck } of rules) {
-    const rows = await scope.tx
-      .update(runs)
-      .set({
-        status: "failed",
-        failureReason: reason,
-        failureExplanation: reasonExplanations[reason],
-        endedAt: now,
-        leaseOwner: null,
-        leaseExpiresAt: null,
-      })
-      .where(and(eq(runs.status, "running"), stuck))
-      .returning()
-    for (const row of rows)
-      await notifyRunFailed(scope, row)
-    ended.push(...rows)
-  }
-  return ended
+  const run = await getRunForGateway(scope, id)
+  if (!run || !["queued", "running"].includes(run.status))
+    return null
+  const reason =
+    run.startedAt &&
+    run.startedAt.getTime() <
+      now.getTime() - limitSeconds * 1000
+      ? "timed_out"
+      : "service_error"
+  const [row] = await scope.tx
+    .update(runs)
+    .set({
+      status: "failed",
+      failureReason: reason,
+      failureExplanation: reasonExplanations[reason],
+      endedAt: now,
+    })
+    .where(
+      and(
+        eq(runs.id, id),
+        inArray(runs.status, ["queued", "running"])
+      )
+    )
+    .returning()
+  if (row?.mode === "run") await notifyRunFailed(scope, row)
+  return row ?? null
 }
 
 export async function isDemoAccount(scope: AccountScope) {
@@ -416,8 +433,6 @@ export async function cancelOpenRun(
     .set({
       status: "cancelled",
       endedAt: now,
-      leaseOwner: null,
-      leaseExpiresAt: null,
     })
     .where(
       and(

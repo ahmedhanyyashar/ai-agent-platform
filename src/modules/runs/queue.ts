@@ -9,6 +9,7 @@ import {
   type Database,
   type RunRow,
 } from "@/lib/data-access"
+import { enqueueRun } from "@/lib/jobs"
 
 import {
   conditionMessages,
@@ -99,7 +100,9 @@ export function requestRun(
           }
         )
       )
-      return run ? { ok: true, run, repeated: false } : null
+      if (!run) return null
+      await enqueueRun(db, scope.tx, run.id)
+      return { ok: true, run, repeated: false }
     } catch (error) {
       if (!isUniqueViolation(error)) throw error
       return refuse(

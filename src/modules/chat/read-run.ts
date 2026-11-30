@@ -16,6 +16,7 @@ import {
   type Database,
   type RunRow,
 } from "@/lib/data-access"
+import { enqueueRun } from "@/lib/jobs"
 import { missingApps } from "@/modules/agents"
 import type { CatalogEntry } from "@/modules/connections"
 import type { Message } from "@/modules/model-gateway"
@@ -72,10 +73,12 @@ export function queueReadRun(
       .flatMap((s) => s.actions.map((a) => `${s.app}.${a}`))
       .filter((name) => reads.has(name))
     if (snapshot.length === 0) return null
-    return createRun(scope, agent.id, snapshot, {
+    const run = await createRun(scope, agent.id, snapshot, {
       agentVersion: agent.currentVersion,
       mode: "read_only",
     })
+    if (run) await enqueueRun(db, scope.tx, run.id)
+    return run
   })
 }
 

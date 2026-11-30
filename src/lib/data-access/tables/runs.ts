@@ -62,10 +62,6 @@ export const runs = pgTable(
       withTimezone: true,
     }),
     endedAt: timestamp("ended_at", { withTimezone: true }),
-    leaseOwner: text("lease_owner"),
-    leaseExpiresAt: timestamp("lease_expires_at", {
-      withTimezone: true,
-    }),
   },
   // a run and its agent, and a run and its events, share one account
   (table) => [

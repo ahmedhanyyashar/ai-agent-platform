@@ -22,11 +22,12 @@ import {
   withAccount,
   withSystem,
 } from "@/lib/data-access"
+import { openJobQueue } from "@/lib/jobs"
 import { createLogger } from "@/lib/telemetry"
 import { createSession } from "@/modules/account"
 import { getDatabase } from "@/server/context"
-import { claimLoop } from "@/worker/claim-loop"
 import { createRunExecutor } from "@/worker/run-executor"
+import { workRuns } from "@/worker/run-jobs"
 
 import { canaries } from "../support/canaries"
 import { testDatabase } from "../support/db"
@@ -89,13 +90,14 @@ function request(agentId: string) {
   )
 }
 
+// A worker that takes the queued job and stops once its run is done.
 async function workOnce(url = gatewayUrl) {
-  const stop = new AbortController()
   const db = getDatabase()
-  await claimLoop({
+  const boss = await openJobQueue(db)
+  const { promise, resolve } = Promise.withResolvers<void>()
+  await workRuns({
+    boss,
     db,
-    workerId: "test-worker",
-    signal: stop.signal,
     execute: async (run) => {
       await createRunExecutor({
         db,
@@ -105,9 +107,11 @@ async function workOnce(url = gatewayUrl) {
         workerId: "test-worker",
         log,
       })(run)
-      stop.abort()
+      resolve()
     },
   })
+  await promise
+  await boss.stop()
 }
 
 describe("no-op run", () => {

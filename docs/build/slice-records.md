@@ -211,4 +211,12 @@ One record per built slice: status, evidence, deviations from the plan, change r
 - Change requests: none.
 - Not verified: answers of a real reasoning service.
 
+## SL-52 Runs on the job queue
+
+- Status: done.
+- Evidence: integration tests against PostgreSQL 18 in `tests/integration/run-queue.integration.test.ts`: a run started twice with one key is one job and runs once; a worker process killed holding a run has it retried by another worker after the heartbeat window (about 14 s with a 10 s window); twelve runs over two workers each run exactly once; a run whose job throws runs twice, then fails with service_error through the dead-letter queue; a due schedule's run is executed through the queue. A dead run fails with timed_out past the time limit and service_error before it (`run-execution`). The isolation suite passes. pg-boss behaviour (heartbeat, retry with backoff, dead letter, singleton key, hard expiry) from SP-12.
+- Deviations: none.
+- Change requests: none.
+- Not verified: the heartbeat and retry timings of the deployed queue (30 s heartbeat, 30 s backoff); the tests shorten them.
+
 Reviewed against: 7c46060

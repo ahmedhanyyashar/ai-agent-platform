@@ -16,7 +16,6 @@ import {
 import { createLogger } from "@/lib/telemetry"
 import { saveAgent } from "@/modules/agents"
 import {
-  claimRun,
   executeClaimedRun,
   requestRun,
 } from "@/modules/runs"
@@ -25,6 +24,7 @@ import { createGatewayClient } from "@/modules/runtime"
 import { canaries } from "../support/canaries"
 import { testDatabase } from "../support/db"
 import { fakeModel, type FakeStep } from "../support/model"
+import { claimNext } from "../support/runs"
 import { testVault } from "../support/vault"
 
 // SL-31, NFR-7, BR-19: a seeded credential is sent through every path that
@@ -136,7 +136,7 @@ describe("credential scan", () => {
         saved.id
       )
       if (!queued?.ok) throw new Error("not queued")
-      const run = (await claimRun(store.db, "w1"))!
+      const run = (await claimNext(store.db))!
       const model = fakeModel(steps)
       await executeClaimedRun(store.db, run, {
         workerId: "w1",

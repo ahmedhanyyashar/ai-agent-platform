@@ -38,7 +38,7 @@ Consequences: Good: one source of truth with strong guarantees; offered by many 
 
 ## AD-4 Claims, leases and timers in the store; a non-blocking runtime
 
-Status: proposed. Serves: NFR-3, NFR-5, NFR-6, BR-6, BR-13, CR-7.
+Status: superseded in part by AD-22. Serves: NFR-3, NFR-5, NFR-6, BR-6, BR-13, CR-7.
 
 Context: Creating a run, counting the quota and advancing the schedule must be one atomic step, or runs are lost or duplicated.
 

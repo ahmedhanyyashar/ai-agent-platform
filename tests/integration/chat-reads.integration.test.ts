@@ -23,7 +23,6 @@ import { sampleAdapters } from "@/modules/adapters/sample"
 import { saveAgent } from "@/modules/agents"
 import { openThread } from "@/modules/chat"
 import {
-  claimRun,
   executeClaimedRun,
   requestRun,
 } from "@/modules/runs"
@@ -32,6 +31,7 @@ import { createGatewayClient } from "@/modules/runtime"
 import { ask as askChat } from "../support/chat"
 import { testDatabase } from "../support/db"
 import { fakeModel, type FakeStep } from "../support/model"
+import { claimNext } from "../support/runs"
 import { testVault } from "../support/vault"
 
 const store = await testDatabase()
@@ -86,7 +86,7 @@ beforeEach(async () => {
 // the worker's side: waits for the read-only run and executes it
 async function worker(steps: FakeStep[] | null) {
   for (let i = 0; i < 50; i++) {
-    const run = await claimRun(store.db, "w1")
+    const run = await claimNext(store.db)
     if (run) {
       await executeClaimedRun(store.db, run, {
         workerId: "w1",

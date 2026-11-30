@@ -16,7 +16,6 @@ import { createSession } from "@/modules/account"
 import { pauseAgent, saveAgent } from "@/modules/agents"
 import {
   cancelRun,
-  claimRun,
   listRunEntries,
   requestRun,
   setSchedule,
@@ -25,6 +24,7 @@ import {
 import { getDatabase } from "@/server/context"
 
 import { testDatabase } from "../support/db"
+import { claimNext } from "../support/runs"
 
 const store = await testDatabase()
 afterAll(async () => {
@@ -63,7 +63,7 @@ describe("cancel and list", () => {
       agentId
     )
     if (!queued?.ok) throw new Error("not queued")
-    await claimRun(store.db, "w1")
+    await claimNext(store.db)
     await store.pool.query(
       "insert into run_events (account_id, run_id, sequence, step, outcome) select account_id, id, 1, 's', 'started' from runs"
     )

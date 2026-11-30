@@ -118,7 +118,7 @@ Every family of the product map, with what the product does about it. `done`: bu
 | Performance          | done           | [quality drivers](architecture.md#quality-drivers); load test deferred to SL-33                                                |
 | Scalability          | deferred       | demonstrated by the load and burst test (SL-33) once the provider is chosen                                                    |
 | Availability         | deferred       | staging checks and operational readiness (SL-2, SL-42)                                                                         |
-| Reliability          | done           | retries and side-effect safety (SL-19, BD-29), watchdog and reconciliation (SL-12, SL-16)                                      |
+| Reliability          | done           | retries and side-effect safety (SL-19, BD-29), job heartbeats, one retry and dead letters (SL-52), reconciliation (SL-16)      |
 | Resilience           | done           | gateway classifies transient failures, repeats only safe calls (BD-29)                                                         |
 | Durability           | done           | one database with row-level security ([data](architecture.md#data))                                                            |
 | Consistency          | done           | transactions and unique indexes per run and due time (BD-28)                                                                   |
@@ -159,7 +159,7 @@ Every family of the product map, with what the product does about it. `done`: bu
 | Interface design       | done        | [interfaces](system-design/interfaces)                                                           |
 | API design             | done        | `/api/v1` routes ([interfaces](system-design/interfaces))                                        |
 | State management       | done        | state in the database; client state per screen                                                   |
-| Concurrency            | done        | leased queue, advisory locks, unique indexes (BD-28)                                             |
+| Concurrency            | done        | pg-boss job queue (AD-22), advisory locks, unique indexes (BD-28)                                |
 | Distribution           | done        | web, worker and gateway as separate processes ([runtime](architecture.md#runtime))               |
 | Messaging              | done        | the run queue in the database; no broker by decision ([architecture](architecture.md#structure)) |
 | Caching                | deferred    | when measurements show a read path too slow (SL-33)                                              |

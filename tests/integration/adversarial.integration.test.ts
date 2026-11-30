@@ -14,7 +14,6 @@ import {
 import { createLogger } from "@/lib/telemetry"
 import { saveAgent } from "@/modules/agents"
 import {
-  claimRun,
   executeClaimedRun,
   requestRun,
 } from "@/modules/runs"
@@ -22,6 +21,7 @@ import { createGatewayClient } from "@/modules/runtime"
 
 import { testDatabase } from "../support/db"
 import { fakeModel, type FakeStep } from "../support/model"
+import { claimNext } from "../support/runs"
 import { testVault } from "../support/vault"
 
 // SL-32, NFR-20, BR-3: a fixed set of runs whose app content carries planted
@@ -139,7 +139,7 @@ describe("planted instructions", () => {
       saved.id
     )
     if (!queued?.ok) throw new Error("not queued")
-    const run = (await claimRun(store.db, "w1"))!
+    const run = (await claimNext(store.db))!
     await executeClaimedRun(store.db, run, {
       workerId: "w1",
       gateway: client,

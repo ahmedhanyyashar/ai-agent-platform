@@ -20,14 +20,11 @@ import {
   markViewed,
   notificationsFor,
 } from "@/modules/dashboard"
-import {
-  claimRun,
-  reapStuckRuns,
-  requestRun,
-} from "@/modules/runs"
+import { failDeadRun, requestRun } from "@/modules/runs"
 import { getDatabase } from "@/server/context"
 
 import { testDatabase } from "../support/db"
+import { claimNext } from "../support/runs"
 
 const store = await testDatabase()
 afterAll(async () => {
@@ -61,11 +58,8 @@ beforeEach(async () => {
 describe("notifications", () => {
   it("FR-66: a failed run notifies until the run is viewed", async () => {
     await requestRun(store.db, accountId, agentId)
-    await claimRun(store.db, "w1")
-    await store.pool.query(
-      "update runs set lease_expires_at = now() - interval '1 minute'"
-    )
-    await reapStuckRuns(store.db)
+    const run = await claimNext(store.db)
+    await failDeadRun(store.db, run!.id)
     const before = await notificationsFor(
       store.db,
       accountId

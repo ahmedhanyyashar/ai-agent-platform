@@ -24,7 +24,7 @@ How the product is built so that it meets the definition: what each part is and 
 | Chat only reads                | A-13 | The gateway has a read-only mode for chat                                                                                                      | Write-capable chat needs approvals                            |
 | Initial app catalog            | A-4  | Release 1 builds three real adapters (GitHub, Slack, Notion) and the simulated sample apps; the Google and Outlook adapters wait for release 2 | Effort changes                                                |
 | Timing and size values         | A-18 | Configuration values only                                                                                                                      | Configuration changes                                         |
-| Run time limit                 | A-8  | The watchdog                                                                                                                                   | Longer runs need checkpointing                                |
+| Run time limit                 | A-8  | The worker's run timer, capped by the job's expiry                                                                                             | Longer runs need checkpointing                                |
 | Free plan quotas               | A-3  | A bound on abuse and on cost                                                                                                                   | Larger plans need fairness controls                           |
 | Web only                       | A-16 | No native push channel                                                                                                                         | A notification channel is added                               |
 
@@ -74,7 +74,7 @@ Each quality target of the definition becomes one scenario with the tactic that 
 ### Ranked drivers
 
 1. **Isolation and credential protection** (NFR-7, NFR-8, NFR-20). A leak ends the product. These shape the process boundaries and the data model.
-2. **Schedule reliability** (NFR-3, NFR-5, NFR-6). The product's promise is that runs happen without the user present. These shape the scheduler, claims and leases.
+2. **Schedule reliability** (NFR-3, NFR-5, NFR-6). The product's promise is that runs happen without the user present. These shape the scheduler and the job queue.
 3. **Cost per run** (NFR-16). Model usage dominates, so every model call goes through one metered gateway.
 4. **Responsiveness** (NFR-1, NFR-2). Shapes read models and streaming progress.
 5. **Evolvability** (NFR-14). New apps must not touch run logic.
@@ -95,7 +95,7 @@ Each quality target of the definition becomes one scenario with the tactic that 
 | QS-3  | Schedule                     | Many schedules fall due at a round time              | COMP-7, COMP-8, COMP-9    | Burst       | Runs start within the target                               | Indexed due-time claim with skip-locked batches; autoscaled workers; lightweight non-blocking runtime; backpressure (AD-4)                                                 | NFR-3  |
 | QS-4  | Infrastructure               | An instance or fault domain fails                    | COMP-2, COMP-8, COMP-15   | Steady      | Service continues                                          | At least two instances per stateless component across fault domains; highly available managed store with failover                                                          | NFR-4  |
 | QS-5  | Scheduler                    | Crashes between claiming and finishing               | COMP-7, COMP-15           | Any         | Every due schedule ends as a run or a recorded skip        | Claim, run creation and next-due advance in one transaction; uniqueness on schedule and due time; daily reconciliation (AD-4)                                              | NFR-5  |
-| QS-6  | Worker                       | Crashes during a run                                 | COMP-8, COMP-9            | Any         | Run reaches a terminal state within the target             | Leases with heartbeats; watchdog fails expired leases; run time limit                                                                                                      | NFR-6  |
+| QS-6  | Worker                       | Crashes during a run                                 | COMP-8, COMP-9            | Any         | Run reaches a terminal state within the target             | Job heartbeats; a job whose heartbeat stops is retried once, then its run fails; run time limit (AD-22)                                                                    | NFR-6  |
 | QS-7  | Developer path               | A credential appears in a log, event, result or chat | COMP-10, COMP-16, COMP-14 | Any         | No occurrence of seeded canaries                           | Credentials only in the secret store and gateway memory; redaction at the event writer, model gateway and logs; canary scan on every release candidate (AD-8)                     | NFR-7  |
 | QS-8  | Malicious user               | Reads or writes another account's data               | COMP-2, COMP-15           | Any         | No cross-account access                                    | Account-scoped repositories; row-level isolation in the store; tenancy context set per request; two-account tests generated per endpoint (AD-2)                            | NFR-8  |
 | QS-9  | Any client                   | Connects over an unprotected channel                 | COMP-2                    | Any         | Only encrypted connections served                          | Termination of encrypted connections at the edge; encrypted internal traffic; endpoint scan                                                                                | NFR-9  |
@@ -165,7 +165,7 @@ flowchart TB
 | COMP-5  | Creation module    | Creation sessions, clarification, draft generation and validation                                                            | ENT-10                      | CAP-2                                                                 | COMP-14, COMP-6, COMP-15                                  | BR-16, BR-17, NFR-19           |
 | COMP-6  | Connection module  | App catalog, authorization flows, connection status, credential hand-off to the secret store                                        | ENT-4, ENT-5                | CAP-4                                                                 | COMP-16, COMP-15                                          | BR-2, BR-26, NFR-10            |
 | COMP-7  | Scheduler          | Owns schedules, finds due schedules, creates runs or recorded skips                                                          | ENT-6                       | CAP-5                                                                 | COMP-8, COMP-15                                           | NFR-3, NFR-5, BR-14, BR-15     |
-| COMP-8  | Run orchestrator   | Run state machine, claims, leases, retries, cancellation, quota counting, events and results                                 | ENT-7, ENT-8, ENT-9, ENT-14 | CAP-6, CAP-7                                                          | COMP-9, COMP-15                                           | BR-6, BR-8, BR-9, BR-22, NFR-6 |
+| COMP-8  | Run orchestrator   | Run state machine, run jobs, retries, cancellation, quota counting, events and results                                       | ENT-7, ENT-8, ENT-9, ENT-14 | CAP-6, CAP-7                                                          | COMP-9, COMP-15                                           | BR-6, BR-8, BR-9, BR-22, NFR-6 |
 | COMP-9  | Agent runtime      | Executes one run: builds context, calls the model gateway, requests actions, validates output                                | none                        | CAP-6, CAP-12                                                         | COMP-10, COMP-14, COMP-8                                  | NFR-20                         |
 | COMP-10 | Action gateway     | The only holder of connection credentials at run time; checks each action against the run's permissions; journals every call | none                        | CAP-6, CAP-8, CAP-12                                                  | COMP-16, COMP-8                                           | BR-3, BR-19, NFR-7             |
 | COMP-11 | Chat module        | Threads and messages; answers with read-only access through the gateway                                                      | ENT-11, ENT-12              | CAP-8                                                                 | COMP-14, COMP-10, COMP-15                                 | BR-18                          |
@@ -190,7 +190,7 @@ Where each business rule is enforced.
 | Save validation; drafts held in creation sessions, not agents                                      | BR-5, BR-17         | COMP-4, COMP-5            |
 | Single active run per agent by a uniqueness constraint                                             | BR-6                | COMP-15, COMP-8           |
 | Pause, suspension and account deletion cancel queued runs                                          | BR-7, BR-25, BR-30  | COMP-8, COMP-3            |
-| Time limit by watchdog; retry rule per AD-7                                                        | BR-8, BR-23         | COMP-8                    |
+| Time limit in the worker, capped by the job's expiry; retry rule per AD-7                          | BR-8, BR-23         | COMP-8                    |
 | No update path for finished runs and events                                                        | BR-9                | COMP-8, COMP-15           |
 | Immutable configuration versions referenced by runs                                                | BR-10               | COMP-4, COMP-8            |
 | Deletion pipelines for agents and accounts                                                         | BR-11, BR-24        | COMP-4, COMP-3            |
@@ -250,7 +250,7 @@ Deleting an account removes its rows by pipeline and destroys its connection cre
 
 ## Runtime
 
-How a run is scheduled, started, protected and finished. The hard choices are recorded in AD-4 (claims in the store), AD-5 (a runtime that holds no credentials), AD-6 (permission snapshot and run token) and AD-7 (retries and side effects).
+How a run is scheduled, started, protected and finished. The hard choices are recorded in AD-4 (atomic run creation in the store), AD-22 (the job queue), AD-5 (a runtime that holds no credentials), AD-6 (permission snapshot and run token) and AD-7 (retries and side effects).
 
 ### State changes and who performs them
 
@@ -260,8 +260,8 @@ Each state change is one transaction and stays correct when repeated or interrup
 | ------------------------------ | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | Schedule due to run queued     | COMP-7       | Claim due schedules in batches that skip rows other workers hold; check the guards (BR-4, BR-6, BR-7, BR-13, BR-25); insert the run; count the quota; advance next due | A uniqueness constraint on schedule and due time makes a repeat a no-op; a crash rolls back and the schedule is claimed again |
 | Schedule due to run skipped    | COMP-7       | The same transaction inserts a skipped run with its reason; runs past the missed window are recorded as missed (BR-15)                                                 | Same                                                                                                                          |
-| Manual request to run queued   | COMP-8       | The same guards and quota count in one transaction                                                                                                                     | An idempotency key makes a repeated request return the first run                                                              |
-| Queued to running              | COMP-8       | A worker claims the run and takes a lease with a deadline; heartbeats extend it                                                                                        | A lease that expires returns the run to the retry rule                                                                        |
+| Manual request to run queued   | COMP-8       | The same guards and quota count in one transaction, which also adds the run's job                                                                                      | An idempotency key makes a repeated request return the first run; the run id is the job's key, so a run has one job           |
+| Queued to running              | COMP-8       | A worker takes the run's job from the queue and marks the run running; it sends heartbeats while it executes                                                           | A job whose heartbeat stops or that throws is retried once (P-9); a retry takes the run as it was left                        |
 | Running to completed           | COMP-8       | Validate the result against the output format, write the result and the terminal status together (BR-22)                                                               | A repeated terminal write is rejected (BR-9)                                                                                  |
 | Running to failed              | COMP-8       | Map the cause to a reason code, write status and explanation together (FR-47)                                                                                          | Same                                                                                                                          |
 | Queued or running to cancelled | COMP-8       | Set a cancel flag; the runtime stops between steps; the gateway refuses new actions for the run                                                                        | Cancelling twice changes nothing                                                                                              |
@@ -269,20 +269,20 @@ Each state change is one transaction and stays correct when repeated or interrup
 ### Scheduler
 
 1. Every tick, select due schedules ordered by due time, taking account fairness into consideration, and claim a batch without waiting on rows other instances hold.
-2. For each claimed schedule, in one transaction: evaluate the guards, create the run as queued or skipped, count the quota for queued runs (FR-51), compute the next due time in the schedule's timezone using a maintained time zone database (BR-14), and release the claim.
-3. Use the store's clock for due times and lease deadlines, never a worker's clock.
+2. For each claimed schedule, in one transaction: evaluate the guards, create the run as queued with its job or skipped, count the quota for queued runs (FR-51), compute the next due time in the schedule's timezone using a maintained time zone database (BR-14), and release the claim.
+3. Use the store's clock for due times and job deadlines, never a worker's clock.
 4. A daily reconciliation compares due schedules with the runs and skips recorded for them and reports any gap (NFR-5).
 
 ### Concurrency and fairness
 
 - A partial uniqueness constraint allows at most one non-terminal run per agent (BR-6). A second attempt fails the insert and is recorded as a skip or a refusal.
-- Claim batches rotate across accounts, so one account's burst cannot starve others (TH-15).
+- Workers take jobs in the order the runs were queued; there is no rotation across accounts (TH-15).
 - The runtime is non-blocking: a run mostly waits on the reasoning service, so one worker holds many runs (AD-4).
 
-### Journal and leases
+### Journal and dead jobs
 
 - The runtime writes an intent event before each action and an outcome event after it. Intent without outcome after a failure is an unknown outcome (AD-7).
-- A watchdog fails runs whose lease expired or whose time limit (P-1) passed, with reason timed_out or service_error. Every run reaches a terminal state (NFR-6).
+- The worker fails a run past its time limit (P-1) with timed_out. The queue fails a job whose worker stops sending heartbeats or that outlives its expiry, and retries it once; a job that fails again goes to the dead-letter queue, and its run fails with timed_out when past the time limit, otherwise service_error. Every run reaches a terminal state (NFR-6).
 - A run that crashes its worker repeatedly stops at the retry count (P-9) and fails with service_error, so one poison run cannot loop.
 
 ### Retries and side effects
@@ -309,17 +309,17 @@ sequenceDiagram
   participant R as COMP-9 Runtime
   participant G as COMP-10 Action gateway
   S->>D: claim due schedules, create runs, advance next due
-  O->>D: claim a queued run and take a lease
+  O->>D: take the run's job, mark the run running
   O->>R: start with the permission snapshot and a run token
   R->>G: action request with the run token
   G->>D: check snapshot, journal intent
   G-->>R: result, or refusal recorded as an event
   R->>O: result in the output format
-  O->>D: validate, finish the run, release the lease
+  O->>D: validate, finish the run, complete the job
 ```
 
 - The permission snapshot is taken from the configuration version's skills when the run starts. The model cannot add to it (BR-3).
-- The run token is bound to run, account and configuration version, expires with the lease and is accepted only by the gateway (AD-6).
+- The run token is bound to run, account and configuration version, expires with the run's time limit and is accepted only by the gateway (AD-6).
 - Chat uses the same gateway in read-only mode (BR-18).
 - If the connection becomes invalid during the run, the gateway reports it and the run fails with connection_invalid (BR-31, FR-86).
 
@@ -350,18 +350,19 @@ D-31 is answered: every skipped occurrence is stored as a run with its reason, s
 
 ### Failure modes
 
-| Failure                            | Detected by              | Outcome                                                                   | Refs         |
-| ---------------------------------- | ------------------------ | ------------------------------------------------------------------------- | ------------ |
-| Worker crashes during a run        | Lease expiry             | Retry per the rule, else failed with service_error                        | NFR-6, TH-16 |
-| Scheduler crashes mid-tick         | Transaction rollback     | Schedules claimed again on the next tick                                  | NFR-5        |
-| Two schedulers act at once         | Uniqueness constraint    | One insert wins, the other is a no-op                                     | TH-18        |
-| Reasoning service unavailable      | Model gateway timeout    | Transient failure, retried; then failed with service_error                | FR-52, TH-17 |
-| App slow or unavailable            | Adapter timeout          | Transient failure for reads; unknown outcome rule for writes              | AD-7, TH-17  |
-| Connection becomes invalid mid-run | Gateway                  | Run failed with connection_invalid; dependent agents marked; notification | BR-31, BR-12 |
-| Store failover                     | Health checks            | In-flight transactions retry; leases extend on reconnect                  | NFR-4        |
-| Clock differences between hosts    | Store clock is authority | No effect on due times or deadlines                                       | NFR-3        |
-| secret store unavailable                  | Gateway                  | Fails closed: no action runs without credentials                          | TH-5         |
-| Round-time burst                   | Claim lag metric         | Workers scale out; claims stay fair; excess waits in the queue            | NFR-3, CR-7  |
+| Failure                                 | Detected by              | Outcome                                                                                                                                        | Refs         |
+| --------------------------------------- | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
+| Worker crashes during a run             | Lost job heartbeat       | Retried once (P-9), else failed with service_error                                                                                             | NFR-6, TH-16 |
+| Worker frozen past the heartbeat window | Lost job heartbeat       | The retry can overlap the frozen worker; step keys at the gateway make a repeated action safe (AD-7), and the first terminal write wins (BR-9) | NFR-6, AD-7  |
+| Scheduler crashes mid-tick              | Transaction rollback     | Schedules claimed again on the next tick                                                                                                       | NFR-5        |
+| Two schedulers act at once              | Uniqueness constraint    | One insert wins, the other is a no-op                                                                                                          | TH-18        |
+| Reasoning service unavailable           | Model gateway timeout    | Transient failure, retried; then failed with service_error                                                                                     | FR-52, TH-17 |
+| App slow or unavailable                 | Adapter timeout          | Transient failure for reads; unknown outcome rule for writes                                                                                   | AD-7, TH-17  |
+| Connection becomes invalid mid-run      | Gateway                  | Run failed with connection_invalid; dependent agents marked; notification                                                                      | BR-31, BR-12 |
+| Store failover                          | Health checks            | In-flight transactions retry; job heartbeats resume on reconnect                                                                               | NFR-4        |
+| Clock differences between hosts         | Store clock is authority | No effect on due times or deadlines                                                                                                            | NFR-3        |
+| secret store unavailable                       | Gateway                  | Fails closed: no action runs without credentials                                                                                               | TH-5         |
+| Round-time burst                        | Claim lag metric         | Workers scale out; claims stay fair; excess waits in the queue                                                                                 | NFR-3, CR-7  |
 
 ## Deployment
 
@@ -437,7 +438,7 @@ Cost per completed run is model usage plus an infrastructure share. Action calls
 
 ### Releases
 
-Rolling releases with backward-compatible data changes in two phases (add, then remove), so old and new versions run together. Workers drain: they stop claiming, finish or hand back runs through their leases. Release 2 browsing ships behind a feature switch.
+Rolling releases with backward-compatible data changes in two phases (add, then remove), so old and new versions run together. Workers drain: they stop taking jobs and finish the runs in hand; a run still held when a worker stops is retried after its heartbeat window. Release 2 browsing ships behind a feature switch.
 
 ## Cross-cutting concerns
 
@@ -459,7 +460,9 @@ How each concern that cuts across the parts is handled, one section per concern,
 
 ### Background and scheduled work (Concurrency)
 
-- **A separate worker** claims queued runs with `FOR UPDATE SKIP LOCKED` and a lease it renews while executing; a watchdog fails a run whose lease lapsed. AD-1, AD-4, AD-17.
+- **A job queue** (pg-boss, in its own `pgboss` schema) holds one job per run, keyed by the run id and carrying only that id, since the schema sits outside row-level security. The job is added in the transaction that creates the run. AD-22.
+- **A separate worker** takes jobs with `work()`, reads the run under the worker's scope and executes it, sending a heartbeat while it runs (30 s window). A job that throws or loses its heartbeat is retried once after a backoff (P-9), then goes to the dead-letter queue, whose handler fails the run with its reason. The job's expiry caps its active time above the run time limit. AD-1, AD-17, AD-22.
+- **The migration step** installs and upgrades the queue's schema and its queues as the owner and grants the account role only the right to add jobs; deployables start the queue without migrating it.
 - **One scheduler loop** (15 s) starts due schedules, purges expired data, completes account deletions and reconciles once a day. A run missed by more than its window (P-2) is skipped, not caught up.
 - **Schedules** are evaluated in the account's time zone by the schedule library.
 
@@ -509,7 +512,7 @@ Project-specific technology decisions. Every area not listed here uses its defau
 | Validation and shared contracts | One contracts folder validated on both client and server                                                                                                                                                 | One definition for the interface contract, event payloads and output format sections       | AD-19            |
 | Data model and access           | SQL-first needs handled inside one data-access folder                                                                                                                                                    | Four needs sit close to SQL                                                                | AD-18            |
 | Relational store                | PostgreSQL, latest stable major when the build starts                                                                                                                                                    | Transactions, constraints and time partitioning                                            | AD-3             |
-| Work execution                  | Store-backed claims with leases                                                                                                                                                                          | Atomic run creation                                                                        | AD-4             |
+| Work execution                  | Runs created atomically in the store; a pg-boss job per run with heartbeat, one retry and a dead-letter queue; the product's scheduler decides when a run is due                                         | A maintained queue in the same PostgreSQL, with no second service                          | AD-4, AD-22      |
 | Sign-in                         | Mapped at planning to the contract of IF-1: external providers, authorization code flow with a proof key. A different library is a decision at that point                                                | The generator's capability is not described in the defaults                                | Open at planning |
 | Sessions                        | Server-side revocable sessions                                                                                                                                                                           | Suspension and sign-out must take effect at once                                           | AD-14            |
 | Secrets management              | Secret and key management capability with envelope encryption                                                                                                                                            | Credentials are the most valuable data                                                     | AD-8             |

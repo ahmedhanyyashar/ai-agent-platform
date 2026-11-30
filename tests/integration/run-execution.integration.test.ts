@@ -23,15 +23,15 @@ import {
 import { createLogger } from "@/lib/telemetry"
 import { deleteAgent, saveAgent } from "@/modules/agents"
 import {
-  claimRun,
   executeClaimedRun,
-  reapStuckRuns,
+  failDeadRun,
   requestRun,
 } from "@/modules/runs"
 import { createGatewayClient } from "@/modules/runtime"
 
 import { testDatabase } from "../support/db"
 import { fakeModel, type FakeStep } from "../support/model"
+import { claimNext } from "../support/runs"
 import { testVault } from "../support/vault"
 
 const store = await testDatabase()
@@ -92,7 +92,7 @@ async function execute(
     agentId
   )
   if (!queued?.ok) throw new Error("not queued")
-  const run = await claimRun(store.db, "w1")
+  const run = await claimNext(store.db)
   if (!run) throw new Error("not claimed")
   await executeClaimedRun(store.db, run, {
     workerId: "w1",
@@ -134,7 +134,7 @@ describe("retries", () => {
   } as const
   const run = async (answers: PerformActionResponse[]) => {
     await requestRun(store.db, accountId, agentId)
-    const claimed = (await claimRun(store.db, "w1"))!
+    const claimed = (await claimNext(store.db))!
     await executeClaimedRun(store.db, claimed, {
       workerId: "w1",
       gateway: flaky(answers),
@@ -181,7 +181,7 @@ describe("retries", () => {
 describe("run execution", () => {
   it("FR-24: a run whose agent is deleted while it runs ends quietly", async () => {
     await requestRun(store.db, accountId, agentId)
-    const run = await claimRun(store.db, "w1")
+    const run = await claimNext(store.db)
     await deleteAgent(store.db, accountId, agentId)
     await expect(
       executeClaimedRun(store.db, run!, {
@@ -327,7 +327,7 @@ describe("run execution", () => {
     expect(run?.failureReason).toBe("invalid_result")
   })
 
-  it("FR-45: the watchdog fails a run past the limit with timed_out and one with a lapsed lease with service_error", async () => {
+  it("FR-45: a run whose job died fails with timed_out past the limit and with service_error before it", async () => {
     const other = await saveAgent(store.db, accountId, {
       name: "Other",
       objective: "o",
@@ -343,23 +343,20 @@ describe("run execution", () => {
     )
     if (!a?.ok || !b?.ok) throw new Error("not queued")
     await store.pool.query(
-      "update runs set status = 'running', started_at = now() - interval '20 minutes', lease_expires_at = now() + interval '5 minutes' where id = $1",
+      "update runs set status = 'running', started_at = now() - interval '20 minutes' where id = $1",
       [a.run.id]
     )
     await store.pool.query(
-      "update runs set status = 'running', started_at = now() - interval '1 minute', lease_expires_at = now() - interval '1 minute' where id = $1",
+      "update runs set status = 'running', started_at = now() - interval '1 minute' where id = $1",
       [b.run.id]
     )
-    const ended = await reapStuckRuns(store.db)
     expect(
-      Object.fromEntries(
-        ended.map((r) => [r.id, r.failureReason])
-      )
-    ).toEqual({
-      [a.run.id]: "timed_out",
-      [b.run.id]: "service_error",
-    })
-    expect(await reapStuckRuns(store.db)).toEqual([])
+      (await failDeadRun(store.db, a.run.id))?.failureReason
+    ).toBe("timed_out")
+    expect(
+      (await failDeadRun(store.db, b.run.id))?.failureReason
+    ).toBe("service_error")
+    expect(await failDeadRun(store.db, a.run.id)).toBeNull()
   })
 
   it("BR-9, FR-50: a finished run, its events and its result cannot be changed", async () => {

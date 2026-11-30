@@ -39,15 +39,14 @@ export async function seedAgent(
   return saved.id
 }
 
-// A run that is already running, held by a lease far in the future so the
-// watchdog leaves it alone.
+// A run that is already running, without a job, so no worker takes it.
 export async function seedRunningRun(
   accountId: string,
   agentId: string
 ) {
   const { rows } = await pool.query(
-    `insert into runs (account_id, agent_id, status, started_at, lease_owner, lease_expires_at)
-     values ($1, $2, 'running', now(), 'e2e', now() + interval '1 hour')
+    `insert into runs (account_id, agent_id, status, started_at)
+     values ($1, $2, 'running', now())
      returning id`,
     [accountId, agentId]
   )

@@ -26,7 +26,6 @@ import { saveAgent } from "@/modules/agents"
 import { listApps } from "@/modules/connections"
 import { validateDraft } from "@/modules/creation"
 import {
-  claimRun,
   executeClaimedRun,
   requestRun,
 } from "@/modules/runs"
@@ -35,6 +34,7 @@ import { getDatabase } from "@/server/context"
 
 import { testDatabase } from "../support/db"
 import { fakeModel } from "../support/model"
+import { claimNext } from "../support/runs"
 import { testVault } from "../support/vault"
 
 const store = await testDatabase()
@@ -167,7 +167,7 @@ describe("sample workspace and demo accounts", () => {
       saved.id
     )
     expect(queued).toMatchObject({ ok: true })
-    const run = await claimRun(store.db, "w1")
+    const run = await claimNext(store.db)
     await executeClaimedRun(store.db, run!, {
       workerId: "w1",
       gateway: client,

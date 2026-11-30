@@ -91,11 +91,11 @@ Created by: SL-1. Extended by: SL-4.
 Purpose: the only code that talks to the store. Every call is scoped by account and protected by row policies.
 Implements: COMP-15, ENT-1, ENT-2, ENT-3, ENT-4, ENT-5, ENT-6, ENT-7, ENT-8, ENT-9, ENT-10, ENT-11, ENT-12, ENT-13, ENT-14, AD-2, AD-12, AD-18.
 Owns: tables `accounts` (ENT-1), `plans` (ENT-13), `usage_counters` (ENT-14), `agents` and `agent_versions` (ENT-2), `skills` (ENT-3), `apps` and `app_actions` (ENT-4), `connections` (ENT-5), `schedules` (ENT-6), `runs` partitioned by creation time (ENT-7), `run_events` partitioned and append only (ENT-8), `results` (ENT-9), `creation_sessions` (ENT-10), `chat_threads` (ENT-11), `chat_messages` partitioned (ENT-12), `notifications`, `operators`, `audit_records`, `model_usage_records`, `idempotency_keys`. Constraints: one non-terminal run per agent by a partial uniqueness constraint; uniqueness of schedule and due time on scheduled runs. Row policies keyed to the account context set per transaction. Runs, run events and chat messages are plain tables until SL-29 partitions them; a run reaches its agent and a run event its run through composite keys that include the account id; run events are append only by grant.
-Exports: `withAccount(accountId, fn)`, `withSystem(identity, fn)`, one repository per table group, `claimDueSchedules(batch)`, `claimQueuedRun(workerId, lease)`, `extendLease`, `appendRunEvent`, `finishRun`, `purgeExpired`.
-Files: `drizzle.config.ts` (table generation only); `scripts/migrate.ts`; `src/lib/data-access/errors.ts`; `src/lib/data-access/index.ts`; `src/lib/data-access/client.ts`; `src/lib/data-access/context.ts`; `src/lib/data-access/tables/*.ts` (one per table group); `src/lib/data-access/repositories/*.ts`; `src/lib/data-access/claims.ts`; `drizzle/migrations/*.sql`, applied in journal order by `pnpm db:migrate`, hand-written ones included: `0000_init.sql`, `0001_account_keys.sql`, `0002_row_policies.sql` (roles `platform_account` and `platform_worker`, grants, policies), `0003_failure_explanation.sql`, and the partition migration of SL-29.
+Exports: `withAccount(accountId, fn)`, `withSystem(identity, fn)`, one repository per table group, `claimDueSchedules(batch)`, `startRun(runId)`, `failAbandonedRun(runId)`, `appendRunEvent`, `finishRun`, `purgeExpired`; from `src/lib/jobs`, `installJobQueue`, `openJobQueue`, `enqueueRun(runId)` and the run queue's options (AD-22).
+Files: `drizzle.config.ts` (table generation only); `scripts/migrate.ts`; `src/lib/data-access/errors.ts`; `src/lib/data-access/index.ts`; `src/lib/data-access/client.ts`; `src/lib/data-access/context.ts`; `src/lib/data-access/tables/*.ts` (one per table group); `src/lib/data-access/repositories/*.ts`; `src/lib/jobs/index.ts` (the pg-boss queue: schema install in the migration step, run jobs, the dead-letter queue); `drizzle/migrations/*.sql`, applied in journal order by `pnpm db:migrate`, hand-written ones included: `0000_init.sql`, `0001_account_keys.sql`, `0002_row_policies.sql` (roles `platform_account` and `platform_worker`, grants, policies), `0003_failure_explanation.sql`, and the partition migration of SL-29.
 Imports: MOD-1, MOD-2.
-Uses: drizzle-orm, drizzle-kit, better-drizzle (repository helpers, used shallowly), a PostgreSQL driver chosen in SL-1.
-Seams: two-account isolation through `withAccount`; claims under concurrent callers; finished runs cannot be changed.
+Uses: drizzle-orm, drizzle-kit, better-drizzle (repository helpers, used shallowly), a PostgreSQL driver chosen in SL-1, pg-boss.
+Seams: two-account isolation through `withAccount`; a run and its job committed together; finished runs cannot be changed.
 Created by: SL-1. Extended by: SL-3, SL-5, SL-6, SL-8, SL-9, SL-10, SL-11, SL-12, SL-15, SL-16, SL-22, SL-24, SL-25, SL-26, SL-28, SL-29.
 
 ## MOD-5 tests/support
@@ -190,12 +190,12 @@ Created by: SL-8. Extended by: SL-40.
 ## MOD-13 src/modules/runs
 
 Purpose: schedules, due claims and the run state machine.
-Implements: COMP-7, COMP-8, ENT-6, ENT-7, ENT-8, ENT-9, ENT-14, AD-4.
-Owns: schedule validation and evaluation, the scheduler tick and reconciliation, run guards, queueing and quota counting, claims and leases, the watchdog, retries, cancellation, result validation, the event journal.
-Exports: `setSchedule`, `dueTimes`, `tick`, `reconcile`, `requestRun`, `claimRun`, `finishRun`, `cancelRun`, `validateResult`.
-Files: `src/modules/runs/schedule/set.ts` (set, clear, preview); schedule validation and evaluation are the foundation folder `src/lib/schedule/` (`validate.ts`, `evaluate.ts`, `describe.ts`), because the agent save and the scheduler both use them; `src/modules/runs/schedule/tick.ts`; `src/modules/runs/schedule/reconcile.ts`; `src/modules/runs/guards.ts`; `src/modules/runs/queue.ts` (request, idempotency and quota counting); `src/modules/runs/execute.ts`; `src/modules/runs/lease.ts`; `src/modules/runs/watchdog.ts`; `src/modules/runs/retry.ts`; `src/modules/runs/cancel.ts`; `src/modules/runs/results.ts`; `src/modules/runs/events.ts`.
+Implements: COMP-7, COMP-8, ENT-6, ENT-7, ENT-8, ENT-9, ENT-14, AD-4, AD-22.
+Owns: schedule validation and evaluation, the scheduler tick and reconciliation, run guards, queueing and quota counting, claiming the run of a job, failing the run of a dead job, retries, cancellation, result validation, the event journal.
+Exports: `setSchedule`, `dueTimes`, `tick`, `reconcile`, `requestRun`, `claimRun`, `failDeadRun`, `finishRun`, `cancelRun`, `validateResult`.
+Files: `src/modules/runs/schedule/set.ts` (set, clear, preview); schedule validation and evaluation are the foundation folder `src/lib/schedule/` (`validate.ts`, `evaluate.ts`, `describe.ts`), because the agent save and the scheduler both use them; `src/modules/runs/schedule/tick.ts`; `src/modules/runs/schedule/reconcile.ts`; `src/modules/runs/guards.ts`; `src/modules/runs/queue.ts` (request, idempotency and quota counting); `src/modules/runs/execute.ts` (claiming, executing and failing a dead run); `src/modules/runs/retry.ts`; `src/modules/runs/cancel.ts`; `src/modules/runs/results.ts`; `src/modules/runs/events.ts`.
 Imports: MOD-1, MOD-2, MOD-3, MOD-4, MOD-7 (from SL-11), MOD-8 (from SL-11).
-Seams: every guard; a crash and a duplicate scheduler instance; a lease expiring; a finished run staying unchanged.
+Seams: every guard; a crash and a duplicate scheduler instance; a job retried or dead-lettered; a finished run staying unchanged.
 Created by: SL-1. Extended by: SL-11, SL-12, SL-13, SL-15, SL-16, SL-17, SL-18, SL-19, SL-20, SL-25.
 
 ## MOD-14 src/modules/runtime
@@ -257,9 +257,9 @@ Created by: SL-1. Extended by: SL-4, SL-7, SL-21, SL-45.
 
 Purpose: the process that schedules and executes runs.
 Implements: COMP-7, COMP-8, COMP-9.
-Owns: the scheduler loop, the claim loop, run execution, the watchdog, the purge.
+Owns: the scheduler loop, the run job workers (runs and dead letters), run execution, the purge.
 Exports: a long-running process with a health endpoint.
-Files: `src/worker/main.ts`; `src/worker/scheduler-loop.ts` (SL-16); `src/worker/claim-loop.ts`; `src/worker/run-executor.ts`; `src/worker/watchdog.ts`; `src/worker/purge.ts`; `src/worker/health.ts`.
+Files: `src/worker/main.ts`; `src/worker/scheduler-loop.ts` (SL-16); `src/worker/run-jobs.ts`; `src/worker/run-executor.ts`; `src/worker/purge.ts`; `src/worker/health.ts`.
 Imports: MOD-1, MOD-2, MOD-3, MOD-4, MOD-12 (from SL-12), MOD-13, MOD-14.
 Seams: crash and restart; two instances at once.
 Created by: SL-1. Extended by: SL-4, SL-12, SL-16, SL-29.

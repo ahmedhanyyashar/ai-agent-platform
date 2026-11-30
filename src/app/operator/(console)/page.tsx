@@ -7,6 +7,14 @@ import { OperatorSignOut } from "@/components/operator-sign-out"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
 import { parameters } from "@/lib/config"
 import {
   latestSupportCount,
@@ -229,15 +237,32 @@ export default async function OperatorPage({
           {audit.length === 0 ? (
             <p>No operator action yet.</p>
           ) : (
-            <ul>
-              {audit.map((r) => (
-                <li key={r.id}>
-                  {r.at.toISOString()} {r.operator}{" "}
-                  {r.action} {r.accountId ?? r.target}:{" "}
-                  {r.reason}
-                </li>
-              ))}
-            </ul>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Time</TableHead>
+                  <TableHead>Operator</TableHead>
+                  <TableHead>Action</TableHead>
+                  <TableHead>Target</TableHead>
+                  <TableHead>Reason</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {audit.map((r) => (
+                  <TableRow key={r.id}>
+                    <TableCell>
+                      {r.at.toISOString()}
+                    </TableCell>
+                    <TableCell>{r.operator}</TableCell>
+                    <TableCell>{r.action}</TableCell>
+                    <TableCell>
+                      {r.accountId ?? r.target}
+                    </TableCell>
+                    <TableCell>{r.reason}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
           )}
         </div>
       </section>

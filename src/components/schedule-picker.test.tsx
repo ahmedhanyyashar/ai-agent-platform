@@ -49,9 +49,9 @@ describe("SchedulePicker", () => {
     expect(
       screen.getByText("Runs only when you start it.")
     ).toBeVisible()
-    fireEvent.change(screen.getByLabelText("How often"), {
-      target: { value: "weekly" },
-    })
+    fireEvent.click(
+      screen.getByRole("radio", { name: "Weekly" })
+    )
     fireEvent.click(screen.getByLabelText("Wednesday"))
     expect(
       screen.getByText(

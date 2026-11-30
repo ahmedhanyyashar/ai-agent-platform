@@ -4,8 +4,12 @@ import { useRouter } from "next/navigation"
 import { useState } from "react"
 
 import { Button } from "@/components/ui/button"
+import {
+  Field,
+  FieldError,
+  FieldLabel,
+} from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
 
 // SRF-13: an operator action that asks for its fields (a reason at least)
 // and posts them as JSON.
@@ -59,18 +63,20 @@ export function OperatorForm({
       }}
     >
       {fields.map((f) => (
-        <div key={f.name} className="flex flex-col gap-1">
-          <Label htmlFor={`${endpoint}-${f.name}`}>
+        <Field key={f.name}>
+          <FieldLabel htmlFor={`${endpoint}-${f.name}`}>
             {f.label}
-          </Label>
+          </FieldLabel>
           <Input
             id={`${endpoint}-${f.name}`}
             name={f.name}
           />
-        </div>
+        </Field>
       ))}
-      {failure ? <p role="alert">{failure}</p> : null}
-      <Button type="submit">{submit}</Button>
+      {failure ? <FieldError>{failure}</FieldError> : null}
+      <div>
+        <Button type="submit">{submit}</Button>
+      </div>
     </form>
   )
 }

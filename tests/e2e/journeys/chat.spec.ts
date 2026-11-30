@@ -17,7 +17,7 @@ test("chat declines a write request and reports a missing service for a question
   )
 
   await page.goto(`/agents/${agentId}`)
-  await page.getByRole("link", { name: "Chat" }).click()
+  await page.getByRole("tab", { name: "Chat" }).click()
   await expect(
     page.getByText(/Chat only reads from your apps/)
   ).toBeVisible()

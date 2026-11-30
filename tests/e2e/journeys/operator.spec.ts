@@ -50,9 +50,9 @@ test("an operator suspends an account and pauses sign-ups", async ({
     section.getByText(/Suspended since/)
   ).toBeVisible()
   await expect(
-    operator.getByText(
-      /e2e:operator suspend .*abuse report/
-    )
+    operator.getByRole("row", {
+      name: /e2e:operator.*suspend.*abuse report/,
+    })
   ).toBeVisible()
 
   await page.goto("/agents")

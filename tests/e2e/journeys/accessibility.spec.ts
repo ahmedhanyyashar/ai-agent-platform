@@ -66,6 +66,7 @@ test("every surface and state passes the automated audit", async ({
   await audit("/account")
 
   await page.goto(`/agents/${agentId}`)
+  await page.getByRole("tab", { name: "Setup" }).click()
   await page
     .getByRole("button", { name: "Delete agent" })
     .click()
@@ -104,6 +105,7 @@ test("the sign-in and the delete dialog work from the keyboard", async ({
     "Inbox digest"
   )
   await page.goto(`/agents/${agentId}`)
+  await page.getByRole("tab", { name: "Setup" }).click()
   const remove = page.getByRole("button", {
     name: "Delete agent",
   })

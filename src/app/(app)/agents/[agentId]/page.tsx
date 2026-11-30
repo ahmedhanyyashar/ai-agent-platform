@@ -4,6 +4,7 @@ import { notFound } from "next/navigation"
 
 import { AgentControls } from "@/components/agent-controls"
 import { AgentMark } from "@/components/agent-mark"
+import { ChatThread } from "@/components/chat-thread"
 import { EditAgent } from "@/components/edit-agent"
 import { RunStarter } from "@/components/run-starter"
 import { StatusBadge } from "@/components/status-badge"
@@ -12,7 +13,6 @@ import {
   AlertDescription,
 } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
 import {
   Item,
   ItemContent,
@@ -37,8 +37,10 @@ import { sessionCookie } from "@/server/session"
 
 export default async function AgentPage({
   params,
+  searchParams,
 }: PageProps<"/agents/[agentId]">) {
   const { agentId } = await params
+  const { tab } = await searchParams
   const context = await sessionContext(
     (await cookies()).get(sessionCookie)?.value
   )
@@ -103,11 +105,6 @@ export default async function AgentPage({
           </div>
           <div className="flex flex-wrap items-start gap-2">
             <RunStarter agentId={agentId} />
-            <Button asChild variant="outline">
-              <Link href={`/agents/${agentId}/chat`}>
-                Chat
-              </Link>
-            </Button>
           </div>
         </div>
         {agent.needsConnection.length > 0 ? (
@@ -121,12 +118,19 @@ export default async function AgentPage({
           </Alert>
         ) : null}
       </div>
-      <Tabs defaultValue="overview">
+      <Tabs
+        defaultValue={
+          tab === "chat" || tab === "setup"
+            ? tab
+            : "overview"
+        }
+      >
         <TabsList variant="line">
           <TabsTrigger value="overview">
             Overview
           </TabsTrigger>
           <TabsTrigger value="setup">Setup</TabsTrigger>
+          <TabsTrigger value="chat">Chat</TabsTrigger>
         </TabsList>
         <TabsContent value="overview" className="pt-4">
           <div className="grid gap-6 lg:grid-cols-3">
@@ -220,6 +224,12 @@ export default async function AgentPage({
             agentId={agentId}
             paused={agent.status === "paused"}
           />
+        </TabsContent>
+        <TabsContent
+          value="chat"
+          className="max-w-2xl pt-4"
+        >
+          <ChatThread agentId={agentId} />
         </TabsContent>
       </Tabs>
     </main>

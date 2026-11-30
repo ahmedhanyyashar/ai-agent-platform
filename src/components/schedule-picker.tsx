@@ -3,12 +3,12 @@
 import { useEffect, useState } from "react"
 
 import { Checkbox } from "@/components/ui/checkbox"
+import { Field, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
 import {
-  NativeSelect,
-  NativeSelectOption,
-} from "@/components/ui/native-select"
+  ToggleGroup,
+  ToggleGroupItem,
+} from "@/components/ui/toggle-group"
 import type { Schedule } from "@/lib/contracts"
 import { describeSchedule, weekdays } from "@/lib/schedule"
 import { formatTime } from "@/lib/time"
@@ -20,6 +20,14 @@ const defaults: Record<Schedule["kind"], Schedule> = {
   weekly: { kind: "weekly", days: [0], time: "09:00" },
   monthly: { kind: "monthly", day: 1, time: "09:00" },
 }
+
+const frequencies = [
+  ["manual", "Manual only"],
+  ["once", "Once"],
+  ["daily", "Daily"],
+  ["weekly", "Weekly"],
+  ["monthly", "Monthly"],
+] as const
 
 type Preview =
   | { ok: true; timezone: string; times: string[] }
@@ -72,37 +80,33 @@ export function SchedulePicker({
       <legend className="text-sm font-semibold">
         Schedule
       </legend>
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="frequency">How often</Label>
-        <NativeSelect
-          id="frequency"
+      <Field>
+        <FieldLabel id="frequency-label">
+          How often
+        </FieldLabel>
+        <ToggleGroup
+          type="single"
+          variant="outline"
+          aria-labelledby="frequency-label"
           value={value.kind}
-          onChange={(e) =>
-            onChange(
-              defaults[e.target.value as Schedule["kind"]]
-            )
-          }
+          onValueChange={(kind) => {
+            if (kind)
+              onChange(defaults[kind as Schedule["kind"]])
+          }}
+          className="flex-wrap"
         >
-          <NativeSelectOption value="manual">
-            Manual only
-          </NativeSelectOption>
-          <NativeSelectOption value="once">
-            Once
-          </NativeSelectOption>
-          <NativeSelectOption value="daily">
-            Daily
-          </NativeSelectOption>
-          <NativeSelectOption value="weekly">
-            Weekly
-          </NativeSelectOption>
-          <NativeSelectOption value="monthly">
-            Monthly
-          </NativeSelectOption>
-        </NativeSelect>
-      </div>
+          {frequencies.map(([kind, label]) => (
+            <ToggleGroupItem key={kind} value={kind}>
+              {label}
+            </ToggleGroupItem>
+          ))}
+        </ToggleGroup>
+      </Field>
       {value.kind === "once" ? (
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="at">Date and time</Label>
+        <Field>
+          <FieldLabel htmlFor="at">
+            Date and time
+          </FieldLabel>
           <Input
             id="at"
             type="datetime-local"
@@ -112,7 +116,7 @@ export function SchedulePicker({
               onChange({ ...value, at: e.target.value })
             }
           />
-        </div>
+        </Field>
       ) : null}
       {value.kind === "weekly" ? (
         <div
@@ -138,14 +142,18 @@ export function SchedulePicker({
                   })
                 }
               />
-              <Label htmlFor={`day-${day}`}>{name}</Label>
+              <FieldLabel htmlFor={`day-${day}`}>
+                {name}
+              </FieldLabel>
             </div>
           ))}
         </div>
       ) : null}
       {value.kind === "monthly" ? (
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="day">Day of the month</Label>
+        <Field>
+          <FieldLabel htmlFor="day">
+            Day of the month
+          </FieldLabel>
           <Input
             id="day"
             type="number"
@@ -160,11 +168,11 @@ export function SchedulePicker({
               })
             }
           />
-        </div>
+        </Field>
       ) : null}
       {value.kind !== "manual" && value.kind !== "once" ? (
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="time">Time</Label>
+        <Field>
+          <FieldLabel htmlFor="time">Time</FieldLabel>
           <Input
             id="time"
             type="time"
@@ -174,7 +182,7 @@ export function SchedulePicker({
               onChange({ ...value, time: e.target.value })
             }
           />
-        </div>
+        </Field>
       ) : null}
       <p>{describeSchedule(value)}</p>
       {shown?.ok ? (

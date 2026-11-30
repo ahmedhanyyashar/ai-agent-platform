@@ -14,7 +14,7 @@ Non-technical professionals and solo operators with recurring digital chores (A-
 
 ## Objectives
 
-The objectives, with measures, baselines, targets and dates, are in [objectives](../strategy/objectives.md).
+The objectives, with measures, baselines, targets and dates, are in [objectives](../strategy/strategy.md#objectives).
 
 ## Scope
 

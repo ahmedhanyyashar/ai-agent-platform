@@ -65,3 +65,9 @@ Run 2026-11-13. A result without evidence reads "needs a read".
 - Two standards behind the playbook are paywalled; their characteristic names are used from memory.
 - No interface exists, so nothing was visually checked.
 - Open for challenge: the decision log, all entries "Proposed".
+
+## Open questions
+
+Items this step cannot decide. Each names who resolves it.
+
+No question is open. The answered questions are recorded as decisions D-12 and D-18 to D-32 in the [decisions](decisions.md) section.

@@ -160,7 +160,7 @@ Consequences: Good: nothing hidden. Bad: 64 px of the phone screen is navigation
 
 Status: accepted. Serves: UX-10, J-10, J-5, OBJ-3.
 
-Context: three concepts were rendered and critiqued in [concepts](concepts.md).
+Context: three concepts were rendered and critiqued in [concepts](structure.md#concepts).
 
 Options: (A) results feed; (B) agent board; (C) day timeline. Criteria: moment of value at a glance, the four principles, the ranked top tasks.
 
@@ -179,3 +179,27 @@ Options: (A) calm and precise: cool neutrals, hairlines, one cobalt accent, Geis
 Outcome: A, written as the theme note in the [design system](design-system.md), starting from the hairline theme with less density and a larger body size.
 
 Consequences: Good: results read first, failures are the only loud thing, the primary action never reads as success. Bad: a quiet look stands out less among the category's loud brands; the wordmark and the agent marks carry the identity until a brand brief exists.
+
+## ED-16 The design system is the interface kit, themed
+
+Status: accepted. Serves: NFR-12.
+
+Context: system design's technology names shadcn/ui as the interface kit; the theme note named its own tokens and drew every component by hand.
+
+Options: (A) the kit's theme variables carry the product's values and each component maps to a kit component, block or custom composite; (B) the product's own token names, translated to the kit at build.
+
+Outcome: A, in the [components table](design-system.md#components): 17 components stock, 4 with an added variant, and 4 composed from kit parts where the kit has nothing that fits (creation stages, the schedule control, the bottom bar, the needs-you item); type, space and colour are the kit's theme.
+
+Consequences: Good: build installs instead of re-creating, and the theme reaches every kit component unchanged. Bad: some names are the kit's (`--accent` is the soft selection ground, `--link` the cobalt text).
+
+## ED-17 Content on the page, frames for objects
+
+Status: accepted. Serves: NFR-12.
+
+Context: the taste pass (C9 to C17) found every section framed on a grey page, a title that barely led the body and status far from its subject.
+
+Options: (A) a white page where only objects carry a hairline frame, a 24 px page title and the status beside it; (B) the grey page with lighter panels.
+
+Outcome: A, in the [design system](design-system.md) and the previews; the visual direction of ED-15 is unchanged.
+
+Consequences: Good: content leads, frames mean "this is a thing you can act on", the first glance lands on the title and its state. Bad: on a white page the hairlines carry all the grouping, so spacing between groups has to stay generous.

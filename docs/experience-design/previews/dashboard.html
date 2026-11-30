@@ -1,133 +1,534 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Home (SRF-2)</title>
-<link rel="stylesheet" href="preview.css">
-</head>
-<body data-nav="home">
-
-<section class="st" data-state="Something needs you, latest results">
-  <div class="ph">
-    <div>
-      <h1>Good morning, Mira</h1>
-      <p class="briefing">Three agents ran since yesterday. <b>One needs you:</b> Channel catch-up lost access to Chat.</p>
-    </div>
-  </div>
-  <div class="cols">
-    <div class="stack">
-      <div>
-        <h2 class="gh">Needs you <span class="n">1</span></h2>
-        <div class="needs">
-          <div class="ny">
-            <span class="ic"><i data-i="bad"></i></span>
-            <div class="what"><b>Channel catch-up</b> could not read Chat. Chat stopped accepting the agent's access at 06:00.<div class="xs muted">Today at 06:00</div></div>
-            <div class="acts"><a class="btn primary sm" href="apps.html">Reconnect Chat</a><a class="btn quiet sm" href="run-detail.html">Open run</a></div>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1"
+    />
+    <title>Home (SRF-2)</title>
+    <link rel="stylesheet" href="preview.css" />
+  </head>
+  <body data-nav="home">
+    <section
+      class="st"
+      data-state="Something needs you, latest results"
+    >
+      <div class="ph">
+        <div>
+          <h1>Good morning, Mira</h1>
+          <p class="briefing">
+            Three agents ran since yesterday.
+            <b>One needs you:</b> Channel catch-up lost
+            access to Chat.
+          </p>
+        </div>
+      </div>
+      <div class="cols">
+        <div class="stack">
+          <div>
+            <h2 class="gh">
+              Needs you <span class="n">1</span>
+            </h2>
+            <div class="needs">
+              <div class="ny">
+                <span class="ic"><i data-i="bad"></i></span>
+                <div class="what">
+                  <b>Channel catch-up</b> could not read
+                  Chat. Chat stopped accepting the agent’s
+                  access at 06:00.
+                  <div class="xs muted">Today at 06:00</div>
+                </div>
+                <div class="acts">
+                  <a class="btn primary sm" href="apps.html"
+                    >Reconnect Chat</a
+                  ><a
+                    class="btn quiet sm"
+                    href="run-detail.html"
+                    >Open run</a
+                  >
+                </div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <h2 class="gh">
+              Latest results
+              <a href="runs-list.html">All runs</a>
+            </h2>
+            <div class="results">
+              <article class="card">
+                <div class="rc-head">
+                  <span class="agentmark"
+                    ><i data-i="inbox"></i
+                  ></span>
+                  <div class="grow">
+                    <div class="t">
+                      <a href="run-detail.html"
+                        >Inbox summary</a
+                      >
+                    </div>
+                    <div class="xs muted">
+                      Today at 08:00
+                    </div>
+                  </div>
+                  <span class="badge ok"
+                    ><i data-i="ok" class="sm"></i
+                    >Completed</span
+                  >
+                </div>
+                <div class="rc-body">
+                  <div class="rc-sec">
+                    Needs a reply today
+                  </div>
+                  <ul>
+                    <li>
+                      <b>Halden Properties</b>: the lease
+                      renewal needs your signature by
+                      Friday.
+                    </li>
+                    <li>
+                      <b>Priya Nair</b> asks whether invoice
+                      2041 includes the November retainer.
+                    </li>
+                    <li>
+                      <b>The Lantern Room</b> is holding 12
+                      December for the team dinner until
+                      Wednesday.
+                    </li>
+                  </ul>
+                </div>
+                <div class="rc-foot">
+                  <span class="xs muted"
+                    >Read 14 new messages in Mail</span
+                  ><a class="btn sm" href="run-detail.html"
+                    >Open run</a
+                  >
+                </div>
+              </article>
+              <article class="card">
+                <div class="rc-head">
+                  <span class="agentmark"
+                    ><i data-i="doc"></i
+                  ></span>
+                  <div class="grow">
+                    <div class="t">
+                      <a href="run-detail.html"
+                        >Weekly team report</a
+                      >
+                    </div>
+                    <div class="xs muted">
+                      Friday at 16:00
+                    </div>
+                  </div>
+                  <span class="badge ok"
+                    ><i data-i="ok" class="sm"></i
+                    >Completed</span
+                  >
+                </div>
+                <div class="rc-body">
+                  <div class="rc-sec">Summary</div>
+                  <p>
+                    Four documents changed this week. The
+                    roadmap gained a December milestone and
+                    the onboarding guide was rewritten for
+                    new hires.
+                  </p>
+                </div>
+                <div class="rc-foot">
+                  <span class="xs muted"
+                    >Read 4 documents in Docs, posted the
+                    report to #team</span
+                  ><a class="btn sm" href="run-detail.html"
+                    >Open run</a
+                  >
+                </div>
+              </article>
+            </div>
           </div>
         </div>
+        <aside>
+          <h2 class="gh">Coming up</h2>
+          <ol class="upcoming">
+            <li class="soon">
+              <div>
+                <div class="when">Today at 17:30</div>
+                <div class="muted">Channel catch-up</div>
+                <div
+                  class="xs warn"
+                  style="color: var(--warning)"
+                >
+                  Will not run until Chat is reconnected
+                </div>
+              </div>
+            </li>
+            <li>
+              <div>
+                <div class="when">Tomorrow at 08:00</div>
+                <div class="muted">Inbox summary</div>
+              </div>
+            </li>
+            <li>
+              <div>
+                <div class="when">Friday at 16:00</div>
+                <div class="muted">Weekly team report</div>
+              </div>
+            </li>
+          </ol>
+        </aside>
       </div>
-      <div>
-        <h2 class="gh">Latest results <a href="runs-list.html">All runs</a></h2>
-        <div class="results">
-          <article class="card">
-            <div class="rc-head"><span class="agentmark"><i data-i="inbox"></i></span><div class="grow"><div class="t"><a href="run-detail.html">Inbox summary</a></div><div class="xs muted">Today at 08:00</div></div><span class="badge ok"><i data-i="ok" class="sm"></i>Completed</span></div>
-            <div class="rc-body">
-              <div class="rc-sec">Needs a reply today</div>
-              <ul>
-                <li><b>Halden Properties</b>: the lease renewal needs your signature by Friday.</li>
-                <li><b>Priya Nair</b> asks whether invoice 2041 includes the November retainer.</li>
-                <li><b>The Lantern Room</b> is holding 12 December for the team dinner until Wednesday.</li>
-              </ul>
-            </div>
-            <div class="rc-foot"><span class="xs muted">Read 14 new messages in Mail</span><a class="btn sm" href="run-detail.html">Open run</a></div>
-          </article>
-          <article class="card">
-            <div class="rc-head"><span class="agentmark"><i data-i="doc"></i></span><div class="grow"><div class="t"><a href="run-detail.html">Weekly team report</a></div><div class="xs muted">Friday at 16:00</div></div><span class="badge ok"><i data-i="ok" class="sm"></i>Completed</span></div>
-            <div class="rc-body">
-              <div class="rc-sec">Summary</div>
-              <p>Four documents changed this week. The roadmap gained a December milestone and the onboarding guide was rewritten for new hires.</p>
-            </div>
-            <div class="rc-foot"><span class="xs muted">Read 4 documents in Docs, posted the report to #team</span><a class="btn sm" href="run-detail.html">Open run</a></div>
-          </article>
+    </section>
+
+    <section
+      class="st"
+      data-state="All clear"
+      data-bell="0"
+    >
+      <div class="ph">
+        <div>
+          <h1>Good morning, Mira</h1>
+          <p class="briefing">
+            Three agents ran since yesterday. Nothing needs
+            you.
+          </p>
         </div>
       </div>
-    </div>
-    <aside>
-      <h2 class="gh">Coming up</h2>
-      <ol class="upcoming">
-        <li class="soon"><div><div class="when">Today at 17:30</div><div class="muted">Channel catch-up</div><div class="xs warn" style="color:var(--warning)">Will not run until Chat is reconnected</div></div></li>
-        <li><div><div class="when">Tomorrow at 08:00</div><div class="muted">Inbox summary</div></div></li>
-        <li><div><div class="when">Friday at 16:00</div><div class="muted">Weekly team report</div></div></li>
-      </ol>
-    </aside>
-  </div>
-</section>
-
-<section class="st" data-state="All clear" data-bell="0">
-  <div class="ph"><div><h1>Good morning, Mira</h1><p class="briefing">Three agents ran since yesterday. Nothing needs you.</p></div></div>
-  <div class="cols">
-    <div class="stack">
-      <div><h2 class="gh">Needs you</h2><div class="allclear"><span class="ic"><i data-i="ok"></i></span>All clear. Your agents ran as planned.</div></div>
-      <div>
-        <h2 class="gh">Latest results <a href="runs-list.html">All runs</a></h2>
-        <article class="card">
-          <div class="rc-head"><span class="agentmark"><i data-i="chat"></i></span><div class="grow"><div class="t"><a href="run-detail.html">Channel catch-up</a></div><div class="xs muted">Yesterday at 17:30</div></div><span class="badge ok"><i data-i="ok" class="sm"></i>Completed</span></div>
-          <div class="rc-body"><div class="rc-sec">What you missed in #design</div><ul><li>The pricing page copy is approved; Jonas ships it Thursday.</li><li>Ana asked for feedback on the new onboarding illustrations by Friday.</li></ul></div>
-          <div class="rc-foot"><span class="xs muted">Read 62 messages in Chat</span><a class="btn sm" href="run-detail.html">Open run</a></div>
-        </article>
+      <div class="cols">
+        <div class="stack">
+          <div>
+            <h2 class="gh">Needs you</h2>
+            <div class="allclear">
+              <span class="ic"><i data-i="ok"></i></span>All
+              clear. Your agents ran as planned.
+            </div>
+          </div>
+          <div>
+            <h2 class="gh">
+              Latest results
+              <a href="runs-list.html">All runs</a>
+            </h2>
+            <article class="card">
+              <div class="rc-head">
+                <span class="agentmark"
+                  ><i data-i="chat"></i
+                ></span>
+                <div class="grow">
+                  <div class="t">
+                    <a href="run-detail.html"
+                      >Channel catch-up</a
+                    >
+                  </div>
+                  <div class="xs muted">
+                    Yesterday at 17:30
+                  </div>
+                </div>
+                <span class="badge ok"
+                  ><i data-i="ok" class="sm"></i
+                  >Completed</span
+                >
+              </div>
+              <div class="rc-body">
+                <div class="rc-sec">
+                  What you missed in #design
+                </div>
+                <ul>
+                  <li>
+                    The pricing page copy is approved; Jonas
+                    ships it Thursday.
+                  </li>
+                  <li>
+                    Ana asked for feedback on the new
+                    onboarding illustrations by Friday.
+                  </li>
+                </ul>
+              </div>
+              <div class="rc-foot">
+                <span class="xs muted"
+                  >Read 62 messages in Chat</span
+                ><a class="btn sm" href="run-detail.html"
+                  >Open run</a
+                >
+              </div>
+            </article>
+          </div>
+        </div>
+        <aside>
+          <h2 class="gh">Coming up</h2>
+          <ol class="upcoming">
+            <li class="soon">
+              <div>
+                <div class="when">Today at 17:30</div>
+                <div class="muted">Channel catch-up</div>
+              </div>
+            </li>
+            <li>
+              <div>
+                <div class="when">Tomorrow at 08:00</div>
+                <div class="muted">Inbox summary</div>
+              </div>
+            </li>
+          </ol>
+        </aside>
       </div>
-    </div>
-    <aside><h2 class="gh">Coming up</h2><ol class="upcoming"><li class="soon"><div><div class="when">Today at 17:30</div><div class="muted">Channel catch-up</div></div></li><li><div><div class="when">Tomorrow at 08:00</div><div class="muted">Inbox summary</div></div></li></ol></aside>
-  </div>
-</section>
+    </section>
 
-<section class="st" data-state="First visit, no agents" data-bell="0" data-usage="0/100">
-  <div style="max-width:640px;margin:0 auto;padding-top:24px">
-    <h1 style="font-size:var(--text-lg);line-height:var(--text-lg-lh);font-weight:600">What chore should an agent do for you?</h1>
-    <p class="muted" style="margin-top:4px">Describe it in a sentence. You get a draft to check before anything runs.</p>
-    <div class="field" style="margin-top:24px">
-      <label for="p1" class="sr">Describe the chore</label>
-      <textarea id="p1" class="input prompt" placeholder="Every weekday at 8, read my inbox and list what needs a reply today"></textarea>
-      <div class="row between"><span class="help">Works with the sample Mail, Docs and Chat until you connect your own apps.</span><a class="btn primary" href="create-agent.html">Create draft</a></div>
-    </div>
-    <h2 class="gh" style="margin-top:32px">Or start from a template</h2>
-    <div class="templates">
-      <a class="card tpl" href="create-agent.html"><span class="agentmark"><i data-i="inbox"></i></span><div><div class="t">Inbox summary</div><div class="muted">Each morning, what needs a reply</div><div class="xs faint" style="margin-top:4px">Uses Mail <span class="sample">Sample</span></div></div></a>
-      <a class="card tpl" href="create-agent.html"><span class="agentmark"><i data-i="doc"></i></span><div><div class="t">Weekly team report</div><div class="muted">What changed in shared documents</div><div class="xs faint" style="margin-top:4px">Uses Docs, Chat <span class="sample">Sample</span></div></div></a>
-      <a class="card tpl" href="create-agent.html"><span class="agentmark"><i data-i="chat"></i></span><div><div class="t">Channel catch-up</div><div class="muted">What you missed in a busy channel</div><div class="xs faint" style="margin-top:4px">Uses Chat <span class="sample">Sample</span></div></div></a>
-      <a class="card tpl" href="create-agent.html"><span class="agentmark"><i data-i="cal"></i></span><div><div class="t">Meeting prep</div><div class="muted">Notes and open threads before a meeting</div><div class="xs faint" style="margin-top:4px">Uses Docs, Mail <span class="sample">Sample</span></div></div></a>
-    </div>
-  </div>
-</section>
+    <section
+      class="st"
+      data-state="First visit, no agents"
+      data-bell="0"
+      data-usage="0/100"
+    >
+      <div
+        style="
+          max-width: 640px;
+          margin: 0 auto;
+          padding-top: 24px;
+        "
+      >
+        <h1
+          style="
+            font-size: var(--text-xl);
+            line-height: var(--text-xl-lh);
+            font-weight: 600;
+          "
+        >
+          What chore should an agent do for you?
+        </h1>
+        <p class="muted" style="margin-top: 4px">
+          Describe it in a sentence. You get a draft to
+          check before anything runs.
+        </p>
+        <div class="field" style="margin-top: 24px">
+          <label for="p1" class="sr"
+            >Describe the chore</label
+          >
+          <textarea
+            id="p1"
+            class="input prompt"
+            placeholder="Every weekday at 8, read my inbox and list what needs a reply today"
+          ></textarea>
+          <div class="row between">
+            <span class="help"
+              >Works with the sample Mail, Docs and Chat
+              until you connect your own apps.</span
+            ><a class="btn primary" href="create-agent.html"
+              >Create draft</a
+            >
+          </div>
+        </div>
+        <h2 class="gh" style="margin-top: 32px">
+          Or start from a template
+        </h2>
+        <div class="templates">
+          <a class="card tpl" href="create-agent.html"
+            ><span class="agentmark"
+              ><i data-i="inbox"></i
+            ></span>
+            <div>
+              <div class="t">Inbox summary</div>
+              <div class="muted">
+                Each morning, what needs a reply
+              </div>
+              <div class="xs faint" style="margin-top: 4px">
+                Uses Mail <span class="sample">Sample</span>
+              </div>
+            </div></a
+          >
+          <a class="card tpl" href="create-agent.html"
+            ><span class="agentmark"
+              ><i data-i="doc"></i
+            ></span>
+            <div>
+              <div class="t">Weekly team report</div>
+              <div class="muted">
+                What changed in shared documents
+              </div>
+              <div class="xs faint" style="margin-top: 4px">
+                Uses Docs, Chat
+                <span class="sample">Sample</span>
+              </div>
+            </div></a
+          >
+          <a class="card tpl" href="create-agent.html"
+            ><span class="agentmark"
+              ><i data-i="chat"></i
+            ></span>
+            <div>
+              <div class="t">Channel catch-up</div>
+              <div class="muted">
+                What you missed in a busy channel
+              </div>
+              <div class="xs faint" style="margin-top: 4px">
+                Uses Chat <span class="sample">Sample</span>
+              </div>
+            </div></a
+          >
+          <a class="card tpl" href="create-agent.html"
+            ><span class="agentmark"
+              ><i data-i="cal"></i
+            ></span>
+            <div>
+              <div class="t">Meeting prep</div>
+              <div class="muted">
+                Notes and open threads before a meeting
+              </div>
+              <div class="xs faint" style="margin-top: 4px">
+                Uses Docs, Mail
+                <span class="sample">Sample</span>
+              </div>
+            </div></a
+          >
+        </div>
+      </div>
+    </section>
 
-<section class="st" data-state="Agents saved, no runs yet" data-bell="0" data-usage="0/100">
-  <div class="ph"><div><h1>Good afternoon, Mira</h1><p class="briefing">Inbox summary is ready. Its first run is tomorrow at 08:00, or run it now to see a result.</p></div></div>
-  <div class="cols">
-    <div class="card"><div class="state"><span class="circ"><i data-i="inbox"></i></span><p class="t">No results yet</p><p>Results appear here after each run, with what the agent read and did.</p><a class="btn primary" href="run-detail.html">Run Inbox summary now</a></div></div>
-    <aside><h2 class="gh">Coming up</h2><ol class="upcoming"><li class="soon"><div><div class="when">Tomorrow at 08:00</div><div class="muted">Inbox summary</div></div></li></ol></aside>
-  </div>
-</section>
+    <section
+      class="st"
+      data-state="Agents saved, no runs yet"
+      data-bell="0"
+      data-usage="0/100"
+    >
+      <div class="ph">
+        <div>
+          <h1>Good afternoon, Mira</h1>
+          <p class="briefing">
+            Inbox summary is ready. Its first run is
+            tomorrow at 08:00, or run it now to see a
+            result.
+          </p>
+        </div>
+      </div>
+      <div class="cols">
+        <div class="card">
+          <div class="state">
+            <span class="circ"><i data-i="inbox"></i></span>
+            <p class="t">No results yet</p>
+            <p>
+              Results appear here after each run, with what
+              the agent read and did.
+            </p>
+            <a class="btn primary" href="run-detail.html"
+              >Run Inbox summary now</a
+            >
+          </div>
+        </div>
+        <aside>
+          <h2 class="gh">Coming up</h2>
+          <ol class="upcoming">
+            <li class="soon">
+              <div>
+                <div class="when">Tomorrow at 08:00</div>
+                <div class="muted">Inbox summary</div>
+              </div>
+            </li>
+          </ol>
+        </aside>
+      </div>
+    </section>
 
-<section class="st" data-state="Loading">
-  <div class="ph"><div><div class="sk" style="width:220px;height:24px"></div><div class="sk l" style="width:360px;margin-top:8px"></div></div></div>
-  <div class="cols" aria-busy="true">
-    <div class="stack"><div class="card"><div class="row"><div class="sk" style="width:32px;height:32px"></div><div class="grow"><div class="sk l" style="width:140px"></div><div class="sk l" style="width:80px"></div></div></div><div class="sk l" style="width:90%;margin-top:16px"></div><div class="sk l" style="width:75%"></div><div class="sk l" style="width:60%"></div></div><div class="card"><div class="sk l" style="width:40%"></div><div class="sk l" style="width:85%;margin-top:12px"></div></div></div>
-    <aside><div class="sk l" style="width:80px"></div><div class="sk l" style="width:160px;margin-top:16px"></div><div class="sk l" style="width:120px"></div></aside>
-  </div>
-</section>
+    <section class="st" data-state="Loading">
+      <div class="ph">
+        <div>
+          <div
+            class="sk"
+            style="width: 220px; height: 24px"
+          ></div>
+          <div
+            class="sk l"
+            style="width: 360px; margin-top: 8px"
+          ></div>
+        </div>
+      </div>
+      <div class="cols" aria-busy="true">
+        <div class="stack">
+          <div class="card">
+            <div class="row">
+              <div
+                class="sk"
+                style="width: 32px; height: 32px"
+              ></div>
+              <div class="grow">
+                <div
+                  class="sk l"
+                  style="width: 140px"
+                ></div>
+                <div class="sk l" style="width: 80px"></div>
+              </div>
+            </div>
+            <div
+              class="sk l"
+              style="width: 90%; margin-top: 16px"
+            ></div>
+            <div class="sk l" style="width: 75%"></div>
+            <div class="sk l" style="width: 60%"></div>
+          </div>
+          <div class="card">
+            <div class="sk l" style="width: 40%"></div>
+            <div
+              class="sk l"
+              style="width: 85%; margin-top: 12px"
+            ></div>
+          </div>
+        </div>
+        <aside>
+          <div class="sk l" style="width: 80px"></div>
+          <div
+            class="sk l"
+            style="width: 160px; margin-top: 16px"
+          ></div>
+          <div class="sk l" style="width: 120px"></div>
+        </aside>
+      </div>
+    </section>
 
-<section class="st" data-state="One section could not load">
-  <div class="ph"><div><h1>Good morning, Mira</h1><p class="briefing">Three agents ran since yesterday. Nothing needs you.</p></div></div>
-  <div class="cols">
-    <div class="stack">
-      <div><h2 class="gh">Needs you</h2><div class="allclear"><span class="ic"><i data-i="ok"></i></span>All clear. Your agents ran as planned.</div></div>
-      <div><h2 class="gh">Latest results</h2><div class="banner bad"><span class="ic"><i data-i="bad"></i></span><div class="grow">Latest results could not load. Your agents and their runs are not affected.</div><button class="btn sm">Try again</button></div></div>
-    </div>
-    <aside><h2 class="gh">Coming up</h2><ol class="upcoming"><li class="soon"><div><div class="when">Today at 17:30</div><div class="muted">Channel catch-up</div></div></li></ol></aside>
-  </div>
-</section>
+    <section
+      class="st"
+      data-state="One section could not load"
+    >
+      <div class="ph">
+        <div>
+          <h1>Good morning, Mira</h1>
+          <p class="briefing">
+            Three agents ran since yesterday. Nothing needs
+            you.
+          </p>
+        </div>
+      </div>
+      <div class="cols">
+        <div class="stack">
+          <div>
+            <h2 class="gh">Needs you</h2>
+            <div class="allclear">
+              <span class="ic"><i data-i="ok"></i></span>All
+              clear. Your agents ran as planned.
+            </div>
+          </div>
+          <div>
+            <h2 class="gh">Latest results</h2>
+            <div class="banner bad">
+              <span class="ic"><i data-i="bad"></i></span>
+              <div class="grow">
+                Latest results could not load. Your agents
+                and their runs are not affected.
+              </div>
+              <button class="btn sm">Try again</button>
+            </div>
+          </div>
+        </div>
+        <aside>
+          <h2 class="gh">Coming up</h2>
+          <ol class="upcoming">
+            <li class="soon">
+              <div>
+                <div class="when">Today at 17:30</div>
+                <div class="muted">Channel catch-up</div>
+              </div>
+            </li>
+          </ol>
+        </aside>
+      </div>
+    </section>
 
-<script src="preview.js"></script>
-</body>
+    <script src="preview.js"></script>
+  </body>
 </html>

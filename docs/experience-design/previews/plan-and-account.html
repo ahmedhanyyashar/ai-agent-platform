@@ -1,40 +1,180 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Account (SRF-11)</title>
-<link rel="stylesheet" href="preview.css">
-</head>
-<body>
-
-<section class="st" data-state="Plan, usage and settings">
-  <div class="ph"><div><h1>Account</h1><p class="meta">Mira Ilić · signed in with Google</p></div></div>
-  <div class="stack" style="max-width:760px">
-    <div class="card">
-      <div class="row between"><h2 class="gh" style="margin:0">Free plan</h2><span class="xs muted">Runs reset on 1 December</span></div>
-      <div class="stack-sm" style="margin-top:12px">
-        <div><div class="row between"><span>Runs this month</span><span><b>34</b> <span class="muted">of 100</span></span></div><div class="meter"><i style="width:34%"></i></div></div>
-        <div><div class="row between"><span>Agents</span><span><b>3</b> <span class="muted">of 3</span></span></div><div class="meter bad"><i style="width:100%"></i></div><div class="xs" style="color:var(--danger);margin-top:4px">At the limit. Delete an agent to create another.</div></div>
-        <div><div class="row between"><span>Apps connected</span><span><b>3</b> <span class="muted">of 5</span></span></div><div class="meter"><i style="width:60%"></i></div></div>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1"
+    />
+    <title>Account (SRF-11)</title>
+    <link rel="stylesheet" href="preview.css" />
+  </head>
+  <body>
+    <section
+      class="st"
+      data-state="Plan, usage and settings"
+    >
+      <div class="ph">
+        <div>
+          <h1>Account</h1>
+          <p class="meta">
+            Mira Ilić · signed in with Google
+          </p>
+        </div>
       </div>
-    </div>
-    <div class="card"><h2 class="gh">Preferences</h2>
-      <div class="stack-sm">
-        <div class="field" style="max-width:360px"><label for="tz">Time zone</label><select id="tz" class="input"><option>Europe/Belgrade, 09:12</option></select><span class="help">Schedules and times are shown in this zone.</span></div>
-        <div class="field"><span class="lbl">Appearance</span><div class="seg" role="group" aria-label="Appearance"><button>Light</button><button>Dark</button><button aria-pressed="true">System</button></div></div>
+      <div class="stack" style="max-width: 760px">
+        <div class="card">
+          <div class="row between">
+            <h2 class="gh" style="margin: 0">Free plan</h2>
+            <span class="xs muted"
+              >Runs reset on 1 December</span
+            >
+          </div>
+          <div class="stack-sm" style="margin-top: 12px">
+            <div>
+              <div class="row between">
+                <span>Runs this month</span
+                ><span
+                  ><b>34</b>
+                  <span class="muted">of 100</span></span
+                >
+              </div>
+              <div class="meter">
+                <i style="width: 34%"></i>
+              </div>
+            </div>
+            <div>
+              <div class="row between">
+                <span>Agents</span
+                ><span
+                  ><b>3</b>
+                  <span class="muted">of 3</span></span
+                >
+              </div>
+              <div class="meter bad">
+                <i style="width: 100%"></i>
+              </div>
+              <div
+                class="xs"
+                style="
+                  color: var(--danger);
+                  margin-top: 4px;
+                "
+              >
+                At the limit. Delete an agent to create
+                another.
+              </div>
+            </div>
+            <div>
+              <div class="row between">
+                <span>Apps connected</span
+                ><span
+                  ><b>3</b>
+                  <span class="muted">of 5</span></span
+                >
+              </div>
+              <div class="meter">
+                <i style="width: 60%"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <h2 class="gh">Preferences</h2>
+          <div class="stack-sm">
+            <div class="field" style="max-width: 360px">
+              <label for="tz">Time zone</label
+              ><select id="tz" class="input">
+                <option>
+                  Europe/Belgrade, 09:12
+                </option></select
+              ><span class="help"
+                >Schedules and times are shown in this
+                zone.</span
+              >
+            </div>
+            <div class="field">
+              <span class="lbl">Appearance</span>
+              <div
+                class="seg"
+                role="group"
+                aria-label="Appearance"
+              >
+                <button>Light</button><button>Dark</button
+                ><button aria-pressed="true">System</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <h2 class="gh">Help and legal</h2>
+          <div class="row wrap" style="gap: 16px">
+            <a href="#">Help and support</a
+            ><a href="privacy-and-terms.html"
+              >Privacy and terms</a
+            >
+          </div>
+        </div>
+        <div class="row between card tight">
+          <span>Sign out of this device</span
+          ><button class="btn">
+            <i data-i="out" class="sm"></i>Sign out
+          </button>
+        </div>
+        <div
+          class="card tight"
+          style="border-color: var(--danger-soft)"
+        >
+          <div class="row between">
+            <div>
+              <b>Delete account</b>
+              <div class="xs muted">
+                Deletes your agents, runs, results and app
+                connections within 24 hours.
+              </div>
+            </div>
+            <button
+              class="btn"
+              style="color: var(--danger)"
+            >
+              Delete account…
+            </button>
+          </div>
+        </div>
       </div>
-    </div>
-    <div class="card"><h2 class="gh">Help and legal</h2><div class="row wrap" style="gap:16px"><a href="#">Help and support</a><a href="privacy-and-terms.html">Privacy and terms</a></div></div>
-    <div class="row between card tight"><span>Sign out of this device</span><button class="btn"><i data-i="out" class="sm"></i>Sign out</button></div>
-    <div class="card tight" style="border-color:var(--danger-soft)"><div class="row between"><div><b>Delete account</b><div class="xs muted">Deletes your agents, runs, results and app connections within 24 hours.</div></div><button class="btn" style="color:var(--danger)">Delete account…</button></div></div>
-  </div>
-</section>
+    </section>
 
-<section class="st" data-state="Delete account confirmation" data-shell="none">
-  <div class="overlay"><div class="dialog" role="dialog" aria-labelledby="da"><h2 id="da">Delete your account?</h2><p>Your 3 agents, their runs and results, and your app connections are deleted within 24 hours. You are signed out now. This cannot be undone.</p><div class="field" style="margin-top:16px"><label for="cf">Type DELETE to confirm</label><input id="cf" class="input"></div><div class="acts"><button class="btn">Cancel</button><button class="btn danger" disabled>Delete account</button></div></div></div>
-</section>
+    <section
+      class="st"
+      data-state="Delete account confirmation"
+      data-shell="none"
+    >
+      <div class="overlay">
+        <div
+          class="dialog"
+          role="dialog"
+          aria-labelledby="da"
+        >
+          <h2 id="da">Delete your account?</h2>
+          <p>
+            Your 3 agents, their runs and results, and your
+            app connections are deleted within 24 hours. You
+            are signed out now. This cannot be undone.
+          </p>
+          <div class="field" style="margin-top: 16px">
+            <label for="cf">Type DELETE to confirm</label
+            ><input id="cf" class="input" />
+          </div>
+          <div class="acts">
+            <button class="btn">Cancel</button
+            ><button class="btn danger" disabled>
+              Delete account
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
 
-<script src="preview.js"></script>
-</body>
+    <script src="preview.js"></script>
+  </body>
 </html>

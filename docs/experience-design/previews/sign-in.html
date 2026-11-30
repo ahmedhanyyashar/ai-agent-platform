@@ -1,48 +1,148 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sign-in (SRF-1)</title>
-<link rel="stylesheet" href="preview.css">
-</head>
-<body>
-
-<section class="st" data-state="Sign in or try the demo" data-shell="none">
-  <div class="public">
-    <div class="col">
-      <div class="mark" style="margin-bottom:48px"><span class="logo"><i data-i="spark" class="sm"></i></span>Agent Platform</div>
-      <h1>Describe a chore. An agent does it.</h1>
-      <p class="muted" style="margin-top:12px;font-size:var(--text-md);line-height:var(--text-md-lh)">Agents read your mail, documents and chat on a schedule and bring back what matters, with every step shown.</p>
-      <div class="stack-sm" style="margin-top:32px">
-        <a class="btn primary block" href="dashboard.html" style="height:44px">Try the demo, no sign-up</a>
-        <p class="xs muted" style="text-align:center">Sample mail, documents and chat. Deleted after 24 hours.</p>
-        <div class="row" style="gap:12px;margin:12px 0"><span style="flex:1;border-top:1px solid var(--border)"></span><span class="xs muted">or</span><span style="flex:1;border-top:1px solid var(--border)"></span></div>
-        <button class="btn block" style="height:44px">Continue with Google</button>
-        <button class="btn block" style="height:44px">Continue with GitHub</button>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1"
+    />
+    <title>Sign-in (SRF-1)</title>
+    <link rel="stylesheet" href="preview.css" />
+  </head>
+  <body>
+    <section
+      class="st"
+      data-state="Sign in or try the demo"
+      data-shell="none"
+    >
+      <div class="public">
+        <div class="col">
+          <div class="mark" style="margin-bottom: 48px">
+            <span class="logo"
+              ><i data-i="spark" class="sm"></i></span
+            >Agent Platform
+          </div>
+          <h1>Describe a chore. An agent does it.</h1>
+          <p
+            class="muted"
+            style="
+              margin-top: 12px;
+              font-size: var(--text-base);
+              line-height: var(--text-base-lh);
+            "
+          >
+            Agents read your mail, documents and chat on a
+            schedule and bring back what matters, with every
+            step shown.
+          </p>
+          <div class="stack-sm" style="margin-top: 32px">
+            <a
+              class="btn primary block"
+              href="dashboard.html"
+              style="height: 44px"
+              >Try the demo, no sign-up</a
+            >
+            <p class="xs muted" style="text-align: center">
+              Sample mail, documents and chat. Deleted after
+              24 hours.
+            </p>
+            <div
+              class="row"
+              style="gap: 12px; margin: 12px 0"
+            >
+              <span
+                style="
+                  flex: 1;
+                  border-top: 1px solid var(--border);
+                "
+              ></span
+              ><span class="xs muted">or</span
+              ><span
+                style="
+                  flex: 1;
+                  border-top: 1px solid var(--border);
+                "
+              ></span>
+            </div>
+            <button class="btn block" style="height: 44px">
+              Continue with Google
+            </button>
+            <button class="btn block" style="height: 44px">
+              Continue with GitHub
+            </button>
+          </div>
+        </div>
+        <div class="foot xs">
+          <a href="privacy-and-terms.html"
+            >Privacy and terms</a
+          ><a href="#">Help</a>
+        </div>
       </div>
-    </div>
-    <div class="foot xs"><a href="privacy-and-terms.html">Privacy and terms</a><a href="#">Help</a></div>
-  </div>
-</section>
+    </section>
 
-<section class="st" data-state="Demo sign-ups paused" data-shell="none">
-  <div class="public"><div class="col">
-    <div class="mark" style="margin-bottom:48px"><span class="logo"><i data-i="spark" class="sm"></i></span>Agent Platform</div>
-    <h1>Describe a chore. An agent does it.</h1>
-    <div class="banner warn" style="margin-top:24px"><span class="ic"><i data-i="warn"></i></span><div class="grow">The demo is full for the next hour. Sign in with an account, or try again later.</div></div>
-    <div class="stack-sm" style="margin-top:16px"><button class="btn block" style="height:44px">Continue with Google</button><button class="btn block" style="height:44px">Continue with GitHub</button></div>
-  </div></div>
-</section>
+    <section
+      class="st"
+      data-state="Demo sign-ups paused"
+      data-shell="none"
+    >
+      <div class="public">
+        <div class="col">
+          <div class="mark" style="margin-bottom: 48px">
+            <span class="logo"
+              ><i data-i="spark" class="sm"></i></span
+            >Agent Platform
+          </div>
+          <h1>Describe a chore. An agent does it.</h1>
+          <div class="banner warn" style="margin-top: 24px">
+            <span class="ic"><i data-i="warn"></i></span>
+            <div class="grow">
+              The demo is full for the next hour. Sign in
+              with an account, or try again later.
+            </div>
+          </div>
+          <div class="stack-sm" style="margin-top: 16px">
+            <button class="btn block" style="height: 44px">
+              Continue with Google</button
+            ><button class="btn block" style="height: 44px">
+              Continue with GitHub
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
 
-<section class="st" data-state="Session ended" data-shell="none">
-  <div class="public"><div class="col">
-    <div class="mark" style="margin-bottom:48px"><span class="logo"><i data-i="spark" class="sm"></i></span>Agent Platform</div>
-    <div class="banner"><span class="ic"><i data-i="lock"></i></span><div class="grow">You were signed out after a long time away. Sign in again to continue; unsaved edits are kept.</div></div>
-    <div class="stack-sm" style="margin-top:16px"><button class="btn primary block" style="height:44px">Continue with Google</button></div>
-  </div></div>
-</section>
+    <section
+      class="st"
+      data-state="Session ended"
+      data-shell="none"
+    >
+      <div class="public">
+        <div class="col">
+          <div class="mark" style="margin-bottom: 48px">
+            <span class="logo"
+              ><i data-i="spark" class="sm"></i></span
+            >Agent Platform
+          </div>
+          <div class="banner">
+            <span class="ic"><i data-i="lock"></i></span>
+            <div class="grow">
+              You were signed out after a long time away.
+              Sign in again to continue; unsaved edits are
+              kept.
+            </div>
+          </div>
+          <div class="stack-sm" style="margin-top: 16px">
+            <button
+              class="btn primary block"
+              style="height: 44px"
+            >
+              Continue with Google
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
 
-<script src="preview.js"></script>
-</body>
+    <script src="preview.js"></script>
+  </body>
 </html>

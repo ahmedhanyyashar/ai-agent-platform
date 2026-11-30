@@ -1,33 +1,149 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Notifications (SRF-12)</title>
-<link rel="stylesheet" href="preview.css">
-</head>
-<body data-nav="home">
-
-<section class="st" data-state="Panel open from the bell">
-  <div class="row" style="justify-content:flex-end">
-    <div class="panel" role="dialog" aria-labelledby="nt">
-      <div class="panel-h"><h2 id="nt" style="font-weight:600">Notifications</h2><button class="btn quiet sm icon" title="Close" aria-label="Close notifications"><i data-i="x"></i></button></div>
-      <div class="list" style="border:0;border-radius:0">
-        <a class="li" href="run-detail.html" style="align-items:flex-start"><span style="color:var(--danger);display:grid;padding-top:2px"><i data-i="bad"></i></span><span class="grow"><span class="main-t">Channel catch-up failed</span><span class="xs muted" style="display:block">Chat stopped accepting its access · today at 06:00</span></span><span class="dot" style="color:var(--accent);margin-top:8px" aria-label="New"></span></a>
-        <a class="li" href="run-detail.html" style="align-items:flex-start"><span style="color:var(--success);display:grid;padding-top:2px"><i data-i="ok"></i></span><span class="grow"><span class="main-t">Inbox summary has a result</span><span class="xs muted" style="display:block">3 messages need a reply · today at 08:00</span></span><span class="dot" style="color:var(--accent);margin-top:8px" aria-label="New"></span></a>
-        <a class="li" href="run-detail.html" style="align-items:flex-start"><span style="color:var(--success);display:grid;padding-top:2px"><i data-i="ok"></i></span><span class="grow"><span class="main-t" style="font-weight:400">Weekly team report has a result</span><span class="xs muted" style="display:block">Friday at 16:00</span></span></a>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1"
+    />
+    <title>Notifications (SRF-12)</title>
+    <link rel="stylesheet" href="preview.css" />
+  </head>
+  <body data-nav="home">
+    <section
+      class="st"
+      data-state="Panel open from the bell"
+    >
+      <div class="row" style="justify-content: flex-end">
+        <div
+          class="panel"
+          role="dialog"
+          aria-labelledby="nt"
+        >
+          <div class="panel-h">
+            <h2 id="nt" style="font-weight: 600">
+              Notifications
+            </h2>
+            <button
+              class="btn quiet sm icon"
+              title="Close"
+              aria-label="Close notifications"
+            >
+              <i data-i="x"></i>
+            </button>
+          </div>
+          <div
+            class="list"
+            style="border: 0; border-radius: 0"
+          >
+            <a
+              class="li"
+              href="run-detail.html"
+              style="align-items: flex-start"
+              ><span
+                style="
+                  color: var(--danger);
+                  display: grid;
+                  padding-top: 2px;
+                "
+                ><i data-i="bad"></i></span
+              ><span class="grow"
+                ><span class="main-t"
+                  >Channel catch-up failed</span
+                ><span
+                  class="xs muted"
+                  style="display: block"
+                  >Chat stopped accepting its access · today
+                  at 06:00</span
+                ></span
+              ><span
+                class="dot"
+                style="color: var(--link); margin-top: 8px"
+                aria-label="New"
+              ></span
+            ></a>
+            <a
+              class="li"
+              href="run-detail.html"
+              style="align-items: flex-start"
+              ><span
+                style="
+                  color: var(--success);
+                  display: grid;
+                  padding-top: 2px;
+                "
+                ><i data-i="ok"></i></span
+              ><span class="grow"
+                ><span class="main-t"
+                  >Inbox summary has a result</span
+                ><span
+                  class="xs muted"
+                  style="display: block"
+                  >3 messages need a reply · today at
+                  08:00</span
+                ></span
+              ><span
+                class="dot"
+                style="color: var(--link); margin-top: 8px"
+                aria-label="New"
+              ></span
+            ></a>
+            <a
+              class="li"
+              href="run-detail.html"
+              style="align-items: flex-start"
+              ><span
+                style="
+                  color: var(--success);
+                  display: grid;
+                  padding-top: 2px;
+                "
+                ><i data-i="ok"></i></span
+              ><span class="grow"
+                ><span
+                  class="main-t"
+                  style="font-weight: 400"
+                  >Weekly team report has a result</span
+                ><span
+                  class="xs muted"
+                  style="display: block"
+                  >Friday at 16:00</span
+                ></span
+              ></a
+            >
+          </div>
+        </div>
       </div>
-    </div>
-  </div>
-</section>
+    </section>
 
-<section class="st" data-state="Nothing new" data-bell="0">
-  <div class="row" style="justify-content:flex-end">
-    <div class="panel"><div class="panel-h"><h2 style="font-weight:600">Notifications</h2><button class="btn quiet sm icon" title="Close" aria-label="Close notifications"><i data-i="x"></i></button></div>
-      <div class="state" style="padding:32px 24px"><span class="circ"><i data-i="bell"></i></span><p>Nothing new. Failures and new results appear here until you open them.</p></div></div>
-  </div>
-</section>
+    <section
+      class="st"
+      data-state="Nothing new"
+      data-bell="0"
+    >
+      <div class="row" style="justify-content: flex-end">
+        <div class="panel">
+          <div class="panel-h">
+            <h2 style="font-weight: 600">Notifications</h2>
+            <button
+              class="btn quiet sm icon"
+              title="Close"
+              aria-label="Close notifications"
+            >
+              <i data-i="x"></i>
+            </button>
+          </div>
+          <div class="state" style="padding: 32px 24px">
+            <span class="circ"><i data-i="bell"></i></span>
+            <p>
+              Nothing new. Failures and new results appear
+              here until you open them.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
 
-<script src="preview.js"></script>
-</body>
+    <script src="preview.js"></script>
+  </body>
 </html>

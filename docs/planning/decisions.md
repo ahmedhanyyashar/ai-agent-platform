@@ -34,7 +34,7 @@ Options: (1) several slices at once; (2) one slice at a time with spikes between
 
 Outcome: option 2.
 
-Consequences: Good: each slice is finished and checked. Bad: less overlap; the critical path in the [order](order.md) section is the schedule.
+Consequences: Good: each slice is finished and checked. Bad: less overlap; the critical path in the [order](plan.md#order) section is the schedule.
 
 ## PD-4 Walking skeleton first, spikes inside its environment
 
@@ -56,7 +56,7 @@ Context: Isolation, credential handling and permission enforcement decide whethe
 
 Options: (1) value first; (2) risk first within what the blockers allow.
 
-Outcome: option 2, as laid out in the [order](order.md) section.
+Outcome: option 2, as laid out in the [order](plan.md#order) section.
 
 Consequences: Good: the largest risks are met while change is cheap. Bad: visible features arrive later.
 
@@ -90,7 +90,7 @@ Status: proposed. Serves: A-18.
 
 Context: Several libraries and values were left open at planning.
 
-Options: (1) a separate decision step; (2) each resolved where it is first needed, as listed in the [inputs](inputs.md) section.
+Options: (1) a separate decision step; (2) each resolved where it is first needed, as listed in the [inputs](plan.md#inputs) section.
 
 Outcome: option 2.
 
@@ -143,11 +143,11 @@ Run 2026-11-13. A result without evidence reads "needs a read".
 | G3 Every item traces to the definition                                       | Pass                                          | Automated: every slice, spike and decision cites a definition item                                                                                                                                                                                        |
 | G4 Every slice vertical and demonstrable or verifiable                       | Needs a read                                  | All 46 slices carry outcome, delivers, blockers, acceptance, verification and size (counted). Whether each cuts through every layer it needs needs a reader                                                                                               |
 | G5 Every slice within the size limit                                         | Pass                                          | 19 slices S, 27 slices M, none larger (counted)                                                                                                                                                                                                           |
-| G6 Blockers acyclic and order respects them                                  | Pass for cycles, needs a read for the order   | Automated: no cycle among slices and spikes; every spike is depended on. The order in the [order](order.md) section needs a read                                                                                                                          |
-| G7 Every risk, assumption and open decision has a spike, slice or deferral   | Needs a read                                  | All 19 earlier change requests appear in the [inputs](inputs.md) section with what each blocks (checked by script); open design decisions map to spikes and slices; whether the risks of the design are all covered needs a reader                        |
+| G6 Blockers acyclic and order respects them                                  | Pass for cycles, needs a read for the order   | Automated: no cycle among slices and spikes; every spike is depended on. The order in the [order](plan.md#order) section needs a read                                                                                                                     |
+| G7 Every risk, assumption and open decision has a spike, slice or deferral   | Needs a read                                  | All 19 earlier change requests appear in the [inputs](plan.md#inputs) section with what each blocks (checked by script); open design decisions map to spikes and slices; whether the risks of the design are all covered needs a reader                   |
 | G8 First increment is a walking skeleton through every unit and the pipeline | Needs a read                                  | SL-1 names all three applications, the store and the staging deployment                                                                                                                                                                                   |
-| G9 Every quality target has a scheduled verification                         | Pass                                          | All 21 targets appear in the [verification plan](verification-plan.md) section with a first slice (checked by script)                                                                                                                                     |
-| G10 Every increment has exit criteria                                        | Pass                                          | Seven increments, each with exit criteria in the [order](order.md) section                                                                                                                                                                                |
+| G9 Every quality target has a scheduled verification                         | Pass                                          | All 21 targets appear in the [verification plan](plan.md#verification-plan) section with a first slice (checked by script)                                                                                                                                |
+| G10 Every increment has exit criteria                                        | Pass                                          | Seven increments, each with exit criteria in the [order](plan.md#order) section                                                                                                                                                                           |
 | G11 Every open change request resolved, scheduled or deferred                | Pass for listing, needs a read for adequacy   | Each is listed with what it blocks; none is resolved by this stage                                                                                                                                                                                        |
 | G12 No design, requirement or technology change                              | Pass                                          | No earlier-stage file was edited (checked by file times)                                                                                                                                                                                                  |
 | G13 Consistency analysis                                                     | Done by the author, needs an independent read | Slice references checked by the tool; blockers checked for cycles; spikes checked for dependents; scenario probes (a spike fails, a decision arrives late) covered by the "if no" outcomes and the handling of change; size and order checked by counting |

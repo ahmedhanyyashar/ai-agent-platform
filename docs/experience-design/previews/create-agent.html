@@ -1,85 +1,289 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Create agent (SRF-3)</title>
-<link rel="stylesheet" href="preview.css">
-</head>
-<body>
-
-<section class="st" data-state="Describe the chore" data-shell="none">
-  <div class="flow">
-    <div class="flow-top"><a class="btn quiet sm" href="dashboard.html"><i data-i="x"></i>Close</a><span class="xs muted">Create agent</span><span style="width:72px"></span></div>
-    <div class="flow-col">
-      <h1>What chore should an agent do for you?</h1>
-      <p class="lead">Describe it in a sentence. You get a draft to check before anything runs.</p>
-      <div class="field" style="margin-top:24px"><label for="p" class="sr">Describe the chore</label><textarea id="p" class="input prompt">Every weekday morning, read my inbox and tell me what needs a reply today</textarea>
-        <div class="row between"><span class="help">Say what it should read, what it should produce and when.</span><button class="btn primary">Create draft</button></div></div>
-      <h2 class="gh" style="margin-top:32px">Or start from a template</h2>
-      <div class="templates">
-        <a class="card tpl" href="#"><span class="agentmark"><i data-i="inbox"></i></span><div><div class="t">Inbox summary</div><div class="muted">Each morning, what needs a reply</div></div></a>
-        <a class="card tpl" href="#"><span class="agentmark"><i data-i="doc"></i></span><div><div class="t">Weekly team report</div><div class="muted">What changed in shared documents</div></div></a>
-        <a class="card tpl" href="#"><span class="agentmark"><i data-i="chat"></i></span><div><div class="t">Channel catch-up</div><div class="muted">What you missed in a busy channel</div></div></a>
-        <a class="card tpl" href="#"><span class="agentmark"><i data-i="cal"></i></span><div><div class="t">Meeting prep</div><div class="muted">Notes and open threads before a meeting</div></div></a>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1"
+    />
+    <title>Create agent (SRF-3)</title>
+    <link rel="stylesheet" href="preview.css" />
+  </head>
+  <body>
+    <section
+      class="st"
+      data-state="Describe the chore"
+      data-shell="none"
+    >
+      <div class="flow">
+        <div class="flow-top">
+          <a class="btn quiet sm" href="dashboard.html"
+            ><i data-i="x"></i>Close</a
+          ><span class="xs muted">Create agent</span
+          ><span style="width: 72px"></span>
+        </div>
+        <div class="flow-col">
+          <h1>What chore should an agent do for you?</h1>
+          <p class="lead">
+            Describe it in a sentence. You get a draft to
+            check before anything runs.
+          </p>
+          <div class="field" style="margin-top: 24px">
+            <label for="p" class="sr"
+              >Describe the chore</label
+            ><textarea id="p" class="input prompt">
+Every weekday morning, read my inbox and tell me what needs a reply today</textarea>
+            <div class="row between">
+              <span class="help"
+                >Say what it should read, what it should
+                produce and when.</span
+              ><button class="btn primary">
+                Create draft
+              </button>
+            </div>
+          </div>
+          <h2 class="gh" style="margin-top: 32px">
+            Or start from a template
+          </h2>
+          <div class="templates">
+            <a class="card tpl" href="#"
+              ><span class="agentmark"
+                ><i data-i="inbox"></i
+              ></span>
+              <div>
+                <div class="t">Inbox summary</div>
+                <div class="muted">
+                  Each morning, what needs a reply
+                </div>
+              </div></a
+            >
+            <a class="card tpl" href="#"
+              ><span class="agentmark"
+                ><i data-i="doc"></i
+              ></span>
+              <div>
+                <div class="t">Weekly team report</div>
+                <div class="muted">
+                  What changed in shared documents
+                </div>
+              </div></a
+            >
+            <a class="card tpl" href="#"
+              ><span class="agentmark"
+                ><i data-i="chat"></i
+              ></span>
+              <div>
+                <div class="t">Channel catch-up</div>
+                <div class="muted">
+                  What you missed in a busy channel
+                </div>
+              </div></a
+            >
+            <a class="card tpl" href="#"
+              ><span class="agentmark"
+                ><i data-i="cal"></i
+              ></span>
+              <div>
+                <div class="t">Meeting prep</div>
+                <div class="muted">
+                  Notes and open threads before a meeting
+                </div>
+              </div></a
+            >
+          </div>
+        </div>
       </div>
-    </div>
-  </div>
-</section>
+    </section>
 
-<section class="st" data-state="A clarifying question" data-shell="none">
-  <div class="flow">
-    <div class="flow-top"><a class="btn quiet sm" href="#"><i data-i="left"></i>Back</a><span class="xs muted">Question 1 of 2</span><a class="btn quiet sm" href="dashboard.html"><i data-i="x"></i>Close</a></div>
-    <div class="flow-col">
-      <p class="xs muted">"Every weekday morning, read my inbox and tell me what needs a reply today"</p>
-      <h1 style="margin-top:12px">What time should it run?</h1>
-      <div class="opts" role="radiogroup" aria-label="What time should it run?" style="margin-top:20px">
-        <div class="opt" role="radio" aria-checked="false"><span class="r"></span>07:00, before you start</div>
-        <div class="opt" role="radio" aria-checked="true"><span class="r"></span>08:00</div>
-        <div class="opt" role="radio" aria-checked="false"><span class="r"></span>09:00</div>
-        <div class="opt" role="radio" aria-checked="false"><span class="r"></span>Something else</div>
+    <section
+      class="st"
+      data-state="A clarifying question"
+      data-shell="none"
+    >
+      <div class="flow">
+        <div class="flow-top">
+          <a class="btn quiet sm" href="#"
+            ><i data-i="left"></i>Back</a
+          ><span class="xs muted">Question 1 of 2</span
+          ><a class="btn quiet sm" href="dashboard.html"
+            ><i data-i="x"></i>Close</a
+          >
+        </div>
+        <div class="flow-col">
+          <p class="xs muted">
+            “Every weekday morning, read my inbox and tell
+            me what needs a reply today”
+          </p>
+          <h1 style="margin-top: 12px">
+            What time should it run?
+          </h1>
+          <div
+            class="opts"
+            role="radiogroup"
+            aria-label="What time should it run?"
+            style="margin-top: 20px"
+          >
+            <div
+              class="opt"
+              role="radio"
+              aria-checked="false"
+            >
+              <span class="r"></span>07:00, before you start
+            </div>
+            <div
+              class="opt"
+              role="radio"
+              aria-checked="true"
+            >
+              <span class="r"></span>08:00
+            </div>
+            <div
+              class="opt"
+              role="radio"
+              aria-checked="false"
+            >
+              <span class="r"></span>09:00
+            </div>
+            <div
+              class="opt"
+              role="radio"
+              aria-checked="false"
+            >
+              <span class="r"></span>Something else
+            </div>
+          </div>
+          <div
+            class="row"
+            style="
+              margin-top: 24px;
+              justify-content: flex-end;
+            "
+          >
+            <button class="btn quiet">
+              Skip, decide later</button
+            ><button class="btn primary">
+              Next question
+            </button>
+          </div>
+        </div>
       </div>
-      <div class="row" style="margin-top:24px;justify-content:flex-end"><button class="btn quiet">Skip, decide later</button><button class="btn primary">Continue</button></div>
-    </div>
-  </div>
-</section>
+    </section>
 
-<section class="st" data-state="Writing the draft" data-shell="none">
-  <div class="flow">
-    <div class="flow-top"><span></span><span class="xs muted">Create agent</span><span style="width:72px"></span></div>
-    <div class="flow-col">
-      <h1>Writing your draft</h1>
-      <p class="lead">This takes about half a minute. Nothing runs until you save it.</p>
-      <ol class="stages" style="margin-top:24px" aria-live="polite">
-        <li class="done"><span class="ic"><i data-i="ok"></i></span>Understood the chore</li>
-        <li class="done"><span class="ic"><i data-i="ok"></i></span>Chose the apps: Mail</li>
-        <li class="now"><span class="ic"><span class="spin"></span></span>Writing the instructions</li>
-        <li><span class="ic"><i data-i="clock"></i></span>Setting the schedule</li>
-      </ol>
-      <button class="btn" style="margin-top:24px">Cancel</button>
-    </div>
-  </div>
-</section>
+    <section
+      class="st"
+      data-state="Writing the draft"
+      data-shell="none"
+    >
+      <div class="flow">
+        <div class="flow-top">
+          <span></span
+          ><span class="xs muted">Create agent</span
+          ><span style="width: 72px"></span>
+        </div>
+        <div class="flow-col">
+          <h1>Writing your draft</h1>
+          <p class="lead">
+            This takes about half a minute. Nothing runs
+            until you save it.
+          </p>
+          <ol
+            class="stages"
+            style="margin-top: 24px"
+            aria-live="polite"
+          >
+            <li class="done">
+              <span class="ic"><i data-i="ok"></i></span
+              >Understood the chore
+            </li>
+            <li class="done">
+              <span class="ic"><i data-i="ok"></i></span
+              >Chose the apps: Mail
+            </li>
+            <li class="now">
+              <span class="ic"
+                ><span class="spin"></span></span
+              >Writing the instructions
+            </li>
+            <li>
+              <span class="ic"><i data-i="clock"></i></span
+              >Setting the schedule
+            </li>
+          </ol>
+          <button class="btn" style="margin-top: 24px">
+            Cancel
+          </button>
+        </div>
+      </div>
+    </section>
 
-<section class="st" data-state="Could not write a draft" data-shell="none">
-  <div class="flow">
-    <div class="flow-top"><a class="btn quiet sm" href="dashboard.html"><i data-i="x"></i>Close</a><span class="xs muted">Create agent</span><span style="width:72px"></span></div>
-    <div class="flow-col">
-      <div class="fail"><h2><i data-i="bad"></i>The draft could not be written</h2><p>The service that writes drafts is not answering right now. Your description is kept; try again in a minute.</p><div class="acts"><button class="btn primary">Try again</button><a class="btn" href="dashboard.html">Back to Home</a></div></div>
-      <div class="field" style="margin-top:24px"><label for="p2">Your description</label><textarea id="p2" class="input prompt">Every weekday morning, read my inbox and tell me what needs a reply today</textarea></div>
-    </div>
-  </div>
-</section>
+    <section
+      class="st"
+      data-state="Could not write a draft"
+      data-shell="none"
+    >
+      <div class="flow">
+        <div class="flow-top">
+          <a class="btn quiet sm" href="dashboard.html"
+            ><i data-i="x"></i>Close</a
+          ><span class="xs muted">Create agent</span
+          ><span style="width: 72px"></span>
+        </div>
+        <div class="flow-col">
+          <div class="fail">
+            <h2>
+              <i data-i="bad"></i>The draft could not be
+              written
+            </h2>
+            <p>
+              The service that writes drafts is not
+              answering right now. Your description is kept;
+              try again in a minute.
+            </p>
+            <div class="acts">
+              <button class="btn primary">Try again</button
+              ><a class="btn" href="dashboard.html"
+                >Back to Home</a
+              >
+            </div>
+          </div>
+          <div class="field" style="margin-top: 24px">
+            <label for="p2">Your description</label
+            ><textarea id="p2" class="input prompt">
+Every weekday morning, read my inbox and tell me what needs a reply today</textarea>
+          </div>
+        </div>
+      </div>
+    </section>
 
-<section class="st" data-state="At the agent limit" data-shell="none">
-  <div class="flow">
-    <div class="flow-top"><a class="btn quiet sm" href="dashboard.html"><i data-i="x"></i>Close</a><span class="xs muted">Create agent</span><span style="width:72px"></span></div>
-    <div class="flow-col">
-      <div class="banner warn"><span class="ic"><i data-i="warn"></i></span><div class="grow"><b>You have 3 of 3 agents on the Free plan.</b> Delete or replace one to create another.</div><a class="btn sm" href="agents-list.html">Open Agents</a></div>
-    </div>
-  </div>
-</section>
+    <section
+      class="st"
+      data-state="At the agent limit"
+      data-shell="none"
+    >
+      <div class="flow">
+        <div class="flow-top">
+          <a class="btn quiet sm" href="dashboard.html"
+            ><i data-i="x"></i>Close</a
+          ><span class="xs muted">Create agent</span
+          ><span style="width: 72px"></span>
+        </div>
+        <div class="flow-col">
+          <div class="banner warn">
+            <span class="ic"><i data-i="warn"></i></span>
+            <div class="grow">
+              <b
+                >You have 3 of 3 agents on the Free plan.</b
+              >
+              Delete or replace one to create another.
+            </div>
+            <a class="btn sm" href="agents-list.html"
+              >Open Agents</a
+            >
+          </div>
+        </div>
+      </div>
+    </section>
 
-<script src="preview.js"></script>
-</body>
+    <script src="preview.js"></script>
+  </body>
 </html>

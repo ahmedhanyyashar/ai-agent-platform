@@ -76,12 +76,12 @@ pnpm test:e2e --project=narrow
 
 Everything is under [docs](docs/README.md), which says when to read each document.
 
-- [Discovery](docs/discovery) and [strategy](docs/strategy): the problem, the users, the business model and the scope.
-- [Definition](docs/definition): actors, capabilities, journeys, business rules, lifecycles and quality targets.
-- [Experience design](docs/experience-design): surfaces, flows, patterns, the design system, content, accessibility, screens and their [previews](docs/experience-design/previews).
-- [System design](docs/system-design): architecture, runtime, data, interfaces, threats and technology.
-- [Planning](docs/planning): slices, order, the release plan and the verification plan.
-- [Build](docs/build): the blueprint, conventions, decisions, slice records and increment reviews.
+- [Discovery](docs/discovery/brief.md) and [strategy](docs/strategy/strategy.md): the problem, the users, the business model and the scope.
+- [Definition](docs/definition): glossary, domain (actors, entities, lifecycles, rules), requirements (capabilities, journeys, quality targets) and decisions.
+- [Experience design](docs/experience-design): research, structure and flows, the design system, patterns, content, screens, previews and evaluation.
+- [Architecture](docs/architecture.md) and [system design](docs/system-design): how the system is built, its interfaces, threats and decisions.
+- [Planning](docs/planning): the plan (order, spikes, release and verification plans) and the slices.
+- [Build](docs/build): the blueprint, decisions, slice records and increment reviews; conventions are in [CONTRIBUTING](CONTRIBUTING.md).
 - [Backlog](docs/backlog.md): every family of the product map with what the product does about it.
 
 `AGENTS.md` and `CONTRIBUTING.md` hold the working rules for contributors.

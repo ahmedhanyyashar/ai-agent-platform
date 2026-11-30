@@ -40,6 +40,7 @@ export function latestResults(
       runId: results.runId,
       agentId: runs.agentId,
       agentName: agents.name,
+      sections: results.sections,
       createdAt: results.createdAt,
     })
     .from(results)
@@ -103,6 +104,7 @@ export function finishedRunsSince(
     .select({
       id: runs.id,
       status: runs.status,
+      agentId: runs.agentId,
       agentName: agents.name,
       skipReason: runs.skipReason,
       explanation: runs.failureExplanation,

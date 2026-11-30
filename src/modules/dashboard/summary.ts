@@ -1,5 +1,10 @@
+import { z } from "zod"
+
 import { parameters } from "@/lib/config"
-import { parseStoredSchedule } from "@/lib/contracts"
+import {
+  parseStoredSchedule,
+  resultSection,
+} from "@/lib/contracts"
 import {
   finishedRunsSince,
   getAccountTimezone,
@@ -102,6 +107,11 @@ export function summaryFor(
                 agentId: a.agentId,
                 agentName: a.name,
                 dueAt: due.toISOString(),
+                blocked: attention.some(
+                  (i) =>
+                    i.kind === "needs_connection" &&
+                    i.agentId === a.agentId
+                ),
               },
             ]
           : []
@@ -119,26 +129,14 @@ export function summaryFor(
     const briefing: BriefingLine[] = []
     const of = (status: string) =>
       recent.filter((r) => r.status === status)
-    if (recent.length === 0) {
-      briefing.push({
-        text: `No runs in the last ${parameters.briefingWindowHours} hours.`,
-        runIds: [],
-      })
-    }
-    for (const [status, one, many] of [
-      ["completed", "completed", "completed"],
-      ["failed", "failed", "failed"],
-      ["running", "is running", "are running"],
-      ["skipped", "was skipped", "were skipped"],
-    ] as const) {
-      const rows = of(status)
-      if (rows.length > 0) {
-        briefing.push({
-          text: `${rows.length} ${rows.length === 1 ? "run" : "runs"} ${rows.length === 1 ? one : many} in the last ${parameters.briefingWindowHours} hours.`,
-          runIds: rows.map((r) => r.id),
-        })
-      }
-    }
+    const ran = new Set(recent.map((r) => r.agentId)).size
+    briefing.push({
+      text:
+        ran === 0
+          ? `No agent ran in the last ${parameters.briefingWindowHours} hours.`
+          : `${ran === 1 ? "One agent" : `${ran} agents`} ran in the last ${parameters.briefingWindowHours} hours.`,
+      runIds: recent.map((r) => r.id),
+    })
     for (const r of of("failed")) {
       briefing.push({
         text: `${r.agentName} failed: ${r.explanation ?? "no reason recorded"}`,
@@ -167,6 +165,9 @@ export function summaryFor(
         runId: r.runId,
         agentId: r.agentId,
         agentName: r.agentName,
+        sections:
+          z.array(resultSection).safeParse(r.sections)
+            .data ?? [],
         at: r.createdAt.toISOString(),
       })),
       upcoming,

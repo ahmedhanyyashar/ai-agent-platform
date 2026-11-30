@@ -129,6 +129,20 @@ function Body({ section }: { section: ResultSection }) {
   }
 }
 
+// One named section of a result, as the run page and the home show it.
+export function SectionView({
+  section,
+}: {
+  section: ResultSection
+}) {
+  return (
+    <section className="flex flex-col gap-2">
+      <h3>{section.name}</h3>
+      <Body section={section} />
+    </section>
+  )
+}
+
 // FR-53, FR-55, FR-56: the result as typed sections, then the items the run
 // produced in apps, each with its app and a link.
 export function ResultSections({
@@ -145,13 +159,10 @@ export function ResultSections({
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         {result.sections.map((section) => (
-          <section
+          <SectionView
             key={section.name}
-            className="flex flex-col gap-2"
-          >
-            <h3>{section.name}</h3>
-            <Body section={section} />
-          </section>
+            section={section}
+          />
         ))}
         {result.references.length ? (
           <section className="flex flex-col gap-2">

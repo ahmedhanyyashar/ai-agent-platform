@@ -7,6 +7,8 @@ import type { Route } from "next"
 import { cookies } from "next/headers"
 import Link from "next/link"
 
+import { AgentMark } from "@/components/agent-mark"
+import { SectionView } from "@/components/result-sections"
 import { StatusBadge } from "@/components/status-badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -32,8 +34,22 @@ import { summaryFor } from "@/modules/dashboard"
 import { sessionContext } from "@/server/context"
 import { sessionCookie } from "@/server/session"
 
-// SRF-2: the briefing, what needs the person, the latest results and the
-// upcoming runs (PAT-8). Every item links to its agent or run (FR-67).
+// The greeting follows the hour in the person's own time zone.
+function greeting(timeZone: string, now = new Date()) {
+  const hour = Number(
+    new Intl.DateTimeFormat("en-GB", {
+      hour: "numeric",
+      hourCycle: "h23",
+      timeZone,
+    }).format(now)
+  )
+  if (hour < 5 || hour >= 18) return "Good evening"
+  return hour < 12 ? "Good morning" : "Good afternoon"
+}
+
+// SRF-2: the briefing, what needs the person, the latest results with what
+// they say, and the upcoming runs (PAT-8). Every item links to its agent or
+// run (FR-67).
 export default async function DashboardPage() {
   const context = await sessionContext(
     (await cookies()).get(sessionCookie)?.value
@@ -48,10 +64,11 @@ export default async function DashboardPage() {
     context.accountId
   )
   const when = (iso: string) => formatTime(iso, timeZone)
+  const title = <h1>{greeting(timeZone)}</h1>
   if (!summary.hasAgents) {
     return (
       <main className="flex flex-col gap-6">
-        <h1>Home</h1>
+        {title}
         <Empty className="border">
           <EmptyHeader>
             <EmptyTitle>No agents yet</EmptyTitle>
@@ -70,23 +87,25 @@ export default async function DashboardPage() {
   }
   const { counts } = summary
   return (
-    <main className="flex flex-col gap-6">
+    <main className="flex flex-col gap-8">
       <div className="flex flex-col gap-1">
-        <h1>Home</h1>
-        <div className="flex flex-col text-muted-foreground">
-          {summary.briefing.map((line) => (
-            <p key={line.text}>{line.text}</p>
-          ))}
-        </div>
+        {title}
+        <p className="text-muted-foreground">
+          {summary.briefing
+            .map((line) => line.text)
+            .join(" ")}
+        </p>
       </div>
-      <div className="grid gap-6 lg:grid-cols-3">
-        <div className="flex flex-col gap-6 lg:col-span-2">
-          <section className="flex flex-col gap-2">
-            <h2 className="text-xs text-muted-foreground">
+      <div className="grid gap-8 lg:grid-cols-3">
+        <div className="flex flex-col gap-8 lg:col-span-2">
+          <section className="flex flex-col gap-3">
+            <h2 className="flex items-center gap-2">
               Needs you
-              {summary.attention.length > 0
-                ? ` ${summary.attention.length}`
-                : ""}
+              {summary.attention.length > 0 ? (
+                <span className="text-muted-foreground">
+                  {summary.attention.length}
+                </span>
+              ) : null}
             </h2>
             {summary.attention.length === 0 ? (
               <Empty className="border">
@@ -114,19 +133,14 @@ export default async function DashboardPage() {
                       </ItemMedia>
                       <ItemContent>
                         <ItemTitle>
-                          {item.agentName}
-                          <StatusBadge status="failed" />
+                          {item.agentName} failed
                         </ItemTitle>
                         <ItemDescription>
                           {item.message}
                         </ItemDescription>
                       </ItemContent>
                       <ItemActions>
-                        <Button
-                          asChild
-                          size="sm"
-                          variant="outline"
-                        >
+                        <Button asChild size="sm">
                           <Link
                             href={
                               `/runs/${item.runId}` as Route
@@ -154,20 +168,20 @@ export default async function DashboardPage() {
                             }
                           >
                             {item.agentName}
-                          </Link>
-                          Needs connection
+                          </Link>{" "}
+                          needs {item.apps.join(", ")}
                         </ItemTitle>
                         <ItemDescription>
-                          Connect {item.apps.join(", ")} so
-                          it can run.
+                          It will not run until{" "}
+                          {item.apps.join(", ")}{" "}
+                          {item.apps.length === 1
+                            ? "is"
+                            : "are"}{" "}
+                          connected.
                         </ItemDescription>
                       </ItemContent>
                       <ItemActions>
-                        <Button
-                          asChild
-                          size="sm"
-                          variant="outline"
-                        >
+                        <Button asChild size="sm">
                           <Link href="/apps">
                             Connect {item.apps.join(", ")}
                           </Link>
@@ -179,10 +193,16 @@ export default async function DashboardPage() {
               </ItemGroup>
             )}
           </section>
-          <section className="flex flex-col gap-2">
-            <h2 className="text-xs text-muted-foreground">
-              Latest results
-            </h2>
+          <section className="flex flex-col gap-3">
+            <div className="flex items-center justify-between">
+              <h2>Latest results</h2>
+              <Link
+                href="/runs"
+                className="text-sm text-link"
+              >
+                All runs
+              </Link>
+            </div>
             {summary.latestResults.length === 0 ? (
               <Empty className="border">
                 <EmptyHeader>
@@ -193,59 +213,87 @@ export default async function DashboardPage() {
                 </EmptyHeader>
               </Empty>
             ) : (
-              <ItemGroup className="gap-2">
+              <div className="flex flex-col gap-3">
                 {summary.latestResults.map((r) => (
-                  <Item
+                  <article
                     key={r.runId}
-                    variant="outline"
-                    asChild
+                    className="flex flex-col gap-4 rounded-lg border p-4"
                   >
-                    <Link
-                      href={`/runs/${r.runId}` as Route}
-                    >
-                      <ItemContent>
-                        <ItemTitle>{r.agentName}</ItemTitle>
-                        <ItemDescription>
+                    <div className="flex items-center gap-3">
+                      <AgentMark size="sm" />
+                      <div className="flex min-w-0 flex-1 flex-col">
+                        <Link
+                          href={
+                            `/agents/${r.agentId}` as Route
+                          }
+                          className="font-medium"
+                        >
+                          {r.agentName}
+                        </Link>
+                        <span className="text-xs text-muted-foreground">
                           {when(r.at)}
-                        </ItemDescription>
-                      </ItemContent>
+                        </span>
+                      </div>
                       <StatusBadge status="completed" />
-                    </Link>
-                  </Item>
+                    </div>
+                    {r.sections
+                      .slice(0, 2)
+                      .map((section) => (
+                        <SectionView
+                          key={section.name}
+                          section={section}
+                        />
+                      ))}
+                    <div className="flex justify-end border-t pt-3">
+                      <Button
+                        asChild
+                        size="sm"
+                        variant="outline"
+                      >
+                        <Link
+                          href={`/runs/${r.runId}` as Route}
+                        >
+                          Open run
+                        </Link>
+                      </Button>
+                    </div>
+                  </article>
                 ))}
-              </ItemGroup>
+              </div>
             )}
           </section>
         </div>
-        <section className="flex flex-col gap-2">
-          <h2 className="text-xs text-muted-foreground">
-            Coming up
-          </h2>
+        <section className="flex flex-col gap-3">
+          <h2>Coming up</h2>
           {summary.upcoming.length === 0 ? (
             <p className="text-muted-foreground">
               No runs are scheduled.
             </p>
           ) : (
-            <ItemGroup className="gap-2">
+            <ol className="flex flex-col gap-4 border-l pl-4">
               {summary.upcoming.map((u) => (
-                <Item
+                <li
                   key={u.agentId}
-                  variant="outline"
-                  asChild
+                  className="flex flex-col"
                 >
+                  <span className="text-sm font-medium">
+                    {when(u.dueAt)}
+                  </span>
                   <Link
                     href={`/agents/${u.agentId}` as Route}
+                    className="text-muted-foreground"
                   >
-                    <ItemContent>
-                      <ItemTitle>{u.agentName}</ItemTitle>
-                      <ItemDescription>
-                        {when(u.dueAt)}
-                      </ItemDescription>
-                    </ItemContent>
+                    {u.agentName}
                   </Link>
-                </Item>
+                  {u.blocked ? (
+                    <span className="text-xs text-warning">
+                      Will not run until its apps are
+                      connected
+                    </span>
+                  ) : null}
+                </li>
               ))}
-            </ItemGroup>
+            </ol>
           )}
           <p className="text-xs text-muted-foreground">
             {counts.completed} completed, {counts.failed}{" "}

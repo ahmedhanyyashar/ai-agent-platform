@@ -50,14 +50,12 @@ test("the dashboard summarises the runs of the account", async ({
   expect(scheduled.ok()).toBe(true)
 
   await page.goto("/")
-  await expect(
-    page.getByText("Needs connection")
-  ).toBeVisible()
+  await expect(page.getByText(/needs GitHub/)).toBeVisible()
   await expect(
     page.getByRole("link", { name: "Needs GitHub" })
   ).toHaveAttribute("href", `/agents/${needy}`)
   await expect(
-    page.getByText("Failed", { exact: true })
+    page.getByText("Broken report failed", { exact: true })
   ).toBeVisible()
   await expect(
     page.getByText("1 completed, 1 failed")

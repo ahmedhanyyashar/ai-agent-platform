@@ -130,22 +130,20 @@ describe("dashboard", () => {
         .briefing,
     }
     expect(lines.map((l) => l.text)).toEqual([
-      "1 run completed in the last 24 hours.",
-      "1 run failed in the last 24 hours.",
+      "2 agents ran in the last 24 hours.",
       "Beta failed: The run took longer than the time limit.",
     ])
-    expect(lines.map((l) => l.runIds)).toEqual([
-      [done],
-      [failed],
-      [failed],
-    ])
+    expect(lines[0].runIds.toSorted()).toEqual(
+      [done, failed].toSorted()
+    )
+    expect(lines[1].runIds).toEqual([failed])
     const none = await summaryFor(
       store.db,
       accountId,
       new Date(Date.now() + 3 * 86_400_000)
     )
     expect(none.briefing[0].text).toBe(
-      "No runs in the last 24 hours."
+      "No agent ran in the last 24 hours."
     )
   })
 

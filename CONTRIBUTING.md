@@ -25,7 +25,7 @@ Types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`
 pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm build
 ```
 
-The git hooks are part of the workflow. Do not bypass them with `--no-verify`.
+The git hooks are part of the workflow. Do not bypass them with `--no-verify`. Before a commit, the hook lints and formats the staged files, typechecks the project and runs the unit and component tests that import a staged file.
 
 ## Code conventions
 

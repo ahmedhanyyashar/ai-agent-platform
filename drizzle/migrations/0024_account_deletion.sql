@@ -1,5 +1,5 @@
 ALTER TABLE "accounts" ADD COLUMN "deletion_requested_at" timestamp with time zone;--> statement-breakpoint
--- The purger identity (SL-27) deletes the rows of accounts whose deletion
+-- The purger identity deletes the rows of accounts whose deletion
 -- was requested, in every table that carries an account id except the audit
 -- records, and sees no other account.
 DO $$

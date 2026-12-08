@@ -1,4 +1,4 @@
--- Row-level isolation (AD-2). The application connects as the migration
+-- Row-level isolation. The application connects as the migration
 -- owner and, per transaction, switches to one of two roles:
 --   platform_account  sees only the rows of the account set in app.account_id
 --   platform_worker   the worker's identity: claims and journals every account's runs

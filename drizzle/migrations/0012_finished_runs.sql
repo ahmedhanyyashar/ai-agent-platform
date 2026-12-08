@@ -1,4 +1,4 @@
--- BR-9, FR-50: a finished run and its events never change. A finished run
+-- A finished run and its events never change. A finished run
 -- takes no update, and an event takes no update and cannot be added to a
 -- finished run. Deletion stays possible for retention and account deletion.
 CREATE FUNCTION forbid_finished_run_update() RETURNS trigger

@@ -1,7 +1,7 @@
--- FR-29: an account removes its own connection when it disconnects an app.
+-- An account removes its own connection when it disconnects an app.
 GRANT DELETE ON connections TO platform_account;
 --> statement-breakpoint
--- FR-86, BR-31: the gateway marks a connection expired when the app rejects
+-- The gateway marks a connection expired when the app rejects
 -- its credential; it changes the status and nothing else.
 GRANT UPDATE (status) ON connections TO platform_gateway;
 --> statement-breakpoint

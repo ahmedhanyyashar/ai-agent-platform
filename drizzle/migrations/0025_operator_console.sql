@@ -20,7 +20,7 @@ CREATE TABLE "support_counts" (
 --> statement-breakpoint
 ALTER TABLE "audit_records" ALTER COLUMN "account_id" DROP NOT NULL;--> statement-breakpoint
 ALTER TABLE "audit_records" ADD COLUMN "target" text;--> statement-breakpoint
--- Operator console (SL-28). Operators read run timing and failure reasons
+-- Operator console. Operators read run timing and failure reasons
 -- and the metadata of accounts, never content. The three new tables belong to
 -- no account and sit behind grants only.
 GRANT SELECT, INSERT, DELETE ON operator_sessions TO platform_operator;

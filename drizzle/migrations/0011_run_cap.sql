@@ -1,4 +1,4 @@
--- BR-32: the platform-wide count of runs queued today. The function belongs
+-- The platform-wide count of runs queued today. The function belongs
 -- to a role that may read the time and status of every run, so it sees all
 -- accounts under row-level security and returns only a number.
 DO $$

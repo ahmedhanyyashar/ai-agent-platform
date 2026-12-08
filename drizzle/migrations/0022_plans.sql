@@ -4,7 +4,7 @@ CREATE TABLE "plans" (
 	"runs_quota_per_month" integer NOT NULL
 );
 --> statement-breakpoint
--- The plan every account is on (P-7, P-8); an operator changes the values.
+-- The plan every account is on; an operator changes the values.
 INSERT INTO plans (name, agents_quota, runs_quota_per_month) VALUES ('default', 3, 100);
 --> statement-breakpoint
 ALTER TABLE "accounts" ADD CONSTRAINT "accounts_plan_plans_name_fk" FOREIGN KEY ("plan") REFERENCES "public"."plans"("name") ON DELETE no action ON UPDATE no action;

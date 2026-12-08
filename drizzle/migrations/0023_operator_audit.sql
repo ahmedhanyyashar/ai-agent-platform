@@ -7,7 +7,7 @@ CREATE TABLE "audit_records" (
 	"at" timestamp with time zone DEFAULT now() NOT NULL
 );
 --> statement-breakpoint
--- The operator identity (SL-26, SL-28): account metadata, the status of runs
+-- The operator identity: account metadata, the status of runs
 -- and never their content. It suspends accounts, cancels queued runs, ends
 -- sessions and appends audit records; nothing else.
 DO $$

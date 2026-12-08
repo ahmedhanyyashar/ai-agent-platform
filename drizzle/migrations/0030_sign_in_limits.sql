@@ -4,7 +4,7 @@ CREATE TABLE "sign_in_limits" (
 	"window_started_at" timestamp with time zone NOT NULL
 );
 --> statement-breakpoint
--- The sign-in limit (SL-53) belongs to no account and sits behind grants
+-- The sign-in limit belongs to no account and sits behind grants
 -- only: the auth identity counts requests, and the retention identity removes
 -- expired limit rows and expired sessions in the scheduler's upkeep.
 GRANT SELECT, INSERT, UPDATE ON sign_in_limits TO platform_auth;

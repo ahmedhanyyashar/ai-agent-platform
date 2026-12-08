@@ -1,5 +1,5 @@
--- The retention identity (SL-29) removes runs, events, results, chat
--- messages and unsaved creation sessions past their retention (BR-20, BR-29).
+-- The retention identity removes runs, events, results, chat
+-- messages and unsaved creation sessions past their retention.
 -- It sees only what it needs to decide and deletes nothing else.
 DO $$
 BEGIN

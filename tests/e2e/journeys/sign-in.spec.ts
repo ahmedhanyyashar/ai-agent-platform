@@ -1,6 +1,6 @@
 import { expect, test } from "../support/test"
 
-// SL-5, SL-47: the sign-in page, the demo sign-in, the session guard and
+// The sign-in page, the demo sign-in, the session guard and
 // sign-out. A provider sign-in needs an identity provider the development
 // stack does not have; it is covered by the account integration tests.
 test("a visitor signs in with the demo, is guarded, and signs out", async ({

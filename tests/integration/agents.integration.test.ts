@@ -91,7 +91,7 @@ async function created() {
 }
 
 describe("agents", () => {
-  it("FR-20: a save creates a version and every earlier version stays readable", async () => {
+  it("a save creates a version and every earlier version stays readable", async () => {
     const { id, version } = await created()
     expect(version).toBe(1)
     const edited = await call(
@@ -120,7 +120,7 @@ describe("agents", () => {
     expect(current.version).toBe(2)
   })
 
-  it("FR-21: an empty required field refuses the save and names the field", async () => {
+  it("an empty required field refuses the save and names the field", async () => {
     const response = await call(POST, owner, {
       ...config,
       objective: "  ",
@@ -146,7 +146,7 @@ describe("agents", () => {
     expect(versions).toHaveLength(1)
   })
 
-  it("FR-19: lists the account's agents only", async () => {
+  it("lists the account's agents only", async () => {
     await created()
     await call(POST, other, { ...config, name: "Other" })
     const mine = (await (
@@ -157,7 +157,7 @@ describe("agents", () => {
     ])
   })
 
-  it("BR-1: another account cannot read or edit the agent", async () => {
+  it("another account cannot read or edit the agent", async () => {
     const { id } = await created()
     expect(
       (await call(getOne, other, undefined, id)).status
@@ -170,7 +170,7 @@ describe("agents", () => {
     ).toBe(404)
   })
 
-  it("FR-4: refuses a request without a session", async () => {
+  it("refuses a request without a session", async () => {
     expect((await call(list, null, undefined)).status).toBe(
       401
     )

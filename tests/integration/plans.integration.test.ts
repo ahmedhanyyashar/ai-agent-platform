@@ -72,7 +72,7 @@ async function queued(n: number, at: string) {
 }
 
 describe("usage limits", () => {
-  it("FR-68: the plan view shows agents and runs against their quotas", async () => {
+  it("the plan view shows agents and runs against their quotas", async () => {
     await queued(40, "2030-03-10T00:00:00Z")
     expect(
       await usage(new Date("2030-03-15T00:00:00Z"))
@@ -87,7 +87,7 @@ describe("usage limits", () => {
     })
   })
 
-  it("FR-69: a refused run names the quota and when it resets", async () => {
+  it("a refused run names the quota and when it resets", async () => {
     await queued(100, "2030-03-10T00:00:00Z")
     const refused = await request(
       new Date("2030-03-15T00:00:00Z")
@@ -104,7 +104,7 @@ describe("usage limits", () => {
     ).toContain("2030-04-01")
   })
 
-  it("FR-70: usage starts again when the calendar month changes", async () => {
+  it("usage starts again when the calendar month changes", async () => {
     await queued(100, "2030-03-31T23:59:00Z")
     expect(
       (await usage(new Date("2030-03-31T23:59:30Z"))).runs
@@ -121,7 +121,7 @@ describe("usage limits", () => {
     })
   })
 
-  it("FR-71: a changed quota applies from the next action", async () => {
+  it("a changed quota applies from the next action", async () => {
     await queued(100, "2030-03-10T00:00:00Z")
     const now = new Date("2030-03-15T00:00:00Z")
     expect(await request(now)).toMatchObject({ ok: false })

@@ -8,7 +8,7 @@ import {
 } from "../support/stack"
 import { expect, test } from "../support/test"
 
-// SL-37, NFR-12: every surface in light and dark, with the states that have
+// Every surface in light and dark, with the states that have
 // their own markup, has no axe-core violation at WCAG 2.2 AA.
 test("every surface and state passes the automated audit", async ({
   page,
@@ -76,7 +76,7 @@ test("every surface and state passes the automated audit", async ({
   expect(found).toEqual([])
 })
 
-// SL-37, FR-55: the key journey works from the keyboard alone: reach the demo
+// The key journey works from the keyboard alone: reach the demo
 // sign-in with Tab, activate it with Enter, open the delete dialog, start on the
 // safe choice, close it with Escape and get focus back.
 test("the sign-in and the delete dialog work from the keyboard", async ({

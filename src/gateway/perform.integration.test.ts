@@ -156,7 +156,7 @@ beforeEach(async () => {
 })
 
 describe("adapter perform path", () => {
-  it("AD-8: reads the credential through the gateway identity, calls the app with it and never returns it", async () => {
+  it("reads the credential through the gateway identity, calls the app with it and never returns it", async () => {
     answer = () =>
       Response.json([
         {
@@ -200,7 +200,7 @@ describe("adapter perform path", () => {
     ).rejects.toThrow(VaultAccessDenied)
   })
 
-  it("FR-86, FR-47: a rejected credential is connection_invalid, an app refusal app_error, an outage service_error", async () => {
+  it("a rejected credential is connection_invalid, an app refusal app_error, an outage service_error", async () => {
     await connect()
     const outcomes: unknown[] = []
     for (const status of [401, 404, 503]) {
@@ -222,7 +222,7 @@ describe("adapter perform path", () => {
     ).toHaveLength(3)
   })
 
-  it("FR-46, BR-23: a transient failure of a read is marked repeatable, one of a write with unknown outcome ends as app_error", async () => {
+  it("a transient failure of a read is marked repeatable, one of a write with unknown outcome ends as app_error", async () => {
     await connect()
     answer = () => new Response("{}", { status: 503 })
     expect(await act("list_issues")).toMatchObject({
@@ -242,7 +242,7 @@ describe("adapter perform path", () => {
     expect(write.retryable).toBeUndefined()
   })
 
-  it("FR-86: a missing or expired connection fails with connection_invalid without calling the app", async () => {
+  it("a missing or expired connection fails with connection_invalid without calling the app", async () => {
     expect(await act("list_issues")).toMatchObject({
       status: "failed",
       reason: "connection_invalid",
@@ -255,14 +255,14 @@ describe("adapter perform path", () => {
     expect(seen).toEqual([])
   })
 
-  it("BR-3: an action outside the snapshot is refused before any credential is read", async () => {
+  it("an action outside the snapshot is refused before any credential is read", async () => {
     await connect()
     const refused = await act("list_pull_requests")
     expect(refused).toMatchObject({ status: "refused" })
     expect(seen).toEqual([])
   })
 
-  it("IF-2: arguments are checked before the app is called", async () => {
+  it("arguments are checked before the app is called", async () => {
     await connect()
     expect(
       await act("list_issues", { repository: "not a repo" })
@@ -275,7 +275,7 @@ describe("adapter perform path", () => {
 })
 
 describe("connection expiry", () => {
-  it("FR-86, BR-31: a rejected credential expires the connection", async () => {
+  it("a rejected credential expires the connection", async () => {
     await connect()
     answer = () => new Response("{}", { status: 401 })
     await act("list_issues")
@@ -287,7 +287,7 @@ describe("connection expiry", () => {
 })
 
 describe("revocation at the app", () => {
-  it("FR-83: a connection being disconnected has its grant revoked with the credential, any other is left alone", async () => {
+  it("a connection being disconnected has its grant revoked with the credential, any other is left alone", async () => {
     await connect()
     expect(
       await post("/connections/revoke", {

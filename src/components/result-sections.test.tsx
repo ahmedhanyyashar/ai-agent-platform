@@ -9,7 +9,7 @@ import { describe, expect, it } from "vitest"
 import { ResultSections } from "./result-sections"
 
 describe("ResultSections", () => {
-  it("FR-55, FR-56: renders lists, tables, links and produced items", async () => {
+  it("renders lists, tables, links and produced items", async () => {
     const { container } = render(
       <ResultSections
         result={{
@@ -57,7 +57,7 @@ describe("ResultSections", () => {
     expect((await axe(container)).violations).toEqual([])
   })
 
-  it("CR-18: a long section collapses and expands", () => {
+  it("a long section collapses and expands", () => {
     const items = Array.from(
       { length: 20 },
       (_, i) => `item ${i}`

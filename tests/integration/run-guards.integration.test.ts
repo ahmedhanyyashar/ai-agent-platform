@@ -66,7 +66,7 @@ async function runCount() {
 }
 
 describe("run guards", () => {
-  it("FR-41: an active, connected agent with no open run is queued, recording its version and snapshot", async () => {
+  it("an active, connected agent with no open run is queued, recording its version and snapshot", async () => {
     const skills = [
       { app: "github", actions: ["list_issues"] },
     ]
@@ -89,7 +89,7 @@ describe("run guards", () => {
     })
   })
 
-  it("FR-84: a paused agent is refused with reason paused", async () => {
+  it("a paused agent is refused with reason paused", async () => {
     await store.pool.query(
       "update agents set status = 'paused'"
     )
@@ -100,7 +100,7 @@ describe("run guards", () => {
     expect(await runCount()).toBe(0)
   })
 
-  it("FR-84: an agent whose app is not connected is refused with needs_connection", async () => {
+  it("an agent whose app is not connected is refused with needs_connection", async () => {
     const id = await newAgent([
       { app: "github", actions: ["list_issues"] },
     ])
@@ -114,7 +114,7 @@ describe("run guards", () => {
     expect(await runCount()).toBe(0)
   })
 
-  it("FR-84: an expired connection counts as not connected", async () => {
+  it("an expired connection counts as not connected", async () => {
     const id = await newAgent([
       { app: "github", actions: ["list_issues"] },
     ])
@@ -132,7 +132,7 @@ describe("run guards", () => {
     })
   })
 
-  it("FR-84: an agent with a queued or running run is refused with run_in_progress", async () => {
+  it("an agent with a queued or running run is refused with run_in_progress", async () => {
     await request()
     expect(await request()).toMatchObject({
       ok: false,
@@ -141,7 +141,7 @@ describe("run guards", () => {
     expect(await runCount()).toBe(1)
   })
 
-  it("BR-13: an exhausted runs quota refuses, and skipped runs do not count", async () => {
+  it("an exhausted runs quota refuses, and skipped runs do not count", async () => {
     await store.pool.query(
       `insert into runs (account_id, agent_id, status)
        select $1, $2, 'completed' from generate_series(1, 99)`,
@@ -162,7 +162,7 @@ describe("run guards", () => {
     })
   })
 
-  it("BR-13: last month's runs do not count", async () => {
+  it("last month's runs do not count", async () => {
     await store.pool.query(
       `insert into runs (account_id, agent_id, status, queued_at)
        select $1, $2, 'completed', now() - interval '40 days' from generate_series(1, 120)`,
@@ -171,7 +171,7 @@ describe("run guards", () => {
     expect(await request()).toMatchObject({ ok: true })
   })
 
-  it("FR-84: a suspended account is refused with reason suspended", async () => {
+  it("a suspended account is refused with reason suspended", async () => {
     await store.pool.query(
       "update accounts set suspended_at = now()"
     )
@@ -181,7 +181,7 @@ describe("run guards", () => {
     })
   })
 
-  it("FR-51, AD-4: a repeated request with the same key returns the same run and counts once", async () => {
+  it("a repeated request with the same key returns the same run and counts once", async () => {
     const first = await request(agentId, "key-1")
     const again = await request(agentId, "key-1")
     if (!first?.ok || !again?.ok)
@@ -191,7 +191,7 @@ describe("run guards", () => {
     expect(await runCount()).toBe(1)
   })
 
-  it("BR-32: with no cap set every run is allowed; a set cap refuses past it across accounts", async () => {
+  it("with no cap set every run is allowed; a set cap refuses past it across accounts", async () => {
     const other = await withSystem(
       store.db,
       "auth",
@@ -234,7 +234,7 @@ describe("run guards", () => {
     ).toMatchObject({ ok: true })
   })
 
-  it("BR-32: the daily count works through the restricted account role, which still cannot read other accounts' runs", async () => {
+  it("the daily count works through the restricted account role, which still cannot read other accounts' runs", async () => {
     const other = await withSystem(
       store.db,
       "auth",
@@ -282,7 +282,7 @@ describe("run guards", () => {
     })
   })
 
-  it("BR-13: concurrent requests for different agents cannot pass the quota together", async () => {
+  it("concurrent requests for different agents cannot pass the quota together", async () => {
     await store.pool.query(
       `insert into runs (account_id, agent_id, status)
        select $1, $2, 'completed' from generate_series(1, 99)`,
@@ -297,7 +297,7 @@ describe("run guards", () => {
     expect(results.filter((r) => r?.ok).length).toBe(1)
   })
 
-  it("BR-1: another account's agent is not found", async () => {
+  it("another account's agent is not found", async () => {
     const other = await withSystem(
       store.db,
       "auth",

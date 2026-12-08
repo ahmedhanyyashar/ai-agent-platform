@@ -98,7 +98,7 @@ const count = async (table: string) =>
   )
 
 describe("retention", () => {
-  it("BR-20: finished runs older than P-5 go with their events and results; recent and open ones stay", async () => {
+  it("finished runs past the history retention go with their events and results; recent and open ones stay", async () => {
     await run("completed", daysAgo(100), daysAgo(100))
     await run("failed", daysAgo(91), daysAgo(91))
     await run("skipped", null, daysAgo(120))
@@ -141,7 +141,7 @@ describe("retention", () => {
     expect(await count("chat_messages")).toBe(1)
   })
 
-  it("BR-29: unsaved creation sessions older than P-4 expire; saved and recent ones stay", async () => {
+  it("unsaved creation sessions past their retention expire; saved and recent ones stay", async () => {
     for (const [status, created] of [
       ["clarifying", daysAgo(8)],
       ["draft_ready", daysAgo(30)],
@@ -165,7 +165,7 @@ describe("retention", () => {
     ).toEqual(["clarifying", "saved"])
   })
 
-  it("NFR-17: the purge is repeatable, and removes nothing more the second time", async () => {
+  it("the purge is repeatable, and removes nothing more the second time", async () => {
     await run("completed", daysAgo(100), daysAgo(100))
     await purgeExpired(store.db, now)
     expect(await purgeExpired(store.db, now)).toEqual({

@@ -7,7 +7,7 @@ const axePath = createRequire(import.meta.url).resolve(
 )
 
 // The violations axe-core finds on the page as it stands, at WCAG 2.2 AA
-// (NFR-12); each is "rule: selector".
+//; each is "rule: selector".
 export async function violations(page: Page) {
   await page.addScriptTag({ path: axePath })
   const found = await page.evaluate(async () => {

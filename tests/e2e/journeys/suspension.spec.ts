@@ -3,7 +3,7 @@ import { suspendAccount } from "@/modules/operations"
 import { db, demoAccountId } from "../support/stack"
 import { expect, test } from "../support/test"
 
-// SL-26: a suspension ends the user's session at once, and the sign-in page
+// A suspension ends the user's session at once, and the sign-in page
 // states the suspension. The operator console arrives later, so the
 // suspension is made through the operator function.
 test("a suspended user is signed out and told why at sign-in", async ({

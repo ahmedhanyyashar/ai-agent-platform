@@ -15,7 +15,7 @@ const good = {
 }
 
 describe("results", () => {
-  it("BR-22: reads the typed sections of an output format", () => {
+  it("reads the typed sections of an output format", () => {
     expect(
       parseOutputFormat(format).sections.map((s) => s.type)
     ).toEqual(["text", "list", "table", "links"])
@@ -27,7 +27,7 @@ describe("results", () => {
     )
   })
 
-  it("FR-53, FR-55: accepts a result holding every section with its type", () => {
+  it("accepts a result holding every section with its type", () => {
     const result = validateResult(
       format,
       JSON.stringify(good)
@@ -40,7 +40,7 @@ describe("results", () => {
     ])
   })
 
-  it("FR-54: a missing or mistyped section is invalid", () => {
+  it("a missing or mistyped section is invalid", () => {
     const { Items: _items, ...missing } = good
     expect(
       validateResult(format, JSON.stringify(missing))
@@ -54,7 +54,7 @@ describe("results", () => {
     expect(validateResult(format, "plain text")).toBeNull()
   })
 
-  it("FR-56: output references need an app, a title and a link", () => {
+  it("output references need an app, a title and a link", () => {
     const ok = validateResult(
       "Summary: text",
       JSON.stringify({

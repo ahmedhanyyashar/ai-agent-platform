@@ -33,7 +33,7 @@ const passed = (response: Response) =>
   response.headers.get("x-middleware-next") === "1"
 
 describe("proxy", () => {
-  it("TH-27: refuses a cross-site state-changing request with 403 and the error shape", async () => {
+  it("refuses a cross-site state-changing request with 403 and the error shape", async () => {
     for (const headers of <Record<string, string>[]>[
       { origin: "https://evil.example" },
       { "sec-fetch-site": "cross-site" },
@@ -54,7 +54,7 @@ describe("proxy", () => {
     ).toBe(403)
   })
 
-  it("TH-27: passes a same-site state-changing request", () => {
+  it("passes a same-site state-changing request", () => {
     expect(
       passed(call("POST", "/api/v1/runs", { origin: app }))
     ).toBe(true)
@@ -67,7 +67,7 @@ describe("proxy", () => {
     ).toBe(true)
   })
 
-  it("TH-1: the identity provider's sign-in callback still passes", () => {
+  it("the identity provider's sign-in callback still passes", () => {
     expect(
       passed(
         call(

@@ -27,7 +27,7 @@ import { fakeModel, type FakeStep } from "../support/model"
 import { claimNext } from "../support/runs"
 import { testVault } from "../support/vault"
 
-// SL-31, NFR-7, BR-19: a seeded credential is sent through every path that
+// A seeded credential is sent through every path that
 // touches it, and afterwards no table, log line or vault file holds it in the
 // clear: the app echoes it in its answer, in an error and in a thrown
 // failure, and the model repeats credential-shaped text.

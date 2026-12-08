@@ -100,7 +100,7 @@ async function begin(
 }
 
 describe("creation", () => {
-  it("FR-9, FR-10, NFR-2: a prompt starts a session and asks one question with options, quickly", async () => {
+  it("a prompt starts a session and asks one question with options, quickly", async () => {
     const began = Date.now()
     const { response, body } = await begin([question(1)])
     expect(Date.now() - began).toBeLessThan(20_000)
@@ -114,7 +114,7 @@ describe("creation", () => {
     })
   })
 
-  it("FR-11: after the clarification limit the draft is generated and no sixth question is asked", async () => {
+  it("after the clarification limit the draft is generated and no sixth question is asked", async () => {
     const steps = [1, 2, 3, 4, 5].map(question)
     const { provider, body } = await begin([
       ...steps,
@@ -137,7 +137,7 @@ describe("creation", () => {
     ])
   })
 
-  it("FR-12, FR-14: the draft keeps catalog skills and names an unsupported app", async () => {
+  it("the draft keeps catalog skills and names an unsupported app", async () => {
     const { body } = await begin([ready, draftStep])
     expect(body.status).toBe("draft_ready")
     expect(body.draft.skills).toEqual([
@@ -152,7 +152,7 @@ describe("creation", () => {
     })
   })
 
-  it("FR-12: an invalid draft is never returned", async () => {
+  it("an invalid draft is never returned", async () => {
     const { body } = await begin([
       ready,
       { text: '{"name":"x"}' },
@@ -161,7 +161,7 @@ describe("creation", () => {
     expect(body.draft).toBeUndefined()
   })
 
-  it("FR-15: a failure keeps the prompt and answers and a retry continues", async () => {
+  it("a failure keeps the prompt and answers and a retry continues", async () => {
     const { body } = await begin([question(1)])
     // the service goes down while the answer is processed
     setModel(fakeModel([{ fail: "down" }]))
@@ -181,7 +181,7 @@ describe("creation", () => {
     expect(rows[0].steps[0].answer).toBe("B")
   })
 
-  it("FR-16: an account at the agents quota may not start a session", async () => {
+  it("an account at the agents quota may not start a session", async () => {
     const db = getDatabase()
     const { rows } = await store.pool.query(
       "select account_id from sessions limit 1"
@@ -198,7 +198,7 @@ describe("creation", () => {
     expect(body.message).toContain("agents quota")
   })
 
-  it("FR-17: a discarded or expired session no longer exists", async () => {
+  it("a discarded or expired session no longer exists", async () => {
     const { body } = await begin([question(1)])
     expect(
       (await call(DELETE, undefined, body.id)).status
@@ -216,7 +216,7 @@ describe("creation", () => {
     ).toBe(404)
   })
 
-  it("BR-5, BR-17, FR-18: saving creates the agent and closes the session; an empty field is refused and names itself", async () => {
+  it("saving creates the agent and closes the session; an empty field is refused and names itself", async () => {
     const { body } = await begin([ready, draftStep])
     const { rows: before } = await store.pool.query(
       "select count(*)::int as n from agents"
@@ -260,7 +260,7 @@ describe("creation", () => {
     expect(again.status).toBe(404)
   })
 
-  it("FR-4: refuses requests without a session", async () => {
+  it("refuses requests without a session", async () => {
     setModel(fakeModel([ready]))
     const response = await call(
       start,

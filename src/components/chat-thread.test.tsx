@@ -37,7 +37,7 @@ function streamed(...deltas: string[]) {
 }
 
 describe("ChatThread", () => {
-  it("PAT-10, FR-59: it says chat only reads and shows the reply as it arrives", async () => {
+  it("it says chat only reads and shows the reply as it arrives", async () => {
     vi.stubGlobal(
       "fetch",
       vi

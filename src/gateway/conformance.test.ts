@@ -15,7 +15,7 @@ import { fakeAdapter } from "./fake-adapter"
 const none = { clientId: "id", clientSecret: "secret" }
 const page = "0123456789abcdef0123456789abcdef"
 
-// Every adapter passes the same kit (NFR-14). Apps that call out give sample
+// Every adapter passes the same kit. Apps that call out give sample
 // arguments so the kit can exercise their failure mapping.
 const adapters: [Adapter, Samples][] = [
   [
@@ -61,7 +61,7 @@ const adapters: [Adapter, Samples][] = [
 describe.each(adapters)(
   "adapter $0.app",
   (adapter, samples) => {
-    it("NFR-14: conforms to the contract kit", async () => {
+    it("conforms to the contract kit", async () => {
       expect(
         await runConformanceKit(adapter, samples)
       ).toEqual([])

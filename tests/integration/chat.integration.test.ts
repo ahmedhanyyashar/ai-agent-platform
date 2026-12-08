@@ -54,7 +54,7 @@ const count = async (table: string) =>
   )
 
 describe("chat", () => {
-  it("FR-57: opening an agent's chat creates an empty thread once, and another account finds none", async () => {
+  it("opening an agent's chat creates an empty thread once, and another account finds none", async () => {
     expect(
       (await openThread(store.db, accountId, agentId))
         ?.messages
@@ -77,7 +77,7 @@ describe("chat", () => {
     ).toBeNull()
   })
 
-  it("FR-59, BR-18: a write request is declined and points to running the agent, with no model call and nothing in any app", async () => {
+  it("a write request is declined and points to running the agent, with no model call and nothing in any app", async () => {
     const provider = fakeModel([
       { text: "should not be used" },
     ])
@@ -99,7 +99,7 @@ describe("chat", () => {
     ).toEqual(["user", "agent"])
   })
 
-  it("FR-58, FR-60: the answer is made from the configuration and the recorded failure of the latest run", async () => {
+  it("the answer is made from the configuration and the recorded failure of the latest run", async () => {
     await store.pool.query(
       `insert into runs (account_id, agent_id, status, ended_at, failure_reason, failure_explanation)
        values ($1, $2, 'failed', now(), 'service_error', 'A platform service was unavailable during this run.')`,
@@ -127,7 +127,7 @@ describe("chat", () => {
     )
   })
 
-  it("IF-8: the answer streams in pieces, is stored whole and is metered once", async () => {
+  it("the answer streams in pieces, is stored whole and is metered once", async () => {
     const model = fakeModel([
       { text: "It has not run yet, so nothing happened." },
     ])
@@ -163,7 +163,7 @@ describe("chat", () => {
     ])
   })
 
-  it("FR-61: an app without a valid connection is named with how to restore it", async () => {
+  it("an app without a valid connection is named with how to restore it", async () => {
     const provider = fakeModel([
       { text: "I cannot see the issues." },
     ])

@@ -6,7 +6,7 @@ import {
 } from "../support/stack"
 import { expect, test } from "../support/test"
 
-// SL-38, FR-62, NFR-11: no page scrolls sideways, at the width of the
+// No page scrolls sideways, at the width of the
 // project it runs in (the narrow project is 360 pixels wide).
 test("no surface scrolls horizontally", async ({
   page,

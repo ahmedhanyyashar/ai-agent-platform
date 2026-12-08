@@ -3,7 +3,7 @@ import { createOperatorSession } from "@/modules/operations"
 import { db, demoAccountId } from "../support/stack"
 import { expect, test } from "../support/test"
 
-// SL-28: an operator looks an account up, suspends it with a reason, sees
+// An operator looks an account up, suspends it with a reason, sees
 // the action in the audit trail and pauses sign-ups with the support count.
 // No identity provider exists in the stack, so the operator session is made
 // through the module and carried in the cookie.

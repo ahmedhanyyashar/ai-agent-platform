@@ -78,7 +78,7 @@ async function startDemoSession(address?: string) {
 }
 
 describe("sample workspace and demo accounts", () => {
-  it("FR-88: a new demo account has the sample agents, their runs and the notification of the failed run", async () => {
+  it("a new demo account has the sample agents, their runs and the notification of the failed run", async () => {
     const { accountId } = await startDemoSession()
     const q = async (sql: string) =>
       (await store.pool.query(sql, [accountId])).rows[0].n
@@ -114,7 +114,7 @@ describe("sample workspace and demo accounts", () => {
     ).toBe(3)
   })
 
-  it("FR-88, BR-34: Try the demo makes a throwaway account with no identity and signs the visitor in", async () => {
+  it("Try the demo makes a throwaway account with no identity and signs the visitor in", async () => {
     const { response, accountId } = await startDemoSession()
     expect(response.status).toBe(303)
     const { rows } = await store.pool.query(
@@ -124,7 +124,7 @@ describe("sample workspace and demo accounts", () => {
     expect(rows[0]).toEqual({ demo: true, identities: 0 })
   })
 
-  it("FR-98: every account's catalog lists the sample apps as connected with their actions", async () => {
+  it("every account's catalog lists the sample apps as connected with their actions", async () => {
     const { accountId } = await startDemoSession()
     const apps = await listApps(
       store.db,
@@ -143,7 +143,7 @@ describe("sample workspace and demo accounts", () => {
     ])
   })
 
-  it("FR-99: a demo account cannot start a connection to a real app", async () => {
+  it("a demo account cannot start a connection to a real app", async () => {
     const { cookie, accountId } = await startDemoSession()
     const response = await startConnection(
       new Request(
@@ -165,7 +165,7 @@ describe("sample workspace and demo accounts", () => {
     expect(rows[0].n).toBe(0)
   })
 
-  it("FR-98: a draft keeps skills on sample apps", () => {
+  it("a draft keeps skills on sample apps", () => {
     const draft = validateDraft(
       {
         name: "n",
@@ -187,7 +187,7 @@ describe("sample workspace and demo accounts", () => {
     ])
   })
 
-  it("FR-88, D-33: a demo visitor's agent runs on a sample app with no connection and completes with a result", async () => {
+  it("a demo visitor's agent runs on a sample app with no connection and completes with a result", async () => {
     const { accountId } = await startDemoSession()
     const saved = await saveAgent(store.db, accountId, {
       name: "Inbox digest",
@@ -245,7 +245,7 @@ describe("sample workspace and demo accounts", () => {
     )
   })
 
-  it("P-24: an address past its demo sign-ins an hour is refused plainly, others are not, and only a hash of the address is kept", async () => {
+  it("an address past its demo sign-ins an hour is refused plainly, others are not, and only a hash of the address is kept", async () => {
     for (let i = 0; i < 5; i++) {
       await startDemoSession("203.0.113.7")
     }
@@ -269,7 +269,7 @@ describe("sample workspace and demo accounts", () => {
     expect(rows[0]).toEqual({ n: 6, raw: false })
   })
 
-  it("P-24: a client-supplied leading entry of x-forwarded-for does not change the address the limit counts", async () => {
+  it("a client-supplied leading entry of x-forwarded-for does not change the address the limit counts", async () => {
     for (let i = 0; i < 5; i++) {
       await startDemoSession(`198.51.100.${i}, 192.0.2.5`)
     }
@@ -286,7 +286,7 @@ describe("sample workspace and demo accounts", () => {
     )
   })
 
-  it("P-24: demo sign-ins without a readable client address are not counted against a shared bucket", async () => {
+  it("demo sign-ins without a readable client address are not counted against a shared bucket", async () => {
     for (let i = 0; i < 6; i++) {
       expect(
         (await startDemoSession()).accountId
@@ -298,7 +298,7 @@ describe("sample workspace and demo accounts", () => {
     expect(rows[0].n).toBe(6)
   })
 
-  it("P-24: sign-ins older than an hour no longer count", async () => {
+  it("sign-ins older than an hour no longer count", async () => {
     for (let i = 0; i < 5; i++) {
       await startDemoSession("203.0.113.9")
     }
@@ -310,7 +310,7 @@ describe("sample workspace and demo accounts", () => {
     ).toBeTruthy()
   })
 
-  it("P-25: with the live demo accounts at the cap the demo is full, and expired ones do not count", async () => {
+  it("with the live demo accounts at the cap the demo is full, and expired ones do not count", async () => {
     await store.pool.query(
       "insert into accounts (demo, demo_origin, created_at) select true, 'x' || g, now() - interval '2 days' from generate_series(1, 200) g"
     )
@@ -331,7 +331,7 @@ describe("sample workspace and demo accounts", () => {
     )
   })
 
-  it("BR-32, P-16: a demo account's run counts against the daily run cap", async () => {
+  it("a demo account's run counts against the daily run cap", async () => {
     const first = await startDemoSession("198.51.100.3")
     const second = await startDemoSession("198.51.100.4")
     const agentFor = async (accountId: string) => {

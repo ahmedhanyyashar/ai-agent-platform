@@ -68,7 +68,7 @@ async function rowsOf(accountId: string) {
 }
 
 describe("account deletion", () => {
-  it("FR-87: a request cancels queued and running runs, ends sessions and starts none after", async () => {
+  it("a request cancels queued and running runs, ends sessions and starts none after", async () => {
     await store.pool.query(
       "update runs set status = 'running' where id = $1",
       [a.runId]
@@ -94,7 +94,7 @@ describe("account deletion", () => {
     ).toMatchObject({ ok: false, condition: "deleting" })
   })
 
-  it("BR-24: the pipeline removes every row and credential of the account and only that account", async () => {
+  it("the pipeline removes every row and credential of the account and only that account", async () => {
     expect(
       Object.keys(await rowsOf(a.accountId)).length
     ).toBeGreaterThan(8)
@@ -113,7 +113,7 @@ describe("account deletion", () => {
     expect(audit.rows[0].n).toBe(1)
   })
 
-  it("FR-89: a demo account past its lifetime is removed without a request; a fresh one stays", async () => {
+  it("a demo account past its lifetime is removed without a request; a fresh one stays", async () => {
     await store.pool.query(
       "update accounts set demo = true, created_at = now() - interval '25 hours' where id = $1",
       [a.accountId]

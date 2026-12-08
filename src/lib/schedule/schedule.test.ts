@@ -92,7 +92,7 @@ const cases: {
 
 describe("dueTimes", () => {
   it.each(cases)(
-    "FR-33: $name",
+    "$name",
     ({ schedule, timezone, next }) => {
       expect(
         dueTimes(
@@ -105,7 +105,7 @@ describe("dueTimes", () => {
     }
   )
 
-  it("BR-14: a local time the clocks skip moves to the next valid time", () => {
+  it("a local time the clocks skip moves to the next valid time", () => {
     // Berlin skips 02:00 to 03:00 on 2027-03-28
     const [at] = dueTimes(
       { kind: "once", at: "2027-03-28T02:30" },
@@ -129,7 +129,7 @@ describe("daylight changes", () => {
       (d) => d.toISOString()
     )
 
-  it("FR-38: the local time holds across the autumn change, which has 02:30 twice and runs once", () => {
+  it("the local time holds across the autumn change, which has 02:30 twice and runs once", () => {
     expect(iso("2026-10-24T12:00:00Z", 3)).toEqual([
       "2026-10-25T01:30:00.000Z",
       "2026-10-26T01:30:00.000Z",
@@ -137,7 +137,7 @@ describe("daylight changes", () => {
     ])
   })
 
-  it("FR-38: the day that skips 02:30 has one run at the next valid time, and the next day is back on 02:30", () => {
+  it("the day that skips 02:30 has one run at the next valid time, and the next day is back on 02:30", () => {
     expect(iso("2027-03-26T12:00:00Z", 3)).toEqual([
       "2027-03-27T01:30:00.000Z",
       "2027-03-28T01:30:00.000Z",
@@ -145,7 +145,7 @@ describe("daylight changes", () => {
     ])
   })
 
-  it("FR-6: the same schedule is due at the new zone's local time", () => {
+  it("the same schedule is due at the new zone's local time", () => {
     const at = new Date("2026-06-01T00:00:00Z")
     const first = (tz: string) =>
       dueTimes(
@@ -166,7 +166,7 @@ describe("daylight changes", () => {
 describe("validateSchedule", () => {
   const now = new Date("2026-11-30T12:00:00Z")
 
-  it("FR-34: a one-time schedule in the past is refused and the date is named", () => {
+  it("a one-time schedule in the past is refused and the date is named", () => {
     expect(
       validateSchedule(
         { kind: "once", at: "2026-11-29T10:00" },
@@ -179,7 +179,7 @@ describe("validateSchedule", () => {
     })
   })
 
-  it("FR-34: a recurrence without its unit or time is refused with the problem named", () => {
+  it("a recurrence without its unit or time is refused with the problem named", () => {
     expect(
       validateSchedule({ kind: "daily" }, "UTC", now)
     ).toMatchObject({
@@ -208,7 +208,7 @@ describe("validateSchedule", () => {
     })
   })
 
-  it("FR-34: an unknown timezone is refused", () => {
+  it("an unknown timezone is refused", () => {
     expect(
       validateSchedule(
         {

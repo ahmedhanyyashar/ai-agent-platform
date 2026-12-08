@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest"
 import { clientAddress, originOf } from "./demo"
 
 describe("clientAddress", () => {
-  it("P-24: takes the entry the trusted proxy appended, from the right", () => {
+  it("takes the entry the trusted proxy appended, from the right", () => {
     expect(clientAddress("1.1.1.1, 2.2.2.2", 1)).toBe(
       "2.2.2.2"
     )
@@ -13,7 +13,7 @@ describe("clientAddress", () => {
     expect(clientAddress("2.2.2.2", 1)).toBe("2.2.2.2")
   })
 
-  it("P-24: is unknown without a trusted proxy, a header or enough entries", () => {
+  it("is unknown without a trusted proxy, a header or enough entries", () => {
     expect(clientAddress("2.2.2.2", 0)).toBeNull()
     expect(clientAddress(null, 1)).toBeNull()
     expect(clientAddress("2.2.2.2", 2)).toBeNull()

@@ -115,7 +115,7 @@ async function workOnce(url = gatewayUrl) {
 }
 
 describe("no-op run", () => {
-  it("FR-43: a requested run is claimed, performed through the gateway, journaled and streamed", async () => {
+  it("a requested run is claimed, performed through the gateway, journaled and streamed", async () => {
     const created = await request(skeletonAgentId)
     expect(created.status).toBe(201)
     const { id } = (await created.json()) as { id: string }
@@ -182,7 +182,7 @@ describe("no-op run", () => {
     )
   })
 
-  it("FR-4: a request without a session is refused", async () => {
+  it("a request without a session is refused", async () => {
     const response = await POST(
       new Request("http://localhost/api/v1/runs", {
         method: "POST",
@@ -197,7 +197,7 @@ describe("no-op run", () => {
     expect(response.status).toBe(404)
   })
 
-  it("NFR-15: a failed run shows its reason, explanation and events, and its logs hold no credential", async () => {
+  it("a failed run shows its reason, explanation and events, and its logs hold no credential", async () => {
     const created = await request(skeletonAgentId)
     const { id } = (await created.json()) as { id: string }
     const requestId = created.headers.get("x-request-id")

@@ -139,7 +139,7 @@ const jobsOf = async (id: string) =>
   ).rows[0].n
 
 describe("runs on the job queue", () => {
-  it("NFR-4: a run started twice with one key is one job and runs once", async () => {
+  it("a run started twice with one key is one job and runs once", async () => {
     const id = await agent()
     const first = await requestRun(
       store.db,
@@ -175,7 +175,7 @@ describe("runs on the job queue", () => {
     expect(executed).toEqual([first.run.id])
   })
 
-  it("NFR-6: a worker stopped mid-run leaves the run retried within the heartbeat window", async () => {
+  it("a worker stopped mid-run leaves the run retried within the heartbeat window", async () => {
     const id = await agent()
     const queued = await requestRun(store.db, accountId, id)
     if (!queued?.ok) throw new Error("not queued")
@@ -214,7 +214,7 @@ describe("runs on the job queue", () => {
     expect(Date.now() - started).toBeLessThan(40_000)
   }, 60_000)
 
-  it("NFR-4: two workers never execute one run", async () => {
+  it("two workers never execute one run", async () => {
     // four accounts of three agents, one run each
     const runs = []
     for (let a = 0; a < 4; a++) {
@@ -246,7 +246,7 @@ describe("runs on the job queue", () => {
     expect([...executed].sort()).toEqual([...runs].sort())
   }, 30_000)
 
-  it("P-9: a failed run retries once, then fails with its reason", async () => {
+  it("a failed run retries once, then fails with its reason", async () => {
     const id = await agent()
     const queued = await requestRun(store.db, accountId, id)
     if (!queued?.ok) throw new Error("not queued")
@@ -266,7 +266,7 @@ describe("runs on the job queue", () => {
     expect(attempts).toBe(2)
   }, 60_000)
 
-  it("FR-35: a due schedule starts its run through the queue", async () => {
+  it("a due schedule starts its run through the queue", async () => {
     const id = await agent()
     await setSchedule(store.db, accountId, id, {
       kind: "daily",

@@ -12,7 +12,7 @@ import { usePendingAction } from "./use-pending-action"
 beforeEach(() => vi.useFakeTimers())
 afterEach(() => vi.useRealTimers())
 
-it("ED-19: ignores a second click, shows the spinner late and keeps it", async () => {
+it("ignores a second click, shows the spinner late and keeps it", async () => {
   const { result } = renderHook(() => usePendingAction())
   let finish = () => {}
   const action = vi.fn(
@@ -32,7 +32,7 @@ it("ED-19: ignores a second click, shows the spinner late and keeps it", async (
   expect(result.current.busy).toBe(false)
 })
 
-it("ED-19: a fast request never shows the spinner", async () => {
+it("a fast request never shows the spinner", async () => {
   const { result } = renderHook(() => usePendingAction())
   await act(async () => {
     const done = result.current.run(async () => {})

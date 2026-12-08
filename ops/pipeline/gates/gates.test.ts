@@ -6,7 +6,7 @@ import { scanEndpoint } from "./endpoint-scan"
 import { findSecrets, repositoryFiles } from "./secret-scan"
 
 describe("secret scan", () => {
-  it("BR-19: fails on a secret planted in source", () => {
+  it("fails on a secret planted in source", () => {
     const planted = [
       'const key = "AKIA' + 'ABCDEFGHIJKLMNOP"',
       'const url = "postgres://app:hunter22@db.example.com/x"',
@@ -61,7 +61,7 @@ describe("endpoint scan", () => {
         })
       )) as unknown as typeof fetch
 
-  it("NFR-9: refuses an address that is not https", async () => {
+  it("refuses an address that is not https", async () => {
     expect(
       await scanEndpoint(
         "http://app.example.com",
@@ -70,7 +70,7 @@ describe("endpoint scan", () => {
     ).toHaveLength(1)
   })
 
-  it("NFR-9: refuses a host that serves plain http", async () => {
+  it("refuses a host that serves plain http", async () => {
     expect(
       await scanEndpoint(
         "https://app.example.com",
@@ -79,7 +79,7 @@ describe("endpoint scan", () => {
     ).toHaveLength(1)
   })
 
-  it("NFR-9: accepts a redirect to https or a refused connection", async () => {
+  it("accepts a redirect to https or a refused connection", async () => {
     expect(
       await scanEndpoint(
         "https://app.example.com",

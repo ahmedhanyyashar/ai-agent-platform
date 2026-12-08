@@ -66,7 +66,7 @@ beforeEach(async () => {
 })
 
 describe("pause, resume and delete", () => {
-  it("FR-85: pausing cancels the queued run, and a run in progress finishes", async () => {
+  it("pausing cancels the queued run, and a run in progress finishes", async () => {
     await requestRun(store.db, accountId, agentId)
     await pauseAgent(store.db, accountId, agentId)
     expect(await statuses()).toEqual(["cancelled"])
@@ -82,7 +82,7 @@ describe("pause, resume and delete", () => {
     ])
   })
 
-  it("FR-23: resuming makes up no due time of the paused period", async () => {
+  it("resuming makes up no due time of the paused period", async () => {
     await setSchedule(store.db, accountId, agentId, {
       kind: "daily",
       time: "09:00",
@@ -97,7 +97,7 @@ describe("pause, resume and delete", () => {
     expect(await count("runs")).toBe(0)
   })
 
-  it("FR-24: deleting removes the agent, runs, events and versions, and another account's agent is not found", async () => {
+  it("deleting removes the agent, runs, events and versions, and another account's agent is not found", async () => {
     await requestRun(store.db, accountId, agentId)
     await store.pool.query(
       "insert into run_events (account_id, run_id, sequence, step, outcome) select account_id, id, 1, 's', 'started' from runs"

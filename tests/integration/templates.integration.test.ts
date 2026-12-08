@@ -74,7 +74,7 @@ function answerFor(format: string) {
 }
 
 describe("templates", () => {
-  it("FR-96, D-21: four templates are offered", () => {
+  it("four templates are offered", () => {
     expect(templates.map((t) => t.name)).toEqual([
       "Inbox digest",
       "Meeting notes",
@@ -84,7 +84,7 @@ describe("templates", () => {
   })
 
   it.each(templates)(
-    "FR-96: choosing $name starts a creation session with its prompt and a draft on sample apps",
+    "choosing $name starts a creation session with its prompt and a draft on sample apps",
     async (template) => {
       const demo = await startDemo(
         store.db,
@@ -122,7 +122,7 @@ describe("templates", () => {
   )
 
   it.each(templates)(
-    "FR-97: an agent from $name, saved and run on the sample workspace, completes with a result in its output format",
+    "an agent from $name, saved and run on the sample workspace, completes with a result in its output format",
     async (template) => {
       const demo = await startDemo(
         store.db,

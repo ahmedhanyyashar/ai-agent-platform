@@ -45,7 +45,7 @@ const startRequest = () =>
   )
 
 describe("sign-in rate limit", () => {
-  it("NFR-4: the sign-in endpoints answer 429 with Retry-After after the threshold", async () => {
+  it("the sign-in endpoints answer 429 with Retry-After after the threshold", async () => {
     for (let i = 0; i < limit; i++) {
       expect((await startRequest()).status).toBe(404)
     }
@@ -82,7 +82,7 @@ describe("sign-in rate limit", () => {
     ).toBe(429)
   })
 
-  it("NFR-4: a request without a readable client address is not counted", async () => {
+  it("a request without a readable client address is not counted", async () => {
     for (let i = 0; i <= limit; i++) {
       expect(await limitSignIn(store.db, null)).toBeNull()
     }
@@ -95,7 +95,7 @@ describe("sign-in rate limit", () => {
     ).toBe(0)
   })
 
-  it("NFR-4: the limit resets after its window", async () => {
+  it("the limit resets after its window", async () => {
     const now = new Date()
     for (let i = 0; i < limit; i++) {
       expect(
@@ -120,7 +120,7 @@ describe("sign-in rate limit", () => {
 })
 
 describe("upkeep", () => {
-  it("NFR-4: expired sessions and limit rows are gone after one upkeep pass", async () => {
+  it("expired sessions and limit rows are gone after one upkeep pass", async () => {
     const accountId = await withSystem(
       store.db,
       "auth",

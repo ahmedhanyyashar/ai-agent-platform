@@ -1,6 +1,6 @@
 import { expect, test } from "../support/test"
 
-// SL-50, FR-93: a signed-out visitor reaches the privacy notice and terms
+// A signed-out visitor reaches the privacy notice and terms
 // from the sign-in page, and reads the sample-data, free-tier, retention and
 // deletion statements.
 test("a visitor reads the privacy notice and terms without signing in", async ({

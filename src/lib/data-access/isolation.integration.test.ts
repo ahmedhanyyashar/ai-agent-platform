@@ -57,11 +57,11 @@ async function changed(
 }
 
 describe.each(tables)("isolation of $name", (table) => {
-  it("BR-1: has row-level security enforced", () => {
+  it("has row-level security enforced", () => {
     expect(table.secured).toBe(true)
   })
 
-  it("BR-1: another account's context reads none of the rows", async () => {
+  it("another account's context reads none of the rows", async () => {
     const seen = await withAccount(
       store.db,
       b.accountId,
@@ -75,7 +75,7 @@ describe.each(tables)("isolation of $name", (table) => {
     expect(seen.rows).toHaveLength(0)
   })
 
-  it("BR-1: no account context reads no row", async () => {
+  it("no account context reads no row", async () => {
     const client = await store.pool.connect()
     try {
       await client.query("begin")
@@ -90,7 +90,7 @@ describe.each(tables)("isolation of $name", (table) => {
     }
   })
 
-  it("BR-1: another account's context cannot write the rows", async () => {
+  it("another account's context cannot write the rows", async () => {
     const { rows } = await store.pool.query<{
       row: unknown
     }>(
@@ -127,7 +127,7 @@ describe.each(tables)("isolation of $name", (table) => {
 })
 
 describe("repositories", () => {
-  it("BR-1: refuse another account's run, events and agent", async () => {
+  it("refuse another account's run, events and agent", async () => {
     await withAccount(
       store.db,
       b.accountId,
@@ -141,7 +141,7 @@ describe("repositories", () => {
     )
   })
 
-  it("BR-1: serve the account's own run and events", async () => {
+  it("serve the account's own run and events", async () => {
     await withAccount(
       store.db,
       a.accountId,
@@ -158,7 +158,7 @@ describe("repositories", () => {
 })
 
 describe("store", () => {
-  it("ENT-13: an account reads the plans and cannot change them", async () => {
+  it("an account reads the plans and cannot change them", async () => {
     await withAccount(store.db, a.accountId, async (s) => {
       expect(
         (await s.tx.execute(sql`select 1 from plans`)).rows
@@ -173,7 +173,7 @@ describe("store", () => {
     ).rejects.toThrow()
   })
 
-  it("BR-1: refuses a run that names another account's agent", async () => {
+  it("refuses a run that names another account's agent", async () => {
     await expect(
       withAccount(store.db, b.accountId, (s) =>
         s.tx.execute(
@@ -183,7 +183,7 @@ describe("store", () => {
     ).rejects.toThrow()
   })
 
-  it("BR-9: keeps events append only", async () => {
+  it("keeps events append only", async () => {
     await expect(
       withAccount(store.db, a.accountId, (s) =>
         s.tx.execute(

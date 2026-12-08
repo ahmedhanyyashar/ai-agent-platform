@@ -5,7 +5,7 @@ import {
 } from "../support/stack"
 import { expect, test } from "../support/test"
 
-// SL-23: the dashboard shows what needs attention, counts, the briefing,
+// The dashboard shows what needs attention, counts, the briefing,
 // the latest results and the upcoming runs, each linking to its agent or run.
 test("the dashboard summarises the runs of the account", async ({
   page,

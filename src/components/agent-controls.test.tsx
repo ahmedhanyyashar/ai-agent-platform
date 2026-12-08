@@ -17,7 +17,7 @@ vi.mock("next/navigation", () => ({
 afterEach(() => vi.unstubAllGlobals())
 
 describe("AgentControls", () => {
-  it("FR-22, FR-23: pausing and resuming call the endpoints of the agent", async () => {
+  it("pausing and resuming call the endpoints of the agent", async () => {
     const fetchMock = vi
       .fn()
       .mockResolvedValue({ ok: true })
@@ -39,7 +39,7 @@ describe("AgentControls", () => {
     ).toBeVisible()
   })
 
-  it("FR-24: deleting asks first and does nothing when kept", async () => {
+  it("deleting asks first and does nothing when kept", async () => {
     const fetchMock = vi
       .fn()
       .mockResolvedValue({ ok: true })

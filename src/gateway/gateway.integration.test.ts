@@ -103,7 +103,7 @@ async function events(tenant: Tenant) {
 }
 
 describe("action gateway", () => {
-  it("FR-44: performs a permitted action and journals intent and outcome", async () => {
+  it("performs a permitted action and journals intent and outcome", async () => {
     const result = await act(await token(a), "noop")
     expect(result.body.status).toBe("performed")
     expect(await events(a)).toEqual([
@@ -113,7 +113,7 @@ describe("action gateway", () => {
     ])
   })
 
-  it("BR-3: an action outside the snapshot is refused and recorded", async () => {
+  it("an action outside the snapshot is refused and recorded", async () => {
     await store.pool.query(
       "update runs set permission_snapshot = '{fake.noop}' where id = $1",
       [b.runId]
@@ -126,7 +126,7 @@ describe("action gateway", () => {
     ])
   })
 
-  it("FR-44: a read-only run may not write, even inside the snapshot", async () => {
+  it("a read-only run may not write, even inside the snapshot", async () => {
     await store.pool.query(
       "update runs set mode = 'read_only', permission_snapshot = '{fake.noop,fake.mutate}' where id = $1",
       [b.runId]
@@ -140,7 +140,7 @@ describe("action gateway", () => {
     )
   })
 
-  it("AD-5: an expired, forged or foreign token is refused", async () => {
+  it("an expired, forged or foreign token is refused", async () => {
     const t = await token(a)
     clock += 16 * 60_000
     expect((await act(t, "noop")).body.status).toBe(
@@ -161,7 +161,7 @@ describe("action gateway", () => {
     )
   })
 
-  it("AD-5: a token request without the worker credential gets 401 and no token", async () => {
+  it("a token request without the worker credential gets 401 and no token", async () => {
     const none = await post(
       "/run-tokens",
       { runId: a.runId },
@@ -178,7 +178,7 @@ describe("action gateway", () => {
     ).not.toContain("runToken")
   })
 
-  it("AD-5: the web identity cannot read the worker credential", async () => {
+  it("the web identity cannot read the worker credential", async () => {
     const dir = await mkdtemp(path.join(tmpdir(), "vault-"))
     const open = (identity: "connections" | "worker") =>
       createLocalVault({ dir, keyId: "k", identity })
@@ -190,7 +190,7 @@ describe("action gateway", () => {
     ).toHaveLength(32)
   })
 
-  it("FR-44: a cancelled run's token is refused and nothing is journaled", async () => {
+  it("a cancelled run's token is refused and nothing is journaled", async () => {
     const t = await token(a)
     const before = await events(a)
     await store.pool.query(
@@ -206,7 +206,7 @@ describe("action gateway", () => {
     ).toBe(404)
   })
 
-  it("AD-5: the gateway role reads runs and journals events, nothing else", async () => {
+  it("the gateway role reads runs and journals events, nothing else", async () => {
     const client = await store.pool.connect()
     try {
       await client.query("begin")

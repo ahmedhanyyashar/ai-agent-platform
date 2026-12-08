@@ -1,6 +1,6 @@
 import { expect, test } from "../support/test"
 
-// SL-10: a template fills the prompt; continuing reaches the creation service.
+// A template fills the prompt; continuing reaches the creation service.
 // The development stack has no reasoning service, so the journey checks the
 // plain answer the visitor gets and that nothing was created.
 test("a template without a reasoning service says so and creates nothing", async ({

@@ -44,7 +44,7 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals())
 
 describe("SchedulePicker", () => {
-  it("DS-14, FR-33: choosing weekly days restates the schedule and shows the next due times", async () => {
+  it("choosing weekly days restates the schedule and shows the next due times", async () => {
     const { container } = render(<Harness />)
     expect(
       screen.getByText("Runs only when you start it.")

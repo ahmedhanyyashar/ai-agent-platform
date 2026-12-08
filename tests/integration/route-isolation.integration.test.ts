@@ -21,7 +21,7 @@ afterAll(async () => {
   await getDatabase().$client.end()
 })
 
-// SL-30, NFR-8, BR-1: every route of the application, found in the source
+// Every route of the application, found in the source
 // tree so a route added later is covered without editing this file. A route
 // is open (no account), an operator route, or an account route; an account
 // route must read the session, answer 401 without one, and, when it names a

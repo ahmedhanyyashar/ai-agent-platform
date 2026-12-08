@@ -79,7 +79,7 @@ const signIn = (email: string, verified = true) =>
   })
 
 describe("operator sign-in", () => {
-  it("FR-95: only a listed, verified identity gets a session, which ends after P-21 hours", async () => {
+  it("only a listed, verified identity gets a session, which ends after the operator session lifetime", async () => {
     expect(await signIn("someone@example.com")).toEqual({
       ok: false,
       reason: "not_allowed",
@@ -116,7 +116,7 @@ describe("operator sign-in", () => {
 })
 
 describe("service view", () => {
-  it("FR-72: shares on-time starts, failures by reason and queue depth for a period", async () => {
+  it("shares on-time starts, failures by reason and queue depth for a period", async () => {
     const agent = await saveAgent(store.db, accountId, {
       name: "a",
       objective: "o",
@@ -161,7 +161,7 @@ describe("service view", () => {
 })
 
 describe("lookup", () => {
-  it("FR-73, BR-28: finds an account by id or address and shows no content", async () => {
+  it("finds an account by id or address and shows no content", async () => {
     const agent = await saveAgent(store.db, accountId, {
       name: "AGENT-NAME-SENTINEL",
       objective: "OBJECTIVE-SENTINEL",
@@ -216,7 +216,7 @@ describe("lookup", () => {
     ).toEqual([])
   })
 
-  it("BR-28: the operator identity cannot read results, chat or agent configuration", async () => {
+  it("the operator identity cannot read results, chat or agent configuration", async () => {
     for (const statement of [
       "select * from results",
       "select * from chat_messages",
@@ -263,7 +263,7 @@ describe("lookup", () => {
 })
 
 describe("app disabling", () => {
-  it("FR-76: a disabled app makes dependent agents need a connection, audited, until enabled", async () => {
+  it("a disabled app makes dependent agents need a connection, audited, until enabled", async () => {
     const agent = await saveAgent(store.db, accountId, {
       name: "a",
       objective: "o",
@@ -329,7 +329,7 @@ describe("app disabling", () => {
 })
 
 describe("sign-up pause", () => {
-  it("FR-91, FR-92, BR-33: above P-17 open items no demo account is made; at P-17 one is", async () => {
+  it("above the support pause threshold no demo account is made; at the threshold one is", async () => {
     expect(
       await recordSupportCount(store.db, "op", -1)
     ).toEqual({

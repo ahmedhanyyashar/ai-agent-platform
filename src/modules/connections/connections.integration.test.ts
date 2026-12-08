@@ -100,7 +100,7 @@ function callback(
 }
 
 describe("authorization", () => {
-  it("FR-26, NFR-10: requests only the scopes the actions need, for every action of every app", () => {
+  it("requests only the scopes the actions need, for every action of every app", () => {
     for (const { adapter } of entries) {
       // a sample app has no authorization and asks for no scope
       if (!adapter.authorization) {
@@ -132,7 +132,7 @@ describe("authorization", () => {
     }
   })
 
-  it("FR-26: reading needs no write scope", () => {
+  it("reading needs no write scope", () => {
     expect(
       started(["list_issues"]).url.searchParams.get("scope")
     ).toBe("")
@@ -147,7 +147,7 @@ describe("authorization", () => {
     ])
   })
 
-  it("FR-82, BR-19: an approval records a connection and the credential only in the vault", async () => {
+  it("an approval records a connection and the credential only in the vault", async () => {
     const { dir, connections, gateway } = await vaults()
     const { flow } = started(["list_issues"])
     const result = await completeAuthorization({
@@ -190,7 +190,7 @@ describe("authorization", () => {
     }
   })
 
-  it("FR-27: a denial creates no connection", async () => {
+  it("a denial creates no connection", async () => {
     const { connections } = await vaults()
     const { flow } = started()
     const result = await completeAuthorization({
@@ -212,7 +212,7 @@ describe("authorization", () => {
     ).toBe("not_connected")
   })
 
-  it("FR-27: a wrong state, a refused code and a vault failure create no connection", async () => {
+  it("a wrong state, a refused code and a vault failure create no connection", async () => {
     const { connections } = await vaults()
     const { flow } = started()
     const attempt = (
@@ -256,7 +256,7 @@ describe("authorization", () => {
     expect(rows[0].n).toBe(0)
   })
 
-  it("FR-25: an app without credentials is listed as unavailable and cannot start", () => {
+  it("an app without credentials is listed as unavailable and cannot start", () => {
     const bare = catalog({
       ...env,
       GITHUB_CLIENT_ID: undefined,
@@ -312,7 +312,7 @@ describe("connection lifecycle", () => {
     return saved.id
   }
 
-  it("FR-29, BR-12: disconnecting destroys the credential and the agent needs a connection", async () => {
+  it("disconnecting destroys the credential and the agent needs a connection", async () => {
     const v = await connected()
     const agentId = await agentNeeding()
     expect(
@@ -349,7 +349,7 @@ describe("connection lifecycle", () => {
     await expect(v.gateway.read(id)).rejects.toThrow()
   })
 
-  it("FR-31, FR-32: reauthorizing an expired connection restores it without a second one", async () => {
+  it("reauthorizing an expired connection restores it without a second one", async () => {
     const v = await connected()
     const agentId = await agentNeeding()
     await store.pool.query(

@@ -81,7 +81,7 @@ const weekly = {
 }
 
 describe("schedules", () => {
-  it("FR-33: setting a schedule saves a new version with the account's timezone and returns the next due time", async () => {
+  it("setting a schedule saves a new version with the account's timezone and returns the next due time", async () => {
     const response = await call(PUT, "PUT", {
       schedule: weekly,
     })
@@ -103,7 +103,7 @@ describe("schedules", () => {
     expect(versions[0].schedule).toBe('{"kind":"manual"}')
   })
 
-  it("FR-34: a one-time schedule in the past or a recurrence missing its time is refused and the problem named", async () => {
+  it("a one-time schedule in the past or a recurrence missing its time is refused and the problem named", async () => {
     const past = await call(PUT, "PUT", {
       schedule: { kind: "once", at: "2020-01-01T10:00" },
     })
@@ -123,7 +123,7 @@ describe("schedules", () => {
     ).toBe(1)
   })
 
-  it("FR-34: saving an agent with an invalid schedule is refused and names the schedule", async () => {
+  it("saving an agent with an invalid schedule is refused and names the schedule", async () => {
     const saved = await saveAgent(store.db, accountId, {
       name: "n",
       objective: "o",
@@ -138,7 +138,7 @@ describe("schedules", () => {
     })
   })
 
-  it("FR-39: clearing the schedule makes the agent manual only", async () => {
+  it("clearing the schedule makes the agent manual only", async () => {
     await call(PUT, "PUT", { schedule: weekly })
     const cleared = await call(DELETE, "DELETE")
     expect(cleared.status).toBe(200)
@@ -153,7 +153,7 @@ describe("schedules", () => {
     )
   })
 
-  it("CR-14: the next due times are shown before saving, in the account's timezone", async () => {
+  it("the next due times are shown before saving, in the account's timezone", async () => {
     const response = await call(preview, "POST", {
       schedule: weekly,
     })
@@ -169,7 +169,7 @@ describe("schedules", () => {
     ).toBe(1)
   })
 
-  it("BR-1: another account's agent is not found", async () => {
+  it("another account's agent is not found", async () => {
     const other = await withSystem(
       store.db,
       "auth",

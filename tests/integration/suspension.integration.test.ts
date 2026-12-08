@@ -67,7 +67,7 @@ async function setup() {
 }
 
 describe("suspension", () => {
-  it("FR-74, BR-25, FR-85, FR-8: ends sessions, cancels queued runs, lets a running one finish, refuses sign-in and runs, and audits", async () => {
+  it("ends sessions, cancels queued runs, lets a running one finish, refuses sign-in and runs, and audits", async () => {
     const { accountId, token, agentId } = await setup()
     const queued = await requestRun(
       store.db,
@@ -131,7 +131,7 @@ describe("suspension", () => {
     ])
   })
 
-  it("FR-74: reinstating restores sign-in and is audited; a reason is required", async () => {
+  it("reinstating restores sign-in and is audited; a reason is required", async () => {
     const { accountId } = await setup()
     expect(
       await suspendAccount(store.db, "op", accountId, " ")

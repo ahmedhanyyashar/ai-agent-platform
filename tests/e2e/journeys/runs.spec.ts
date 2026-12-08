@@ -7,7 +7,7 @@ import {
 } from "../support/stack"
 import { expect, test } from "../support/test"
 
-// SL-14, SL-20, SL-22: a run is followed live, survives a lost connection,
+// A run is followed live, survives a lost connection,
 // fails with its panel and a notification, and a running run is cancelled.
 test.describe("runs", () => {
   test("a no-op run completes with its events and appears in the runs list", async ({

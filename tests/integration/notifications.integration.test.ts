@@ -56,7 +56,7 @@ beforeEach(async () => {
 })
 
 describe("notifications", () => {
-  it("FR-66: a failed run notifies until the run is viewed", async () => {
+  it("a failed run notifies until the run is viewed", async () => {
     await requestRun(store.db, accountId, agentId)
     const run = await claimNext(store.db)
     await failDeadRun(store.db, run!.id)
@@ -78,7 +78,7 @@ describe("notifications", () => {
     ).toBe(0)
   })
 
-  it("FR-28: a rejected connection expires and notifies once, cleared when opened", async () => {
+  it("a rejected connection expires and notifies once, cleared when opened", async () => {
     await withAccount(store.db, accountId, (scope) =>
       recordConnection(scope, {
         app: "github",

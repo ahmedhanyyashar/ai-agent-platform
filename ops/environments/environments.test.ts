@@ -50,7 +50,7 @@ describe.each(["development", "staging"])(
     ) as Environment
 
     it.each(["web", "worker", "gateway"] as AppName[])(
-      "AD-15: gives %s every variable it needs, valid",
+      "gives %s every variable it needs, valid",
       (app) => {
         const { variables, supplied: names } =
           environment.applications[app]
@@ -64,7 +64,7 @@ describe.each(["development", "staging"])(
       }
     )
 
-    it("AD-15: names only applications that exist as public endpoints", () => {
+    it("names only applications that exist as public endpoints", () => {
       for (const app of environment.publicEndpoints) {
         expect(
           Object.keys(environment.applications)
@@ -72,7 +72,7 @@ describe.each(["development", "staging"])(
       }
     })
 
-    it("BR-19: serves deployed environments without local addresses or stored secrets", () => {
+    it("serves deployed environments without local addresses or stored secrets", () => {
       if (name === "development") return
       expect(JSON.stringify(environment)).not.toMatch(
         /localhost|password|:\/\/\w+:\w+@/i

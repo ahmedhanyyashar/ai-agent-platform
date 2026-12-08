@@ -1,7 +1,7 @@
 import { demoAccountId, seedAgent } from "../support/stack"
 import { expect, test } from "../support/test"
 
-// SL-24: chat says it only reads, declines a write request and points to
+// Chat says it only reads, declines a write request and points to
 // running the agent, and answers a question only with a reasoning service,
 // which the development stack does not have.
 test("chat declines a write request and reports a missing service for a question", async ({

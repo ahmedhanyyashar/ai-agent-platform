@@ -1,7 +1,7 @@
 import { demoAccountId, seedAgent } from "../support/stack"
 import { expect, test } from "../support/test"
 
-// SL-9, SL-18: an agent is edited into a new version, paused, resumed and
+// An agent is edited into a new version, paused, resumed and
 // deleted from its screen. The agent is seeded because creating one needs
 // the reasoning service.
 test("a user edits, pauses, resumes and deletes an agent", async ({

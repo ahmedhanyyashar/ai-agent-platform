@@ -6,7 +6,7 @@ import { createLogger } from "./logger"
 import { redact } from "./redact"
 
 describe("redact", () => {
-  it("NFR-7: removes seeded credentials from keys and text", () => {
+  it("removes seeded credentials from keys and text", () => {
     const seeded = canaries()
     const out = JSON.stringify(
       redact({
@@ -27,7 +27,7 @@ describe("redact", () => {
     }
   })
 
-  it("NFR-7: removes content fields and keeps plain facts", () => {
+  it("removes content fields and keeps plain facts", () => {
     const seeded = canaries()
     const out = redact({
       prompt: seeded.content,
@@ -46,7 +46,7 @@ describe("redact", () => {
 })
 
 describe("logger", () => {
-  it("NFR-15: every entry carries the correlation ids in progress", () => {
+  it("every entry carries the correlation ids in progress", () => {
     const lines: string[] = []
     const log = createLogger({ app: "test" }, "info", (l) =>
       lines.push(l)

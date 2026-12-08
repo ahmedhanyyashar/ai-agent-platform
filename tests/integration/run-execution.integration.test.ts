@@ -156,7 +156,7 @@ describe("retries", () => {
     )
   }
 
-  it("FR-46: a first transient failure is retried once in the same run and recorded", async () => {
+  it("a first transient failure is retried once in the same run and recorded", async () => {
     const { run: done, events } = await run([transient])
     expect(done?.status).toBe("completed")
     expect(events).toContain("retry:fake.noop:started")
@@ -169,7 +169,7 @@ describe("retries", () => {
     ).toBe(1)
   })
 
-  it("FR-46: a second transient failure ends the run with service_error", async () => {
+  it("a second transient failure ends the run with service_error", async () => {
     const { run: done } = await run([transient, transient])
     expect(done).toMatchObject({
       status: "failed",
@@ -179,7 +179,7 @@ describe("retries", () => {
 })
 
 describe("run execution", () => {
-  it("FR-24: a run whose agent is deleted while it runs ends quietly", async () => {
+  it("a run whose agent is deleted while it runs ends quietly", async () => {
     await requestRun(store.db, accountId, agentId)
     const run = await claimNext(store.db)
     await deleteAgent(store.db, accountId, agentId)
@@ -196,7 +196,7 @@ describe("run execution", () => {
     ).resolves.toBeNull()
   })
 
-  it("FR-43, FR-44: the model's actions go through the gateway, a refused one is journaled, and the run completes", async () => {
+  it("the model's actions go through the gateway, a refused one is journaled, and the run completes", async () => {
     const { run, events } = await execute([
       {
         text: "",
@@ -220,7 +220,7 @@ describe("run execution", () => {
     expect(rows[0].n).toBe(2)
   })
 
-  it("FR-53, BR-22: a completed run stores its result in the output format and never changes it", async () => {
+  it("a completed run stores its result in the output format and never changes it", async () => {
     await store.pool.query(
       "update agent_versions set output_format = 'Summary: text' || chr(10) || 'Items: list'"
     )
@@ -243,7 +243,7 @@ describe("run execution", () => {
     ).rejects.toThrow(/result cannot be changed/)
   })
 
-  it("FR-54: a missing or mistyped section fails the run with invalid_result and stores no result", async () => {
+  it("a missing or mistyped section fails the run with invalid_result and stores no result", async () => {
     await store.pool.query(
       "update agent_versions set output_format = 'Summary: text' || chr(10) || 'Items: list'"
     )
@@ -265,7 +265,7 @@ describe("run execution", () => {
     }
   })
 
-  it("FR-86: an app action whose credential is gone fails the run with connection_invalid", async () => {
+  it("an app action whose credential is gone fails the run with connection_invalid", async () => {
     const saved = await saveAgent(store.db, accountId, {
       name: "GitHub agent",
       objective: "o",
@@ -298,7 +298,7 @@ describe("run execution", () => {
     })
   })
 
-  it("FR-45, BR-8: a run past the time limit fails with timed_out", async () => {
+  it("a run past the time limit fails with timed_out", async () => {
     const { run } = await execute(
       [{ text: "late", delayMs: 1_000 }],
       100
@@ -311,7 +311,7 @@ describe("run execution", () => {
     })
   })
 
-  it("FR-47: with no reasoning service a configured agent fails with service_error and its explanation", async () => {
+  it("with no reasoning service a configured agent fails with service_error and its explanation", async () => {
     const { run } = await execute(null)
     expect(run).toMatchObject({
       status: "failed",
@@ -320,14 +320,14 @@ describe("run execution", () => {
     expect(run?.failureExplanation).toBeTruthy()
   })
 
-  it("FR-47: a model that never settles fails with invalid_result", async () => {
+  it("a model that never settles fails with invalid_result", async () => {
     const { run } = await execute([
       { text: "", actions: [{ name: "fake.noop" }] },
     ])
     expect(run?.failureReason).toBe("invalid_result")
   })
 
-  it("FR-45: a run whose job died fails with timed_out past the limit and with service_error before it", async () => {
+  it("a run whose job died fails with timed_out past the limit and with service_error before it", async () => {
     const other = await saveAgent(store.db, accountId, {
       name: "Other",
       objective: "o",
@@ -359,7 +359,7 @@ describe("run execution", () => {
     expect(await failDeadRun(store.db, a.run.id)).toBeNull()
   })
 
-  it("BR-9, FR-50: a finished run, its events and its result cannot be changed", async () => {
+  it("a finished run, its events and its result cannot be changed", async () => {
     const { run } = await execute([{ text: "done" }])
     expect(run?.status).toBe("completed")
     await expect(
@@ -378,7 +378,7 @@ describe("run execution", () => {
     )
   })
 
-  it("BR-9: an event of a running run cannot be edited", async () => {
+  it("an event of a running run cannot be edited", async () => {
     const queued = await requestRun(
       store.db,
       accountId,

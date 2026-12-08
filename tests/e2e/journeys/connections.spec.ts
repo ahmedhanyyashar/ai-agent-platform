@@ -6,7 +6,7 @@ import {
 } from "../support/stack"
 import { expect, test } from "../support/test"
 
-// SL-21: disconnecting an app asks first, answers whether the app confirmed
+// Disconnecting an app asks first, answers whether the app confirmed
 // the revocation, deletes the connection and leaves dependent agents needing
 // a connection. The development stack has no GitHub client, so the app does
 // not confirm.

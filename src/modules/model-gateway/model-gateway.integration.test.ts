@@ -48,7 +48,7 @@ async function usage() {
 }
 
 describe("model gateway", () => {
-  it("CR-3: a call returns usage and writes a usage record", async () => {
+  it("a call returns usage and writes a usage record", async () => {
     const provider = fakeModel([{ text: "hi", tokens: 5 }])
     const result = await generate(
       { db: store.db, model: provider },
@@ -61,7 +61,7 @@ describe("model gateway", () => {
     expect(await usage()).toEqual([["ok", 10]])
   })
 
-  it("FR-52: a timeout is retried, then reported as transient", async () => {
+  it("a timeout is retried, then reported as transient", async () => {
     const provider = fakeModel([
       { text: "late", delayMs: 500 },
     ])
@@ -80,7 +80,7 @@ describe("model gateway", () => {
     ])
   })
 
-  it("FR-52: a failed first attempt recovers on the retry", async () => {
+  it("a failed first attempt recovers on the retry", async () => {
     const provider = fakeModel([
       { fail: "unavailable" },
       { text: "ok" },
@@ -96,7 +96,7 @@ describe("model gateway", () => {
     ])
   })
 
-  it("IF-3: unparseable output is retried, then reported as invalid", async () => {
+  it("unparseable output is retried, then reported as invalid", async () => {
     const provider = fakeModel([{ text: "not json" }])
     const result = await generate(
       { db: store.db, model: provider },
@@ -120,7 +120,7 @@ describe("model gateway", () => {
     ).toMatchObject({ ok: true, parsed: { a: 1 } })
   })
 
-  it("NFR-16: a spent budget stops the call before it is made", async () => {
+  it("a spent budget stops the call before it is made", async () => {
     const provider = fakeModel([{ text: "x", tokens: 60 }])
     const budget = {
       runTokens: 100,
@@ -144,7 +144,7 @@ describe("model gateway", () => {
     ])
   })
 
-  it("NFR-16: the account's daily budget stops calls across runs", async () => {
+  it("the account's daily budget stops calls across runs", async () => {
     const provider = fakeModel([{ text: "x", tokens: 60 }])
     const budget = {
       runTokens: 1_000,
@@ -161,7 +161,7 @@ describe("model gateway", () => {
     expect(next).toEqual({ ok: false, reason: "budget" })
   })
 
-  it("TH-20: known secrets and credential shapes are redacted from prompts", async () => {
+  it("known secrets and credential shapes are redacted from prompts", async () => {
     const provider = fakeModel([{ text: "ok" }])
     await generate(
       { db: store.db, model: provider },
@@ -183,7 +183,7 @@ describe("model gateway", () => {
     }
   })
 
-  it("CR-3: usage records hold no prompt or reply", async () => {
+  it("usage records hold no prompt or reply", async () => {
     await generate(
       {
         db: store.db,

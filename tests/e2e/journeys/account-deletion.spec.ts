@@ -5,7 +5,7 @@ import {
 } from "../support/stack"
 import { expect, test } from "../support/test"
 
-// SL-27: deleting the account from the account screen signs the user out and
+// Deleting the account from the account screen signs the user out and
 // the worker then removes the account and its data.
 test("a user deletes the account and its data goes", async ({
   page,

@@ -56,7 +56,7 @@ beforeEach(async () => {
 })
 
 describe("cancel and list", () => {
-  it("FR-48: a running run is cancelled and keeps its events, a finished one cannot be cancelled", async () => {
+  it("a running run is cancelled and keeps its events, a finished one cannot be cancelled", async () => {
     const queued = await requestRun(
       store.db,
       accountId,
@@ -82,7 +82,7 @@ describe("cancel and list", () => {
     ).toBe(false)
   })
 
-  it("FR-49, FR-104: the list filters by status and shows start cause and version, and groups consecutive skips", async () => {
+  it("the list filters by status and shows start cause and version, and groups consecutive skips", async () => {
     await requestRun(store.db, accountId, agentId)
     await setSchedule(store.db, accountId, agentId, {
       kind: "daily",
@@ -117,7 +117,7 @@ describe("cancel and list", () => {
 })
 
 describe("over the interface", () => {
-  it("FR-48, FR-49: a run is requested, listed, cancelled and listed as cancelled", async () => {
+  it("a run is requested, listed, cancelled and listed as cancelled", async () => {
     const cookie = `session=${await createSession(getDatabase(), accountId)}`
     await requestRun(store.db, accountId, agentId)
     const list = async (query = "") =>

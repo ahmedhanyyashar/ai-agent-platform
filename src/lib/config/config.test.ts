@@ -38,7 +38,7 @@ describe("loadConfig", () => {
     ).toThrow()
   })
 
-  it("NFR-4: production names the trusted proxy hops", () => {
+  it("production names the trusted proxy hops", () => {
     const production = { ...valid, NODE_ENV: "production" }
     // the boot fails and logs which variable is missing and why
     const logged = vi

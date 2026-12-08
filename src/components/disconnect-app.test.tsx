@@ -15,7 +15,7 @@ vi.mock("next/navigation", () => ({
 afterEach(() => vi.unstubAllGlobals())
 
 describe("DisconnectApp", () => {
-  it("FR-29: disconnecting asks first and then calls the endpoint", async () => {
+  it("disconnecting asks first and then calls the endpoint", async () => {
     const fetchMock = vi
       .fn()
       .mockResolvedValue({ ok: true })

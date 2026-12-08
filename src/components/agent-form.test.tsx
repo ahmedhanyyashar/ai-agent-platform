@@ -19,7 +19,7 @@ const initial: AgentValues = {
 }
 
 describe("AgentForm", () => {
-  it("FR-21: an empty required field marks the field, moves focus and does not save", async () => {
+  it("an empty required field marks the field, moves focus and does not save", async () => {
     const onSubmit = vi.fn()
     render(
       <AgentForm
@@ -41,7 +41,7 @@ describe("AgentForm", () => {
     expect(onSubmit).not.toHaveBeenCalled()
   })
 
-  it("PAT-3: saves the edited values and removes a skill", async () => {
+  it("saves the edited values and removes a skill", async () => {
     const onSubmit = vi.fn().mockResolvedValue(undefined)
     const { container } = render(
       <AgentForm

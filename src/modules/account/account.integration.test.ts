@@ -66,7 +66,7 @@ async function count(table: string) {
 }
 
 describe("sign-in", () => {
-  it("FR-1, FR-2: a listed identity gets an account on the default plan with its timezone, and the same account on return", async () => {
+  it("a listed identity gets an account on the default plan with its timezone, and the same account on return", async () => {
     const first = await signIn(owner)
     const again = await signIn(owner)
     expect(first.ok && again.ok).toBe(true)
@@ -83,7 +83,7 @@ describe("sign-in", () => {
     ).toEqual({ accountId: first.accountId })
   })
 
-  it("FR-90: an identity outside the allow-list gets no account and no session", async () => {
+  it("an identity outside the allow-list gets no account and no session", async () => {
     const result = await signIn(
       provider({
         subject: "x",
@@ -99,7 +99,7 @@ describe("sign-in", () => {
     expect(await count("sessions")).toBe(0)
   })
 
-  it("FR-90: an unverified address does not match the allow-list", async () => {
+  it("an unverified address does not match the allow-list", async () => {
     const result = await signIn(
       provider({
         subject: "x",
@@ -111,7 +111,7 @@ describe("sign-in", () => {
     expect(await count("accounts")).toBe(0)
   })
 
-  it("FR-5: a cancelled, failed or unreachable sign-in returns the reason and creates no session", async () => {
+  it("a cancelled, failed or unreachable sign-in returns the reason and creates no session", async () => {
     const cancelled = await signIn(
       owner,
       new URL(
@@ -138,7 +138,7 @@ describe("sign-in", () => {
     expect(await count("sessions")).toBe(0)
   })
 
-  it("FR-3: no table holds a password", async () => {
+  it("no table holds a password", async () => {
     const { rows } = await store.pool.query(
       `select column_name from information_schema.columns
        where table_name in ('accounts', 'identities', 'sessions')
@@ -147,7 +147,7 @@ describe("sign-in", () => {
     expect(rows).toEqual([])
   })
 
-  it("FR-2: an unknown timezone falls back to UTC", () => {
+  it("an unknown timezone falls back to UTC", () => {
     expect(validTimezone("Mars/Base")).toBe("UTC")
     expect(validTimezone(null)).toBe("UTC")
     expect(validTimezone("Asia/Tokyo")).toBe("Asia/Tokyo")
@@ -161,13 +161,13 @@ describe("sessions", () => {
     return result
   }
 
-  it("FR-4: sign-out ends the session", async () => {
+  it("sign-out ends the session", async () => {
     const { token } = await account()
     await endSession(store.db, token)
     expect(await resolveSession(store.db, token)).toBeNull()
   })
 
-  it("FR-4: the table stores a hash, not the token", async () => {
+  it("the table stores a hash, not the token", async () => {
     const { token } = await account()
     const { rows } = await store.pool.query(
       "select id from sessions"
@@ -175,7 +175,7 @@ describe("sessions", () => {
     expect(rows[0].id).not.toBe(token)
   })
 
-  it("FR-94: ends after 7 idle days", async () => {
+  it("ends after 7 idle days", async () => {
     const { token } = await account()
     const later = new Date(Date.now() + 8 * day)
     expect(
@@ -183,7 +183,7 @@ describe("sessions", () => {
     ).toBeNull()
   })
 
-  it("FR-94: activity keeps a session alive until 30 days in total", async () => {
+  it("activity keeps a session alive until 30 days in total", async () => {
     const { token } = await account()
     for (const days of [6, 12, 18, 24, 29]) {
       expect(
@@ -203,7 +203,7 @@ describe("sessions", () => {
     ).toBeNull()
   })
 
-  it("FR-8: revoking an account's sessions ends them all", async () => {
+  it("revoking an account's sessions ends them all", async () => {
     const { accountId, token } = await account()
     const second = await createSession(store.db, accountId)
     await revokeSessions(store.db, accountId)
@@ -213,7 +213,7 @@ describe("sessions", () => {
     ).toBeNull()
   })
 
-  it("FR-4: an unknown token has no session", async () => {
+  it("an unknown token has no session", async () => {
     expect(
       await resolveSession(store.db, "nope")
     ).toBeNull()

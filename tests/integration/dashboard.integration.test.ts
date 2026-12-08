@@ -59,13 +59,13 @@ async function run(
 }
 
 describe("dashboard", () => {
-  it("FR-65: an account without agents has the empty state", async () => {
+  it("an account without agents has the empty state", async () => {
     const summary = await summaryFor(store.db, accountId)
     expect(summary.hasAgents).toBe(false)
     expect(summary.counts.scheduledAgents).toBe(0)
   })
 
-  it("FR-62, FR-64, FR-67: counts cover the status window, results and upcoming runs are limited and ordered", async () => {
+  it("counts cover the status window, results and upcoming runs are limited and ordered", async () => {
     const a = await agent("Alpha")
     const now = new Date()
     await run(a, "completed")
@@ -115,7 +115,7 @@ describe("dashboard", () => {
     expect([...times].sort()).toEqual(times)
   })
 
-  it("FR-63, NFR-21: every statement of the briefing maps to run records", async () => {
+  it("every statement of the briefing maps to run records", async () => {
     const a = await agent("Alpha")
     const b = await agent("Beta")
     const done = await run(a, "completed")
@@ -173,7 +173,7 @@ describe("dashboard", () => {
     )
   })
 
-  it("NFR-1: the summary of an account with many runs is read in well under a second", async () => {
+  it("the summary of an account with many runs is read in well under a second", async () => {
     const a = await agent("Alpha")
     await store.pool.query(
       `insert into runs (account_id, agent_id, status, queued_at, ended_at)

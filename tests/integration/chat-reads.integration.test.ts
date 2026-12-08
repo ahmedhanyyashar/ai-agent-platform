@@ -110,7 +110,7 @@ const ask = (text: string) =>
   )
 
 describe("chat reads through the worker", () => {
-  it("BD-33: a question queues a read-only run with the read actions only, and its answer lands in the thread", async () => {
+  it("a question queues a read-only run with the read actions only, and its answer lands in the thread", async () => {
     const [answered, run] = await Promise.all([
       ask("What is in my inbox?"),
       worker([

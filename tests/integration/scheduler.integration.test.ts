@@ -74,7 +74,7 @@ beforeEach(async () => {
 })
 
 describe("scheduler", () => {
-  it("FR-35: a due schedule queues one run, and two schedulers at once create no duplicate", async () => {
+  it("a due schedule queues one run, and two schedulers at once create no duplicate", async () => {
     const counts = await Promise.all([
       tick(store.db, after(1)),
       tick(store.db, after(1)),
@@ -86,7 +86,7 @@ describe("scheduler", () => {
     expect(await tick(store.db, after(2))).toBe(0)
   })
 
-  it("FR-36: a paused agent's due time is a skipped run with its reason", async () => {
+  it("a paused agent's due time is a skipped run with its reason", async () => {
     await store.pool.query(
       "update agents set status = 'paused'"
     )
@@ -96,14 +96,14 @@ describe("scheduler", () => {
     ])
   })
 
-  it("FR-103: a reached daily cap skips with run_cap_reached", async () => {
+  it("a reached daily cap skips with run_cap_reached", async () => {
     await tick(store.db, after(1), { dailyRunCap: 0 })
     expect(await rows()).toMatchObject([
       { status: "skipped", skip_reason: "run_cap_reached" },
     ])
   })
 
-  it("FR-37: a due time past the missed window is recorded missed and never run later", async () => {
+  it("a due time past the missed window is recorded missed and never run later", async () => {
     await tick(store.db, after(20))
     expect(await rows()).toMatchObject([
       { status: "skipped", skip_reason: "missed" },
@@ -112,7 +112,7 @@ describe("scheduler", () => {
     expect(await rows()).toHaveLength(1)
   })
 
-  it("NFR-5: reconciliation finds no gap, and names a due time that has no run", async () => {
+  it("reconciliation finds no gap, and names a due time that has no run", async () => {
     await tick(store.db, after(1))
     const now = after(60)
     expect((await reconcile(store.db, now)).gaps).toEqual(
@@ -131,7 +131,7 @@ describe("scheduler", () => {
 })
 
 describe("timezone change", () => {
-  it("FR-6: the schedule moves to the new zone as a new version and the next due time is its local time", async () => {
+  it("the schedule moves to the new zone as a new version and the next due time is its local time", async () => {
     const now = new Date("2030-06-01T00:00:00Z")
     const result = await changeTimezone(
       store.db,

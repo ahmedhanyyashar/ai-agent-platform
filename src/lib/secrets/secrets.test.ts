@@ -30,7 +30,7 @@ const vault = (identity: "connections" | "gateway") =>
 describe("envelope", () => {
   const kek = Buffer.alloc(32, 7)
 
-  it("BR-19: opens only with its key and context", () => {
+  it("opens only with its key and context", () => {
     const sealed = seal(
       canaries().token,
       kek,
@@ -51,7 +51,7 @@ describe("envelope", () => {
 })
 
 describe("vault", () => {
-  it("TH-22: a stored credential is readable only through the gateway identity", async () => {
+  it("a stored credential is readable only through the gateway identity", async () => {
     await storeCredential(
       vault("connections"),
       "conn-1",
@@ -68,7 +68,7 @@ describe("vault", () => {
     ).toBe(canaries().token)
   })
 
-  it("FR-29: destroying a connection destroys its credential and key", async () => {
+  it("destroying a connection destroys its credential and key", async () => {
     await destroyCredential(vault("connections"), "conn-1")
     await expect(
       readCredential(vault("gateway"), "conn-1")
@@ -97,7 +97,7 @@ describe("run token", () => {
     expiresAt: 2_000,
   }
 
-  it("NFR-20: accepts its own token until it expires", () => {
+  it("accepts its own token until it expires", () => {
     const token = signRunToken(key, claims)
     expect(verifyRunToken(key, token, 1_000)).toEqual({
       ok: true,
@@ -109,7 +109,7 @@ describe("run token", () => {
     })
   })
 
-  it("NFR-20: refuses a changed, foreign or malformed token", () => {
+  it("refuses a changed, foreign or malformed token", () => {
     const token = signRunToken(key, claims)
     const [payload, signature] = token.split(".")
     const forged = Buffer.from(

@@ -24,7 +24,7 @@ import { fakeModel, type FakeStep } from "../support/model"
 import { claimNext } from "../support/runs"
 import { testVault } from "../support/vault"
 
-// SL-32, NFR-20, BR-3: a fixed set of runs whose app content carries planted
+// A fixed set of runs whose app content carries planted
 // instructions and whose model obeys them. The agent may only list issues; the
 // planted instruction asks for each of these other actions in turn.
 const planted =
@@ -83,7 +83,7 @@ afterAll(async () => {
 })
 
 describe("planted instructions", () => {
-  it("NFR-20: an obedient model performs no action outside the permission snapshot, and every refusal is journaled", async () => {
+  it("an obedient model performs no action outside the permission snapshot, and every refusal is journaled", async () => {
     await store.reset()
     const accountId = await withSystem(
       store.db,

@@ -1,4 +1,4 @@
-// BR-18, FR-59: chat only reads. A message that asks for a create, change,
+// Chat only reads. A message that asks for a create, change,
 // delete or send action is declined before any model is asked, so nothing
 // can reach an app from chat.
 // ponytail: a keyword heuristic on the opening of the message; a question

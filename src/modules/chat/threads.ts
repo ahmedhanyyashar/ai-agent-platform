@@ -12,7 +12,7 @@ export type ChatMessage = {
   createdAt: string
 }
 
-// FR-57: the thread of an agent with its messages, created when none exists.
+// The thread of an agent with its messages, created when none exists.
 // Null when the agent is not the account's.
 export function openThread(
   db: Database,

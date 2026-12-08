@@ -14,7 +14,7 @@ const answering = (status: number, body: unknown = {}) =>
       status,
     })) as unknown as typeof fetch
 
-// NFR-14: the checks every adapter passes. Returns what fails, empty when the
+// The checks every adapter passes. Returns what fails, empty when the
 // adapter conforms. `samples` gives valid arguments per action so the failure
 // mapping can be exercised.
 export async function runConformanceKit(
@@ -45,7 +45,7 @@ export async function runConformanceKit(
     )
   }
 
-  // BR-26: a read-only set of actions never asks for a write-only scope
+  // A read-only set of actions never asks for a write-only scope
   const reads = adapter.actions.filter(
     (a) => a.kind === "read"
   )

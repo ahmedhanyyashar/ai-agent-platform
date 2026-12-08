@@ -1,7 +1,7 @@
 import { z } from "zod"
 
 // The model either asks one question with selectable answers or says the
-// prompt is clear enough (FR-10).
+// prompt is clear enough.
 export const clarifyReply = z.union([
   z.object({ ready: z.literal(true) }),
   z.object({

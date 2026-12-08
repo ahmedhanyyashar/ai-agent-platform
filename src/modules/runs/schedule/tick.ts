@@ -31,7 +31,7 @@ const skipReasons: Record<Condition, string> = {
   run_cap: "run_cap_reached",
 }
 
-// FR-35, FR-36, FR-37: answers every due time that has passed since the
+// Answers every due time that has passed since the
 // last tick: a queued run, or a skipped run with its reason; a due time
 // older than the missed-run window is recorded missed and never run later.
 // Each agent is decided in its own transaction with its row locked and one
@@ -121,11 +121,11 @@ export async function tick(
 
 export type Gap = { agentId: string; dueAt: string }
 
-// NFR-5: the daily reconciliation. Every due time of a schedule in the
+// The daily reconciliation. Every due time of a schedule in the
 // last `hours` that is older than the missed-run window must have a run or
 // a recorded skip; the gaps are the ones that do not.
 // ponytail: compares against the current schedule only, so a schedule
-// edited inside the window can show gaps; SL-17 refines it with versions.
+// edited inside the window can show gaps; a later refinement can use versions.
 export async function reconcile(
   db: Database,
   now = new Date(),

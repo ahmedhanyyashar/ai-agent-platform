@@ -9,7 +9,7 @@ export type ModelConfig = {
   apiKey?: string
 }
 
-// SP-6, SP-10: the reasoning service is chosen by configuration. With no
+// The reasoning service is chosen by configuration. With no
 // provider, model name or key there is no model and the callers answer that
 // the service is unavailable.
 export function modelFromConfig(

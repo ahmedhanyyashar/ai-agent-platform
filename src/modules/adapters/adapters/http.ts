@@ -3,7 +3,7 @@ import type {
   PerformOutcome,
 } from "../contract"
 
-// Maps an app's HTTP answer to the outcomes the platform knows (IF-2): a
+// Maps an app's HTTP answer to the outcomes the platform knows: a
 // rejected credential is an invalid connection, a refusal or missing item is
 // the app's error, an outage or rate limit is a platform service failure.
 export function failure(

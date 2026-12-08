@@ -32,7 +32,7 @@ function offsetMs(at: Date, timeZone: string) {
 }
 
 // The instant of a wall-clock time in a zone. A local time that does not
-// exist (the clocks skip it) moves forward to the next valid time (BR-14).
+// exist (the clocks skip it) moves forward to the next valid time.
 export function zonedInstant(
   y: number,
   m: number,
@@ -72,7 +72,7 @@ export function isValidTimezone(name: string) {
   }
 }
 
-// The next `count` due times after `after` as instants (FR-33). A monthly
+// The next `count` due times after `after` as instants. A monthly
 // schedule on a day the month lacks runs on the month's last day.
 export function dueTimes(
   schedule: Schedule,

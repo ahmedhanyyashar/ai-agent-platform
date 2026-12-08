@@ -31,7 +31,7 @@ export type ChatDeps = {
   db: Database
   model?: LanguageModel
   // with the catalog, a question for an agent that has apps to read from
-  // is answered by a read-only run of the worker (BD-33)
+  // is answered by a read-only run of the worker
   catalog?: CatalogEntry[]
 }
 
@@ -54,7 +54,7 @@ function textStream(text: string) {
   })
 }
 
-// FR-58 to FR-61, BR-18: stores the message, then answers it as a stream of
+// Stores the message, then answers it as a stream of
 // UI message chunks. A write request is declined without asking the model.
 // An agent with apps to read from is answered by a read-only run of the
 // worker. Otherwise the model answers from the configuration and the

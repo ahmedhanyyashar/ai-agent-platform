@@ -14,7 +14,7 @@ const terminal = [
   "skipped",
 ]
 
-// Server-sent events of one run (AD-9): the events after the cursor, then
+// Server-sent events of one run: the events after the cursor, then
 // the run's status, then `end` once the run is finished. The store is the
 // source, so a reconnecting client resumes from its last event id.
 export function runEventStream(opts: {

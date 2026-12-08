@@ -57,9 +57,9 @@ export async function ensureFirstAgent(
   return created
 }
 
-// FR-22, FR-23, FR-85: pausing cancels the agent's queued runs and leaves a
+// Pausing cancels the agent's queued runs and leaves a
 // running one alone; resuming moves the schedule cursor to `now`, so no due
-// time of the paused period is made up (FR-23, BR-15). False when the agent
+// time of the paused period is made up. False when the agent
 // is not the account's.
 export async function setAgentStatus(
   scope: AccountScope,
@@ -96,7 +96,7 @@ export async function setAgentStatus(
   return true
 }
 
-// BR-11, FR-24: removes the agent with its versions, runs, events and
+// Removes the agent with its versions, runs, events and
 // results. A run in progress goes with it; its worker's later writes find
 // nothing. False when the agent is not the account's.
 export async function deleteAgentData(

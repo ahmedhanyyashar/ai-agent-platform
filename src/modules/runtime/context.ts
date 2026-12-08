@@ -11,7 +11,7 @@ export type RunConfiguration = {
 }
 
 // What the model sees for a run: the agent's configuration version and the
-// actions its snapshot permits, nothing else (BR-3, TH-20).
+// actions its snapshot permits, nothing else.
 export function buildContext(
   config: RunConfiguration,
   snapshot: readonly string[]

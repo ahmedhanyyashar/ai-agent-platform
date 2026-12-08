@@ -11,7 +11,7 @@ import {
 import { getAgent } from "./agents"
 import { agentRun } from "./runs"
 
-// FR-57: the thread of an agent, created when it has none. Null when the
+// The thread of an agent, created when it has none. Null when the
 // agent is not the account's.
 export async function ensureThread(
   scope: AccountScope,
@@ -71,7 +71,7 @@ export function listMessages(
     )
 }
 
-// FR-60: the newest finished run of the agent as recorded: its status,
+// The newest finished run of the agent as recorded: its status,
 // failure, events and result.
 export async function latestRunRecord(
   scope: AccountScope,

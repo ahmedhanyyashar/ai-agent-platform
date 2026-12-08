@@ -1,4 +1,4 @@
-// Every time shown to a person, in the account's time zone (FR-2): a date
+// Every time shown to a person, in the account's time zone: a date
 // with the time of day, or the time alone. An unknown zone shows UTC.
 export function formatTime(
   at: Date | string,

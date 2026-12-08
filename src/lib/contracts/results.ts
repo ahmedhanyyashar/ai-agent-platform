@@ -1,6 +1,6 @@
 import { z } from "zod"
 
-// ENT-9: the typed sections of an output format (the glossary's "output
+// The typed sections of an output format (the glossary's "output
 // format": ordered named sections, each text, list, table or links).
 export const sectionType = z.enum([
   "text",
@@ -32,7 +32,7 @@ export const sectionValue = {
 } as const
 
 // An item the run produced in an app, shown with its app and a link
-// (FR-56).
+//.
 export const outputReference = z.object({
   app: z.string().min(1),
   title: z.string().min(1),

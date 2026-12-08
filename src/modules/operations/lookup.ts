@@ -5,7 +5,7 @@ import {
   type Database,
 } from "@/lib/data-access"
 
-// FR-73, BR-28: accounts matching an id or an identity address, with
+// Accounts matching an id or an identity address, with
 // metadata, run status and failure reasons; never results, chat or agent
 // configuration.
 export async function lookupAccount(

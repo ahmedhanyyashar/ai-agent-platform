@@ -10,7 +10,7 @@ import {
 
 import { createSession } from "./sessions"
 
-// What the platform learns about a person from the provider (IF-1).
+// What the platform learns about a person from the provider.
 export type Profile = {
   subject: string
   email: string | null
@@ -61,7 +61,7 @@ export type SignInResult =
   | { ok: true; accountId: string; token: string }
   | { ok: false; reason: SignInReason }
 
-// A timezone name the platform can use, else UTC (FR-2).
+// A timezone name the platform can use, else UTC.
 export function validTimezone(name: string | null) {
   if (!name) return "UTC"
   try {
@@ -72,7 +72,7 @@ export function validTimezone(name: string | null) {
   }
 }
 
-// The account's time zone, in which every time is shown (FR-2).
+// The account's time zone, in which every time is shown.
 export function accountTimezone(
   db: Database,
   accountId: string
@@ -82,7 +82,7 @@ export function accountTimezone(
   )
 }
 
-// FR-90: only an identity on the allow-list gets an account, and only with a
+// Only an identity on the allow-list gets an account, and only with a
 // verified address, so an unverified claim cannot take another's place.
 export async function completeSignIn(input: {
   db: Database
@@ -132,7 +132,7 @@ export async function completeSignIn(input: {
         profile.subject
       )
       if (existing) {
-        // FR-8, BR-25: a suspended account does not sign in
+        // A suspended account does not sign in
         return {
           accountId: existing,
           suspended: await accountSuspended(

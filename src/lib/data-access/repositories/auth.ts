@@ -110,10 +110,10 @@ export async function revokeAccountSessions(
     )
 }
 
-// FR-88: a throwaway account for a visitor, with no identity attached.
-// Demo creation is serialized, and refused when the address has made P-24
-// accounts within the hour or P-25 demo accounts are live (the account of
-// a demo lives P-18 hours).
+// A throwaway account for a visitor, with no identity attached.
+// Demo creation is serialized, and refused when the address has made the
+// hourly limit of demo accounts or the cap of live demo accounts is reached (a
+// demo account lives for its configured lifetime).
 export async function createDemoAccount(
   scope: SystemScope,
   input: {
@@ -184,7 +184,7 @@ export async function accountSuspended(
   return Boolean(row?.at)
 }
 
-// NFR-4: counts one sign-in request against `key` in a fixed window that
+// Counts one sign-in request against `key` in a fixed window that
 // starts at its first request and restarts once it has passed. Returns the
 // count in the window and when the window ends.
 export async function takeSignInRequest(

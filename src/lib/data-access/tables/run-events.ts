@@ -11,7 +11,7 @@ import {
 import { accounts } from "./accounts"
 import { runs } from "./runs"
 
-// ENT-8: append only; the sequence number per run is the cursor of live
+// Append only; the sequence number per run is the cursor of live
 // updates.
 export const runEvents = pgTable(
   "run_events",

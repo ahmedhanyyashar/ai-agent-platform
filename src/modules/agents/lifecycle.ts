@@ -5,7 +5,7 @@ import {
   type Database,
 } from "@/lib/data-access"
 
-// FR-22, FR-23, FR-24: false when the agent is not the account's.
+// False when the agent is not the account's.
 export const pauseAgent = (
   db: Database,
   accountId: string,

@@ -34,7 +34,7 @@ export type AttentionItem =
       apps: string[]
     }
 
-// A sentence of the briefing and the runs it states (NFR-21).
+// A sentence of the briefing and the runs it states.
 export type BriefingLine = {
   text: string
   runIds: string[]
@@ -42,7 +42,7 @@ export type BriefingLine = {
 
 const hours = 3_600_000
 
-// FR-62 to FR-65, FR-67, FR-63: the dashboard of one account. Every figure
+// The dashboard of one account. Every figure
 // and sentence is computed from run records; none is generated.
 export function summaryFor(
   db: Database,

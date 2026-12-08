@@ -30,7 +30,7 @@ export async function createSession(
 }
 
 // The account of a live session, or null when the token is unknown, revoked,
-// idle for P-19 days or older than P-20 days (FR-94). A live session records
+// idle past the idle limit or older than the absolute limit. A live session records
 // the visit.
 export async function resolveSession(
   db: Database,
@@ -56,7 +56,7 @@ export async function resolveSession(
   })
 }
 
-// FR-4: ends the session on this device.
+// Ends the session on this device.
 export function endSession(db: Database, token: string) {
   return withSystem(db, "auth", (scope) =>
     revokeSession(scope, hash(token), new Date())

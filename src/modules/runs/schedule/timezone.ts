@@ -15,7 +15,7 @@ export type TimezoneResult =
   | { ok: true; nextDue: Record<string, string | null> }
   | { ok: false; reason: "invalid" }
 
-// FR-6, BR-14: changes the account's timezone and moves every schedule the
+// Changes the account's timezone and moves every schedule the
 // account owns to it as a new configuration version, so the next due time is
 // the next occurrence of the same local time in the new zone. The scheduler
 // counts from the new version, so nothing in between is made up.

@@ -47,7 +47,7 @@ export async function saveAgentVersion(
     .for("update")
   if (!agent) return null
   const version = agent.currentVersion + 1
-  // a schedule keeps the timezone of the account that set it (FR-33)
+  // a schedule keeps the timezone of the account that set it
   const [account] = await scope.tx
     .select({ timezone: accounts.timezone })
     .from(accounts)

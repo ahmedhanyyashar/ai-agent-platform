@@ -10,7 +10,7 @@ import {
 import { accounts } from "./accounts"
 import { runs } from "./runs"
 
-// ENT-9: written once, when the run completes, and never changed (BR-9).
+// Written once, when the run completes, and never changed.
 export const results = pgTable(
   "results",
   {

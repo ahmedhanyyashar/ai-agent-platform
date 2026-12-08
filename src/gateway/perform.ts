@@ -59,7 +59,7 @@ const refused = (
 
 // Checks the token, the run's state, the permission snapshot and the mode,
 // then calls the adapter. Every attempt on a live run is journaled with its
-// outcome, refusals included (FR-44, BR-3).
+// outcome, refusals included.
 export async function performAction(
   deps: GatewayDeps,
   request: PerformActionRequest
@@ -164,7 +164,7 @@ export async function performAction(
   }
 }
 
-// BR-19: an app may echo the credential it was given; whatever an answer
+// An app may echo the credential it was given; whatever an answer
 // holds of it is replaced before the answer leaves the gateway.
 function withoutCredential<T>(
   outcome: T,
@@ -179,7 +179,7 @@ function withoutCredential<T>(
     : outcome
 }
 
-// FR-46, BR-23: a transient failure of a read or of an idempotent write may
+// A transient failure of a read or of an idempotent write may
 // be repeated; one of any other write has an unknown outcome and ends the
 // run with app_error instead of being repeated.
 function classifyTransient(
@@ -204,7 +204,7 @@ function classifyTransient(
     : { ...outcome, retryable: true }
 }
 
-// FR-83: withdraws the platform access at the app of a connection that the
+// Withdraws the platform access at the app of a connection that the
 // account is disconnecting. Only a connection in that state is touched, and
 // the credential is read here, by the gateway identity alone. False when
 // the app has no revocation or does not confirm it.
@@ -239,7 +239,7 @@ export async function revokeConnection(
 }
 
 // The credential of the account's connection to the app, read from the
-// vault by the gateway identity alone (AD-8); null when the app needs none,
+// vault by the gateway identity alone; null when the app needs none,
 // "invalid" when there is no connected connection.
 async function credentialFor(
   deps: GatewayDeps,
@@ -256,7 +256,7 @@ async function credentialFor(
         accountId,
         adapter.app
       ),
-      // FR-76: an app an operator disabled has no valid connection
+      // An app an operator disabled has no valid connection
       disabled: (await listDisabledApps(scope)).some(
         (d) => d.app === adapter.app
       ),

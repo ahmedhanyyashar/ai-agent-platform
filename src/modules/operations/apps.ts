@@ -11,7 +11,7 @@ export type AppResult =
   | { ok: true }
   | { ok: false; reason: "reason_required" | "no_change" }
 
-// FR-76: connections to a disabled app are not valid for runs. A reason is
+// Connections to a disabled app are not valid for runs. A reason is
 // required and the audit record is written in the same transaction.
 export async function disableApp(
   db: Database,

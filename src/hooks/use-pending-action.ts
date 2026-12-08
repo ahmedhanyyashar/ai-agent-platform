@@ -7,7 +7,7 @@ import {
   useState,
 } from "react"
 
-// ED-19: the spinner shows only after a request has run this long, and once
+// The spinner shows only after a request has run this long, and once
 // shown stays at least this long, so quick requests never flash it.
 export const spinnerDelayMs = 150
 export const spinnerMinMs = 500

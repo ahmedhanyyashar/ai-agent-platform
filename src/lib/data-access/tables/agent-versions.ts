@@ -12,7 +12,7 @@ import {
 import { accounts } from "./accounts"
 import { agents } from "./agents"
 
-// ENT-2 configuration versions (BR-10). A row is never changed after it is
+// Configuration versions. A row is never changed after it is
 // written; a save adds the next version.
 export const agentVersions = pgTable(
   "agent_versions",
@@ -33,7 +33,7 @@ export const agentVersions = pgTable(
       .$type<{ app: string; actions: string[] }[]>()
       .notNull()
       .default([]),
-    // "manual" until scheduling gives it a structure (SL-15)
+    // "manual" until scheduling gives it a structure
     schedule: text("schedule").notNull().default("manual"),
     createdAt: timestamp("created_at", {
       withTimezone: true,

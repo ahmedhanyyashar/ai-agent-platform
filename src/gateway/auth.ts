@@ -14,7 +14,7 @@ export type TokenAuthority = {
 }
 
 // Run tokens are signed with the key only the gateway identity can read
-// (AD-5, AD-21).
+//.
 export function tokenAuthority(
   key: Buffer,
   now: () => number = Date.now

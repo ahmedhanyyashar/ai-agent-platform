@@ -7,8 +7,8 @@ import {
 
 import { getDatabase } from "./context"
 
-// NFR-4: a sign-in or demo endpoint answers 429 with Retry-After once the
-// client address has used up its requests for the window (P-26, P-27). The
+// A sign-in or demo endpoint answers 429 with Retry-After once the
+// client address has used up its requests for the window. The
 // address is the one the trusted proxy appended to `x-forwarded-for`.
 export function withSignInLimit<A extends unknown[]>(
   handler: (

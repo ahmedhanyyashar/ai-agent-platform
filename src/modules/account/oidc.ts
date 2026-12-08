@@ -11,7 +11,7 @@ export type OidcSettings = {
 }
 
 // An OpenID Connect provider using the authorization code flow with a proof
-// key; state and nonce are checked on the callback (TH-1).
+// key; state and nonce are checked on the callback.
 export function oidcProvider(
   settings: OidcSettings
 ): IdentityProvider {

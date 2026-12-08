@@ -26,10 +26,10 @@ import { chatContext } from "./context"
 const historyShown = 10
 const pollMs = 500
 
-// BD-33: how long a chat request waits for the worker's answer.
+// How long a chat request waits for the worker's answer.
 export const readWaitMs = 45_000
 
-// BR-18, FR-58: queues a read-only run that lets the agent read from its
+// Queues a read-only run that lets the agent read from its
 // connected apps to answer the thread's latest question. Only read actions
 // of apps with a valid connection are offered, and the gateway refuses any
 // write in a read-only run. Null when the agent is not the account's, the

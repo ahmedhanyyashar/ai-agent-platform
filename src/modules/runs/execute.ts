@@ -39,7 +39,7 @@ export function claimRun(db: Database, runId: string) {
   )
 }
 
-// NFR-6: a run whose job died for good ends failed with its reason (FR-45).
+// A run whose job died for good ends failed with its reason.
 export function failDeadRun(
   db: Database,
   runId: string,
@@ -56,8 +56,8 @@ export function failDeadRun(
 }
 
 // Runs a claimed run to its end and records the outcome. An error it cannot
-// record while the run still runs is thrown, so the job is retried (P-9). A run still going
-// when the time limit (P-1) passes is failed with timed_out (FR-45, BR-8).
+// record while the run still runs is thrown, so the job is retried. A run still going
+// when the time limit passes is failed with timed_out.
 // Every log entry of the run carries its id and account.
 export function executeClaimedRun(
   db: Database,
@@ -87,7 +87,7 @@ export function executeClaimedRun(
           "worker",
           (scope) => getRunConfiguration(scope, run)
         )
-        // BD-33: a chat read-only run answers into the thread instead
+        // A chat read-only run answers into the thread instead
         const reading = run.mode === "read_only"
         const opening = reading
           ? ((await readRunOpening(db, run)) ?? undefined)
@@ -156,7 +156,7 @@ export function executeClaimedRun(
           })
           return finished
         }
-        // BR-22, FR-54: a configured agent completes only with a result
+        // A configured agent completes only with a result
         // that holds every section of its output format
         const stored =
           raced.ok && config
@@ -205,7 +205,7 @@ export function executeClaimedRun(
         return finished
       } catch (error) {
         // a run that was deleted with its agent or cancelled while it ran
-        // has ended: that is an outcome, not a failure (FR-24, FR-48)
+        // has ended: that is an outcome, not a failure
         const current = await withSystem(
           db,
           "worker",

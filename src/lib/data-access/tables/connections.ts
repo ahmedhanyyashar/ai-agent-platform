@@ -8,7 +8,7 @@ import {
 
 import { accounts } from "./accounts"
 
-// ENT-5. The credential is not here: it lives in the vault under this id.
+// Connections. The credential is not here: it lives in the vault under this id.
 export const connections = pgTable(
   "connections",
   {

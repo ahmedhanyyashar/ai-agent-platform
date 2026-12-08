@@ -6,7 +6,7 @@ import type { CatalogEntry } from "@/modules/connections"
 const required = z.string().trim().min(1)
 
 // What the model must return for a draft. Required fields are non-empty, so
-// an invalid draft never leaves the module (FR-12).
+// an invalid draft never leaves the module.
 export const modelDraft = z.object({
   name: required,
   image: z.string().trim().min(1).nullish(),
@@ -29,7 +29,7 @@ export const modelDraft = z.object({
 
 export type Draft = z.infer<typeof modelDraft>
 
-// FR-13, FR-14: keeps only skills the catalog can serve; an app outside the
+// Keeps only skills the catalog can serve; an app outside the
 // catalog is named as unsupported and its skill is dropped.
 export function validateDraft(
   draft: Draft,

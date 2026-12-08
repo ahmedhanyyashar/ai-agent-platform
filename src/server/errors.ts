@@ -21,7 +21,7 @@ export function unauthenticated() {
   )
 }
 
-// A refused save names the fields at fault (FR-21).
+// A refused save names the fields at fault.
 export function saveFailure(
   result:
     | { reason: "invalid"; fields: string[] }

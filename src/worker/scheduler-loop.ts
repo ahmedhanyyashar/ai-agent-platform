@@ -10,12 +10,12 @@ import {
 const day = 24 * 3_600_000
 const hour = 3_600_000
 
-// Answers due schedules and completes account deletions every `everyMs` and reconciles once a day (NFR-5).
+// Answers due schedules and completes account deletions every `everyMs` and reconciles once a day.
 export async function schedulerLoop(opts: {
   db: Database
   signal: AbortSignal
   everyMs?: number
-  // removes accounts whose deletion was requested (BR-24)
+  // removes accounts whose deletion was requested
   purge?: () => Promise<unknown>
   onError?: (error: unknown) => void
   onGaps?: (gaps: unknown[]) => void
@@ -27,7 +27,7 @@ export async function schedulerLoop(opts: {
     try {
       await tick(db)
       await opts.purge?.()
-      // retention (BR-20, BR-29): hourly, well inside the purge delay
+      // retention: hourly, well inside the purge delay
       if (Date.now() - purged >= hour) {
         purged = Date.now()
         await purgeExpired(db)

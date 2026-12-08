@@ -10,7 +10,7 @@ export type Budget = {
   accountDailyTokens: number
 }
 
-// P-22 and P-23, starting values that cost measurement (SL-40) tunes.
+// The run and daily token budgets, starting values that cost measurement tunes.
 export function budgetFor(): Budget {
   return {
     runTokens: parameters.runTokenBudget,

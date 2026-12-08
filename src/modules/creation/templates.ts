@@ -1,8 +1,8 @@
 import type { Schedule } from "@/lib/contracts"
 
-// FR-96, D-21: four ready-made prompts that start a creation session. Each
+// Four ready-made prompts that start a creation session. Each
 // runs on the sample workspace, so a visitor can create, run and read a
-// result without connecting anything (FR-97). `reference` is the draft the
+// result without connecting anything. `reference` is the draft the
 // prompt is expected to produce; the draft evaluation uses it.
 export type Template = {
   id: string

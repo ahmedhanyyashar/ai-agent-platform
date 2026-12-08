@@ -27,7 +27,7 @@ export type RunListEntry = {
 
 const iso = (d: Date | null) => d?.toISOString() ?? null
 
-// FR-49, FR-104: the account's runs newest first with a cursor for the next
+// The account's runs newest first with a cursor for the next
 // page; the entry of a group of skips carries the id of its newest run.
 export function listRunEntries(
   db: Database,
@@ -89,7 +89,7 @@ export function listRunEntries(
   })
 }
 
-// FR-48: false when no queued or running run of the account has this id.
+// False when no queued or running run of the account has this id.
 export function cancelRun(
   db: Database,
   accountId: string,
@@ -104,7 +104,7 @@ export function cancelRun(
   )
 }
 
-// SRF-9: who ran what and when, for the header of a run; null when the run is
+// Who ran what and when, for the header of a run; null when the run is
 // not the account's.
 export function runHeader(
   db: Database,

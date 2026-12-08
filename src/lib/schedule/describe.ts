@@ -10,7 +10,7 @@ export const weekdays = [
   "Sunday",
 ]
 
-// DS-14: the schedule in words, so the choice can be checked at a glance.
+// The schedule in words, so the choice can be checked at a glance.
 export function describeSchedule(schedule: Schedule) {
   switch (schedule.kind) {
     case "manual":

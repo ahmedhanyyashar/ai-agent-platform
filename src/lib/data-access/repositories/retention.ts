@@ -10,7 +10,7 @@ const expiredRuns = (cutoff: Date, limit: number) => sql`
     and coalesce(ended_at, queued_at) < ${cutoff}
   limit ${limit}`
 
-// BR-20: removes the finished runs older than the cutoff with their events
+// Removes the finished runs older than the cutoff with their events
 // and results, a batch of runs at a time so one pass stays small however
 // much has expired; and chat messages older than it. Counts per kind.
 export async function purgeExpiredRuns(
@@ -67,7 +67,7 @@ export async function purgeExpiredRuns(
   return total
 }
 
-// BR-29: removes creation sessions older than the cutoff that were neither
+// Removes creation sessions older than the cutoff that were neither
 // saved nor discarded (a discarded one is already gone).
 export async function purgeExpiredSessions(
   scope: SystemScope,
@@ -88,7 +88,7 @@ export async function purgeExpiredSessions(
   }
 }
 
-// NFR-4: removes sessions that can no longer sign anyone in (revoked, idle
+// Removes sessions that can no longer sign anyone in (revoked, idle
 // since `idleBefore` or created before `createdBefore`), operator sessions
 // created before `operatorBefore`, and sign-in limit rows whose window began
 // before `limitBefore`. Counts per kind.

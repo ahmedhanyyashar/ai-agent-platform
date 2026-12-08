@@ -20,7 +20,7 @@ export type OperatorSignInResult =
   | { ok: true; operator: string; token: string }
   | { ok: false; reason: "failed" | "not_allowed" }
 
-// FR-95, D-32: an operator signs in through the same providers; only a
+// An operator signs in through the same providers; only a
 // verified identity on the operator list gets a session.
 export async function completeOperatorSignIn(input: {
   db: Database
@@ -64,8 +64,8 @@ export async function createOperatorSession(
   return token
 }
 
-// FR-95: the operator of a live session, null when the token is unknown or
-// older than P-21 hours.
+// The operator of a live session, null when the token is unknown or
+// older than the operator session lifetime.
 export async function resolveOperator(
   db: Database,
   token: string,

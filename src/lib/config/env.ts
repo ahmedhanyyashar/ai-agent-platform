@@ -9,7 +9,7 @@ const logLevel = z
   .enum(["debug", "info", "warn", "error"])
   .default("info")
 const databaseUrl = z.url()
-// The reasoning service by configuration (SP-6, SP-10): the AI SDK provider,
+// The reasoning service by configuration: the AI SDK provider,
 // the model name and the key. All three or none.
 const modelSettings = {
   MODEL_PROVIDER: z
@@ -37,7 +37,7 @@ const port = (fallback: number) =>
     .max(65535)
     .default(fallback)
 
-// Identity providers by configuration (IF-1): a JSON list of OpenID Connect
+// Identity providers by configuration: a JSON list of OpenID Connect
 // providers. Adding one is a change here, not in code.
 const authProviders = z
   .string()
@@ -64,7 +64,7 @@ const authProviders = z
       return z.NEVER
     }
   })
-// The identities that may hold an account (D-34), as `provider:email`.
+// The identities that may hold an account, as `provider:email`.
 const allowedIdentities = z
   .string()
   .default("")
@@ -77,7 +77,7 @@ const allowedIdentities = z
 
 // The proxies in front of the web application that each append the address
 // they saw to x-forwarded-for; 0 means none. Production must name it, since
-// the sign-in limit counts by that address (NFR-4).
+// the sign-in limit counts by that address.
 const proxyHops = z.coerce.number().int().min(0).max(5)
 const requiredProxyHops = z.coerce
   .number({
@@ -101,7 +101,7 @@ export function webEnv(source: Source = process.env) {
       KEY_ID: keyId("local-1"),
       AUTH_PROVIDERS: authProviders,
       ALLOWED_IDENTITIES: allowedIdentities,
-      // identities that may sign in to the operator console (D-32)
+      // identities that may sign in to the operator console
       OPERATOR_IDENTITIES: allowedIdentities,
       TRUSTED_PROXY_HOPS:
         source.NODE_ENV === "production"
@@ -194,7 +194,7 @@ export function gatewayEnv(source: Source = process.env) {
       WORKER_CREDENTIAL_KEY_ID: keyId(
         "worker-credential-1"
       ),
-      // the OAuth client of the apps, for revoking a grant (FR-83)
+      // the OAuth client of the apps, for revoking a grant
       GITHUB_CLIENT_ID: z.string().min(1).optional(),
       GITHUB_CLIENT_SECRET: z.string().min(1).optional(),
     },

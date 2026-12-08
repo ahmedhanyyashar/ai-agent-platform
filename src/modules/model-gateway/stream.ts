@@ -8,7 +8,7 @@ import { conversation, redactMessages } from "./redaction"
 import { limitedSignal } from "./timeouts"
 import type { Message } from "./types"
 
-// IF-8: a streamed answer for chat, through the same gateway rules as
+// A streamed answer for chat, through the same gateway rules as
 // `generate`: prompts redacted, the budget checked first, a time limit, and
 // one usage record whatever the outcome. `onEnd` receives the full text.
 export async function streamAnswer(

@@ -94,7 +94,7 @@ export async function executeRun(
         request,
       ] of reply.actionRequests.entries()) {
         const [app, ...rest] = request.name.split(".")
-        // BR-3: a name that is not "app.action" is refused here, journaled,
+        // A name that is not "app.action" is refused here, journaled,
         // and goes back to the model like any other refusal
         if (!app || !rest.join(".")) {
           await deps.journal(request.name, "refused")
@@ -116,7 +116,7 @@ export async function executeRun(
           idempotencyKey: `${run.id}:${step}:${i}`,
         }
         let response = await gateway.perform(call)
-        // FR-46: a transient failure of an action safe to repeat is retried
+        // A transient failure of an action safe to repeat is retried
         // within the same run, as often as the retry count allows
         while (
           response.status === "failed" &&
@@ -130,15 +130,15 @@ export async function executeRun(
           )
           response = await gateway.perform(call)
         }
-        // the run was cancelled or removed: stop between steps (FR-48)
+        // the run was cancelled or removed: stop between steps
         if (
           response.status === "refused" &&
           response.reason === "run is not active"
         ) {
           return { ok: false, reason: "service_error" }
         }
-        // an action that failed ends the run with its reason (FR-47,
-        // FR-86); a refused one goes back to the model
+        // an action that failed ends the run with its reason;
+        // a refused one goes back to the model
         if (response.status === "failed") {
           return { ok: false, reason: response.reason }
         }

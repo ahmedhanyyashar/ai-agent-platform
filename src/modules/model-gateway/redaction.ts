@@ -2,7 +2,7 @@ import { redact } from "@/lib/telemetry"
 
 import type { Message } from "./types"
 
-// TH-20: known secrets and anything shaped like a credential never leave in
+// Known secrets and anything shaped like a credential never leave in
 // a prompt. `secrets` are values the caller knows are in play.
 export function redactMessages(
   messages: Message[],

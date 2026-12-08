@@ -6,7 +6,7 @@ import type { RunEvent, RunStatus } from "@/lib/contracts"
 
 // Subscribes to the live stream of a run. The browser reconnects by itself
 // and resumes after the last event it saw; `interrupted` is true while the
-// stream is down and the run has not ended (PAT-15).
+// stream is down and the run has not ended.
 export function useRunEvents(runId: string) {
   const [events, setEvents] = useState<RunEvent[]>([])
   const [status, setStatus] = useState<RunStatus | null>(

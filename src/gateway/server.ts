@@ -37,7 +37,7 @@ async function readJson(
 }
 
 // The worker's credential arrives as a bearer value, compared in constant
-// time (AD-5).
+// time.
 function workerAuthorized(
   authorization: string | undefined,
   expected: Buffer

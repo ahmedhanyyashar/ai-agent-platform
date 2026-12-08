@@ -1,4 +1,4 @@
-// What each identity may do (AD-8, TH-22): the connection module hands a
+// What each identity may do: the connection module hands a
 // credential over and destroys it; the gateway alone reads it and holds the
 // run token key.
 export type VaultIdentity =

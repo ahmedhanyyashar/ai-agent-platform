@@ -173,7 +173,7 @@ const sampleRuns: SeedRun[] = [
 
 const hours = 3_600_000
 
-// FR-88: the sample workspace of a new demo account: three agents with their
+// The sample workspace of a new demo account: three agents with their
 // run history (completed, failed and running), their results and the
 // notification of the failed run. Times are relative to `now`.
 export async function seedDemoWorkspace(

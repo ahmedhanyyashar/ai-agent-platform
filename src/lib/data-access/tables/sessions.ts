@@ -30,7 +30,7 @@ export const sessions = pgTable("sessions", {
   }),
 })
 
-// NFR-4: the sign-in requests of one client address in its current window.
+// The sign-in requests of one client address in its current window.
 // The key is a hash of the address, never the address itself.
 export const signInLimits = pgTable("sign_in_limits", {
   key: text("key").primaryKey(),

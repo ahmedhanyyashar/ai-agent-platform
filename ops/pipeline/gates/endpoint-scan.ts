@@ -2,7 +2,7 @@ import { pathToFileURL } from "node:url"
 
 // A public endpoint serves encrypted connections only: its address is
 // https, and the same host over plain http either refuses the connection or
-// redirects to https (NFR-9). Returns the problems found, none when it
+// redirects to https. Returns the problems found, none when it
 // passes.
 export async function scanEndpoint(
   address: string,

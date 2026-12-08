@@ -9,7 +9,7 @@ import {
 
 import { accounts } from "./accounts"
 
-// ENT-2: the agent row; configuration versions arrive with the agent
+// The agent row; configuration versions arrive with the agent
 // module.
 export const agents = pgTable(
   "agents",
@@ -27,7 +27,7 @@ export const agents = pgTable(
     currentVersion: integer("current_version")
       .notNull()
       .default(0),
-    // the last due time the scheduler has answered (SL-16)
+    // the last due time the scheduler has answered
     scheduleCursor: timestamp("schedule_cursor", {
       withTimezone: true,
     }),

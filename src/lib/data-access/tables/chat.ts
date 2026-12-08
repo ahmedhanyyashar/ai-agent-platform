@@ -10,7 +10,7 @@ import {
 import { accounts } from "./accounts"
 import { agents } from "./agents"
 
-// ENT-11: one chat thread per agent.
+// One chat thread per agent.
 export const chatThreads = pgTable(
   "chat_threads",
   {
@@ -38,7 +38,7 @@ export const chatThreads = pgTable(
   ]
 )
 
-// ENT-12: the messages of a thread, oldest first by creation time.
+// The messages of a thread, oldest first by creation time.
 export const chatMessages = pgTable(
   "chat_messages",
   {

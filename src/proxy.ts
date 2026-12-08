@@ -5,7 +5,7 @@ import type { ApiError } from "@/lib/contracts"
 
 const changing = new Set(["POST", "PUT", "PATCH", "DELETE"])
 
-// TH-27: a request that changes state is taken only from the platform's
+// A request that changes state is taken only from the platform's
 // own pages. Its Origin must be the configured app origin; a browser that
 // sends none must say the request is same-origin (Sec-Fetch-Site). Every
 // other one is refused here, before any route runs, whatever SameSite does.

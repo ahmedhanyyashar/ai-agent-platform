@@ -9,7 +9,7 @@ import {
 } from "@/lib/data-access"
 import { missingApps } from "@/modules/agents"
 
-// What the agent knows when it answers (FR-58, FR-60): its configuration,
+// What the agent knows when it answers: its configuration,
 // its latest run as recorded and the apps whose connection is not valid.
 export async function chatContext(
   scope: AccountScope,

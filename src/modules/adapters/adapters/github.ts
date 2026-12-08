@@ -110,7 +110,7 @@ async function perform(
 
 // GitHub offers no read-only scope for private repositories, so the adapter
 // works on public repositories: reading needs no scope, writing needs
-// `public_repo` (BR-26).
+// `public_repo`.
 const scopes: Record<string, string[]> = {
   "repository.read": [],
   "repository.write": ["public_repo"],
@@ -145,7 +145,7 @@ export function githubAdapter(credentials: {
     ],
     requiresCredential: true,
     perform,
-    // FR-83: deletes the grant the application holds for this user
+    // Deletes the grant the application holds for this user
     async revoke({ credential, fetch }) {
       const basic = Buffer.from(
         `${credentials.clientId}:${credentials.clientSecret}`

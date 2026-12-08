@@ -7,7 +7,7 @@ const time = z
     "A time like 09:00 is needed."
   )
 
-// ENT-6: manual only, once, or recurring daily, weekly on chosen days, or
+// Manual only, once, or recurring daily, weekly on chosen days, or
 // monthly on a day, each in a timezone. Weekdays are 0 (Monday) to 6
 // (Sunday). `at` is a local date and time in the schedule's timezone.
 export const schedule = z.discriminatedUnion("kind", [

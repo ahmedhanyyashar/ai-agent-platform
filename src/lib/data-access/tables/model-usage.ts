@@ -8,7 +8,7 @@ import {
 
 import { accounts } from "./accounts"
 
-// CR-3: one record per model call, kept for metering and budgets. It holds
+// One record per model call, kept for metering and budgets. It holds
 // counts and the outcome, never the prompt or the reply.
 export const modelUsage = pgTable("model_usage", {
   id: uuid("id").primaryKey().defaultRandom(),

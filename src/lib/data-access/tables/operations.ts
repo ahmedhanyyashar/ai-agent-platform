@@ -6,7 +6,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core"
 
-// FR-95: an operator's session. The id is the hash of the cookie's token.
+// An operator's session. The id is the hash of the cookie's token.
 export const operatorSessions = pgTable(
   "operator_sessions",
   {
@@ -20,7 +20,7 @@ export const operatorSessions = pgTable(
   }
 )
 
-// FR-76: an app an operator disabled; connections to it are not valid for
+// An app an operator disabled; connections to it are not valid for
 // runs. Shared by every account.
 export const disabledApps = pgTable("disabled_apps", {
   app: text("app").primaryKey(),
@@ -33,7 +33,7 @@ export const disabledApps = pgTable("disabled_apps", {
   reason: text("reason").notNull(),
 })
 
-// FR-92: the open support items an operator recorded, newest last.
+// The open support items an operator recorded, newest last.
 export const supportCounts = pgTable("support_counts", {
   id: uuid("id").primaryKey().defaultRandom(),
   openItems: integer("open_items").notNull(),

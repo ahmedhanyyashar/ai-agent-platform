@@ -7,7 +7,7 @@ import type { Adapter } from "./contract"
 import { sampleAdapters } from "./sample"
 
 // The apps this deployment offers. An app whose credentials are not
-// configured is listed as unavailable (ENT-4).
+// configured is listed as unavailable.
 export function catalog(
   env = loadConfig("web").env
 ): { adapter: Adapter; available: boolean }[] {
@@ -39,7 +39,7 @@ export function catalog(
         env.NOTION_CLIENT_ID && env.NOTION_CLIENT_SECRET
       ),
     },
-    // the sample apps are in every catalog (FR-98)
+    // the sample apps are in every catalog
     ...sampleAdapters.map((adapter) => ({
       adapter,
       available: true,

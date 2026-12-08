@@ -24,7 +24,7 @@ import {
 
 type Scope = { readonly tx: Executor }
 
-// FR-95: operator sessions, found by the hash of the cookie's token.
+// Operator sessions, found by the hash of the cookie's token.
 export async function insertOperatorSession(
   scope: Scope,
   id: string,
@@ -55,7 +55,7 @@ export async function deleteOperatorSession(
     .where(eq(operatorSessions.id, id))
 }
 
-// FR-72: the share of scheduled runs started within `onTimeSeconds` of their
+// The share of scheduled runs started within `onTimeSeconds` of their
 // due time, failures by reason code and the queue depth, over a period.
 export async function serviceCounts(
   scope: Scope,
@@ -106,7 +106,7 @@ export async function serviceCounts(
   }
 }
 
-// FR-73: an account by id or by the address of one of its identities.
+// An account by id or by the address of one of its identities.
 export async function findAccountIds(
   scope: Scope,
   query: string
@@ -131,7 +131,7 @@ export async function findAccountIds(
   ]
 }
 
-// FR-73, BR-28: metadata of one account and its runs' status and failure
+// Metadata of one account and its runs' status and failure
 // reasons, never content.
 export async function accountMetadata(
   scope: Scope,
@@ -197,7 +197,7 @@ export async function accountMetadata(
   }
 }
 
-// FR-76: apps an operator disabled.
+// Apps an operator disabled.
 export function listDisabledApps(scope: Scope) {
   return scope.tx
     .select()
@@ -240,7 +240,7 @@ export async function insertSupportCount(
     .values({ openItems, operator })
 }
 
-// FR-92: the latest recorded count, or null when none was recorded.
+// The latest recorded count, or null when none was recorded.
 export async function latestSupportCount(scope: Scope) {
   const [row] = await scope.tx
     .select()
@@ -250,7 +250,7 @@ export async function latestSupportCount(scope: Scope) {
   return row ?? null
 }
 
-// FR-75: the newest audit records, of one account when given.
+// The newest audit records, of one account when given.
 export function recentAudit(
   scope: Scope,
   options: { accountId?: string; limit: number }

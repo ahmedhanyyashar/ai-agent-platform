@@ -5,7 +5,7 @@ import {
   type Database,
 } from "@/lib/data-access"
 
-// FR-92: an operator records the open support items; the count, the time
+// An operator records the open support items; the count, the time
 // and the operator are stored and audited.
 export async function recordSupportCount(
   db: Database,

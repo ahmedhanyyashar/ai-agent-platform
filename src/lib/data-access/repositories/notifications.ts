@@ -3,7 +3,7 @@ import { and, count, desc, eq, isNull } from "drizzle-orm"
 import type { AccountScope, SystemScope } from "../context"
 import { agents, notifications } from "../tables"
 
-// FR-66: a failed run notifies its account until the run is viewed.
+// A failed run notifies its account until the run is viewed.
 export async function notifyRunFailed(
   scope: SystemScope,
   run: {
@@ -27,7 +27,7 @@ export async function notifyRunFailed(
   })
 }
 
-// FR-28: a lost connection notifies its account until it is looked at.
+// A lost connection notifies its account until it is looked at.
 export async function notifyConnectionLost(
   scope: SystemScope,
   accountId: string,
@@ -62,7 +62,7 @@ export async function countUnviewed(scope: AccountScope) {
   return row.n
 }
 
-// Opening an item, or the run it names, marks it viewed (PAT-14).
+// Opening an item, or the run it names, marks it viewed.
 export async function markNotificationViewed(
   scope: AccountScope,
   where: { id: string } | { runId: string }

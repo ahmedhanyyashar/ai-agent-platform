@@ -40,7 +40,7 @@ export const conditionMessages: Record<Condition, string> =
     quota: "The runs quota for this month is used.",
   }
 
-// FR-41, FR-84: the first condition that stops a run, or null when the run
+// The first condition that stops a run, or null when the run
 // may be queued. Null agent when it is not the account's.
 export async function failedCondition(
   scope: AccountScope,
@@ -80,7 +80,7 @@ export async function failedCondition(
       if (await hasOpenRun(scope, agent.id)) {
         return "run_in_progress"
       }
-      // FR-71: the quota is read from the plan at each request
+      // The quota is read from the plan at each request
       quota = (await getQuotas(scope)).runsQuotaPerMonth
       if (
         (await countQueuedRunsSince(
@@ -90,7 +90,7 @@ export async function failedCondition(
       ) {
         return "quota"
       }
-      // BR-32, P-16: without a cap (null) every run is allowed
+      // Without a cap (null) every run is allowed
       if (
         dailyRunCap !== null &&
         (await countRunsQueuedToday(scope)) >= dailyRunCap
@@ -102,7 +102,7 @@ export async function failedCondition(
   return {
     agent,
     condition,
-    // FR-69: the quota refusal names the quota and when it resets
+    // The quota refusal names the quota and when it resets
     message: condition
       ? condition === "quota"
         ? runsQuotaMessage(quota, now)

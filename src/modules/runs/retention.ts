@@ -9,12 +9,12 @@ import {
 
 const day = 24 * 3_600_000
 
-// BR-20, BR-29, NFR-17: removes what is past its retention as of `now`: runs
-// with their events and results and chat messages after P-5 days, unsaved
-// creation sessions after P-4 days; and, for NFR-4, sessions that can no
-// longer sign in (revoked, past P-19 or P-20, operator ones past P-21) and
-// sign-in limit rows past their P-27 window. Repeatable, and bounded per statement; a
-// pass at least every P-14 hours keeps removal within the purge delay.
+// Removes what is past its retention as of `now`: runs
+// with their events and results and chat messages after the run retention, unsaved
+// creation sessions after their retention; and sessions that can no
+// longer sign in (revoked, past the idle or absolute limit, operator ones past their lifetime) and
+// sign-in limit rows past their window. Repeatable, and bounded per statement; a
+// pass at least every purge-delay interval keeps removal within the purge delay.
 export async function purgeExpired(
   db: Database,
   now = new Date()

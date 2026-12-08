@@ -48,8 +48,8 @@ export const authorizationMessages: Record<
     "The app could not be connected. Try again later.",
 }
 
-// FR-26: the address of the app's authorization, asking only for the scopes
-// the actions need (BR-26). With no actions it asks for the read actions.
+// The address of the app's authorization, asking only for the scopes
+// the actions need. With no actions it asks for the read actions.
 export function startAuthorization(input: {
   catalog: CatalogEntry[]
   app: string
@@ -89,7 +89,7 @@ export function startAuthorization(input: {
   }
 }
 
-// FR-82, FR-27: a granted approval creates the connection and hands the
+// A granted approval creates the connection and hands the
 // credential straight to the vault; a denial or failure creates nothing. If
 // the vault refuses the credential the connection is not recorded either.
 export async function completeAuthorization(input: {
@@ -148,7 +148,7 @@ export async function completeAuthorization(input: {
   }
 }
 
-// FR-25: every catalog app with its actions and the account's status.
+// Every catalog app with its actions and the account's status.
 export function listApps(
   db: Database,
   accountId: string,
@@ -177,11 +177,11 @@ export function listApps(
   })
 }
 
-// FR-29, FR-83, BR-19: disconnecting first withdraws the platform access
+// Disconnecting first withdraws the platform access
 // at the app when the app supports it, by marking the connection
 // disconnecting (which stops runs from using it) and asking the gateway to
 // revoke; then it destroys the stored credential and removes the
-// connection, so dependent agents need a connection again (BR-12). The
+// connection, so dependent agents need a connection again. The
 // credential goes first: if the vault fails the connection stays and the
 // disconnect can be repeated. False when the account has no connection to
 // the app.

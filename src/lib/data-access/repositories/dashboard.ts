@@ -9,7 +9,7 @@ import {
 } from "../tables"
 import { agentRun, hasSchedule } from "./runs"
 
-// FR-62: runs of the account queued since a time, by status.
+// Runs of the account queued since a time, by status.
 export async function runCountsSince(
   scope: AccountScope,
   since: Date
@@ -30,7 +30,7 @@ export async function runCountsSince(
   )
 }
 
-// FR-64: the latest results with the agent they came from.
+// The latest results with the agent they came from.
 export function latestResults(
   scope: AccountScope,
   limit: number
@@ -70,7 +70,7 @@ export function newestRunPerAgent(scope: AccountScope) {
     order by r.agent_id, r.queued_at desc`)
 }
 
-// FR-62, FR-64: the active agents that have a schedule, with it.
+// The active agents that have a schedule, with it.
 export function scheduledAgents(scope: AccountScope) {
   return scope.tx
     .select({
@@ -95,7 +95,7 @@ export function scheduledAgents(scope: AccountScope) {
     )
 }
 
-// FR-63: runs since a time with their agent, for the briefing.
+// Runs since a time with their agent, for the briefing.
 export function finishedRunsSince(
   scope: AccountScope,
   since: Date

@@ -9,7 +9,7 @@ let log: ReturnType<typeof createLogger> | undefined
 
 // Gives a route handler a correlation id (the caller's `x-request-id` or a
 // new one), logs its outcome and returns the id in the response. The
-// account is added once the session names it (SL-5).
+// account is added once the session names it.
 export function withRequestContext<A extends unknown[]>(
   handler: (
     request: Request,

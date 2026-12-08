@@ -5,8 +5,8 @@ import {
   type Database,
 } from "@/lib/data-access"
 
-// BR-29, FR-17: removes the account's unsaved sessions older than P-4 days.
-// Reading a session applies the same limit; the purge (SL-29) sweeps every
+// Removes the account's unsaved sessions older than their retention.
+// Reading a session applies the same limit; the purge sweeps every
 // account.
 export function expireSessions(
   db: Database,

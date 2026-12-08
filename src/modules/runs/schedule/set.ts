@@ -21,8 +21,8 @@ export type SetResult =
   | { ok: false; reason: "invalid"; problems: Problem[] }
   | { ok: false; reason: "not_found" }
 
-// FR-33, FR-34, FR-39: sets the schedule of an agent as a new configuration
-// version (FR-20), with the account's timezone, and returns the next due
+// Sets the schedule of an agent as a new configuration
+// version, with the account's timezone, and returns the next due
 // time. A manual schedule clears it.
 export function setSchedule(
   db: Database,
@@ -86,7 +86,7 @@ export function setSchedule(
   })
 }
 
-// CR-14: the next due times of a schedule before it is saved.
+// The next due times of a schedule before it is saved.
 export function previewDueTimes(
   db: Database,
   accountId: string,

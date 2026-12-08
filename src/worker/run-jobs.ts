@@ -9,7 +9,7 @@ import {
 import { claimRun, failDeadRun } from "@/modules/runs"
 
 // Executes the run of each job the queue hands this worker, with a heartbeat
-// while it runs; a job that throws is retried once (P-9). A job that died for
+// while it runs; a job that throws is retried once. A job that died for
 // good reaches the dead-letter queue and its run ends failed.
 export async function workRuns(opts: {
   boss: PgBoss

@@ -4,7 +4,7 @@ import { dueTimes, isValidTimezone } from "./evaluate"
 
 export type Problem = { field: string; message: string }
 
-// FR-34: a schedule that cannot be kept is refused and the problem named: a
+// A schedule that cannot be kept is refused and the problem named: a
 // one-time schedule in the past, a recurrence without its unit or time, an
 // unknown timezone.
 export function validateSchedule(

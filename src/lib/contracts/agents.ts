@@ -8,7 +8,7 @@ const required = (field: string) =>
     .trim()
     .min(1, `${field} is required.`)
 
-// BR-5: name, objective, instructions and output format are required.
+// Name, objective, instructions and output format are required.
 export const agentInput = z.object({
   name: required("name"),
   image: z.string().trim().min(1).nullish(),
@@ -24,7 +24,7 @@ export const agentInput = z.object({
       })
     )
     .default([]),
-  // "manual" until scheduling gives it a structure (SL-15)
+  // "manual" until scheduling gives it a structure
   schedule: scheduleInput,
 })
 export type AgentInput = z.infer<typeof agentInput>

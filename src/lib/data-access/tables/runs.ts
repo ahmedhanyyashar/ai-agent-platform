@@ -13,7 +13,7 @@ import {
 import { accounts } from "./accounts"
 import { agents } from "./agents"
 
-// ENT-7. At most one non-terminal run per agent.
+// Runs. At most one non-terminal run per agent.
 export const runs = pgTable(
   "runs",
   {
@@ -34,14 +34,14 @@ export const runs = pgTable(
     })
       .notNull()
       .default("queued"),
-    // the configuration version the run started with (BR-10)
+    // the configuration version the run started with
     agentVersion: integer("agent_version")
       .notNull()
       .default(0),
     // lets a repeated request return the run it already made
     requestKey: text("request_key"),
     // the "app.action" pairs the run may perform, fixed when it is
-    // requested (BR-3), and whether it may write (chat is read-only)
+    // requested, and whether it may write (chat is read-only)
     permissionSnapshot: text("permission_snapshot")
       .array()
       .notNull()
@@ -49,8 +49,8 @@ export const runs = pgTable(
     mode: text("mode", { enum: ["run", "read_only"] })
       .notNull()
       .default("run"),
-    // set for a scheduled run: the due time it answers (FR-35); a skipped
-    // run keeps the reason it did not start (FR-36, FR-37)
+    // set for a scheduled run: the due time it answers; a skipped
+    // run keeps the reason it did not start
     dueAt: timestamp("due_at", { withTimezone: true }),
     skipReason: text("skip_reason"),
     failureReason: text("failure_reason"),

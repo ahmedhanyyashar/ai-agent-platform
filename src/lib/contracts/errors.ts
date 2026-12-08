@@ -1,6 +1,6 @@
 import { z } from "zod"
 
-// FR-47: the reasons a run fails.
+// The reasons a run fails.
 export const reasonCode = z.enum([
   "timed_out",
   "invalid_result",
@@ -26,7 +26,7 @@ export const reasonExplanations: Record<
 }
 
 // Every interface failure carries a reason a program can read and a message
-// a person can read (IF-5).
+// a person can read.
 export const apiError = z.object({
   reason: z.union([
     reasonCode,

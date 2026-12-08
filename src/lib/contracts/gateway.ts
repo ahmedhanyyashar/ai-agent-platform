@@ -1,6 +1,6 @@
 import { z } from "zod"
 
-// IF-7: the agent runtime asks the action gateway to perform an action.
+// The agent runtime asks the action gateway to perform an action.
 export const performActionRequest = z.object({
   runToken: z.string().min(1),
   app: z.string().min(1),
@@ -25,7 +25,7 @@ export const performActionResponse = z.discriminatedUnion(
       reason: z.string().min(1),
     }),
     // the action was attempted and failed; the reason decides how the run
-    // ends (FR-47)
+    // ends
     z.object({
       status: z.literal("failed"),
       reason: z.enum([
@@ -34,7 +34,7 @@ export const performActionResponse = z.discriminatedUnion(
         "service_error",
       ]),
       message: z.string().min(1),
-      // a transient failure of an action that is safe to repeat (FR-46)
+      // a transient failure of an action that is safe to repeat
       retryable: z.boolean().optional(),
     }),
   ]
@@ -43,7 +43,7 @@ export type PerformActionResponse = z.infer<
   typeof performActionResponse
 >
 
-// FR-83: the web application asks the gateway to withdraw the platform
+// The web application asks the gateway to withdraw the platform
 // access at the app of a connection that is being disconnected.
 export const revokeConnectionRequest = z.object({
   accountId: z.uuid(),
@@ -54,7 +54,7 @@ export const revokeConnectionResponse = z.object({
 })
 
 // The worker asks for a run token when a run starts, so the runtime never
-// holds key material (AD-21).
+// holds key material.
 export const issueRunTokenRequest = z.object({
   runId: z.uuid(),
 })

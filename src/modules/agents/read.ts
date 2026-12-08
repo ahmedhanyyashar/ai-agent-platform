@@ -11,7 +11,7 @@ import { describeSchedule } from "@/lib/schedule"
 
 import { missingApps } from "./needs-connection"
 
-// FR-19: the account's agents, newest first.
+// The account's agents, newest first.
 export function listAgents(
   db: Database,
   accountId: string
@@ -82,7 +82,7 @@ export function getAgent(
   })
 }
 
-// FR-20: every version, oldest first, each unchanged since it was saved.
+// Every version, oldest first, each unchanged since it was saved.
 export function versionsOf(
   db: Database,
   accountId: string,
@@ -93,7 +93,7 @@ export function versionsOf(
   )
 }
 
-// FR-25: the names of the agents that use each app, by app.
+// The names of the agents that use each app, by app.
 export function agentsByApp(
   db: Database,
   accountId: string

@@ -14,7 +14,7 @@ export type ClarificationStep = {
   answer: string | null
 }
 
-// ENT-10: a prompt, its clarification questions and answers, and the draft.
+// A prompt, its clarification questions and answers, and the draft.
 export const creationSessions = pgTable(
   "creation_sessions",
   {

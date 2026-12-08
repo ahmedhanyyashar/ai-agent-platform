@@ -4,7 +4,7 @@ import { PgBoss, type Queue } from "pg-boss"
 import { parameters } from "@/lib/config"
 import type { Database, Executor } from "@/lib/data-access"
 
-// The job queue (AD-22). A job carries only the id of its run, because the
+// The job queue. A job carries only the id of its run, because the
 // queue's tables sit outside row-level security; the worker reads the run
 // itself under its scope.
 export const runQueue = "runs"
@@ -14,13 +14,13 @@ export type RunJob = { runId: string }
 export const runQueueOptions = {
   // one job per run and state: a repeated start of a run is one job
   policy: "stately",
-  // P-9: one automatic retry, after a growing delay
+  // One automatic retry, after a growing delay
   retryLimit: parameters.automaticRetriesPerRun,
   retryDelay: 30,
   retryBackoff: true,
   // a run whose worker stops sending heartbeats is failed and retried
   heartbeatSeconds: 30,
-  // a hard cap on a job's active time, above the run time limit (P-1)
+  // a hard cap on a job's active time, above the run time limit
   expireInSeconds: parameters.runTimeLimitMinutes * 60 + 60,
   deadLetter: deadRunQueue,
 } satisfies Omit<Queue, "name">

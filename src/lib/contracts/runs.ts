@@ -2,7 +2,7 @@ import { z } from "zod"
 
 import { reasonCode } from "./errors"
 
-// ENT-7 states (lifecycles: Run).
+// Run states (lifecycles: Run).
 export const runStatus = z.enum([
   "queued",
   "running",

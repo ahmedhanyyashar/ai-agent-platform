@@ -12,7 +12,7 @@ import type { Vault } from "@/lib/secrets"
 
 import { revokeSessions } from "./sessions"
 
-// FR-7, FR-87: confirmed deletion ends the sessions, cancels queued and
+// Confirmed deletion ends the sessions, cancels queued and
 // running runs, and from then on no run starts (the guards treat the account
 // as unavailable). The data goes in `purgeDeleted`. False when deletion was
 // already requested.
@@ -30,10 +30,10 @@ export async function requestDeletion(
   return requested
 }
 
-// BR-24: removes every account whose deletion was requested: its
+// Removes every account whose deletion was requested: its
 // connection credentials first, then all its rows in one transaction, so an
 // interrupted pass leaves the account still listed and the next pass
-// completes it. Demo accounts past their lifetime (FR-89, P-18) are removed
+// completes it. Demo accounts past their lifetime are removed
 // the same way. Returns the number of accounts removed.
 export async function purgeDeleted(
   db: Database,

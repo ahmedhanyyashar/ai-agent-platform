@@ -10,7 +10,7 @@ const line =
   /^\s*([^:\n]+?)\s*:\s*(text|list|table|links)\s*$/i
 
 // The output format is written as one section per line, "Name: type" with
-// the type text, list, table or links (BR-22). A format that names no typed
+// the type text, list, table or links. A format that names no typed
 // section is a single text section.
 export function parseOutputFormat(format: string): {
   sections: OutputSection[]
@@ -32,10 +32,10 @@ export function parseOutputFormat(format: string): {
       }
 }
 
-// BR-22, FR-54: the result of a run is valid only when it holds every
+// The result of a run is valid only when it holds every
 // section of the output format with the declared type. The output is JSON
 // keyed by section name, with optional `references` for items the run
-// produced in apps (FR-56).
+// produced in apps.
 export function validateResult(
   format: string,
   output: string

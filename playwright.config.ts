@@ -1,6 +1,6 @@
 import { defineConfig, devices } from "@playwright/test"
 
-// SL-38, NFR-11: the primary journeys run on every supported browser and at
+// The primary journeys run on every supported browser and at
 // the narrow width; the whole set runs on chromium.
 const primary =
   /(sign-in|agents|dashboard|runs|layout|privacy)\.spec\.ts/

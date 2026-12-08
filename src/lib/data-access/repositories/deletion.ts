@@ -26,7 +26,7 @@ import {
   sessions,
 } from "../tables"
 
-// FR-87: records the request and cancels the account's queued and running
+// Records the request and cancels the account's queued and running
 // runs. False when deletion was already requested.
 export async function markDeletionRequested(
   scope: AccountScope,
@@ -58,7 +58,7 @@ export async function markDeletionRequested(
   return true
 }
 
-// FR-7, FR-89: the accounts whose deletion is requested and not yet
+// The accounts whose deletion is requested and not yet
 // complete, and the demo accounts created before `demoCutoff`.
 export async function listDeletingAccounts(
   scope: SystemScope,
@@ -90,7 +90,7 @@ export async function connectionIdsOf(
   return rows.map((r) => r.id)
 }
 
-// BR-24: removes every row of the account, children first, and the account
+// Removes every row of the account, children first, and the account
 // itself last. Safe to repeat.
 export async function purgeAccountRows(
   scope: SystemScope,

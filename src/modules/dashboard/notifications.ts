@@ -6,7 +6,7 @@ import {
   type Database,
 } from "@/lib/data-access"
 
-// FR-28, FR-66: the notifications of an account, newest first, and how many
+// The notifications of an account, newest first, and how many
 // are not yet viewed.
 export function notificationsFor(
   db: Database,
@@ -35,7 +35,7 @@ export const unviewedCount = (
     countUnviewed(scope)
   )
 
-// PAT-14: opening a notification, or the run it names, marks it viewed.
+// Opening a notification, or the run it names, marks it viewed.
 export function markViewed(
   db: Database,
   accountId: string,

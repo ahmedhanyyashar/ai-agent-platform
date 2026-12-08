@@ -7,7 +7,7 @@ import {
 
 import { accounts } from "./accounts"
 
-// In-product notifications (FR-28, FR-66) until the related item is viewed.
+// In-product notifications until the related item is viewed.
 // The run and agent ids are plain values: a deleted agent takes its
 // notifications with it in the same transaction.
 export const notifications = pgTable("notifications", {

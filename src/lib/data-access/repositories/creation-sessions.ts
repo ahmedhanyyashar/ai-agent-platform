@@ -17,7 +17,7 @@ export async function createCreationSession(
   return row
 }
 
-// A session past its retention no longer exists (FR-17): reading it deletes
+// A session past its retention no longer exists: reading it deletes
 // it.
 export async function getCreationSession(
   scope: AccountScope,
@@ -80,7 +80,7 @@ export async function deleteCreationSession(
     )
 }
 
-// BR-29: unsaved sessions older than the retention are removed.
+// Unsaved sessions older than the retention are removed.
 export async function deleteExpiredSessions(
   scope: AccountScope,
   retentionDays: number,

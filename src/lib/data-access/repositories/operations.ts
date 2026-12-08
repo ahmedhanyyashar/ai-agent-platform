@@ -8,8 +8,8 @@ import {
   sessions,
 } from "../tables"
 
-// FR-74: marks the account suspended, ends its sessions and cancels its
-// queued runs; a run in progress finishes (FR-85). False when the account
+// Marks the account suspended, ends its sessions and cancels its
+// queued runs; a run in progress finishes. False when the account
 // is unknown or already suspended.
 export async function applySuspension(
   scope: SystemScope,

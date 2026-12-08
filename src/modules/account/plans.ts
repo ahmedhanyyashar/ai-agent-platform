@@ -14,7 +14,7 @@ export const planLabel = (name: string) =>
       ? "Demo"
       : name
 
-// BR-13: the calendar month (UTC) a run counts in.
+// The calendar month (UTC) a run counts in.
 export function monthStart(now: Date) {
   return new Date(
     Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)
@@ -30,7 +30,7 @@ export function nextMonthStart(now: Date) {
 const resetDate = (now: Date) =>
   nextMonthStart(now).toISOString().slice(0, 10)
 
-// FR-69: a refusal names the quota and, for runs, when it resets.
+// A refusal names the quota and, for runs, when it resets.
 export const agentsQuotaMessage = (quota: number) =>
   `The agents quota is ${quota}. Delete an agent to create another.`
 export const runsQuotaMessage = (
@@ -39,7 +39,7 @@ export const runsQuotaMessage = (
 ) =>
   `The runs quota of ${quota} for this month is used. It resets on ${resetDate(now)} (UTC).`
 
-// FR-68, FR-70: the plan with usage against each quota. Runs used are the
+// The plan with usage against each quota. Runs used are the
 // runs queued since the month began, so the count starts again by itself
 // when the month changes.
 export async function planFor(

@@ -6,7 +6,7 @@ import {
 } from "@/lib/data-access"
 import { recordMetric } from "@/lib/telemetry"
 
-// CR-3: every call writes one usage record, whatever its outcome.
+// Every call writes one usage record, whatever its outcome.
 export async function meter(
   db: Database,
   accountId: string,

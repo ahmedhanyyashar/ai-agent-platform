@@ -34,7 +34,7 @@ export type CreationDeps = {
   catalog: CatalogEntry[]
 }
 
-// NFR-2: the first question or draft arrives within 20 s; each model call
+// The first question or draft arrives within 20 s; each model call
 // gets a share of it.
 const callTimeoutMs = 8_000
 
@@ -42,7 +42,7 @@ export type SessionView = {
   id: string
   status: SessionRow["status"]
   prompt: string
-  // the open question, with its number out of the limit (P-3)
+  // the open question, with its number out of the limit
   question?: {
     text: string
     options: string[]
@@ -96,8 +96,8 @@ function patch(
 }
 
 // Asks the next question, or generates the draft once the prompt is clear
-// or the limit (P-3) is reached (FR-10, FR-11). A failure keeps the prompt
-// and answers and leaves the session failed, ready to retry (FR-15).
+// or the limit is reached. A failure keeps the prompt
+// and answers and leaves the session failed, ready to retry.
 async function advance(
   deps: CreationDeps,
   accountId: string,
@@ -183,7 +183,7 @@ export type StartResult =
   | { ok: true; session: SessionView }
   | { ok: false; reason: "quota"; message: string }
 
-// FR-9, FR-16: starts a session unless the agents quota is reached.
+// Starts a session unless the agents quota is reached.
 export async function startSession(
   deps: CreationDeps,
   accountId: string,
@@ -245,7 +245,7 @@ export async function answer(
   return advance(deps, accountId, updated ?? row)
 }
 
-// FR-15: tries again from the kept prompt and answers.
+// Tries again from the kept prompt and answers.
 export async function retry(
   deps: CreationDeps,
   accountId: string,
@@ -256,7 +256,7 @@ export async function retry(
   return advance(deps, accountId, row)
 }
 
-// FR-17: a discarded session is deleted.
+// A discarded session is deleted.
 export async function discard(
   db: Database,
   accountId: string,
@@ -273,9 +273,9 @@ export type SaveDraftResult =
   | { ok: false; reason: "quota"; message: string }
   | { ok: false; reason: "not_found" }
 
-// BR-5, BR-17: saving creates the agent and closes the session together.
+// Saving creates the agent and closes the session together.
 // The edited configuration is validated again; only now does anything
-// exist outside the session (FR-18).
+// exist outside the session.
 export async function saveDraft(
   db: Database,
   accountId: string,

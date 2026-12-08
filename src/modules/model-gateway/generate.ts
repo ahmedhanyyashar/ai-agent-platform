@@ -48,7 +48,7 @@ export type GenerateResult =
       reason: "transient" | "invalid_output" | "budget"
     }
 
-// IF-3, IF-8: the single path to a reasoning service, any AI SDK language
+// The single path to a reasoning service, any AI SDK language
 // model. Prompts are redacted, budgets are checked before each call, a
 // timeout or provider error is a transient failure, an answer that does not
 // match the expected schema is retried, and every attempt is metered from

@@ -149,7 +149,7 @@ export async function hasOpenRun(
   return row.n > 0
 }
 
-// FR-51: runs queued since a time; a skipped run never counts, and a retry
+// Runs queued since a time; a skipped run never counts, and a retry
 // is part of its run, so neither adds to it.
 export async function countQueuedRunsSince(
   scope: AccountScope,
@@ -177,7 +177,7 @@ export async function isSuspended(scope: AccountScope) {
   return Boolean(row?.at)
 }
 
-// FR-87: an account whose deletion was requested starts no run.
+// An account whose deletion was requested starts no run.
 export async function isDeleting(scope: AccountScope) {
   const [row] = await scope.tx
     .select({ at: accounts.deletionRequestedAt })
@@ -186,7 +186,7 @@ export async function isDeleting(scope: AccountScope) {
   return Boolean(row?.at)
 }
 
-// BR-25 serialization: the account row is locked for the rest of the
+// Serialization: the account row is locked for the rest of the
 // transaction, so concurrent requests of one account decide one at a time.
 export async function lockAccount(scope: AccountScope) {
   await scope.tx
@@ -196,7 +196,7 @@ export async function lockAccount(scope: AccountScope) {
     .for("update")
 }
 
-// BR-32: runs queued today by every account (skipped ones excluded). The
+// Runs queued today by every account (skipped ones excluded). The
 // platform-wide count crosses accounts, so it is a function that sees all
 // rows and returns only the number.
 export async function countRunsQueuedToday(
@@ -209,7 +209,7 @@ export async function countRunsQueuedToday(
 }
 
 // The configuration a run executes with: the agent version it started with
-// (BR-10). Null for the skeleton agent, which has no saved version.
+//. Null for the skeleton agent, which has no saved version.
 export async function getRunConfiguration(
   scope: SystemScope,
   run: { agentId: string; agentVersion: number }
@@ -300,7 +300,7 @@ export async function isDemoAccount(scope: AccountScope) {
 export const hasSchedule = () =>
   sql`${agentVersions.schedule} not in ('manual', '{"kind":"manual"}')`
 
-// SL-16: every agent whose current configuration has a schedule.
+// Every agent whose current configuration has a schedule.
 export async function listScheduledAgents(
   scope: SystemScope
 ) {
@@ -349,7 +349,7 @@ export async function lockScheduledAgent(
   return version ? { agent, version } : null
 }
 
-// FR-35, FR-36, FR-37: the run that answers a due time, queued or skipped
+// The run that answers a due time, queued or skipped
 // with its reason. Null when the due time already has its run.
 export async function createScheduledRun(
   scope: AccountScope,
@@ -421,7 +421,7 @@ export async function listDueTimesWithRuns(
   return rows.map((r) => r.dueAt!.getTime())
 }
 
-// FR-48: a queued or running run becomes cancelled; one already finished
+// A queued or running run becomes cancelled; one already finished
 // stays as it is. Null when there is no such run to cancel.
 export async function cancelOpenRun(
   scope: AccountScope,
@@ -445,7 +445,7 @@ export async function cancelOpenRun(
   return row ?? null
 }
 
-// FR-49: the account's runs, newest first, optionally of one agent or
+// The account's runs, newest first, optionally of one agent or
 // status, a page after `before`.
 export async function listRuns(
   scope: AccountScope,

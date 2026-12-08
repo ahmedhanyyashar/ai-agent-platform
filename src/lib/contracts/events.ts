@@ -1,7 +1,7 @@
 import { z } from "zod"
 
-// ENT-8: appended per run; the sequence number is the cursor of live
-// updates (AD-9).
+// Appended per run; the sequence number is the cursor of live
+// updates.
 export const runEvent = z.object({
   runId: z.uuid(),
   sequence: z.number().int().min(1),

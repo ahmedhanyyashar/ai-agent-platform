@@ -26,7 +26,7 @@ export type RequestResult =
 // perform the no-op action only.
 const skeletonSnapshot = ["fake.noop"]
 
-// BR-3: the "app.action" pairs a run of the agent may perform.
+// The "app.action" pairs a run of the agent may perform.
 export async function permissionSnapshot(
   scope: AccountScope,
   agent: { id: string; currentVersion: number }
@@ -43,7 +43,7 @@ export async function permissionSnapshot(
     : skeletonSnapshot
 }
 
-// FR-41, FR-84, FR-51: queues a run when every guard holds, otherwise
+// Queues a run when every guard holds, otherwise
 // refuses naming the condition. Null when the agent is not the account's.
 // A repeated request with the same key returns the run it made and does not
 // count again.

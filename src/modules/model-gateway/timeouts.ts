@@ -1,5 +1,5 @@
 // A call that outlives its time limit is aborted; the caller sees a
-// transient failure (FR-52).
+// transient failure.
 export class CallTimeout extends Error {}
 
 // A signal that aborts when the time limit passes or the caller's signal

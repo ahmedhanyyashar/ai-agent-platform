@@ -16,7 +16,7 @@ export type SaveResult =
   | { ok: false; reason: "quota"; message: string }
   | { ok: false; reason: "not_found" }
 
-// BR-5, BR-10: a save with every required field creates the next
+// A save with every required field creates the next
 // configuration version; an empty one is refused and names the fields. Pass
 // an agent id to edit, none to create.
 export async function saveAgent(
@@ -44,14 +44,14 @@ export async function saveAgent(
     db,
     accountId,
     async (scope) => {
-      // BR-13: a new agent beyond the agents quota is refused
+      // A new agent beyond the agents quota is refused
       if (agentId === null) {
         const { agentsQuota } = await getQuotas(scope)
         if ((await countAgents(scope)) >= agentsQuota) {
           return { quota: agentsQuota }
         }
       }
-      // FR-34: a schedule that cannot be kept is refused
+      // A schedule that cannot be kept is refused
       if (
         !validateSchedule(
           rest.schedule,

@@ -64,10 +64,10 @@ export function originOf(address: string | null) {
     .slice(0, 32)
 }
 
-// FR-88: Try the demo makes a throwaway account whose workspace is the
+// Try the demo makes a throwaway account whose workspace is the
 // sample apps over the seeded workspace of demo-seed.ts, and signs the
 // visitor in. Each address may
-// make P-24 sign-ins an hour and P-25 demo accounts may be live at once, so the
+// make a limited number of sign-ins an hour and only a capped number of demo accounts may be live at once, so the
 // unauthenticated door cannot be used to spend the platform's model budget
 // without limit.
 export async function startDemo(
@@ -100,8 +100,8 @@ export async function startDemo(
   }
 }
 
-// NFR-4: counts a sign-in or demo request of the client address (kept only
-// as a hash) against P-26 requests in a P-27 minute window. Null while the
+// Counts a sign-in or demo request of the client address (kept only
+// as a hash) against the request limit of the sign-in window. Null while the
 // address is within the limit or unknown, otherwise the seconds until its
 // window ends.
 export async function limitSignIn(

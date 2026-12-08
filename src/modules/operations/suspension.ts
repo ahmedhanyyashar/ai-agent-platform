@@ -10,7 +10,7 @@ export type SuspensionResult =
   | { ok: true }
   | { ok: false; reason: "reason_required" | "no_change" }
 
-// FR-74, BR-25: suspends an account on an operator's word. Its sessions end,
+// Suspends an account on an operator's word. Its sessions end,
 // queued runs are cancelled, sign-in is refused, and the operator, time and
 // reason are recorded in the same transaction. A reason is required;
 // `no_change` when the account is unknown or already suspended.
@@ -23,7 +23,7 @@ export async function suspendAccount(
   return change(db, operator, accountId, reason, "suspend")
 }
 
-// FR-74: lifts the suspension; the user signs in again as before.
+// Lifts the suspension; the user signs in again as before.
 export async function reinstateAccount(
   db: Database,
   operator: string,

@@ -9,7 +9,7 @@ import {
 import { accounts } from "./accounts"
 
 // An identity at an external provider that signs in to an account. No
-// password or secret is stored (FR-3).
+// password or secret is stored.
 export const identities = pgTable(
   "identities",
   {

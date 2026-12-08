@@ -1,7 +1,7 @@
 import type { Adapter } from "./contract"
 
 // The permissions the given actions need, and the app scopes that grant
-// exactly them (BR-26). Unknown actions are an error, not an extra scope.
+// exactly them. Unknown actions are an error, not an extra scope.
 export function permissionsFor(
   adapter: Adapter,
   actionIds: string[]

@@ -22,7 +22,7 @@ export function getDatabase() {
 }
 
 // The account the request's session belongs to, or null when the request
-// carries no live session (FR-4, FR-94).
+// carries no live session.
 export function requestContext(request: Request) {
   return sessionContext(readCookie(request, sessionCookie))
 }
@@ -38,7 +38,7 @@ export async function sessionContext(
     : null
 }
 
-// The operator of the request's operator session, or null (FR-95).
+// The operator of the request's operator session, or null.
 export async function operatorContext(
   token: string | null | undefined
 ) {

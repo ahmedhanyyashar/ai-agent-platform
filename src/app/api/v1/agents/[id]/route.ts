@@ -34,7 +34,7 @@ export const GET = withRequestContext(
   }
 )
 
-// A saved change creates a new configuration version (FR-20).
+// A saved change creates a new configuration version.
 export const PUT = withRequestContext(
   async (
     request: Request,
@@ -59,7 +59,7 @@ export const PUT = withRequestContext(
   }
 )
 
-// FR-24: removes the agent and everything of it.
+// Removes the agent and everything of it.
 export const DELETE = withRequestContext(
   async (
     request: Request,

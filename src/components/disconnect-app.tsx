@@ -4,8 +4,8 @@ import { useRouter } from "next/navigation"
 
 import { ConfirmAction } from "@/components/confirm-action"
 
-// SRF-10: disconnecting destroys the stored credential and leaves agents
-// that use the app needing a connection (FR-29, BR-12).
+// Disconnecting destroys the stored credential and leaves agents
+// that use the app needing a connection.
 export function DisconnectApp({
   app,
   name,

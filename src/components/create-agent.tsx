@@ -55,7 +55,7 @@ type AppStatus = {
   status: string
 }
 
-// SRF-3 and SRF-4: a prompt, one clarification question at a time, then the
+// A prompt, one clarification question at a time, then the
 // draft for review. Nothing exists outside the session until it is saved.
 export function CreateAgent() {
   const router = useRouter()

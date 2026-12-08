@@ -7,7 +7,7 @@ import {
   setCookie,
 } from "@/server/session"
 
-// FR-4: ends the session of this browser.
+// Ends the session of this browser.
 export const POST = withRequestContext(async (request) => {
   const token = readCookie(request, sessionCookie)
   if (token) await endSession(getDatabase(), token)

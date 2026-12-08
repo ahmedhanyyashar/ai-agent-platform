@@ -14,7 +14,7 @@ import { chatDeps } from "@/server/model"
 const missing = () =>
   errorResponse(404, "not_found", "No such agent.")
 
-// FR-57: the thread of the agent, created when it has none.
+// The thread of the agent, created when it has none.
 export const GET = withRequestContext(
   async (
     request: Request,
@@ -51,7 +51,7 @@ const body = z.object({
     .min(1),
 })
 
-// FR-58 to FR-61: sends a message and streams the answer.
+// Sends a message and streams the answer.
 export const POST = withRequestContext(
   async (
     request: Request,

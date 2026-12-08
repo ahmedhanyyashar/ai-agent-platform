@@ -33,7 +33,7 @@ const terminal = [
   "skipped",
 ]
 
-// SRF-9: status, the failure panel, the result and the live events.
+// Status, the failure panel, the result and the live events.
 export function RunView({
   runId,
   timeZone,
@@ -50,7 +50,7 @@ export function RunView({
   const [run, setRun] = useState<RunDetail | null>(null)
   const [following, setFollowing] = useState(true)
 
-  // the run's details and result exist once it has ended (FR-47, FR-53)
+  // the run's details and result exist once it has ended
   useEffect(() => {
     if (!status || !terminal.includes(status)) return
     // a failed fetch keeps what is shown

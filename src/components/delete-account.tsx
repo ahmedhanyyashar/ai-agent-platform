@@ -4,8 +4,8 @@ import { useRouter } from "next/navigation"
 
 import { ConfirmAction } from "@/components/confirm-action"
 
-// SRF-11, PAT-6: deleting the account names what it removes and asks for a
-// confirmation (FR-7).
+// Deleting the account names what it removes and asks for a
+// confirmation.
 export function DeleteAccount() {
   const router = useRouter()
   return (

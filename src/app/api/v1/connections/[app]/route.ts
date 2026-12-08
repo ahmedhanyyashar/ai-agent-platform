@@ -10,7 +10,7 @@ import {
 import { withRequestContext } from "@/server/middleware"
 import { connectionVault } from "@/server/session"
 
-// FR-29: disconnects the app and destroys its credential.
+// Disconnects the app and destroys its credential.
 export const DELETE = withRequestContext(
   async (
     request: Request,

@@ -15,7 +15,7 @@ export default async function RunPage({
   const context = await sessionContext(
     (await cookies()).get(sessionCookie)?.value
   )
-  // FR-66: viewing the run clears its notification
+  // Viewing the run clears its notification
   if (context && /^[0-9a-f-]{36}$/i.test(runId)) {
     await markViewed(context.db, context.accountId, {
       runId,

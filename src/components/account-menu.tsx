@@ -20,7 +20,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 
-// DS-24: the account menu. The theme choice (light, dark or the system
+// The account menu. The theme choice (light, dark or the system
 // setting) is kept between visits and applied before the first paint by the
 // theme provider.
 export function AccountMenu({

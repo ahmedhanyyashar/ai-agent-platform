@@ -24,7 +24,7 @@ export default async function SignInPage({
         demoRefusals[reason as keyof typeof demoRefusals] ??
         null)
       : null
-  // FR-91: sign-ups are paused while support has too many open items
+  // Sign-ups are paused while support has too many open items
   const paused = await signUpsPaused(getDatabase())
   const providers = loadConfig(
     "web"

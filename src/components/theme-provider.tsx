@@ -2,7 +2,7 @@
 
 import { ThemeProvider as Provider } from "next-themes"
 
-// Light and dark follow the system setting (DS-3).
+// Light and dark follow the system setting.
 export function ThemeProvider({
   children,
 }: {

@@ -46,7 +46,7 @@ async function apply(
   )
 }
 
-// FR-33, FR-34: sets the schedule; the problem is named when it is refused.
+// Sets the schedule; the problem is named when it is refused.
 export const PUT = withRequestContext(
   (
     request: Request,
@@ -60,7 +60,7 @@ export const PUT = withRequestContext(
     )
 )
 
-// FR-39: clearing the schedule makes the agent manual only.
+// Clearing the schedule makes the agent manual only.
 export const DELETE = withRequestContext(
   (
     request: Request,

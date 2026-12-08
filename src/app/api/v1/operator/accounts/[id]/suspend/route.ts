@@ -6,7 +6,7 @@ import {
 } from "@/server/errors"
 import { withRequestContext } from "@/server/middleware"
 
-// FR-74: suspends an account with a reason, audited.
+// Suspends an account with a reason, audited.
 export const POST = withRequestContext(
   async (
     request: Request,

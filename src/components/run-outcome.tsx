@@ -16,11 +16,11 @@ export type RunOutcomeDetail = {
   result: RunResult | null
 }
 
-// ED-19: where a run's outcome is held. The section exists from the first
+// Where a run's outcome is held. The section exists from the first
 // render and keeps its height, so the result, the failure or the cancelled
 // line replaces the waiting line in place. A failure says what happened with
 // its one action: reconnect when an app stopped working, otherwise run again
-// (FR-47, PAT-5).
+//.
 export function RunOutcome({
   status,
   run,

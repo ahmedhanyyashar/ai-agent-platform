@@ -6,7 +6,7 @@ import {
 } from "@/server/errors"
 import { withRequestContext } from "@/server/middleware"
 
-// FR-76: disables or enables an app for every account, with a reason.
+// Disables or enables an app for every account, with a reason.
 export const POST = withRequestContext(async (request) => {
   const context = await requestOperator(request)
   if (!context) return unauthenticated()

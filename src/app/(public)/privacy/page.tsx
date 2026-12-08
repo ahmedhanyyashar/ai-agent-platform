@@ -4,7 +4,7 @@ import { parameters } from "@/lib/config"
 
 export const metadata = { title: "Privacy and terms" }
 
-// SRF-14, FR-93, D-25: readable without signing in.
+// Readable without signing in.
 export default function PrivacyPage() {
   return (
     <main className="flex max-w-prose flex-col gap-3 [&_h2]:mt-6 [&_h2]:text-base [&_h3]:mt-2">

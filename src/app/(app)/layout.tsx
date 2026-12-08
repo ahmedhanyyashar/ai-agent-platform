@@ -8,7 +8,7 @@ import { unviewedCount } from "@/modules/dashboard"
 import { sessionContext } from "@/server/context"
 import { sessionCookie } from "@/server/session"
 
-// Every page of the signed-in area needs a live session (FR-4).
+// Every page of the signed-in area needs a live session.
 export default async function AppLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {

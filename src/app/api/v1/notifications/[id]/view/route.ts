@@ -8,7 +8,7 @@ import {
 } from "@/server/errors"
 import { withRequestContext } from "@/server/middleware"
 
-// PAT-14: opening a notification marks it viewed.
+// Opening a notification marks it viewed.
 export const POST = withRequestContext(
   async (
     request: Request,

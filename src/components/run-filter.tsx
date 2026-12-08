@@ -8,7 +8,7 @@ import {
   ToggleGroupItem,
 } from "@/components/ui/toggle-group"
 
-// DS-28: the status filter of the runs list as a segmented control; the
+// The status filter of the runs list as a segmented control; the
 // choice is the page's address, so it survives a reload and can be shared.
 export function RunFilter({
   options,

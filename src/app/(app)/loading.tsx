@@ -1,6 +1,6 @@
 import { Skeleton } from "@/components/ui/skeleton"
 
-// The page's shape while its data arrives (DS-18).
+// The page's shape while its data arrives.
 export default function Loading() {
   return (
     <div

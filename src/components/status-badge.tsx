@@ -37,7 +37,7 @@ const variants = {
   skipped: "warning",
 } as const satisfies Record<RunStatus, string>
 
-// DS-8: icon and text together, never colour alone.
+// Icon and text together, never colour alone.
 export function StatusBadge({
   status,
 }: {

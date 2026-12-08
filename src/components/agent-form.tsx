@@ -45,10 +45,10 @@ const labels: Record<string, string> = {
   outputFormat: "Output format",
 }
 
-// The fields of an agent, for a draft under review (SRF-4) and for editing a
-// saved agent (SRF-6). A save with an empty required field marks the field
-// and moves focus to it (FR-21); leaving with unsaved changes asks first
-// (PAT-3).
+// The fields of an agent, for a draft under review and for editing a
+// saved agent. A save with an empty required field marks the field
+// and moves focus to it; leaving with unsaved changes asks first
+//.
 export function AgentForm({
   initial,
   submitLabel,

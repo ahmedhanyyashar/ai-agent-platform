@@ -14,7 +14,7 @@ import type {
   RunResult,
 } from "@/lib/contracts"
 
-// CR-18: long sections show their start with an expand control.
+// Long sections show their start with an expand control.
 const collapsedLines = 8
 
 function Collapsible({
@@ -143,7 +143,7 @@ export function SectionView({
   )
 }
 
-// FR-53, FR-55, FR-56: the result as typed sections, then the items the run
+// The result as typed sections, then the items the run
 // produced in apps, each with its app and a link.
 export function ResultSections({
   result,

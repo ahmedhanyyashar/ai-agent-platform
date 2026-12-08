@@ -6,7 +6,7 @@ import {
 } from "@/server/errors"
 import { withRequestContext } from "@/server/middleware"
 
-// FR-6: changes the timezone and recomputes the next due time of every
+// Changes the timezone and recomputes the next due time of every
 // schedule of the account.
 export const PUT = withRequestContext(
   async (request: Request) => {

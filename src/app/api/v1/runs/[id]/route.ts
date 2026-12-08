@@ -12,7 +12,7 @@ import {
 } from "@/server/errors"
 import { withRequestContext } from "@/server/middleware"
 
-// A run with its result once it has one (FR-53).
+// A run with its result once it has one.
 export const GET = withRequestContext(
   async (
     request: Request,

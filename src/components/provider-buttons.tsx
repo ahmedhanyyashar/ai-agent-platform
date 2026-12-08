@@ -3,7 +3,7 @@
 import { Button } from "@/components/ui/button"
 
 // Sends the browser's timezone with the sign-in so the account starts with
-// it (FR-2).
+// it.
 export function ProviderButtons({
   providers,
   operator = false,

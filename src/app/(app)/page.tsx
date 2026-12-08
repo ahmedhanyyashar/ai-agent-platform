@@ -47,9 +47,9 @@ function greeting(timeZone: string, now = new Date()) {
   return hour < 12 ? "Good morning" : "Good afternoon"
 }
 
-// SRF-2: the briefing, what needs the person, the latest results with what
-// they say, and the upcoming runs (PAT-8). Every item links to its agent or
-// run (FR-67).
+// The briefing, what needs the person, the latest results with what
+// they say, and the upcoming runs. Every item links to its agent or
+// run.
 export default async function DashboardPage() {
   const context = await sessionContext(
     (await cookies()).get(sessionCookie)?.value

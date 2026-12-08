@@ -22,8 +22,8 @@ import { notificationsFor } from "@/modules/dashboard"
 import { sessionContext } from "@/server/context"
 import { sessionCookie } from "@/server/session"
 
-// SRF-12: items until the related run is viewed; opening one marks it
-// viewed (PAT-14).
+// Items until the related run is viewed; opening one marks it
+// viewed.
 export default async function NotificationsPage() {
   const context = await sessionContext(
     (await cookies()).get(sessionCookie)?.value

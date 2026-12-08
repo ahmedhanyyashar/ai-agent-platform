@@ -4,7 +4,7 @@ import { redirect } from "next/navigation"
 import { operatorContext } from "@/server/context"
 import { operatorCookie } from "@/server/session"
 
-// Every page of the operator console needs a live operator session (FR-95).
+// Every page of the operator console needs a live operator session.
 export default async function OperatorLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {

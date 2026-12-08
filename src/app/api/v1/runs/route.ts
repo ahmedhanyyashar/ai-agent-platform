@@ -72,7 +72,7 @@ const listQuery = z.object({
   before: z.coerce.date().optional(),
 })
 
-// FR-49: the account's runs, filterable by agent and status.
+// The account's runs, filterable by agent and status.
 export const GET = withRequestContext(async (request) => {
   const context = await requestContext(request)
   if (!context) {

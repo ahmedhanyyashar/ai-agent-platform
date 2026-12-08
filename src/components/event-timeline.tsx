@@ -14,7 +14,7 @@ import {
 import type { RunEvent } from "@/lib/contracts"
 import { formatTime } from "@/lib/time"
 
-// DS-15: ordered steps announced politely; the newest one shows as running
+// Ordered steps announced politely; the newest one shows as running
 // while the run is live. With `follow` the list keeps its newest step in
 // view, and the viewer can stop that.
 // A run waiting longer than this has likely found the run service down.

@@ -50,8 +50,8 @@ function problemOf(error: Error) {
   }
 }
 
-// SRF-7: the thread of an agent, the answer streaming in as it is written.
-// Chat only reads from apps (PAT-10), and says so; a failed send keeps the
+// The thread of an agent, the answer streaming in as it is written.
+// Chat only reads from apps, and says so; a failed send keeps the
 // text so it can be retried.
 export function ChatThread({
   agentId,

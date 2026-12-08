@@ -6,7 +6,7 @@ import { toast } from "sonner"
 import { ActionButton } from "@/components/action-button"
 
 // After starting a run the button stays disabled this long, so a quick
-// second click cannot queue a second request (ED-19).
+// second click cannot queue a second request.
 const cooldownMs = 2000
 
 // Starts a new run of the agent and opens it; a refusal is said beside it.

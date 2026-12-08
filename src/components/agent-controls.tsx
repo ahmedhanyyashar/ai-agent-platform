@@ -6,8 +6,8 @@ import { toast } from "sonner"
 import { ActionButton } from "@/components/action-button"
 import { ConfirmAction } from "@/components/confirm-action"
 
-// SRF-6: pause or resume an agent (FR-22, FR-23) and delete it after a
-// confirmation that names what is lost (FR-24).
+// Pause or resume an agent and delete it after a
+// confirmation that names what is lost.
 export function AgentControls({
   agentId,
   paused,

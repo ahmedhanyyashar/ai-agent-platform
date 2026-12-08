@@ -10,7 +10,7 @@ import {
   setCookie,
 } from "@/server/session"
 
-// FR-88: Try the demo, from the sign-in page. The client address is the one
+// Try the demo, from the sign-in page. The client address is the one
 // the trusted proxy appended to `x-forwarded-for`, never an entry the client
 // supplied.
 export const POST = withRequestContext(

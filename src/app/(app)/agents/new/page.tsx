@@ -3,7 +3,7 @@ import Link from "next/link"
 
 import { CreateAgent } from "@/components/create-agent"
 
-// ED-3: creation is its own page inside the app shell, one narrow column
+// Creation is its own page inside the app shell, one narrow column
 // with the way back to the agents list.
 export default function NewAgentPage() {
   return (

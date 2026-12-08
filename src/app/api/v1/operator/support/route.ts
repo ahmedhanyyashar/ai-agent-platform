@@ -6,7 +6,7 @@ import {
 } from "@/server/errors"
 import { withRequestContext } from "@/server/middleware"
 
-// FR-92: records the number of open support items.
+// Records the number of open support items.
 export const POST = withRequestContext(async (request) => {
   const context = await requestOperator(request)
   if (!context) return unauthenticated()

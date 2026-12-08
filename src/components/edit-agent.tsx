@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation"
 
 import { AgentForm, type AgentValues } from "./agent-form"
 
-// SRF-6: edit a saved agent; a save creates a new version (FR-20).
+// Edit a saved agent; a save creates a new version.
 export function EditAgent({
   agentId,
   initial,

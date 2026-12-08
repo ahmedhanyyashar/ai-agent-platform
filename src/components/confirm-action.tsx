@@ -17,7 +17,7 @@ import {
 import { Button } from "@/components/ui/button"
 import { usePendingAction } from "@/hooks/use-pending-action"
 
-// DS-11, PAT-6: a destructive action asks first, in a dialog that names what
+// A destructive action asks first, in a dialog that names what
 // is lost; focus starts on the safe choice and returns to the trigger.
 // `onConfirm` resolves to whether the action worked.
 export function ConfirmAction({

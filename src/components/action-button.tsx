@@ -18,7 +18,7 @@ export function PendingIcon({ show }: { show: boolean }) {
   ) : null
 }
 
-// ED-19: a button whose action is a request. It is disabled with a spinner
+// A button whose action is a request. It is disabled with a spinner
 // while the request runs, so it cannot be submitted twice; `cooldownMs`
 // keeps it disabled a little longer after the request ends.
 export function ActionButton({

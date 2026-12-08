@@ -5,7 +5,7 @@ import {
   AvatarFallback,
 } from "@/components/ui/avatar"
 
-// DS-21: the agent's mark, an icon on a soft ground, 24, 32 or 40 px.
+// The agent's mark, an icon on a soft ground, 24, 32 or 40 px.
 export function AgentMark({
   size = "default",
 }: {

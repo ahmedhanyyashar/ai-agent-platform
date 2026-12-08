@@ -18,8 +18,8 @@ import { planFor, planLabel } from "@/modules/account"
 import { sessionContext } from "@/server/context"
 import { sessionCookie } from "@/server/session"
 
-// SRF-11: the plan, usage against each quota and when runs reset (FR-68),
-// the timezone, and deleting the account (UX-15).
+// The plan, usage against each quota and when runs reset,
+// the timezone, and deleting the account.
 export default async function AccountPage() {
   const context = await sessionContext(
     (await cookies()).get(sessionCookie)?.value

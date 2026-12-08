@@ -32,8 +32,8 @@ import { operatorCookie } from "@/server/session"
 
 const periods = [1, 7, 30]
 
-// SRF-13: service view, account lookup with suspension, app disabling, the
-// support count and the audit trail. Metadata only (BR-28).
+// Service view, account lookup with suspension, app disabling, the
+// support count and the audit trail. Metadata only.
 export default async function OperatorPage({
   searchParams,
 }: PageProps<"/operator">) {

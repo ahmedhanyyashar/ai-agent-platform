@@ -23,7 +23,7 @@ import { usePendingAction } from "@/hooks/use-pending-action"
 
 const zones = ["UTC", ...Intl.supportedValuesOf("timeZone")]
 
-// DS-26, SRF-11, FR-6: changing the timezone moves the due times of every
+// Changing the timezone moves the due times of every
 // schedule; the zone is picked from a searchable list.
 export function TimezoneForm({
   timezone,

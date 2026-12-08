@@ -10,8 +10,8 @@ const messages: Record<string, string> = {
   not_allowed: "This identity is not an operator.",
 }
 
-// SRF-13: operators sign in through the same providers; only listed
-// identities get a session (FR-95).
+// Operators sign in through the same providers; only listed
+// identities get a session.
 export default async function OperatorSignInPage({
   searchParams,
 }: PageProps<"/operator/sign-in">) {

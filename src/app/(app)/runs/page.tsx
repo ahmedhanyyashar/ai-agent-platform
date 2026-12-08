@@ -28,8 +28,8 @@ import { sessionCookie } from "@/server/session"
 const capital = (s: string) =>
   s.charAt(0).toUpperCase() + s.slice(1)
 
-// SRF-8: runs of one agent or all, filtered by status; consecutive skips
-// with one reason are one entry (FR-49, FR-104).
+// Runs of one agent or all, filtered by status; consecutive skips
+// with one reason are one entry.
 export default async function RunsPage({
   searchParams,
 }: PageProps<"/runs">) {

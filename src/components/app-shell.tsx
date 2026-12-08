@@ -41,7 +41,7 @@ function subscribe(onChange: () => void) {
   return () => query.removeEventListener("change", onChange)
 }
 
-// DS-19: the sidebar from 1024 px, the icon rail from 640 px, the bars below.
+// The sidebar from 1024 px, the icon rail from 640 px, the bars below.
 function useWide() {
   return useSyncExternalStore(
     subscribe,

@@ -36,9 +36,8 @@ type Preview =
       problems: { field: string; message: string }[]
     }
 
-// SRF-6, PAT-9: choose how often the agent runs, see the sentence it makes
-// and the next due times in the account's timezone before saving (FR-33,
-// FR-34).
+// Choose how often the agent runs, see the sentence it makes
+// and the next due times in the account's timezone before saving.
 export function SchedulePicker({
   value,
   onChange,

@@ -8,7 +8,7 @@ import {
 } from "@/server/errors"
 import { withRequestContext } from "@/server/middleware"
 
-// CR-14: the next due times of a schedule, in the account's timezone, before
+// The next due times of a schedule, in the account's timezone, before
 // it is saved.
 export const POST = withRequestContext(async (request) => {
   const context = await requestContext(request)

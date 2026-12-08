@@ -4,7 +4,7 @@ import { unauthenticated } from "@/server/errors"
 import { withRequestContext } from "@/server/middleware"
 import { sessionCookie, setCookie } from "@/server/session"
 
-// FR-7, FR-87: the user's confirmed deletion of the account. The sessions
+// The user's confirmed deletion of the account. The sessions
 // end, so the browser's cookie is cleared too.
 export const DELETE = withRequestContext(
   async (request) => {

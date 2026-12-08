@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 
-// SRF-13: an operator action that asks for its fields (a reason at least)
+// An operator action that asks for its fields (a reason at least)
 // and posts them as JSON.
 export function OperatorForm({
   endpoint,

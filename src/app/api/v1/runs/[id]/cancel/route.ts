@@ -8,7 +8,7 @@ import {
 } from "@/server/errors"
 import { withRequestContext } from "@/server/middleware"
 
-// FR-48: stops a queued or running run; its events stay.
+// Stops a queued or running run; its events stay.
 export const POST = withRequestContext(
   async (
     request: Request,

@@ -3,7 +3,7 @@
 ## Workflow
 
 1. Branch from an up-to-date `main`, one branch per increment, named `inc-<n>`.
-2. Keep each commit small and focused: one slice or one concern per commit, with its tests and documentation.
+2. Keep each commit small and focused: one concern per commit, with its tests and documentation.
 3. Open a pull request using the template. CI must pass.
 4. Merge with **rebase**, so `main` stays linear and every commit of the increment stays, each passing the checks on its own. After the merge, tag the increment on `main` (`inc-<n>`).
 
@@ -14,11 +14,8 @@ Commits follow [Conventional Commits](https://www.conventionalcommits.org), enfo
 ```text
 <type>(<optional scope>): <imperative summary, lower case, no period>
 
-SL-<n>
 <one to three short lines of reason, when not obvious>
 ```
-
-The slice ID (`SL-<n>`) is the first line of the body.
 
 Types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`. Explain the reason in the body when it is not obvious. The pull request title names the increment.
 
@@ -60,13 +57,13 @@ Root scripts.
 
 - Files in kebab-case. Tests next to the code as `*.test.ts`. Browser tests under `tests/`.
 - A test name starts with the requirement, rule or quality target it verifies: `FR-41: refuses a run for a paused agent`.
-- Commit messages are Conventional Commits, `type(scope): summary`, with the slice ID on the first body line (`SL-12`) and a body of one to three short lines: `feat(runs): execute runs with leases`. One branch and one pull request per increment, named `inc-1` to `inc-7`. The pull request is rebase-merged, so every commit stays on the main line and passes the checks on its own. The tag of the same name goes on the main line after the merge.
+- Commit messages are Conventional Commits, `type(scope): summary`, with an optional body of one to three short lines: `feat(runs): execute runs with a model loop`. One branch and one pull request per increment, named `inc-1` to `inc-7`. The pull request is rebase-merged, so every commit stays on the main line and passes the checks on its own. The tag of the same name goes on the main line after the merge.
 - Tests that need the database are named `*.integration.test.ts` and run with `pnpm test:integration`.
 - Terms in code follow the glossary: agent, run, skill, connection, result, schedule, quota, draft.
 
 ## Pipeline stages
 
-Install, typecheck, lint, test, integration test, build, secret scan, apply migrations to staging, deploy, end-to-end and accessibility tests, release suites, credential scan of the logs. The stages are provider-neutral; the service that runs them is chosen in SL-2.
+Install, typecheck, lint, test, integration test, build, secret scan, apply migrations to staging, deploy, end-to-end and accessibility tests, release suites, credential scan of the logs. The stages are provider-neutral; the service that runs them is not fixed yet.
 
 ## Interface and model code
 

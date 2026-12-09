@@ -129,14 +129,28 @@ export function summaryFor(
     const briefing: BriefingLine[] = []
     const of = (status: string) =>
       recent.filter((r) => r.status === status)
-    const ran = new Set(recent.map((r) => r.agentId)).size
+    // A skipped run did no work, so it is not an agent that ran.
+    const worked = recent.filter(
+      (r) => r.status !== "skipped"
+    )
+    const ran = new Set(worked.map((r) => r.agentId)).size
     briefing.push({
       text:
         ran === 0
           ? `No agent ran in the last ${parameters.briefingWindowHours} hours.`
           : `${ran === 1 ? "One agent" : `${ran} agents`} ran in the last ${parameters.briefingWindowHours} hours.`,
-      runIds: recent.map((r) => r.id),
+      runIds: worked.map((r) => r.id),
     })
+    const skipped = of("skipped")
+    if (skipped.length > 0) {
+      const names = [
+        ...new Set(skipped.map((r) => r.agentName)),
+      ]
+      briefing.push({
+        text: `Skipped in the last ${parameters.briefingWindowHours} hours: ${names.join(", ")}.`,
+        runIds: skipped.map((r) => r.id),
+      })
+    }
     for (const r of of("failed")) {
       briefing.push({
         text: `${r.agentName} failed: ${r.explanation ?? "no reason recorded"}`,

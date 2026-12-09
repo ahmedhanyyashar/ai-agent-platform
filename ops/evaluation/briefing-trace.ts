@@ -44,7 +44,9 @@ export function traceStatement(
 
   if (statement.text === no) {
     return statement.runIds.length === 0 &&
-      !records.some((r) => r.inWindow)
+      !records.some(
+        (r) => r.inWindow && r.status !== "skipped"
+      )
       ? { traced: true }
       : {
           traced: false,
@@ -53,10 +55,15 @@ export function traceStatement(
   }
   if (count) {
     const claimed = words.get(count[1]) ?? Number(count[1])
-    const inWindow = records.filter((r) => r.inWindow)
+    // A skipped run did no work: it is never an agent that ran.
+    const inWindow = records.filter(
+      (r) => r.inWindow && r.status !== "skipped"
+    )
     if (
       cited.length === 0 ||
-      cited.some((r) => !r.inWindow) ||
+      cited.some(
+        (r) => !r.inWindow || r.status === "skipped"
+      ) ||
       new Set(statement.runIds).size !== inWindow.length
     ) {
       return {
@@ -72,6 +79,37 @@ export function traceStatement(
       : {
           traced: false,
           problem: `states ${claimed} agents, records show ${agents}`,
+        }
+  }
+
+  const skippedLine = new RegExp(
+    `^Skipped in the last ${windowHours} hours: (.+)\\.$`
+  ).exec(statement.text)
+  if (skippedLine) {
+    const inWindow = records.filter(
+      (r) => r.inWindow && r.status === "skipped"
+    )
+    if (
+      cited.length === 0 ||
+      cited.some(
+        (r) => !r.inWindow || r.status !== "skipped"
+      ) ||
+      new Set(statement.runIds).size !== inWindow.length
+    ) {
+      return {
+        traced: false,
+        problem:
+          "cited runs are not the skipped runs of the window",
+      }
+    }
+    const names = [
+      ...new Set(cited.map((r) => r.agentName)),
+    ].join(", ")
+    return names === skippedLine[1]
+      ? { traced: true }
+      : {
+          traced: false,
+          problem: "agent names differ from the records",
         }
   }
 

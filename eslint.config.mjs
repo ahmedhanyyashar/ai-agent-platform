@@ -7,6 +7,8 @@ const eslintConfig = [
       "src/generated/**",
       ".reports/**",
       "infra/**",
+      "playwright-report/**",
+      "test-results/**",
     ],
   },
 

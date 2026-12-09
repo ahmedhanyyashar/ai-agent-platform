@@ -57,7 +57,12 @@ test("a user disconnects an app and its agent needs a connection", async ({
   expect(rows[0].n).toBe(0)
 
   await page.goto(`/agents/${agentId}`)
+  // The accessibility tree holds the text once. While the page streams in,
+  // React keeps a hidden copy of it in a template element for a moment, so
+  // the check goes by role, which leaves hidden elements out.
   await expect(
-    page.getByRole("main").getByText(/Needs connection/)
-  ).toBeVisible()
+    page.getByRole("alert").filter({
+      hasText: /Needs connection/,
+    })
+  ).toHaveCount(1)
 })

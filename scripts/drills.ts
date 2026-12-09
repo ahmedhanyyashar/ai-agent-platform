@@ -147,8 +147,10 @@ const results: Result[] = []
 }
 
 // ---- 2. lease expiry
-{
-  log("drill: lease expiry")
+// with two workers, so the retry has a free worker, and with one, so the
+// worker holding the run must let go of it for the retry to be fetched
+for (const count of [2, 1]) {
+  log(`drill: lease expiry, ${count} worker(s)`)
   const expire = 20
   const boss = await openJobQueue(db)
   const { policy: _, ...options } = runQueueOptions
@@ -158,12 +160,11 @@ const results: Result[] = []
     retryDelay: 1,
   })
   await boss.stop()
-  const id = await queuedRun("lease")
+  const id = await queuedRun(`lease-${count}`)
   const begun = Date.now()
   let attempts = 0
-  // two workers that stay alive and heartbeating but never finish a run, so
-  // the retry has a free worker to go to
-  for (let k = 0; k < 2; k++)
+  // workers that stay alive and heartbeating but never finish a run
+  for (let k = 0; k < count; k++)
     await worker(async () => {
       attempts++
       await new Promise(() => {})
@@ -178,11 +179,14 @@ const results: Result[] = []
   await restore.updateQueue(runQueue, options)
   await restore.stop()
   results.push({
-    name: "Lease expiry",
+    name:
+      count === 1
+        ? "Lease expiry, one worker"
+        : "Lease expiry",
     pass: end.status === "failed" && attempts === 2,
     detail: [
       `The job's active-time limit was set to ${expire} s for the drill (deployed: ${runQueueOptions.expireInSeconds} s) and restored afterwards.`,
-      `The held job expired and was retried once (${attempts} attempts in all); the run ended ${end.status} with reason ${end.reason} after ${seconds(took)} s.`,
+      `${count} worker(s) held the job; it expired and was retried once (${attempts} attempts in all); the run ended ${end.status} with reason ${end.reason} after ${seconds(took)} s.`,
     ],
   })
   await Promise.all(stoppers.splice(0).map((s) => s()))

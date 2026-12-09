@@ -52,6 +52,11 @@ export default defineConfig({
   webServer: [
     {
       command: "next dev",
+      // no proxy in front of the application, as in CI
+      env: {
+        TRUSTED_PROXY_HOPS:
+          process.env.TRUSTED_PROXY_HOPS ?? "0",
+      },
       url: "http://localhost:3000/sign-in",
       reuseExistingServer: true,
       timeout: 120_000,

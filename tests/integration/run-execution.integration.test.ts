@@ -84,7 +84,10 @@ beforeEach(async () => {
 
 async function execute(
   steps: FakeStep[] | null,
-  timeLimitMs?: number
+  timeLimitMs?: number,
+  more: Partial<
+    Parameters<typeof executeClaimedRun>[2]
+  > = {}
 ) {
   const queued = await requestRun(
     store.db,
@@ -100,6 +103,7 @@ async function execute(
     log,
     model: steps ? fakeModel(steps) : undefined,
     timeLimitMs,
+    ...more,
   })
   return withAccount(
     store.db,
@@ -218,6 +222,45 @@ describe("run execution", () => {
       [run?.id]
     )
     expect(rows[0].n).toBe(2)
+  })
+
+  it("each usage record names the model that served the call", async () => {
+    const { run } = await execute([{ text: "done" }])
+    const { rows } = await store.pool.query(
+      "select model from model_usage where run_id = $1",
+      [run?.id]
+    )
+    expect(rows).toEqual([{ model: "mock-model-id" }])
+  })
+
+  it("two step types can use two models: the action model asks, the answer model writes", async () => {
+    const asker = fakeModel(
+      [
+        { text: "", actions: [{ name: "fake.noop" }] },
+        { text: "" },
+      ],
+      "asker"
+    )
+    const writer = fakeModel(
+      [{ text: "written" }],
+      "writer"
+    )
+    const { run } = await execute(null, undefined, {
+      model: fakeModel([{ text: "unused" }], "configured"),
+      stepModels: { action: "asker", answer: "writer" },
+      modelFor: (id) => (id === "asker" ? asker : writer),
+    })
+    expect(run?.status).toBe("completed")
+    expect(asker.calls).toBe(2)
+    expect(writer.calls).toBe(1)
+    const { rows } = await store.pool.query(
+      "select model, count(*)::int n from model_usage where run_id = $1 group by model order by model",
+      [run?.id]
+    )
+    expect(rows).toEqual([
+      { model: "asker", n: 2 },
+      { model: "writer", n: 1 },
+    ])
   })
 
   it("a completed run stores its result in the output format and never changes it", async () => {

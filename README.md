@@ -8,12 +8,6 @@ The platform is a web application with a run worker and an action gateway. Agent
 
 [![The demo: sign-in, dashboard, agents, runs, results, notifications, apps](docs/images/demo.gif)](docs/images/demo.mp4)
 
-Try the demo on the sign-in page starts a throwaway account with a sample workspace of mail, documents and chat apps.
-
-## Screenshot
-
-![Dashboard](docs/images/dashboard.light.png)
-
 More views, including dark and phone, are in [docs/images](docs/images).
 
 ## Run it locally

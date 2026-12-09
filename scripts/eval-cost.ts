@@ -2,7 +2,7 @@ import { parameters } from "@/lib/config"
 import {
   createAccountWithIdentity,
   recordConnection,
-  usageOfRun,
+  usageOfRunByModel,
   withAccount,
   withSystem,
 } from "@/lib/data-access"
@@ -17,7 +17,7 @@ import type { GatewayClient } from "@/modules/runtime"
 
 import {
   averageCost,
-  priceUsage,
+  priceByModel,
   type RunCost,
 } from "../ops/evaluation/cost"
 import agents from "../ops/evaluation/cost-agents.json"
@@ -87,29 +87,59 @@ function scriptedGateway(agent: Agent): GatewayClient {
   }
 }
 
-function modelFor(agent: Agent) {
-  const steps: FakeStep[] = agent.script.map((s) => {
-    const tokens =
-      agents.stepUsage[s.step as "action" | "answer"]
-    return s.step === "answer"
-      ? {
-          text: JSON.stringify({
-            Summary: "ok",
-            Issues: ["ok"],
-            "Pull requests": ["ok"],
-            Questions: ["ok"],
-            Stale: ["ok"],
-            Quiet: ["ok"],
-          }),
-          ...tokens,
-        }
-      : {
-          text: "",
-          actions: "actions" in s ? s.actions : [],
-          ...tokens,
-        }
-  })
-  return fakeModel(steps)
+function stepOf(s: Agent["script"][number]): FakeStep {
+  const tokens =
+    agents.stepUsage[s.step as "action" | "answer"]
+  return s.step === "answer"
+    ? {
+        text: JSON.stringify({
+          Summary: "ok",
+          Issues: ["ok"],
+          "Pull requests": ["ok"],
+          Questions: ["ok"],
+          Stale: ["ok"],
+          Quiet: ["ok"],
+        }),
+        ...tokens,
+      }
+    : {
+        text: "",
+        actions: "actions" in s ? s.actions : [],
+        ...tokens,
+      }
+}
+
+// The scripted models of one run, one per model id of the step types.
+// When the two step types name different models, the action model asks
+// until it needs no more actions (that last call is an action step that
+// returns no action) and the answer model writes the answer.
+function modelsFor(agent: Agent) {
+  const ids = agents.stepModels
+  const steps = agent.script.map(stepOf)
+  if (ids.action === ids.answer) {
+    const model = fakeModel(steps, ids.action)
+    return { model, modelFor: () => model }
+  }
+  const asker = fakeModel(
+    [
+      ...steps.filter(
+        (_, i) => agent.script[i].step === "action"
+      ),
+      { text: "", ...agents.stepUsage.action },
+    ],
+    ids.action
+  )
+  const writer = fakeModel(
+    steps.filter(
+      (_, i) => agent.script[i].step === "answer"
+    ),
+    ids.answer
+  )
+  return {
+    model: writer,
+    modelFor: (id: string) =>
+      id === ids.action ? asker : writer,
+  }
 }
 
 const runs: RunCost[] = []
@@ -139,11 +169,6 @@ for (const agent of agents.agents) {
       })
     )
   }
-  const rate = modelRates[agent.model]
-  if (!rate)
-    throw new Error(
-      `${agent.id}: no rate for ${agent.model}`
-    )
   for (let i = 0; i < agent.runs; i++) {
     const queued = await requestRun(db, accountId, saved.id)
     if (!queued?.ok)
@@ -155,14 +180,16 @@ for (const agent of agents.agents) {
       workerId: "eval",
       gateway: scriptedGateway(agent),
       log,
-      model: modelFor(agent),
+      ...modelsFor(agent),
+      stepModels: agents.stepModels,
     })
     const metered = await withAccount(
       db,
       accountId,
-      (scope) => usageOfRun(scope, claimed.id)
+      (scope) => usageOfRunByModel(scope, claimed.id)
     )
-    const cost = priceUsage(metered, rate)
+    // each record is priced at the rate of the model it names
+    const cost = priceByModel(metered, modelRates)
     const completed = finished?.status === "completed"
     if (!completed) {
       console.error(

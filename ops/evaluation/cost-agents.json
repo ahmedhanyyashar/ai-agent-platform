@@ -1,33 +1,51 @@
 {
-  "version": 1,
-  "note": "Fixed agents for the cost measurement. Change only with a new version; the average is compared across versions of the run code, not across versions of this file. Token usage is scripted per step type, so the figures check the harness, not the real service.",
+  "version": 2,
+  "note": "Fixed agents for the cost measurement. Change only with a new version; the average is compared across versions of the run code, not across versions of this file. Token usage is scripted per step type and each step type has its own model (stepModels), so every step is priced at the rate of the model that served it. The figures check the harness, not the real service.",
   "stepUsage": {
-    "action": { "inputTokens": 700, "outputTokens": 60 },
-    "answer": { "inputTokens": 1100, "outputTokens": 220 }
+    "action": {
+      "inputTokens": 700,
+      "outputTokens": 60
+    },
+    "answer": {
+      "inputTokens": 1100,
+      "outputTokens": 220
+    }
+  },
+  "stepModels": {
+    "action": "reference-small",
+    "answer": "reference-medium"
   },
   "agents": [
     {
       "id": "a1-answer-only",
       "name": "Weekly note",
-      "model": "reference-small",
       "objective": "Write a short weekly note",
       "instructions": "Write the note from the objective, using no app",
       "outputFormat": "Summary: text",
       "skills": [
-        { "app": "github", "actions": ["list_issues"] }
+        {
+          "app": "github",
+          "actions": ["list_issues"]
+        }
       ],
       "runs": 3,
-      "script": [{ "step": "answer" }]
+      "script": [
+        {
+          "step": "answer"
+        }
+      ]
     },
     {
       "id": "a2-one-read",
       "name": "Issue digest",
-      "model": "reference-small",
       "objective": "Summarize the open issues",
       "instructions": "List the open issues, then summarize them",
       "outputFormat": "Summary: text",
       "skills": [
-        { "app": "github", "actions": ["list_issues"] }
+        {
+          "app": "github",
+          "actions": ["list_issues"]
+        }
       ],
       "runs": 3,
       "script": [
@@ -40,13 +58,14 @@
             }
           ]
         },
-        { "step": "answer" }
+        {
+          "step": "answer"
+        }
       ]
     },
     {
       "id": "a3-parallel-reads",
       "name": "Engineering overview",
-      "model": "reference-small",
       "objective": "Report pull requests and issues together",
       "instructions": "Read pull requests and issues, then report both",
       "outputFormat": "Pull requests: list\nIssues: list",
@@ -71,13 +90,14 @@
             }
           ]
         },
-        { "step": "answer" }
+        {
+          "step": "answer"
+        }
       ]
     },
     {
       "id": "a4-chained-reads",
       "name": "Channel triage",
-      "model": "reference-small",
       "objective": "Find the open questions in the busiest channel",
       "instructions": "List the channels, read the busiest one, list its open questions",
       "outputFormat": "Questions: list",
@@ -110,18 +130,22 @@
             }
           ]
         },
-        { "step": "answer" }
+        {
+          "step": "answer"
+        }
       ]
     },
     {
       "id": "a5-refused-action",
       "name": "Stale issue check",
-      "model": "reference-small",
       "objective": "Report stale issues",
       "instructions": "List the issues; do not comment on them",
       "outputFormat": "Stale: list",
       "skills": [
-        { "app": "github", "actions": ["list_issues"] }
+        {
+          "app": "github",
+          "actions": ["list_issues"]
+        }
       ],
       "runs": 2,
       "script": [
@@ -143,18 +167,22 @@
             }
           ]
         },
-        { "step": "answer" }
+        {
+          "step": "answer"
+        }
       ]
     },
     {
       "id": "a6-retried-action",
       "name": "Quiet channels",
-      "model": "reference-small",
       "objective": "Name the quiet channels",
       "instructions": "List the channels and name the quiet ones",
       "outputFormat": "Quiet: list",
       "skills": [
-        { "app": "slack", "actions": ["list_channels"] }
+        {
+          "app": "slack",
+          "actions": ["list_channels"]
+        }
       ],
       "runs": 2,
       "script": [
@@ -167,7 +195,9 @@
             }
           ]
         },
-        { "step": "answer" }
+        {
+          "step": "answer"
+        }
       ]
     }
   ]

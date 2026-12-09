@@ -23,7 +23,7 @@ test("chat declines a write request and reports a missing service for a question
   ).toBeVisible()
 
   await page
-    .getByLabel("Message")
+    .getByRole("textbox", { name: "Message" })
     .fill("Please send a message to the team")
   await page.getByRole("button", { name: "Send" }).click()
   await expect(
@@ -34,7 +34,7 @@ test("chat declines a write request and reports a missing service for a question
   ).toBeVisible()
 
   await page
-    .getByLabel("Message")
+    .getByRole("textbox", { name: "Message" })
     .fill("What is your objective?")
   await page.getByRole("button", { name: "Send" }).click()
   await expect(
@@ -42,7 +42,7 @@ test("chat declines a write request and reports a missing service for a question
       hasText: "reasoning service",
     })
   ).toContainText("reasoning service is not available")
-  await expect(page.getByLabel("Message")).toHaveValue(
-    "What is your objective?"
-  )
+  await expect(
+    page.getByRole("textbox", { name: "Message" })
+  ).toHaveValue("What is your objective?")
 })

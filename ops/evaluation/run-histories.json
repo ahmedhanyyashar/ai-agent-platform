@@ -1,0 +1,307 @@
+{
+  "version": 1,
+  "note": "Fixed run histories for the briefing check. hoursAgo is the age of a run at the fixed evaluation time; the briefing window is 24 hours.",
+  "histories": [
+    { "id": "h01", "runs": [] },
+    {
+      "id": "h02",
+      "runs": [
+        {
+          "agent": "Digest",
+          "status": "completed",
+          "hoursAgo": 2
+        }
+      ]
+    },
+    {
+      "id": "h03",
+      "runs": [
+        {
+          "agent": "Digest",
+          "status": "completed",
+          "hoursAgo": 30
+        }
+      ]
+    },
+    {
+      "id": "h04",
+      "runs": [
+        {
+          "agent": "Digest",
+          "status": "failed",
+          "hoursAgo": 3,
+          "explanation": "The GitHub connection was revoked."
+        }
+      ]
+    },
+    {
+      "id": "h05",
+      "runs": [
+        {
+          "agent": "Digest",
+          "status": "failed",
+          "hoursAgo": 3,
+          "explanation": null
+        }
+      ]
+    },
+    {
+      "id": "h06",
+      "runs": [
+        {
+          "agent": "Digest",
+          "status": "failed",
+          "hoursAgo": 26,
+          "explanation": "Too old to be stated."
+        }
+      ]
+    },
+    {
+      "id": "h07",
+      "runs": [
+        {
+          "agent": "Digest",
+          "status": "completed",
+          "hoursAgo": 1
+        },
+        {
+          "agent": "Digest",
+          "status": "completed",
+          "hoursAgo": 9
+        },
+        {
+          "agent": "Digest",
+          "status": "completed",
+          "hoursAgo": 17
+        }
+      ]
+    },
+    {
+      "id": "h08",
+      "runs": [
+        {
+          "agent": "Digest",
+          "status": "completed",
+          "hoursAgo": 5
+        },
+        {
+          "agent": "Triage",
+          "status": "completed",
+          "hoursAgo": 6
+        }
+      ]
+    },
+    {
+      "id": "h09",
+      "runs": [
+        {
+          "agent": "Digest",
+          "status": "completed",
+          "hoursAgo": 5
+        },
+        {
+          "agent": "Triage",
+          "status": "failed",
+          "hoursAgo": 6,
+          "explanation": "The model did not answer in time."
+        },
+        {
+          "agent": "Reminder",
+          "status": "completed",
+          "hoursAgo": 7
+        }
+      ]
+    },
+    {
+      "id": "h10",
+      "runs": [
+        {
+          "agent": "Triage",
+          "status": "failed",
+          "hoursAgo": 2,
+          "explanation": "Slack refused the post."
+        },
+        {
+          "agent": "Triage",
+          "status": "failed",
+          "hoursAgo": 12,
+          "explanation": "Slack refused the post."
+        }
+      ]
+    },
+    {
+      "id": "h11",
+      "runs": [
+        {
+          "agent": "Digest",
+          "status": "failed",
+          "hoursAgo": 4,
+          "explanation": "Out of budget."
+        },
+        {
+          "agent": "Reminder",
+          "status": "failed",
+          "hoursAgo": 8,
+          "explanation": "The page was not found."
+        }
+      ]
+    },
+    {
+      "id": "h12",
+      "runs": [
+        {
+          "agent": "Reminder",
+          "status": "skipped",
+          "hoursAgo": 4
+        }
+      ]
+    },
+    {
+      "id": "h13",
+      "runs": [
+        {
+          "agent": "Reminder",
+          "status": "skipped",
+          "hoursAgo": 4
+        },
+        {
+          "agent": "Digest",
+          "status": "completed",
+          "hoursAgo": 10
+        }
+      ]
+    },
+    {
+      "id": "h14",
+      "runs": [
+        {
+          "agent": "Digest",
+          "status": "completed",
+          "hoursAgo": 23
+        },
+        {
+          "agent": "Digest",
+          "status": "completed",
+          "hoursAgo": 25
+        }
+      ]
+    },
+    {
+      "id": "h15",
+      "runs": [
+        {
+          "agent": "Weekly report",
+          "status": "failed",
+          "hoursAgo": 11,
+          "explanation": "The document is longer than the limit."
+        },
+        {
+          "agent": "Digest",
+          "status": "completed",
+          "hoursAgo": 40
+        }
+      ]
+    },
+    {
+      "id": "h16",
+      "runs": [
+        {
+          "agent": "Digest",
+          "status": "completed",
+          "hoursAgo": 1
+        },
+        {
+          "agent": "Triage",
+          "status": "completed",
+          "hoursAgo": 2
+        },
+        {
+          "agent": "Reminder",
+          "status": "completed",
+          "hoursAgo": 3
+        },
+        {
+          "agent": "Digest",
+          "status": "completed",
+          "hoursAgo": 4
+        }
+      ]
+    },
+    {
+      "id": "h17",
+      "runs": [
+        {
+          "agent": "Digest",
+          "status": "completed",
+          "hoursAgo": 1
+        },
+        {
+          "agent": "Triage",
+          "status": "failed",
+          "hoursAgo": 2,
+          "explanation": "A skill was removed."
+        },
+        {
+          "agent": "Reminder",
+          "status": "failed",
+          "hoursAgo": 3,
+          "explanation": null
+        },
+        {
+          "agent": "Digest",
+          "status": "skipped",
+          "hoursAgo": 4
+        }
+      ]
+    },
+    {
+      "id": "h18",
+      "runs": [
+        {
+          "agent": "Digest",
+          "status": "failed",
+          "hoursAgo": 2,
+          "explanation": "Quota reached; resets tomorrow."
+        },
+        {
+          "agent": "Digest",
+          "status": "completed",
+          "hoursAgo": 14
+        },
+        {
+          "agent": "Digest",
+          "status": "failed",
+          "hoursAgo": 50,
+          "explanation": "Older failure."
+        }
+      ]
+    },
+    {
+      "id": "h19",
+      "runs": [
+        {
+          "agent": "Mail sorter",
+          "status": "failed",
+          "hoursAgo": 0.5,
+          "explanation": "Mail returned \"unauthorized\" (401)."
+        }
+      ]
+    },
+    {
+      "id": "h20",
+      "runs": [
+        {
+          "agent": "Digest",
+          "status": "completed",
+          "hoursAgo": 23.5
+        },
+        {
+          "agent": "Triage",
+          "status": "failed",
+          "hoursAgo": 24.5,
+          "explanation": "Just outside the window."
+        }
+      ]
+    }
+  ]
+}

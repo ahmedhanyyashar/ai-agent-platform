@@ -1,0 +1,356 @@
+{
+  "version": 1,
+  "note": "Fixed reference prompts for the draft evaluation. Change only with a new version; the accepted share is compared across versions of the creation code, not across versions of this file.",
+  "prompts": [
+    {
+      "id": "p01",
+      "prompt": "Every weekday morning, list the pull requests waiting for review in our repository and write me a short digest.",
+      "apps": ["github"],
+      "unsupported": [],
+      "schedule": "weekly"
+    },
+    {
+      "id": "p02",
+      "prompt": "Each day at 8, read the new issues in GitHub and sort them into bugs and requests.",
+      "apps": ["github"],
+      "unsupported": [],
+      "schedule": "daily"
+    },
+    {
+      "id": "p03",
+      "prompt": "When I ask, comment on stale GitHub issues asking whether they are still relevant.",
+      "apps": ["github"],
+      "unsupported": [],
+      "schedule": "manual"
+    },
+    {
+      "id": "p04",
+      "prompt": "Post a weekly summary of merged pull requests in our Slack engineering channel.",
+      "apps": ["github", "slack"],
+      "unsupported": [],
+      "schedule": "weekly"
+    },
+    {
+      "id": "p05",
+      "prompt": "Read the messages in the Slack support channel every day and list the open questions.",
+      "apps": ["slack"],
+      "unsupported": [],
+      "schedule": "daily"
+    },
+    {
+      "id": "p06",
+      "prompt": "List my Slack channels once and tell me which ones have been quiet.",
+      "apps": ["slack"],
+      "unsupported": [],
+      "schedule": "manual"
+    },
+    {
+      "id": "p07",
+      "prompt": "Every Monday, search Notion for pages edited last week and append a recap to the team log page.",
+      "apps": ["notion"],
+      "unsupported": [],
+      "schedule": "weekly"
+    },
+    {
+      "id": "p08",
+      "prompt": "Read the roadmap page in Notion and tell me what changed since the last time.",
+      "apps": ["notion"],
+      "unsupported": [],
+      "schedule": "manual"
+    },
+    {
+      "id": "p09",
+      "prompt": "Daily at 17:00 append the day's open tasks from Notion to the end-of-day page.",
+      "apps": ["notion"],
+      "unsupported": [],
+      "schedule": "daily"
+    },
+    {
+      "id": "p10",
+      "prompt": "Each morning read my mail and give me the five messages that need an answer first.",
+      "apps": ["mail"],
+      "unsupported": [],
+      "schedule": "daily"
+    },
+    {
+      "id": "p11",
+      "prompt": "Draft and send a reminder mail to the team every Friday about the timesheets.",
+      "apps": ["mail"],
+      "unsupported": [],
+      "schedule": "weekly"
+    },
+    {
+      "id": "p12",
+      "prompt": "Read my unread mail on demand and summarise it in three lines.",
+      "apps": ["mail"],
+      "unsupported": [],
+      "schedule": "manual"
+    },
+    {
+      "id": "p13",
+      "prompt": "List the documents in the shared folder every week and flag the ones nobody has opened for a month.",
+      "apps": ["documents"],
+      "unsupported": [],
+      "schedule": "weekly"
+    },
+    {
+      "id": "p14",
+      "prompt": "Create a meeting notes document from the chat messages of the day, every day at 18:00.",
+      "apps": ["chat", "documents"],
+      "unsupported": [],
+      "schedule": "daily"
+    },
+    {
+      "id": "p15",
+      "prompt": "Read the document called onboarding and answer a new hire's questions about it when I run you.",
+      "apps": ["documents"],
+      "unsupported": [],
+      "schedule": "manual"
+    },
+    {
+      "id": "p16",
+      "prompt": "Post good-morning messages with the day's priorities in chat at 09:00 daily.",
+      "apps": ["chat"],
+      "unsupported": [],
+      "schedule": "daily"
+    },
+    {
+      "id": "p17",
+      "prompt": "Read the chat messages from the weekend each Monday and tell me what I missed.",
+      "apps": ["chat"],
+      "unsupported": [],
+      "schedule": "weekly"
+    },
+    {
+      "id": "p18",
+      "prompt": "Send me a mail with the open GitHub issues every morning.",
+      "apps": ["github", "mail"],
+      "unsupported": [],
+      "schedule": "daily"
+    },
+    {
+      "id": "p19",
+      "prompt": "Check my calendar every morning and mail me the meetings of the day.",
+      "apps": ["mail"],
+      "unsupported": ["calendar"],
+      "schedule": "daily"
+    },
+    {
+      "id": "p20",
+      "prompt": "Look at the Jira board each week and post the blocked tickets in Slack.",
+      "apps": ["slack"],
+      "unsupported": ["jira"],
+      "schedule": "weekly"
+    },
+    {
+      "id": "p21",
+      "prompt": "Move finished Trello cards to done whenever I ask.",
+      "apps": [],
+      "unsupported": ["trello"],
+      "schedule": "manual"
+    },
+    {
+      "id": "p22",
+      "prompt": "Pull last month's Stripe payouts on the first of the month and write them into a Notion page.",
+      "apps": ["notion"],
+      "unsupported": ["stripe"],
+      "schedule": "monthly"
+    },
+    {
+      "id": "p23",
+      "prompt": "Every day read new Zendesk tickets and mail me the urgent ones.",
+      "apps": ["mail"],
+      "unsupported": ["zendesk"],
+      "schedule": "daily"
+    },
+    {
+      "id": "p24",
+      "prompt": "Update our Salesforce opportunities from the sales chat every Friday.",
+      "apps": ["chat"],
+      "unsupported": ["salesforce"],
+      "schedule": "weekly"
+    },
+    {
+      "id": "p25",
+      "prompt": "Back up the documents folder to Dropbox once a week.",
+      "apps": ["documents"],
+      "unsupported": ["dropbox"],
+      "schedule": "weekly"
+    },
+    {
+      "id": "p26",
+      "prompt": "Tweet the release notes whenever a pull request is merged.",
+      "apps": ["github"],
+      "unsupported": ["twitter"],
+      "schedule": "manual"
+    },
+    {
+      "id": "p27",
+      "prompt": "On the first of every month, list GitHub issues closed last month and append the count to a Notion page.",
+      "apps": ["github", "notion"],
+      "unsupported": [],
+      "schedule": "monthly"
+    },
+    {
+      "id": "p28",
+      "prompt": "Summarise the Slack announcements channel into a document each Friday.",
+      "apps": ["slack", "documents"],
+      "unsupported": [],
+      "schedule": "weekly"
+    },
+    {
+      "id": "p29",
+      "prompt": "Read the notes in Notion and mail the action items to me each day at 7.",
+      "apps": ["notion", "mail"],
+      "unsupported": [],
+      "schedule": "daily"
+    },
+    {
+      "id": "p30",
+      "prompt": "Read mail from customers and post the complaints in the Slack support channel when I run you.",
+      "apps": ["mail", "slack"],
+      "unsupported": [],
+      "schedule": "manual"
+    },
+    {
+      "id": "p31",
+      "prompt": "List the pull requests that touch the billing code and comment a checklist on each, every weekday.",
+      "apps": ["github"],
+      "unsupported": [],
+      "schedule": "weekly"
+    },
+    {
+      "id": "p32",
+      "prompt": "Search Notion for pages without an owner and tell me about them, once a month.",
+      "apps": ["notion"],
+      "unsupported": [],
+      "schedule": "monthly"
+    },
+    {
+      "id": "p33",
+      "prompt": "Post a reminder in chat on the 15th of each month to submit expenses.",
+      "apps": ["chat"],
+      "unsupported": [],
+      "schedule": "monthly"
+    },
+    {
+      "id": "p34",
+      "prompt": "Read documents added today and write a one-paragraph description of each, every evening.",
+      "apps": ["documents"],
+      "unsupported": [],
+      "schedule": "daily"
+    },
+    {
+      "id": "p35",
+      "prompt": "Send a thank-you mail to everyone who commented on our GitHub issues this week, on Fridays.",
+      "apps": ["github", "mail"],
+      "unsupported": [],
+      "schedule": "weekly"
+    },
+    {
+      "id": "p36",
+      "prompt": "Collect chat questions about the product and append them to a Notion FAQ page on demand.",
+      "apps": ["chat", "notion"],
+      "unsupported": [],
+      "schedule": "manual"
+    },
+    {
+      "id": "p37",
+      "prompt": "Every weekday at 12 read the Slack random channel and pick the best joke for me.",
+      "apps": ["slack"],
+      "unsupported": [],
+      "schedule": "weekly"
+    },
+    {
+      "id": "p38",
+      "prompt": "Mail me a list of GitHub issues with no answer for three days, each morning.",
+      "apps": ["github", "mail"],
+      "unsupported": [],
+      "schedule": "daily"
+    },
+    {
+      "id": "p39",
+      "prompt": "Create a new document for each pull request merged today, daily at 19:00.",
+      "apps": ["github", "documents"],
+      "unsupported": [],
+      "schedule": "daily"
+    },
+    {
+      "id": "p40",
+      "prompt": "Read the Slack channel list and the quiet channels, and post a suggestion to archive them once.",
+      "apps": ["slack"],
+      "unsupported": [],
+      "schedule": "once"
+    },
+    {
+      "id": "p41",
+      "prompt": "Each day at 6 read chat messages from the night shift and mail the summary to the day manager.",
+      "apps": ["chat", "mail"],
+      "unsupported": [],
+      "schedule": "daily"
+    },
+    {
+      "id": "p42",
+      "prompt": "Set up a Zapier flow that copies new mail to a spreadsheet.",
+      "apps": ["mail"],
+      "unsupported": ["zapier", "spreadsheet"],
+      "schedule": "manual"
+    },
+    {
+      "id": "p43",
+      "prompt": "Read the Notion meeting page and post the decisions in Slack right after each Monday meeting.",
+      "apps": ["notion", "slack"],
+      "unsupported": [],
+      "schedule": "weekly"
+    },
+    {
+      "id": "p44",
+      "prompt": "Create a document with the week's highlights from mail and chat, Fridays at 16:00.",
+      "apps": ["mail", "chat", "documents"],
+      "unsupported": [],
+      "schedule": "weekly"
+    },
+    {
+      "id": "p45",
+      "prompt": "Check the weather and tell me whether to bring an umbrella each morning.",
+      "apps": [],
+      "unsupported": ["weather"],
+      "schedule": "daily"
+    },
+    {
+      "id": "p46",
+      "prompt": "Read the open issues of our GitHub repository one time and write a plan for the next release.",
+      "apps": ["github"],
+      "unsupported": [],
+      "schedule": "once"
+    },
+    {
+      "id": "p47",
+      "prompt": "Every month, read the documents tagged finance and mail me a list of those that changed.",
+      "apps": ["documents", "mail"],
+      "unsupported": [],
+      "schedule": "monthly"
+    },
+    {
+      "id": "p48",
+      "prompt": "Tell the team in chat when a GitHub pull request has waited more than two days, every weekday afternoon.",
+      "apps": ["github", "chat"],
+      "unsupported": [],
+      "schedule": "weekly"
+    },
+    {
+      "id": "p49",
+      "prompt": "Search Notion for the word urgent daily and post the pages in the Slack alerts channel.",
+      "apps": ["notion", "slack"],
+      "unsupported": [],
+      "schedule": "daily"
+    },
+    {
+      "id": "p50",
+      "prompt": "Review my LinkedIn messages and answer recruiters whenever I ask.",
+      "apps": [],
+      "unsupported": ["linkedin"],
+      "schedule": "manual"
+    }
+  ]
+}

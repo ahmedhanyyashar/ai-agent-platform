@@ -56,6 +56,8 @@ Root scripts.
 | `pnpm check`         | typecheck, lint, test and build in that order                                                    |
 | `pnpm scan:secrets`  | Fails on a credential pattern in source or configuration                                         |
 
+Reports that a script writes under `docs/evidence/` (`load-and-burst.md`, `recovery-drills.md`) are never hand-edited; interpretation goes in a sibling `-analysis.md` file that no script writes.
+
 ## Naming and IDs
 
 - Files in kebab-case. Tests next to the code as `*.test.ts`. Browser tests under `tests/`.

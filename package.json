@@ -33,7 +33,9 @@
     "db:migrate": "tsx --env-file-if-exists=.env scripts/migrate.ts",
     "scan:secrets": "tsx ops/pipeline/gates/secret-scan.ts",
     "scan:endpoints": "tsx ops/pipeline/gates/endpoint-scan.ts",
-    "infra:rehearse": "tsx scripts/rehearse-infra.ts"
+    "infra:rehearse": "tsx scripts/rehearse-infra.ts",
+    "load:test": "docker compose -f docker/compose.test.yaml up -d --wait && tsx --env-file=.env.test scripts/load-test.ts",
+    "drills": "docker compose -f docker/compose.test.yaml up -d --wait && tsx --env-file=.env.test scripts/drills.ts"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.111",

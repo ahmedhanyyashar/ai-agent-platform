@@ -56,9 +56,24 @@ afterAll(async () => {
   await store.close()
 })
 afterEach(async () => {
+  await setLease(runQueueOptions.expireInSeconds)
   for (const boss of workers.splice(0))
     await boss.stop({ graceful: false })
 })
+
+// the active-time limit of jobs added from now on; the queue is restored
+// after each test
+async function setLease(expireInSeconds: number) {
+  const boss = await openJobQueue(store.db)
+  const { policy: _, ...options } = runQueueOptions
+  await boss.updateQueue(runQueue, {
+    ...options,
+    heartbeatSeconds: 10,
+    retryDelay: 1,
+    expireInSeconds,
+  })
+  await boss.stop()
+}
 
 let accountId: string
 
@@ -245,6 +260,59 @@ describe("runs on the job queue", () => {
     await sleep(500)
     expect([...executed].sort()).toEqual([...runs].sort())
   }, 30_000)
+
+  it("one worker holding a run past its lease still ends the run", async () => {
+    await setLease(5)
+    const queued = await requestRun(
+      store.db,
+      accountId,
+      await agent()
+    )
+    if (!queued?.ok) throw new Error("not queued")
+    // the only worker never finishes the run it took, so its job expires
+    // while the run is running
+    let attempts = 0
+    await worker(async () => {
+      attempts++
+      await new Promise(() => {})
+    })
+    const end = await until(
+      () => runRow(queued.run.id),
+      (r) => r.status === "failed",
+      40_000
+    )
+    expect(end).toEqual({
+      status: "failed",
+      failure_reason: "service_error",
+    })
+    // the retry took the run over, and its own lease expired the same way
+    expect(attempts).toBe(2)
+  }, 60_000)
+
+  it("a run under a live lease is not taken twice", async () => {
+    await setLease(20)
+    const queued = await requestRun(
+      store.db,
+      accountId,
+      await agent()
+    )
+    if (!queued?.ok) throw new Error("not queued")
+    const attempts: string[] = []
+    const execute = async (run: RunRow) => {
+      attempts.push(run.id)
+      await sleep(12_000)
+      await complete(run)
+    }
+    await worker(execute)
+    await worker(execute, other.db)
+    const end = await until(
+      () => runRow(queued.run.id),
+      (r) => r.status === "completed"
+    )
+    await sleep(2_000)
+    expect(end.status).toBe("completed")
+    expect(attempts).toEqual([queued.run.id])
+  }, 60_000)
 
   it("a failed run retries once, then fails with its reason", async () => {
     const id = await agent()

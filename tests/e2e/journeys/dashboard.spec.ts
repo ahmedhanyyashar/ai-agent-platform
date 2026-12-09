@@ -1,5 +1,6 @@
 import {
   demoAccountId,
+  emptyWorkspace,
   pool,
   seedAgent,
 } from "../support/stack"
@@ -14,11 +15,10 @@ test("the dashboard summarises the runs of the account", async ({
   await page
     .getByRole("button", { name: "Try the demo" })
     .click()
-  await expect(
-    page.getByText("No agents yet")
-  ).toBeVisible()
+  await expect(page).toHaveURL("/")
 
   const accountId = await demoAccountId()
+  await emptyWorkspace(accountId)
   const needy = await seedAgent(accountId, "Needs GitHub", [
     { app: "github", actions: ["list_issues"] },
   ])

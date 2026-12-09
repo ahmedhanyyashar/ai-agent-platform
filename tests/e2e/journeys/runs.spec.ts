@@ -1,6 +1,7 @@
 import {
   addEvent,
   demoAccountId,
+  emptyWorkspace,
   pool,
   seedAgent,
   seedRunningRun,
@@ -18,11 +19,13 @@ test.describe("runs", () => {
       .getByRole("button", { name: "Try the demo" })
       .click()
     await expect(page).toHaveURL("/")
+    const accountId = await demoAccountId()
+    await emptyWorkspace(accountId)
     // the skeleton agent performs the no-op action without a reasoning
     // service
     const { rows } = await pool.query(
       "insert into agents (account_id, name) values ($1, 'No-op agent') returning id",
-      [await demoAccountId()]
+      [accountId]
     )
     const started = await page.request.post(
       "/api/v1/runs",
@@ -99,6 +102,7 @@ test.describe("runs", () => {
       .click()
     await expect(page).toHaveURL("/")
     const accountId = await demoAccountId()
+    await emptyWorkspace(accountId)
     const agentId = await seedAgent(accountId, "Reporter")
     // a configured agent fails with service_error without a reasoning service
     await page.goto(`/agents/${agentId}`)

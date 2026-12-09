@@ -78,6 +78,17 @@ const first = [
   "agents",
 ]
 
+// The demo sign-in seeds a sample workspace; a journey that needs an empty
+// account clears it first.
+export async function emptyWorkspace(accountId: string) {
+  for (const table of first) {
+    await pool.query(
+      `delete from ${table} where account_id = $1`,
+      [accountId]
+    )
+  }
+}
+
 // Demo sign-ins are limited per address and hour, and sign-in requests per
 // address and window, so every journey starts without the demo accounts and
 // the sign-in counts earlier journeys made.

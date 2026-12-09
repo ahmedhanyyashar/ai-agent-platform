@@ -2,14 +2,14 @@ resource "google_sql_database_instance" "this" {
   name                = "${var.environment}-database"
   region              = var.region
   database_version    = var.database_version
-  deletion_protection = true
+  deletion_protection = var.deletion_protection
 
   settings {
     tier                        = var.database_tier
     edition                     = "ENTERPRISE"
     availability_type           = "REGIONAL"
     disk_autoresize             = true
-    deletion_protection_enabled = true
+    deletion_protection_enabled = var.deletion_protection
 
     ip_configuration {
       ipv4_enabled                                  = false

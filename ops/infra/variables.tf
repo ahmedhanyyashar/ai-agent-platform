@@ -74,3 +74,15 @@ variable "backend_environment" {
   type        = map(string)
   description = "Fixed environment variables of the gateway and worker service."
 }
+
+variable "deletion_protection" {
+  type        = bool
+  default     = true
+  description = "Blocks deletion of the database and the Cloud Run services; only an emulator environment turns it off."
+}
+
+variable "emulator_endpoint" {
+  type        = string
+  default     = null
+  description = "Base address of a Google Cloud emulator; unset against a real project."
+}

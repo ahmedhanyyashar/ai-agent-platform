@@ -2,7 +2,7 @@ resource "google_cloud_run_v2_service" "backend" {
   name                = "${var.environment}-backend"
   location            = var.region
   ingress             = "INGRESS_TRAFFIC_INTERNAL_ONLY"
-  deletion_protection = true
+  deletion_protection = var.deletion_protection
 
   template {
     service_account = google_service_account.backend.email
@@ -54,7 +54,7 @@ resource "google_cloud_run_v2_service" "web" {
   name                = "${var.environment}-web"
   location            = var.region
   ingress             = "INGRESS_TRAFFIC_ALL"
-  deletion_protection = true
+  deletion_protection = var.deletion_protection
 
   template {
     service_account = google_service_account.web.email

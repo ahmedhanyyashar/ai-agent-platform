@@ -349,6 +349,44 @@ export async function lockScheduledAgent(
   return version ? { agent, version } : null
 }
 
+// The agents of one account and their current configuration, the agent rows
+// locked in one statement so two schedulers take turns. An agent another
+// scheduler holds, or one without a schedule, is left out.
+export async function lockScheduledAgents(
+  scope: AccountScope,
+  agentIds: string[]
+) {
+  if (agentIds.length === 0) return []
+  const held = await scope.tx
+    .select()
+    .from(agents)
+    .where(
+      and(
+        eq(agents.accountId, scope.accountId),
+        inArray(agents.id, agentIds)
+      )
+    )
+    .for("update", { skipLocked: true })
+  if (held.length === 0) return []
+  const versions = await scope.tx
+    .select()
+    .from(agentVersions)
+    .where(
+      inArray(
+        agentVersions.agentId,
+        held.map((a) => a.id)
+      )
+    )
+  return held.flatMap((agent) => {
+    const version = versions.find(
+      (v) =>
+        v.agentId === agent.id &&
+        v.version === agent.currentVersion
+    )
+    return version ? [{ agent, version }] : []
+  })
+}
+
 // The run that answers a due time, queued or skipped
 // with its reason. Null when the due time already has its run.
 export async function createScheduledRun(

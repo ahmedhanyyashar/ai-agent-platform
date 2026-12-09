@@ -266,6 +266,46 @@ describe("runs on the job queue", () => {
     expect(attempts).toBe(2)
   }, 60_000)
 
+  it("one worker takes several runs at once, up to its concurrency", async () => {
+    const ids: string[] = []
+    for (const name of ["A", "B", "C"]) {
+      const id = await agent(name)
+      const requested = await requestRun(
+        store.db,
+        accountId,
+        id,
+        { idempotencyKey: name }
+      )
+      if (!requested?.ok) throw new Error("not queued")
+      ids.push(requested.run.id)
+    }
+    let active = 0
+    let peak = 0
+    const boss = await openJobQueue(store.db)
+    workers.push(boss)
+    await workRuns({
+      boss,
+      db: store.db,
+      runsPerFetch: 2,
+      execute: async (run) => {
+        active++
+        peak = Math.max(peak, active)
+        await sleep(1500)
+        active--
+        await complete(run)
+      },
+    })
+    for (const id of ids) {
+      const done = await until(
+        () => runRow(id),
+        (r) => r.status === "completed"
+      )
+      expect(done.status).toBe("completed")
+    }
+    // a fetch takes two runs together and never more than its limit
+    expect(peak).toBe(2)
+  })
+
   it("a due schedule starts its run through the queue", async () => {
     const id = await agent()
     await setSchedule(store.db, accountId, id, {

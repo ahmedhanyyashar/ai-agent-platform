@@ -7,6 +7,7 @@ import {
   listScheduledAgents,
   lockAccount,
   lockScheduledAgent,
+  lockScheduledAgents,
   setScheduleCursor,
   withAccount,
   withSystem,
@@ -34,89 +35,145 @@ const skipReasons: Record<Condition, string> = {
 // Answers every due time that has passed since the
 // last tick: a queued run, or a skipped run with its reason; a due time
 // older than the missed-run window is recorded missed and never run later.
-// Each agent is decided in its own transaction with its row locked and one
-// run per due time, so two schedulers create no duplicate. Returns the
-// number of due times answered.
+// The scheduled agents are grouped by account. Up to
+// `schedulerAgentsPerBatch` agents of one account are claimed in one
+// transaction, their rows locked in one statement, and answered in it with
+// one run per due time, so two schedulers create no duplicate. Up to
+// `schedulerConcurrency` accounts are worked at once. Returns the number of
+// due times answered.
 export async function tick(
   db: Database,
   now = new Date(),
-  options: { dailyRunCap?: number | null } = {}
+  options: {
+    dailyRunCap?: number | null
+    concurrency?: number
+    agentsPerBatch?: number
+  } = {}
 ) {
   const agents = await withSystem(db, "worker", (scope) =>
     listScheduledAgents(scope)
   )
-  let answered = 0
+  const size =
+    options.agentsPerBatch ??
+    parameters.schedulerAgentsPerBatch
+  const groups: {
+    accountId: string
+    agentIds: string[]
+  }[] = []
+  const open = new Map<string, string[]>()
   for (const { accountId, agentId } of agents) {
-    answered += await withAccount(
-      db,
-      accountId,
-      async (scope) => {
-        // one decision of the account at a time keeps the quota exact
-        await lockAccount(scope)
-        const held = await lockScheduledAgent(
-          scope,
-          agentId
-        )
-        if (!held) return 0
-        const { agent, version } = held
-        const timezone = await getAccountTimezone(scope)
-        const after = new Date(
-          Math.max(
-            agent.scheduleCursor?.getTime() ?? 0,
-            version.createdAt.getTime()
-          )
-        )
-        const due = dueTimes(
-          parseStoredSchedule(version.schedule),
-          timezone,
-          after,
-          batch
-        ).filter((t) => t <= now)
-        for (const dueAt of due) {
-          const missed =
-            now.getTime() - dueAt.getTime() >
-            parameters.missedRunWindowMinutes * 60_000
-          const checked = missed
-            ? null
-            : await failedCondition(
-                scope,
-                agent.id,
-                now,
-                options.dailyRunCap
-              )
-          const skipReason = missed
-            ? "missed"
-            : checked?.condition
-              ? skipReasons[checked.condition]
-              : null
-          const run = await createScheduledRun(
-            scope,
-            {
-              agentId: agent.id,
-              agentVersion: agent.currentVersion,
-              dueAt,
-              permissionSnapshot: skipReason
-                ? []
-                : await permissionSnapshot(scope, agent),
-              skipReason,
-            },
-            now
-          )
-          if (run?.status === "queued")
-            await enqueueRun(db, scope.tx, run.id)
-        }
-        if (due.length > 0) {
-          await setScheduleCursor(
-            scope,
-            agent.id,
-            due[due.length - 1]
-          )
-        }
-        return due.length
-      }
-    )
+    let ids = open.get(accountId)
+    if (!ids || ids.length >= size) {
+      ids = []
+      open.set(accountId, ids)
+      groups.push({ accountId, agentIds: ids })
+    }
+    ids.push(agentId)
   }
+
+  let answered = 0
+  let next = 0
+  const worker = async () => {
+    while (next < groups.length) {
+      const group = groups[next++]
+      const n = await answerAccount(
+        db,
+        group.accountId,
+        group.agentIds,
+        now,
+        options.dailyRunCap
+      )
+      answered += n
+    }
+  }
+  await Promise.all(
+    Array.from(
+      {
+        length: Math.max(
+          1,
+          options.concurrency ??
+            parameters.schedulerConcurrency
+        ),
+      },
+      worker
+    )
+  )
   return answered
+}
+
+// One transaction: the agents of one account claimed together, each one's
+// due times answered in turn so the quota stays exact.
+function answerAccount(
+  db: Database,
+  accountId: string,
+  agentIds: string[],
+  now: Date,
+  dailyRunCap?: number | null
+) {
+  return withAccount(db, accountId, async (scope) => {
+    // one decision of the account at a time keeps the quota exact
+    await lockAccount(scope)
+    const held = await lockScheduledAgents(scope, agentIds)
+    if (held.length === 0) return 0
+    const timezone = await getAccountTimezone(scope)
+    let answered = 0
+    for (const { agent, version } of held) {
+      const after = new Date(
+        Math.max(
+          agent.scheduleCursor?.getTime() ?? 0,
+          version.createdAt.getTime()
+        )
+      )
+      const due = dueTimes(
+        parseStoredSchedule(version.schedule),
+        timezone,
+        after,
+        batch
+      ).filter((t) => t <= now)
+      for (const dueAt of due) {
+        const missed =
+          now.getTime() - dueAt.getTime() >
+          parameters.missedRunWindowMinutes * 60_000
+        const checked = missed
+          ? null
+          : await failedCondition(
+              scope,
+              agent.id,
+              now,
+              dailyRunCap
+            )
+        const skipReason = missed
+          ? "missed"
+          : checked?.condition
+            ? skipReasons[checked.condition]
+            : null
+        const run = await createScheduledRun(
+          scope,
+          {
+            agentId: agent.id,
+            agentVersion: agent.currentVersion,
+            dueAt,
+            permissionSnapshot: skipReason
+              ? []
+              : await permissionSnapshot(scope, agent),
+            skipReason,
+          },
+          now
+        )
+        if (run?.status === "queued")
+          await enqueueRun(db, scope.tx, run.id)
+      }
+      if (due.length > 0) {
+        await setScheduleCursor(
+          scope,
+          agent.id,
+          due[due.length - 1]
+        )
+      }
+      answered += due.length
+    }
+    return answered
+  })
 }
 
 export type Gap = { agentId: string; dueAt: string }

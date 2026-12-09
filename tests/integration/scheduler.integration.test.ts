@@ -130,6 +130,83 @@ describe("scheduler", () => {
   })
 })
 
+describe("batched scheduling", () => {
+  async function agentOf(owner: string, name: string) {
+    const saved = await saveAgent(store.db, owner, {
+      name,
+      objective: "o",
+      instructions: "i",
+      outputFormat: "f",
+    })
+    if (!saved.ok) throw new Error(saved.reason)
+    await setSchedule(store.db, owner, saved.id, {
+      kind: "daily",
+      time: "09:00",
+    })
+    return saved.id
+  }
+
+  it("the agents of several accounts are answered in batches, one run per due time", async () => {
+    await agentOf(accountId, "Second")
+    await agentOf(accountId, "Third")
+    for (const subject of ["a", "b", "c"]) {
+      const owner = await withSystem(
+        store.db,
+        "auth",
+        (scope) =>
+          createAccountWithIdentity(scope, {
+            provider: "test",
+            subject,
+            email: null,
+            timezone: "UTC",
+          })
+      )
+      await agentOf(owner, "Agent")
+    }
+    // two agents of an account per transaction, two accounts at once
+    const answered = await tick(store.db, after(1), {
+      agentsPerBatch: 2,
+      concurrency: 2,
+    })
+    expect(answered).toBe(6)
+    expect(await rows()).toHaveLength(6)
+    const { rows: jobs } = await store.pool.query(
+      "select count(*)::int n from pgboss.job where name = 'runs'"
+    )
+    expect(jobs[0].n).toBe(6)
+    // a second tick, and two schedulers at once, add nothing
+    const again = await Promise.all([
+      tick(store.db, after(1), { agentsPerBatch: 2 }),
+      tick(store.db, after(1)),
+    ])
+    expect(again).toEqual([0, 0])
+    expect(await rows()).toHaveLength(6)
+  })
+
+  it("the quota of an account stays exact inside one batch", async () => {
+    await agentOf(accountId, "Second")
+    const { rows: before } = await store.pool.query(
+      "select name, runs_quota_per_month q from plans"
+    )
+    await store.pool.query(
+      "update plans set runs_quota_per_month = 1"
+    )
+    try {
+      await tick(store.db, after(1))
+    } finally {
+      for (const p of before)
+        await store.pool.query(
+          "update plans set runs_quota_per_month = $2 where name = $1",
+          [p.name, p.q]
+        )
+    }
+    const statuses = (await rows())
+      .map((r) => r.status)
+      .sort()
+    expect(statuses).toEqual(["queued", "skipped"])
+  })
+})
+
 describe("timezone change", () => {
   it("the schedule moves to the new zone as a new version and the next due time is its local time", async () => {
     const now = new Date("2030-06-01T00:00:00Z")

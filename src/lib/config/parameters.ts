@@ -2,6 +2,14 @@
 // structure does not change when a value does.
 export const parameters = {
   runTimeLimitMinutes: 15,
+  // the scheduler decides this many agents of one account in one transaction
+  schedulerAgentsPerBatch: 50,
+  // the scheduler works this many accounts at once
+  schedulerConcurrency: 8,
+  // a worker queue client takes up to this many runs at once
+  workerRunsPerFetch: 25,
+  // seconds between a worker queue client's polls while it is idle
+  workerPollSeconds: 0.5,
   missedRunWindowMinutes: 15,
   clarificationQuestionLimit: 5,
   unsavedSessionRetentionDays: 7,

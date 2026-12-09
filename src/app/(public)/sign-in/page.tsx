@@ -8,6 +8,7 @@ import { Separator } from "@/components/ui/separator"
 import { loadConfig } from "@/lib/config"
 import {
   demoRefusals,
+  sessionEndedMessage,
   signInMessages,
   signUpsPaused,
   type SignInReason,
@@ -18,6 +19,7 @@ export default async function SignInPage({
   searchParams,
 }: PageProps<"/sign-in">) {
   const { reason } = await searchParams
+  const ended = reason === "session_ended"
   const message =
     typeof reason === "string"
       ? (signInMessages[reason as SignInReason] ??
@@ -45,6 +47,13 @@ export default async function SignInPage({
         <Alert variant="warning">
           <AlertDescription>
             {demoRefusals.signups_paused}
+          </AlertDescription>
+        </Alert>
+      ) : null}
+      {ended ? (
+        <Alert variant="warning">
+          <AlertDescription>
+            {sessionEndedMessage}
           </AlertDescription>
         </Alert>
       ) : null}

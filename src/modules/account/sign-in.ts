@@ -57,6 +57,10 @@ export const signInMessages: Record<SignInReason, string> =
       "This account is suspended, so you cannot sign in.",
   }
 
+// Shown when a person with a session cookie finds the session gone.
+export const sessionEndedMessage =
+  "You were signed out after a long time away. Sign in again to carry on; agents and drafts you saved are kept."
+
 export type SignInResult =
   | { ok: true; accountId: string; token: string }
   | { ok: false; reason: SignInReason }

@@ -4,9 +4,15 @@ import {
   screen,
 } from "@testing-library/react"
 import { axe } from "jest-axe"
+import Link from "next/link"
 import { describe, expect, it, vi } from "vitest"
 
 import { AgentForm, type AgentValues } from "./agent-form"
+
+const push = vi.fn()
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push }),
+}))
 
 const initial: AgentValues = {
   name: "Digest",
@@ -63,5 +69,31 @@ describe("AgentForm", () => {
       skills: [],
     })
     expect((await axe(container)).violations).toEqual([])
+  })
+
+  it("asks in a dialog before a link leaves unsaved changes", async () => {
+    render(
+      <>
+        <Link href="/agents">Agents</Link>
+        <AgentForm
+          initial={initial}
+          submitLabel="Save"
+          onSubmit={vi.fn()}
+        />
+      </>
+    )
+    fireEvent.click(screen.getByText("Agents"))
+    expect(screen.queryByRole("alertdialog")).toBeNull()
+    fireEvent.change(screen.getByLabelText("Name"), {
+      target: { value: "Renamed" },
+    })
+    fireEvent.click(screen.getByText("Agents"))
+    const dialog = await screen.findByRole("alertdialog")
+    expect(dialog).toHaveTextContent(
+      "Leave without saving?"
+    )
+    expect(push).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByText("Leave"))
+    expect(push).toHaveBeenCalledWith("/agents")
   })
 })

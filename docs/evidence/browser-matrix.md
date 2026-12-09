@@ -27,32 +27,52 @@ read, not run. No result for firefox or webkit exists in this report.
 
 ## Results
 
-The narrow project and the other two browser projects run the primary specs: sign-in, agents,
-dashboard, runs, layout and privacy. Chromium runs the whole set: 16 tests passed on chromium and 8
-on narrow, 24 in all, 0 failed, 0 skipped.
+The narrow, firefox and webkit projects run the primary specs: sign-in, agents, dashboard, runs,
+layout, privacy, creation, connections and chat. Chromium runs the whole set. 16 tests passed on
+chromium and 11 on narrow, 27 in all, 0 failed, 0 skipped.
 
-| Journey (spec)                                       | chromium | narrow | firefox | webkit  |
-| ---------------------------------------------------- | -------- | ------ | ------- | ------- |
-| Sign in with the demo, guard, sign out (`sign-in`)   | pass     | pass   | CI only | CI only |
-| Edit, pause, resume, delete an agent (`agents`)      | pass     | pass   | CI only | CI only |
-| Dashboard summary (`dashboard`)                      | pass     | pass   | CI only | CI only |
-| Run completes, events resume, failed run (`runs`, 3) | pass     | pass   | CI only | CI only |
-| No surface scrolls horizontally (`layout`)           | pass     | pass   | CI only | CI only |
-| Privacy and terms without signing in (`privacy`)     | pass     | pass   | CI only | CI only |
+| Spec (tests)                                                | chromium | narrow | firefox | webkit  |
+| ----------------------------------------------------------- | -------- | ------ | ------- | ------- |
+| Sign in with the demo, guard, sign out (`sign-in`)          | pass     | pass   | CI only | CI only |
+| Edit, pause, resume, delete an agent (`agents`)             | pass     | pass   | CI only | CI only |
+| Dashboard summary (`dashboard`)                             | pass     | pass   | CI only | CI only |
+| Run completes, events resume, failed run (`runs`, 3)        | pass     | pass   | CI only | CI only |
+| No surface scrolls horizontally (`layout`)                  | pass     | pass   | CI only | CI only |
+| Privacy and terms without signing in (`privacy`)            | pass     | pass   | CI only | CI only |
+| Template without a reasoning service (`creation`)           | pass     | pass   | CI only | CI only |
+| Disconnect an app, agent needs a connection (`connections`) | pass     | pass   | CI only | CI only |
+| Chat declines a write, reports a missing service (`chat`)   | pass     | pass   | CI only | CI only |
 
-Chromium also passed the specs outside the primary set: accessibility (2), account-deletion, chat,
-connections, creation, operator, suspension. These do not run on the other projects.
+Chromium also passed the specs outside the primary set: accessibility (2), account-deletion,
+operator, suspension. These do not run on the other projects.
 
 "No surface scrolls horizontally" measures `scrollWidth - clientWidth` of each surface at the width
 of the project; at 360 px it found no overflow.
+
+One test change came from the narrow run: the `connections` spec matched the needs-connection text
+without a region, and at 360 px the text resolved to two elements, which fails strict matching. The
+check is now scoped to the main region.
+
+## Journey to spec map
+
+| Journey                                     | Specs that cover it                                               | Coverage                                                 |
+| ------------------------------------------- | ----------------------------------------------------------------- | -------------------------------------------------------- |
+| J-1 Sign up, reach a dashboard              | `sign-in` (demo sign-in, guard, sign out), `dashboard`            | Demo path only; no identity-provider sign-up             |
+| J-2 Create an agent from a description      | `creation` (template without a reasoning service creates nothing) | Failure exit only; no clarification, draft or quota path |
+| J-3 Review, edit and save a generated agent | `agents` (edit, pause, resume, delete)                            | Edit of a saved agent; no draft review                   |
+| J-4 Connect an app an agent needs           | `connections` (disconnect, agent needs a connection)              | Disconnect only; no connect or authorization step        |
+| J-5 Run an agent now and read the result    | `runs` (completes with events, events resume, failed run)         | Covered                                                  |
+| J-6 Schedule an agent, run unattended       | `dashboard` sets a schedule through the API as setup              | No spec runs a due schedule or the schedule editor       |
+
+No journey is without a spec. Four are covered in part (see the Coverage column); none of the gaps
+is browser-specific.
 
 ## Findings
 
 - NFR-11 names the latest two major versions of four major browsers. The matrix runs three engines
   (Chromium covers Chrome and Edge) at the version Playwright pins, not two versions of each. The
   target is not fully evidenced.
-- The primary-set pattern covers sign-in, agents, dashboard, runs, layout and privacy. Creation
-  (J-2), connections and chat are not run on firefox, webkit or narrow.
+- Creation, connections and chat now run on narrow, firefox and webkit; only narrow has a result.
 - Firefox and webkit results are open until the CI `journeys` job has run.
 
 ## Not run

@@ -38,7 +38,9 @@ export default defineConfig({
   retries: 0,
   // a cold development build is slow on webkit
   expect: { timeout: 10_000 },
-  reporter: [["list"]],
+  reporter: process.env.CI
+    ? [["list"], ["html", { open: "never" }]]
+    : [["list"]],
   use: {
     baseURL: "http://localhost:3000",
     trace: "retain-on-failure",

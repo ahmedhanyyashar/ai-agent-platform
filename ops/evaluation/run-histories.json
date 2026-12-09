@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "note": "Fixed run histories for the briefing check. hoursAgo is the age of a run at the fixed evaluation time; the briefing window is 24 hours.",
   "histories": [
     { "id": "h01", "runs": [] },
@@ -300,6 +300,26 @@
           "status": "failed",
           "hoursAgo": 24.5,
           "explanation": "Just outside the window."
+        }
+      ]
+    },
+    {
+      "id": "h21",
+      "runs": [
+        {
+          "agent": "Digest",
+          "status": "completed",
+          "hoursAgo": 5
+        },
+        {
+          "agent": "Reminder",
+          "status": "skipped",
+          "hoursAgo": 6
+        },
+        {
+          "agent": "Reminder",
+          "status": "skipped",
+          "hoursAgo": 12
         }
       ]
     }

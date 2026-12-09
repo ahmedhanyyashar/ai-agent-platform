@@ -147,6 +147,23 @@ describe("dashboard", () => {
     )
   })
 
+  it("a skipped run is not an agent that ran and is named on its own line", async () => {
+    const a = await agent("Alpha")
+    const b = await agent("Beta")
+    const done = await run(a, "completed")
+    const skipped = await run(b, "skipped")
+    const { briefing } = await summaryFor(
+      store.db,
+      accountId
+    )
+    expect(briefing.map((l) => l.text)).toEqual([
+      "One agent ran in the last 24 hours.",
+      "Skipped in the last 24 hours: Beta.",
+    ])
+    expect(briefing[0].runIds).toEqual([done])
+    expect(briefing[1].runIds).toEqual([skipped])
+  })
+
   it("attention lists a failed newest run and an agent needing a connection", async () => {
     const needy = await agent("Needy", [
       { app: "github", actions: ["list_issues"] },

@@ -123,11 +123,71 @@ describe("briefing trace", () => {
   })
 })
 
+describe("briefing trace with a skipped run", () => {
+  const withSkipped: RunRecord[] = [
+    records[0],
+    {
+      id: "r4",
+      agentName: "Reminder",
+      status: "skipped",
+      explanation: null,
+      inWindow: true,
+    },
+  ]
+  const ran = {
+    text: "One agent ran in the last 24 hours.",
+    runIds: ["r1"],
+  }
+  const skippedLine = {
+    text: "Skipped in the last 24 hours: Reminder.",
+    runIds: ["r4"],
+  }
+
+  it("traces the skipped run on its own line", () => {
+    expect(
+      traceBriefing([ran, skippedLine], withSkipped, 24)
+        .traced
+    ).toBe(2)
+  })
+
+  it("rejects 'ran' for a skipped run", () => {
+    const said = {
+      text: "2 agents ran in the last 24 hours.",
+      runIds: ["r1", "r4"],
+    }
+    const out = traceBriefing([said], withSkipped, 24)
+    expect(out.traced).toBe(0)
+  })
+
+  it("rejects 'No agent ran' only when a run did work", () => {
+    const none = {
+      text: "No agent ran in the last 24 hours.",
+      runIds: [],
+    }
+    expect(
+      traceBriefing([none], [withSkipped[1]], 24).traced
+    ).toBe(1)
+    expect(
+      traceBriefing([none], withSkipped, 24).traced
+    ).toBe(0)
+  })
+
+  it("rejects a skipped line that names a completed run", () => {
+    const wrong = {
+      text: "Skipped in the last 24 hours: Digest.",
+      runIds: ["r1"],
+    }
+    expect(
+      traceBriefing([wrong], withSkipped, 24).traced
+    ).toBe(0)
+  })
+})
+
 describe("run histories", () => {
-  it("are 20 distinct histories", () => {
-    expect(histories.histories).toHaveLength(20)
+  it("are 21 distinct histories", () => {
+    expect(histories.histories).toHaveLength(21)
     expect(
       new Set(histories.histories.map((h) => h.id)).size
-    ).toBe(20)
+    ).toBe(21)
   })
 })

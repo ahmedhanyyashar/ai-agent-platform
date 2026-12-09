@@ -69,7 +69,42 @@ type Run = {
 // which the model asks for actions from the snapshot, the gateway performs
 // and journals them, and the model answers when it needs no more. The
 // worker records only a failure to reach the gateway.
-export async function executeRun(
+export function executeRun(
+  run: Run,
+  deps: RuntimeDeps
+): Promise<RuntimeResult> {
+  return runUnder(run, stoppable(deps))
+}
+
+// The run's dependencies as an aborted attempt sees them: it can neither
+// perform an action nor journal one, so an attempt that outlives its lease
+// or its time limit leaves no trace.
+function stoppable(deps: RuntimeDeps): RuntimeDeps {
+  const { signal } = deps
+  if (!signal) return deps
+  const live = () => {
+    if (signal.aborted)
+      throw new Error("run attempt aborted")
+  }
+  return {
+    ...deps,
+    gateway: {
+      issueToken: async (id) => {
+        live()
+        return deps.gateway.issueToken(id)
+      },
+      perform: async (call) => {
+        live()
+        return deps.gateway.perform(call)
+      },
+    },
+    journal: async (step, outcome) => {
+      if (!signal.aborted) await deps.journal(step, outcome)
+    },
+  }
+}
+
+async function runUnder(
   run: Run,
   deps: RuntimeDeps
 ): Promise<RuntimeResult> {

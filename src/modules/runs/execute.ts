@@ -71,6 +71,9 @@ export function executeClaimedRun(
     modelFor?: (id: string) => LanguageModel | undefined
     stepModels?: Record<"action" | "answer", string>
     timeLimitMs?: number
+    // aborted when the job's lease ends: the attempt then stops and writes
+    // nothing, since the retry takes the run over
+    signal?: AbortSignal
   }
 ) {
   const { log } = deps
@@ -84,6 +87,9 @@ export function executeClaimedRun(
       log.info("run started")
       let timer: NodeJS.Timeout | undefined
       const abort = new AbortController()
+      const lease = () => abort.abort()
+      deps.signal?.addEventListener("abort", lease)
+      if (deps.signal?.aborted) lease()
       try {
         const config = await withSystem(
           db,
@@ -131,6 +137,8 @@ export function executeClaimedRun(
         // and settles before the outcome is written, so no write of the run
         // outlives its job (the job's expiry caps one that never settles)
         await running.catch(() => {})
+        // the lease ended: the run belongs to its retry now
+        if (deps.signal?.aborted) return null
         if (reading) {
           const finished = await withSystem(
             db,
@@ -220,6 +228,7 @@ export function executeClaimedRun(
         log.info("run ended while it was running")
         return null
       } finally {
+        deps.signal?.removeEventListener("abort", lease)
         clearTimeout(timer)
         abort.abort()
       }

@@ -20,7 +20,11 @@ import { claimRun, failDeadRun } from "@/modules/runs"
 export async function workRuns(opts: {
   boss: PgBoss
   db: Database
-  execute: (run: RunRow) => Promise<unknown>
+  // `signal` aborts when the job's lease ends: the attempt must stop then
+  execute: (
+    run: RunRow,
+    signal: AbortSignal
+  ) => Promise<unknown>
   // runs taken at once by this queue client
   runsPerFetch?: number
 }) {
@@ -40,7 +44,7 @@ export async function workRuns(opts: {
           const run = await claimRun(db, job.data.runId)
           if (run)
             await holdFor(
-              opts.execute(run),
+              (signal) => opts.execute(run, signal),
               job.expireInSeconds * 1000
             )
         })
@@ -56,18 +60,22 @@ export async function workRuns(opts: {
   })
 }
 
-// The work, or an error when it is still going as the lease ends.
-async function holdFor(work: Promise<unknown>, ms: number) {
+// The work, or an error when it is still going as the lease ends; the
+// work's signal is aborted then, so it stops instead of running on.
+async function holdFor(
+  start: (signal: AbortSignal) => Promise<unknown>,
+  ms: number
+) {
   let timer: NodeJS.Timeout | undefined
+  const lease = new AbortController()
   try {
     await Promise.race([
-      work,
+      start(lease.signal),
       new Promise((_, reject) => {
-        timer = setTimeout(
-          () =>
-            reject(new Error("run held past its lease")),
-          ms
-        )
+        timer = setTimeout(() => {
+          lease.abort()
+          reject(new Error("run held past its lease"))
+        }, ms)
       }),
     ])
   } finally {

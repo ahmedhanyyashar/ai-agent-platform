@@ -73,7 +73,7 @@ export default async function RunsPage({
   return (
     <main className="flex flex-col gap-6">
       <h1>Runs</h1>
-      <div>
+      <div className="overflow-x-auto">
         <RunFilter
           value={status.success ? status.data : "all"}
           options={[

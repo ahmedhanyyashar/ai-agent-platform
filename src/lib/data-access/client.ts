@@ -10,8 +10,17 @@ export type Executor = PgDatabase<
   typeof schema
 >
 
+// A database that does not answer fails a request after these limits; node-pg
+// otherwise waits for a connection and for a reply without end.
+const connectionTimeoutMs = 5_000
+const queryTimeoutMs = 30_000
+
 export function createDatabase(connectionString: string) {
-  const pool = new Pool({ connectionString })
+  const pool = new Pool({
+    connectionString,
+    connectionTimeoutMillis: connectionTimeoutMs,
+    query_timeout: queryTimeoutMs,
+  })
   return { db: drizzle(pool, { schema }), pool }
 }
 

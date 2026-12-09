@@ -27,6 +27,10 @@ export type RuntimeDeps = {
   // replaces the opening messages of the conversation (a chat read run)
   opening?: Message[]
   model?: { db: Database; model: LanguageModel }
+  // the model of an id other than "default" (the one in `model`)
+  modelFor?: (id: string) => LanguageModel | undefined
+  // the model id of each step type; defaults to the parameter
+  stepModels?: Record<StepType, string>
   // aborted when the run ends or its time limit passes
   signal?: AbortSignal
   maxSteps?: number
@@ -37,6 +41,23 @@ export type RuntimeResult =
   | { ok: false; reason: ReasonCode }
 
 const modelTimeoutMs = 8_000
+
+export type StepType = "action" | "answer"
+
+// The model a step type uses: the configured one for "default", otherwise
+// the model of its id.
+function modelOf(
+  type: StepType,
+  deps: RuntimeDeps,
+  model: { db: Database; model: LanguageModel }
+) {
+  const id = (deps.stepModels ??
+    parameters.modelByStepType)[type]
+  if (id === "default") return model
+  const other = deps.modelFor?.(id)
+  if (!other) throw new Error(`no model for ${id}`)
+  return { db: model.db, model: other }
+}
 
 type Run = {
   id: string
@@ -69,7 +90,8 @@ export async function executeRun(
       step < (deps.maxSteps ?? 10);
       step++
     ) {
-      const generated = await generate(model, {
+      const asking = modelOf("action", deps, model)
+      const generated = await generate(asking, {
         purpose: "run",
         accountId: run.accountId,
         runId: run.id,
@@ -83,7 +105,23 @@ export async function executeRun(
       }
       const { reply } = generated
       if (reply.actionRequests.length === 0) {
-        return { ok: true, output: reply.text }
+        // The model needs no more actions. When the answer step has a model
+        // of its own, that model writes the answer from the conversation.
+        const answering = modelOf("answer", deps, model)
+        if (answering.model === asking.model) {
+          return { ok: true, output: reply.text }
+        }
+        const answered = await generate(answering, {
+          purpose: "run",
+          accountId: run.accountId,
+          runId: run.id,
+          messages,
+          timeoutMs: modelTimeoutMs,
+          signal: deps.signal,
+        })
+        return answered.ok
+          ? { ok: true, output: answered.reply.text }
+          : { ok: false, reason: "service_error" }
       }
       messages.push({
         role: "assistant",

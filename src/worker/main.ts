@@ -61,6 +61,13 @@ await workRuns({
       name: env.MODEL_NAME,
       apiKey: env.MODEL_API_KEY,
     }),
+    // a model of another id comes from the same provider and key
+    modelFor: (id) =>
+      modelFromConfig({
+        provider: env.MODEL_PROVIDER,
+        name: id,
+        apiKey: env.MODEL_API_KEY,
+      }),
   }),
 })
 await scheduling

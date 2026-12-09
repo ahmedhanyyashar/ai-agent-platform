@@ -10,6 +10,7 @@ export function createRunExecutor(deps: {
   gatewayUrl: string
   workerCredential: string
   model?: LanguageModel
+  modelFor?: (id: string) => LanguageModel | undefined
   workerId: string
   log: Logger
 }) {
@@ -23,5 +24,6 @@ export function createRunExecutor(deps: {
       gateway,
       log: deps.log,
       model: deps.model,
+      modelFor: deps.modelFor,
     })
 }

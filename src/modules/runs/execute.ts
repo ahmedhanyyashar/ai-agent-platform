@@ -67,6 +67,9 @@ export function executeClaimedRun(
     gateway: GatewayClient
     log: Logger
     model?: LanguageModel
+    // the model of an id other than "default"; see the step type models
+    modelFor?: (id: string) => LanguageModel | undefined
+    stepModels?: Record<"action" | "answer", string>
     timeLimitMs?: number
   }
 ) {
@@ -116,6 +119,8 @@ export function executeClaimedRun(
           model: deps.model
             ? { db, model: deps.model }
             : undefined,
+          modelFor: deps.modelFor,
+          stepModels: deps.stepModels,
           signal: abort.signal,
         })
         const raced = await Promise.race([

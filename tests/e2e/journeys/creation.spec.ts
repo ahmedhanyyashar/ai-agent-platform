@@ -23,7 +23,9 @@ test("a template without a reasoning service says so and creates nothing", async
     .click()
   await expect(alert).toBeVisible()
   await page.goto("/agents")
-  await expect(page.getByText("Inbox digest")).toHaveCount(
-    0
-  )
+  // the sample workspace has "Morning inbox digest"; no agent is named
+  // after the template
+  await expect(
+    page.getByText("Inbox digest", { exact: true })
+  ).toHaveCount(0)
 })

@@ -24,8 +24,9 @@ next-env.d.ts
 .DS_Store
 
 # infrastructure program
-/infra/node_modules
-/infra/.pulumi
+/ops/infra/.terraform/
+*.tfstate
+*.tfstate.*
 
 # bundled worker and gateway
 /dist

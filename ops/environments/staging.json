@@ -10,6 +10,11 @@
       },
       "supplied": [
         "NEXT_PUBLIC_APP_URL",
+        "GATEWAY_URL",
+        "VAULT_PROJECT_ID",
+        "VAULT_REGION",
+        "VAULT_ENVIRONMENT",
+        "VAULT_CREDENTIAL_PREFIX",
         "DATABASE_URL",
         "TELEMETRY_ENDPOINT",
         "AUTH_PROVIDERS",
@@ -34,6 +39,10 @@
         "WORKER_CREDENTIAL_KEY_ID": "staging-worker-credential-1"
       },
       "supplied": [
+        "VAULT_PROJECT_ID",
+        "VAULT_REGION",
+        "VAULT_ENVIRONMENT",
+        "VAULT_CREDENTIAL_PREFIX",
         "DATABASE_URL",
         "GATEWAY_URL",
         "TELEMETRY_ENDPOINT",
@@ -50,7 +59,14 @@
         "RUN_TOKEN_KEY_ID": "staging-run-token-1",
         "WORKER_CREDENTIAL_KEY_ID": "staging-worker-credential-1"
       },
-      "supplied": ["DATABASE_URL", "TELEMETRY_ENDPOINT"]
+      "supplied": [
+        "VAULT_PROJECT_ID",
+        "VAULT_REGION",
+        "VAULT_ENVIRONMENT",
+        "VAULT_CREDENTIAL_PREFIX",
+        "DATABASE_URL",
+        "TELEMETRY_ENDPOINT"
+      ]
     }
   },
   "publicEndpoints": ["web"]

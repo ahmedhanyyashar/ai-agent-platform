@@ -89,6 +89,11 @@ resource "google_cloud_run_v2_service" "web" {
         value = google_cloud_run_v2_service.backend.uri
       }
 
+      env {
+        name  = "NEXT_PUBLIC_APP_URL"
+        value = "https://${var.environment}-web-${data.google_project.this.number}.${var.region}.run.app"
+      }
+
       dynamic "env" {
         for_each = local.vault_environment
         content {

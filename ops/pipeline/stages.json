@@ -31,6 +31,18 @@
     {
       "name": "build",
       "run": "pnpm build"
+    },
+    {
+      "name": "staging-migrate",
+      "run": "gcloud run jobs deploy staging-migrate --image \"$BACKEND_IMAGE\" && gcloud run jobs execute staging-migrate --wait"
+    },
+    {
+      "name": "staging-deploy",
+      "run": "gcloud run deploy staging-backend --image \"$BACKEND_IMAGE\" && gcloud run deploy staging-web --image \"$WEB_IMAGE\""
+    },
+    {
+      "name": "staging-endpoint-scan",
+      "run": "pnpm scan:endpoints \"$WEB_URL\" --private \"$BACKEND_URL\""
     }
   ]
 }

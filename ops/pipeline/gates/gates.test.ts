@@ -2,7 +2,10 @@ import { readFileSync } from "node:fs"
 
 import { describe, expect, it } from "vitest"
 
-import { scanEndpoint } from "./endpoint-scan"
+import {
+  scanEndpoint,
+  scanPrivateEndpoint,
+} from "./endpoint-scan"
 import { findSecrets, repositoryFiles } from "./secret-scan"
 
 describe("secret scan", () => {
@@ -77,6 +80,64 @@ describe("endpoint scan", () => {
         reply(200)
       )
     ).toHaveLength(1)
+  })
+
+  it("fails when the gateway answers from outside the private network", async () => {
+    expect(
+      await scanPrivateEndpoint(
+        "https://gateway.example.com",
+        reply(200)
+      )
+    ).toEqual([
+      "https://gateway.example.com/health answers from outside the private network",
+    ])
+  })
+
+  it("passes when the gateway is refused, forbidden or not found from outside", async () => {
+    const fails = (cause: object) =>
+      (() =>
+        Promise.reject(
+          new TypeError("fetch failed", { cause })
+        )) as unknown as typeof fetch
+    const timedOut = (() =>
+      Promise.reject(
+        new DOMException("timed out", "TimeoutError")
+      )) as unknown as typeof fetch
+    for (const fetchImpl of [
+      fails({ code: "ECONNREFUSED" }),
+      fails({ code: "UND_ERR_CONNECT_TIMEOUT" }),
+      timedOut,
+      reply(403),
+      reply(404),
+    ]) {
+      expect(
+        await scanPrivateEndpoint(
+          "https://gateway.example.com",
+          fetchImpl
+        )
+      ).toEqual([])
+    }
+  })
+
+  it("fails when the gateway cannot be checked", async () => {
+    for (const code of [
+      "ENOTFOUND",
+      "CERT_HAS_EXPIRED",
+      "ERR_TLS_CERT_ALTNAME_INVALID",
+    ]) {
+      const fetchImpl = (() =>
+        Promise.reject(
+          new TypeError("fetch failed", { cause: { code } })
+        )) as unknown as typeof fetch
+      expect(
+        await scanPrivateEndpoint(
+          "https://gateway.example.com",
+          fetchImpl
+        )
+      ).toEqual([
+        `https://gateway.example.com/health could not be checked: ${code}`,
+      ])
+    }
   })
 
   it("accepts a redirect to https or a refused connection", async () => {

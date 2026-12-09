@@ -34,13 +34,81 @@ export async function scanEndpoint(
   }
 }
 
-async function main(addresses: string[]) {
-  if (addresses.length === 0) {
-    console.error("usage: endpoint-scan <https address>...")
+// The gateway is reachable from inside the private network only. The scan
+// runs outside it, so the gateway's health route must not answer: a refused
+// connection, a timeout or a not-found or forbidden reply from the platform's
+// front end passes; any success reply fails.
+export async function scanPrivateEndpoint(
+  address: string,
+  fetchImpl: typeof fetch = fetch
+) {
+  const probe = new URL("/health", address)
+  try {
+    const response = await fetchImpl(probe, {
+      redirect: "manual",
+      signal: AbortSignal.timeout(10_000),
+    })
+    return response.ok
+      ? [
+          `${probe.href} answers from outside the private network`,
+        ]
+      : []
+  } catch (error) {
+    return isRefusedOrTimedOut(error)
+      ? []
+      : [
+          `${probe.href} could not be checked: ${describe(error)}`,
+        ]
+  }
+}
+
+// The cause undici reports under "fetch failed", or the abort of the timeout.
+function errorCode(error: unknown): string {
+  const cause = (error as { cause?: { code?: string } })
+    ?.cause
+  return (
+    cause?.code ?? (error as { code?: string })?.code ?? ""
+  )
+}
+
+function isRefusedOrTimedOut(error: unknown) {
+  if (
+    error instanceof DOMException &&
+    error.name === "TimeoutError"
+  ) {
+    return true
+  }
+  return [
+    "ECONNREFUSED",
+    "ETIMEDOUT",
+    "UND_ERR_CONNECT_TIMEOUT",
+  ].includes(errorCode(error))
+}
+
+function describe(error: unknown) {
+  return (
+    errorCode(error) || (error as Error)?.message || "error"
+  )
+}
+
+async function main(args: string[]) {
+  const split = args.indexOf("--private")
+  const addresses = split < 0 ? args : args.slice(0, split)
+  const privateAddresses =
+    split < 0 ? [] : args.slice(split + 1)
+  if (addresses.length + privateAddresses.length === 0) {
+    console.error(
+      "usage: endpoint-scan <https address>... [--private <gateway address>...]"
+    )
     process.exit(2)
   }
   const problems = (
-    await Promise.all(addresses.map((a) => scanEndpoint(a)))
+    await Promise.all([
+      ...addresses.map((a) => scanEndpoint(a)),
+      ...privateAddresses.map((a) =>
+        scanPrivateEndpoint(a)
+      ),
+    ])
   ).flat()
   for (const problem of problems) console.error(problem)
   process.exit(problems.length === 0 ? 0 : 1)

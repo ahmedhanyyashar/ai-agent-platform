@@ -41,7 +41,7 @@ const schedules = {
 // something to reject.
 const faults: Record<string, string> = {
   p07: "drops the skills",
-  p19: "invents a calendar skill",
+  p19: "omits the unsupported app",
   p33: "blank instructions",
   p41: "wrong schedule kind",
 }
@@ -74,14 +74,10 @@ function scripted(p: ReferencePrompt) {
   switch (faults[p.id]) {
     case "drops the skills":
       return { ...draft, skills: [] }
-    case "invents a calendar skill":
-      return {
-        ...draft,
-        skills: [
-          ...skills,
-          { app: "calendar", actions: ["list_events"] },
-        ],
-      }
+    case "omits the unsupported app":
+      // Creation validation only adds unsupported apps for skills it
+      // drops; it cannot know the prompt needed one, so it cannot repair this.
+      return { ...draft, unsupportedApps: [] }
     case "blank instructions":
       return { ...draft, instructions: " " }
     case "wrong schedule kind":

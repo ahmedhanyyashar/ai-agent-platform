@@ -14,10 +14,14 @@ test("a visitor signs in with the demo, is guarded, and signs out", async ({
     .click()
   await expect(page).toHaveURL("/")
   await expect(
-    page.getByRole("heading", { name: "Home" })
+    page.getByRole("heading", {
+      level: 1,
+      name: /^Good (morning|afternoon|evening)/,
+    })
   ).toBeVisible()
+  // the demo account starts with a sample workspace
   await expect(
-    page.getByText("No agents yet")
+    page.getByText("Morning inbox digest").first()
   ).toBeVisible()
 
   await page

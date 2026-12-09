@@ -1,6 +1,7 @@
 import { cookies } from "next/headers"
 import Link from "next/link"
 
+import { AgentCardMenu } from "@/components/agent-card-menu"
 import { AgentMark } from "@/components/agent-mark"
 import { StatusBadge } from "@/components/status-badge"
 import { Badge } from "@/components/ui/badge"
@@ -62,10 +63,12 @@ export default async function AgentsPage() {
           {agents.map((agent) => (
             <Item
               key={agent.id}
-              asChild
               className="min-h-14 rounded-none border-0 border-b last:border-b-0"
             >
-              <Link href={`/agents/${agent.id}`}>
+              <Link
+                href={`/agents/${agent.id}`}
+                className="flex min-w-0 flex-1 flex-wrap items-center gap-4"
+              >
                 <ItemMedia>
                   <AgentMark />
                 </ItemMedia>
@@ -93,6 +96,11 @@ export default async function AgentsPage() {
                   </span>
                 )}
               </Link>
+              <AgentCardMenu
+                agentId={agent.id}
+                name={agent.name}
+                paused={agent.status === "paused"}
+              />
             </Item>
           ))}
         </ItemGroup>

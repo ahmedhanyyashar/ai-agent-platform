@@ -130,7 +130,11 @@ export function RunView({
           </div>
         </div>
       </div>
-      <RunOutcome status={status} run={run} />
+      <RunOutcome
+        status={status}
+        run={run}
+        events={events}
+      />
       <section className="flex flex-col gap-2">
         <div className="flex min-h-7 items-center justify-between gap-4">
           <h2 className="text-xs text-muted-foreground">

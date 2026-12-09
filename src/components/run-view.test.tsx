@@ -130,6 +130,39 @@ describe("RunView", () => {
     expect((await axe(container)).violations).toEqual([])
   })
 
+  it("a failed run with steps that worked is partly completed", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({
+          agentId: "a",
+          agentVersion: 3,
+          failureReason: "service_error",
+          failureExplanation: "A platform service stopped.",
+          result: null,
+        }),
+      })
+    )
+    const { container } = render(
+      <RunView runId="r" timeZone="UTC" />
+    )
+    act(() =>
+      FakeSource.last.emit("run-event", {
+        ...event(1),
+        outcome: "succeeded",
+      })
+    )
+    act(() =>
+      FakeSource.last.emit("status", { status: "failed" })
+    )
+    expect(
+      await screen.findByText("Partly completed")
+    ).toBeVisible()
+    expect(screen.getByText(/1 step worked/)).toBeVisible()
+    expect((await axe(container)).violations).toEqual([])
+  })
+
   it("a lost connection offers reconnecting instead of running again", async () => {
     vi.stubGlobal(
       "fetch",

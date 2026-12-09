@@ -1,4 +1,11 @@
 locals {
+  vault_environment = {
+    VAULT_PROJECT_ID        = var.project_id
+    VAULT_REGION            = var.region
+    VAULT_ENVIRONMENT       = var.environment
+    VAULT_CREDENTIAL_PREFIX = var.credential_prefix
+  }
+
   credential_scope = "resource.name.startsWith(\"projects/${data.google_project.this.number}/secrets/${var.credential_prefix}\")"
 
   configuration_readers = merge([
@@ -68,6 +75,17 @@ resource "google_project_iam_member" "web_credential_destroyer" {
   project = var.project_id
   role    = google_project_iam_custom_role.credential_destroyer.id
   member  = google_service_account.web.member
+
+  condition {
+    title      = "credential secrets only"
+    expression = local.credential_scope
+  }
+}
+
+resource "google_project_iam_member" "backend_credential_writer" {
+  project = var.project_id
+  role    = google_project_iam_custom_role.credential_writer.id
+  member  = google_service_account.backend.member
 
   condition {
     title      = "credential secrets only"

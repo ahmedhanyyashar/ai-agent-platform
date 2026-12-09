@@ -25,6 +25,14 @@ resource "google_cloud_run_v2_service" "backend" {
       image = var.backend_image
 
       dynamic "env" {
+        for_each = local.vault_environment
+        content {
+          name  = env.key
+          value = env.value
+        }
+      }
+
+      dynamic "env" {
         for_each = var.backend_environment
         content {
           name  = env.key
@@ -79,6 +87,14 @@ resource "google_cloud_run_v2_service" "web" {
       env {
         name  = "GATEWAY_URL"
         value = google_cloud_run_v2_service.backend.uri
+      }
+
+      dynamic "env" {
+        for_each = local.vault_environment
+        content {
+          name  = env.key
+          value = env.value
+        }
       }
 
       dynamic "env" {

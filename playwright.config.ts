@@ -1,9 +1,31 @@
 import { defineConfig, devices } from "@playwright/test"
 
-// The primary journeys run on every supported browser and at
-// the narrow width; the whole set runs on chromium.
+// The whole set runs on chromium. The primary journeys also run on firefox,
+// webkit and at the narrow width, but only in CI (the CI variable is set).
 const primary =
   /(sign-in|agents|dashboard|runs|layout|privacy)\.spec\.ts/
+
+const ciProjects = [
+  {
+    name: "firefox",
+    use: { ...devices["Desktop Firefox"] },
+    testMatch: primary,
+  },
+  {
+    name: "webkit",
+    use: { ...devices["Desktop Safari"] },
+    testMatch: primary,
+  },
+  {
+    name: "narrow",
+    use: {
+      browserName: "chromium" as const,
+      viewport: { width: 360, height: 740 },
+      hasTouch: true,
+    },
+    testMatch: primary,
+  },
+]
 
 // The journeys run against the development stack: the web application, the
 // worker and the gateway on the development database (docker/compose.yaml,
@@ -23,25 +45,7 @@ export default defineConfig({
   },
   projects: [
     { name: "chromium", use: { browserName: "chromium" } },
-    {
-      name: "firefox",
-      use: { ...devices["Desktop Firefox"] },
-      testMatch: primary,
-    },
-    {
-      name: "webkit",
-      use: { ...devices["Desktop Safari"] },
-      testMatch: primary,
-    },
-    {
-      name: "narrow",
-      use: {
-        browserName: "chromium",
-        viewport: { width: 360, height: 740 },
-        hasTouch: true,
-      },
-      testMatch: primary,
-    },
+    ...(process.env.CI ? ciProjects : []),
   ],
   webServer: [
     {

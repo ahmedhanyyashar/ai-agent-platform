@@ -45,7 +45,7 @@ Root scripts.
 | `pnpm lint`         | Lint rules and import boundaries                                                   |
 | `pnpm format`       | Formats the repository                                                             |
 | `pnpm test`         | Unit and cross-module tests                                                        |
-| `pnpm test:e2e`     | Browser journeys and the accessibility audit                                       |
+| `pnpm test:e2e`     | Browser journeys and the accessibility audit (chromium; the matrix in CI)          |
 | `pnpm test:suites`  | Isolation, credential, adversarial and connector suites                            |
 | `pnpm db:generate`  | Generates a migration from table changes                                           |
 | `pnpm db:migrate`   | Applies migrations, including the hand-written ones                                |

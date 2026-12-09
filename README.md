@@ -53,13 +53,10 @@ pnpm test:integration
 docker compose -f docker/compose.test.yaml down
 ```
 
-The browser journeys run against the development stack (database up and migrated), one project at a time:
+The browser journeys run against the development stack (database up and migrated). Locally they run on chromium only; the firefox, webkit and 360 px projects are added when the `CI` variable is set, so the matrix runs in CI.
 
 ```sh
-pnpm test:e2e --project=chromium
-pnpm test:e2e --project=firefox
-pnpm test:e2e --project=webkit
-pnpm test:e2e --project=narrow
+pnpm test:e2e
 ```
 
 ## Documentation

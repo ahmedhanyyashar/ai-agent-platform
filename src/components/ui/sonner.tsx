@@ -39,7 +39,9 @@ const Toaster = ({ ...props }: ToasterProps) => {
       }
       toastOptions={{
         classNames: {
-          toast: "cn-toast",
+          // the messages carry no action, so a click passes through to the
+          // control under the toast instead of being blocked until it goes
+          toast: "cn-toast pointer-events-none!",
         },
       }}
       {...props}

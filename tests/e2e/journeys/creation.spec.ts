@@ -15,11 +15,13 @@ test("a template without a reasoning service says so and creates nothing", async
     .getByRole("button", { name: "Inbox digest" })
     .click()
   await expect(page.locator("#prompt")).not.toHaveValue("")
-  await expect(page.getByRole("alert")).toHaveCount(0)
+  // the page alerts, not the route announcer the dev server adds
+  const alert = page.getByRole("main").getByRole("alert")
+  await expect(alert).toHaveCount(0)
   await page
     .getByRole("button", { name: "Continue" })
     .click()
-  await expect(page.getByRole("alert")).toBeVisible()
+  await expect(alert).toBeVisible()
   await page.goto("/agents")
   await expect(page.getByText("Inbox digest")).toHaveCount(
     0

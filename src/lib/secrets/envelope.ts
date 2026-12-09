@@ -14,7 +14,7 @@ export type Envelope = {
   data: string
 }
 
-function encrypt(
+export function encrypt(
   key: Buffer,
   plain: Buffer,
   context: string
@@ -33,7 +33,7 @@ function encrypt(
   ]).toString("base64")
 }
 
-function decrypt(
+export function decrypt(
   key: Buffer,
   packed: string,
   context: string

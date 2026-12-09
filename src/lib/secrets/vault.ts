@@ -38,6 +38,16 @@ export function assertAllowed(
   }
 }
 
+const safeName = /^[\w-]{1,100}$/
+
+// A connection or key name is part of a path or a secret name.
+export function name(value: string) {
+  if (!safeName.test(value)) {
+    throw new Error("invalid vault name")
+  }
+  return value
+}
+
 export type Vault = {
   readonly identity: VaultIdentity
   store(connectionId: string, secret: string): Promise<void>

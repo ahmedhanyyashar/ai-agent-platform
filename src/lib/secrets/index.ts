@@ -1,22 +1,39 @@
 import { createHmac, timingSafeEqual } from "node:crypto"
 
 import { createLocalVault } from "./local"
+import {
+  createGoogleClient,
+  createProviderVault,
+  providerSettings,
+  type ProviderClient,
+} from "./provider"
 import type { Vault, VaultIdentity } from "./vault"
 
 export * from "./vault"
+export {
+  VaultEntryNotFound,
+  VaultProviderFailure,
+  type ProviderClient,
+} from "./provider"
 
-// The local vault serves development; any other backend is the adapter of
-// the deployment provider.
+// The local vault serves development; the provider backend serves a
+// deployment, with the provider client injected by a test and built from the
+// environment otherwise.
 export function openVault(opts: {
   backend: "local" | "provider"
   keyId: string
   identity: VaultIdentity
   dir?: string
+  client?: ProviderClient
 }): Vault {
   if (opts.backend === "provider") {
-    throw new Error(
-      "no provider vault adapter is installed"
-    )
+    const settings = providerSettings(process.env)
+    return createProviderVault({
+      client: opts.client ?? createGoogleClient(settings),
+      settings,
+      keyId: opts.keyId,
+      identity: opts.identity,
+    })
   }
   return createLocalVault({
     dir: opts.dir ?? ".vault",

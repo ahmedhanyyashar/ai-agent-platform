@@ -10,18 +10,10 @@ import path from "node:path"
 import { open, seal, type Envelope } from "./envelope"
 import {
   assertAllowed,
+  name,
   type Vault,
   type VaultIdentity,
 } from "./vault"
-
-const safeName = /^[\w-]{1,100}$/
-
-function name(value: string) {
-  if (!safeName.test(value)) {
-    throw new Error("invalid vault name")
-  }
-  return value
-}
 
 // The development vault: files under one directory that is never
 // committed. The key encryption key is a file of its own; a deployed

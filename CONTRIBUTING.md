@@ -38,22 +38,23 @@ The git hooks are part of the workflow. Do not bypass them with `--no-verify`. B
 
 Root scripts.
 
-| Command              | Does                                                                               |
-| -------------------- | ---------------------------------------------------------------------------------- |
-| `pnpm dev`           | Runs the web application, the worker and the gateway locally with a local database |
-| `pnpm typecheck`     | Type checks every unit                                                             |
-| `pnpm lint`          | Lint rules and import boundaries                                                   |
-| `pnpm format`        | Formats the repository                                                             |
-| `pnpm test`          | Unit and cross-module tests                                                        |
-| `pnpm test:e2e`      | Browser journeys and the accessibility audit (chromium; the matrix in CI)          |
-| `pnpm eval:drafts`   | Scores drafts of the 50 reference prompts (scripted mock model)                    |
-| `pnpm eval:briefing` | Traces the briefing of 20 fixed run histories to run records                       |
-| `pnpm test:suites`   | Isolation, credential, adversarial and connector suites                            |
-| `pnpm db:generate`   | Generates a migration from table changes                                           |
-| `pnpm db:migrate`    | Applies migrations, including the hand-written ones                                |
-| `pnpm build`         | Builds the web application and bundles the worker and the gateway                  |
-| `pnpm check`         | typecheck, lint, test and build in that order                                      |
-| `pnpm scan:secrets`  | Fails on a credential pattern in source or configuration                           |
+| Command              | Does                                                                                             |
+| -------------------- | ------------------------------------------------------------------------------------------------ |
+| `pnpm dev`           | Runs the web application, the worker and the gateway locally with a local database               |
+| `pnpm typecheck`     | Type checks every unit                                                                           |
+| `pnpm lint`          | Lint rules and import boundaries                                                                 |
+| `pnpm format`        | Formats the repository                                                                           |
+| `pnpm test`          | Unit and cross-module tests                                                                      |
+| `pnpm test:e2e`      | Browser journeys and the accessibility audit (chromium; the matrix in CI)                        |
+| `pnpm eval:drafts`   | Scores drafts of the 50 reference prompts (scripted mock model)                                  |
+| `pnpm eval:briefing` | Traces the briefing of 20 fixed run histories to run records                                     |
+| `pnpm eval:cost`     | Prices the metered usage of 6 fixed agents' runs (scripted mock model); exit 1 above the ceiling |
+| `pnpm test:suites`   | Isolation, credential, adversarial and connector suites                                          |
+| `pnpm db:generate`   | Generates a migration from table changes                                                         |
+| `pnpm db:migrate`    | Applies migrations, including the hand-written ones                                              |
+| `pnpm build`         | Builds the web application and bundles the worker and the gateway                                |
+| `pnpm check`         | typecheck, lint, test and build in that order                                                    |
+| `pnpm scan:secrets`  | Fails on a credential pattern in source or configuration                                         |
 
 ## Naming and IDs
 

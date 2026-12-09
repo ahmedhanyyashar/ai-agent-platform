@@ -9,6 +9,9 @@ export type FakeStep =
   | {
       text: string
       tokens?: number
+      // separate counts; each defaults to `tokens`
+      inputTokens?: number
+      outputTokens?: number
       delayMs?: number
       actions?: { name: string; arguments?: unknown }[]
     }
@@ -39,16 +42,18 @@ export function fakeModel(steps: FakeStep[]) {
       })
     }
     const tokens = step.tokens ?? 10
+    const input = step.inputTokens ?? tokens
+    const output = step.outputTokens ?? tokens
     const usage = {
       inputTokens: {
-        total: tokens,
-        noCache: tokens,
+        total: input,
+        noCache: input,
         cacheRead: undefined,
         cacheWrite: undefined,
       },
       outputTokens: {
-        total: tokens,
-        text: tokens,
+        total: output,
+        text: output,
         reasoning: undefined,
       },
     }

@@ -25,6 +25,26 @@ export async function recordUsage(
   })
 }
 
+// The input and output tokens the metering recorded for one run.
+export async function usageOfRun(
+  scope: AccountScope,
+  runId: string
+) {
+  const [row] = await scope.tx
+    .select({
+      inputTokens: sql<number>`coalesce(sum(${modelUsage.inputTokens}), 0)::int`,
+      outputTokens: sql<number>`coalesce(sum(${modelUsage.outputTokens}), 0)::int`,
+    })
+    .from(modelUsage)
+    .where(
+      and(
+        eq(modelUsage.accountId, scope.accountId),
+        eq(modelUsage.runId, runId)
+      )
+    )
+  return row
+}
+
 // Tokens used by one run, or by the account since a time.
 export async function tokensUsed(
   scope: AccountScope,

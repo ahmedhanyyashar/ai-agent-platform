@@ -37,6 +37,14 @@
       "run": "pnpm audit:a11y"
     },
     {
+      "name": "draft-evaluation",
+      "run": "pnpm eval:drafts"
+    },
+    {
+      "name": "briefing-faithfulness",
+      "run": "pnpm eval:briefing"
+    },
+    {
       "name": "staging-migrate",
       "run": "gcloud run jobs deploy staging-migrate --image \"$BACKEND_IMAGE\" && gcloud run jobs execute staging-migrate --wait"
     },

@@ -15,7 +15,7 @@ test("no surface scrolls horizontally", async ({
   const wide: string[] = []
   const check = async (path: string) => {
     await page.goto(path)
-    await expect(page.locator("main")).toBeVisible()
+    await expect(page.getByRole("main")).toBeVisible()
     const overflow = await page.evaluate(
       () =>
         document.documentElement.scrollWidth -

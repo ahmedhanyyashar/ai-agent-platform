@@ -38,7 +38,7 @@ export function AccountMenu({
         <button
           type="button"
           title="Account"
-          aria-label="Account"
+          aria-label={compact ? "Account" : undefined}
           className="flex w-full items-center gap-2 rounded-lg p-2 text-left hover:bg-card group-data-[collapsible=icon]:justify-center"
         >
           <Avatar>

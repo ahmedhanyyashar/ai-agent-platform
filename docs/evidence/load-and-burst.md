@@ -4,7 +4,8 @@
 the dashboard reads, so these figures show how the code behaves under the planned load on a
 single host. They are not evidence that the deployed service meets its targets.
 
-Run on 2026-12-09 with `pnpm load:test`.
+Run on 2026-12-09 with `pnpm load:test`. This file is generated and rewritten by every run;
+the interpretation of the figures is in [load-and-burst-analysis.md](load-and-burst-analysis.md).
 
 ## Setup
 
@@ -45,21 +46,9 @@ Scheduler errors during the test: 0.
 
 ## Findings
 
-- Before and after (the script and scale are unchanged between the three runs):
-
-  | Figure                                  | Commit 8ee4750 | After batching (fd67819) | After stored next due time |
-  | --------------------------------------- | -------------- | ------------------------ | -------------------------- |
-  | Punctuality within 60 s                 | 0.0%           | 0.0%                     | 0.0%                       |
-  | Median, due time to run created         | 181.79 s       | 131.19 s                 | 79.37 s                    |
-  | Median claim lag                        | 516.16 s       | 197.10 s                 | 146.71 s                   |
-  | Runs started per second                 | 11.8           | 38.3                     | 47.3                       |
-  | Burst finished after                    | 853.79 s       | 266.41 s                 | 216.19 s                   |
-  | Dashboard p95 during the burst          | 1.86 s         | 4.86 s                   | 4.87 s                     |
-  | Dashboard failed reads during the burst | not recorded   | 340 of 1000              | 337 of 1000                |
-
-- Target still not met. The scheduler now finds the due agents through an index on the stored next due time, so the 130 s sweep of all 10000 scheduled agents is gone. The first run appears at about +75 s, so even the first run is later than 60 s. The 10000 runs are created in one transaction per account (each account has one agent, so no batch holds more than one), 8 accounts at a time on a scheduler pool of 10 connections, while 1000 dashboard reads and 30 workers use the same database host. The measured limit is run creation at about 80 per second on this host; which of the connection cap and the shared host is the larger part was not isolated, and nothing was tuned to find out.
-- Dashboard p95 during the burst stays at 4.87 s with 337 of 1000 reads failed: the burst still loads the one database host while the reads run. The target was met only in the first run, when the burst was slower.
-- A failed target is reported as it is; nothing was tuned to pass.
+- Measured: the median run was created 79.37 s after its due time, before any worker could claim it.
+- Measured: 1.58 runs per second per worker, for runs of 1000 ms.
+- A failed target is reported as it is. What the figures mean is in [load-and-burst-analysis.md](load-and-burst-analysis.md).
 
 ## Dashboard latency
 

@@ -1,4 +1,3 @@
-import { mkdirSync, writeFileSync } from "node:fs"
 import { cpus, totalmem } from "node:os"
 import { setTimeout as sleep } from "node:timers/promises"
 
@@ -14,6 +13,7 @@ import { setSchedule } from "@/modules/runs"
 import { workRuns } from "@/worker/run-jobs"
 import { schedulerLoop } from "@/worker/scheduler-loop"
 
+import { writeLoadReport } from "./support/load-report"
 import {
   freshStack,
   inPool,
@@ -234,10 +234,6 @@ const { rows } = await setupPool.query<{
 )
 const unstarted = agents - rows.length
 const lags = rows.map((r) => Number(r.lag))
-const onTime = lags.filter(
-  (l) => l <= targets.punctualityLimitMs
-).length
-const share = onTime / agents
 const lastStart = Math.max(
   ...(
     await setupPool.query<{ t: number }>(
@@ -257,99 +253,34 @@ await work.pool.end()
 await sched.pool.end()
 await read.pool.end()
 
-const during1 = dashboardDuring[0]
-const verdict = (ok: boolean) => (ok ? "met" : "NOT MET")
-const punctualOk = share >= targets.punctualityShare
-const dashOk = (d?: { p95: number; failed: number }) =>
-  !!d && d.failed === 0 && d.p95 <= targets.dashboardP95Ms
 const throughput = rows.length / (lastStart / 1000)
 
-const lines: string[] = []
-lines.push(
-  "# Load and burst test",
-  "",
-  "**Development stack, not staging.** One machine runs the database, the scheduler, the workers and",
-  "the dashboard reads, so these figures show how the code behaves under the planned load on a",
-  "single host. They are not evidence that the deployed service meets its targets.",
-  "",
-  `Run on ${new Date().toISOString().slice(0, 10)} with \`pnpm load:test\`.`,
-  "",
-  "## Setup",
-  "",
-  `- Planned scale: ${agents} accounts, one scheduled agent each; all ${agents} come due in the same minute`,
-  "  (the planning burst is a tenth of 100,000 daily runs in one minute).",
-  `- Workers: ${workerCount} job queue clients on one shared pool, each handling one run at a time.`,
-  `- The model call of a run is replaced by a wait of ${runMs} ms; everything else is the real path:`,
-  "  the scheduler loop (15 s interval), run creation, the job queue, claiming the run and its",
-  "  completion write.",
-  `- Dashboard reads: ${users} accounts read their dashboard at once through the dashboard module,`,
-  "  on a pool of 15 connections. This measures the data read, not the browser, network or rendering.",
-  `- Host: ${cpus().length} logical CPUs, ${(totalmem() / 2 ** 30).toFixed(0)} GiB memory, Node ${process.version}, Postgres 18 in a container.`,
-  `- Seeding ${agents} accounts took ${seconds(seedMs)} s.`,
-  "",
-  "## Figures against targets",
-  "",
-  "| Target | Figure | Result |",
-  "| --- | --- | --- |",
-  `| At least 99% of scheduled runs start within 60 s of due time | ${(share * 100).toFixed(1)}% (${onTime} of ${agents}) | ${verdict(punctualOk)} |`,
-  `| Dashboard content within 2 s, 95th percentile, 1,000 concurrent users | ${seconds(dashboardAfter.p95)} s after the burst; ${during1 ? seconds(during1.p95) + " s during the burst" : "not measured during the burst"} | ${verdict(dashOk(dashboardAfter) && dashOk(during1))} |`,
-  `| Both targets hold at the planned scale | punctuality ${verdict(punctualOk)}, dashboard ${verdict(dashOk(dashboardAfter) && dashOk(during1))} | ${verdict(punctualOk && dashOk(dashboardAfter) && dashOk(during1))} |`,
-  "",
-  "## Claim lag (due time to the run being claimed by a worker)",
-  "",
-  "| Figure | Seconds |",
-  "| --- | --- |",
-  `| Median | ${seconds(percentile(lags, 50))} |`,
-  `| 95th percentile | ${seconds(percentile(lags, 95))} |`,
-  `| 99th percentile | ${seconds(percentile(lags, 99))} |`,
-  `| Longest | ${seconds(Math.max(...lags))} |`,
-  `| Median, due time to run created by the scheduler | ${seconds(
-    percentile(
-      rows.map((r) => Number(r.created)),
-      50
-    )
-  )} |`,
-  `| 95th percentile, run created to run claimed (queue wait) | ${seconds(
-    percentile(
-      rows.map((r) => Number(r.queued)),
-      95
-    )
-  )} |`,
-  "",
-  `Runs never started: ${unstarted}. Final states: ${statusRows.map((r) => `${r.status} ${r.n}`).join(", ") || "none"}.`,
-  `Burst finished: ${finished ? `yes, ${seconds(burstEndedAt - target.getTime())} s after the due time` : "no, the wait limit passed first"}.`,
-  `Throughput: ${throughput.toFixed(1)} runs started per second over the burst (planning figure at the peak: about 170 per second).`,
-  `Scheduler errors during the test: ${schedulerErrors}.`,
-  "",
-  "## Findings",
-  "",
-  `- The scheduler creates runs one agent at a time: the median run was created ${seconds(
-    percentile(
-      rows.map((r) => Number(r.created)),
-      50
-    )
-  )} s after its due time, before any worker could claim it.`,
-  `- Each worker queue client takes one run at a time and fetches on the queue polling interval: ${(throughput / workerCount).toFixed(2)} runs per second per worker for runs of ${runMs} ms. Reaching the planning peak of about 170 starts per second needs a different per-worker concurrency or far more workers; the capacity model needs this measured figure.`,
-  "- A failed target is reported as it is; nothing was tuned to pass.",
-  "",
-  "## Dashboard latency",
-  "",
-  "| When | Users | Failed | Median (s) | 95th percentile (s) | Longest (s) |",
-  "| --- | --- | --- | --- | --- | --- |",
-  ...[...dashboardDuring, dashboardAfter].map(
-    (d) =>
-      `| ${d.label} | ${d.users} | ${d.failed} | ${seconds(d.p50)} | ${seconds(d.p95)} | ${seconds(d.max)} |`
-  ),
-  "",
-  "## Timeline (seconds after the due time)",
-  "",
-  ...timeline.map((t) => `- ${t}`),
-  ""
-)
-mkdirSync("docs/evidence", { recursive: true })
-writeFileSync(
-  "docs/evidence/load-and-burst.md",
-  lines.join("\n")
-)
+writeLoadReport("docs/evidence", {
+  date: new Date().toISOString().slice(0, 10),
+  agents,
+  workerCount,
+  runMs,
+  users,
+  cpuCount: cpus().length,
+  memGiB: totalmem() / 2 ** 30,
+  nodeVersion: process.version,
+  seedMs,
+  targets,
+  lags,
+  createdLags: rows.map((r) => Number(r.created)),
+  queuedLags: rows.map((r) => Number(r.queued)),
+  unstarted,
+  statusCounts: statusRows.map((r) => ({
+    status: r.status,
+    n: Number(r.n),
+  })),
+  finished,
+  burstSeconds: (burstEndedAt - target.getTime()) / 1000,
+  throughput,
+  schedulerErrors,
+  dashboardDuring,
+  dashboardAfter,
+  timeline,
+})
 log("report written to docs/evidence/load-and-burst.md")
 process.exit(0)

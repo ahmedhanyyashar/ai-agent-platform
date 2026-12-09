@@ -50,30 +50,32 @@ test("the dashboard summarises the runs of the account", async ({
   expect(scheduled.ok()).toBe(true)
 
   await page.goto("/")
-  await expect(page.getByText(/needs GitHub/)).toBeVisible()
+  // the main region only: the dev server can leave a hidden copy of the page
+  const main = page.getByRole("main")
+  await expect(main.getByText(/needs github/)).toBeVisible()
   await expect(
-    page.getByRole("link", { name: "Needs GitHub" })
+    main.getByRole("link", { name: "Needs GitHub" })
   ).toHaveAttribute("href", `/agents/${needy}`)
   await expect(
-    page.getByText("Broken report failed", { exact: true })
+    main.getByText("Broken report failed", { exact: true })
   ).toBeVisible()
   await expect(
-    page.getByText("1 completed, 1 failed")
+    main.getByText("1 completed, 1 failed")
   ).toBeVisible()
   await expect(
-    page.getByText(
+    main.getByText(
       "Broken report failed: A platform service"
     )
   ).toBeVisible()
   await expect(
-    page.getByRole("heading", { name: "Latest results" })
+    main.getByRole("heading", { name: "Latest results" })
   ).toBeVisible()
   await expect(
-    page.getByRole("link", { name: "Daily digest" }).first()
+    main.getByRole("link", { name: "Daily digest" }).first()
   ).toBeVisible()
 
-  await page
-    .getByRole("link", { name: "Broken report" })
+  await main
+    .getByRole("link", { name: "Open run" })
     .first()
     .click()
   await expect(page).toHaveURL(/\/runs\//)

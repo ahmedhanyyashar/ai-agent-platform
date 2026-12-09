@@ -1,4 +1,6 @@
+import { sql } from "drizzle-orm"
 import {
+  index,
   integer,
   pgTable,
   text,
@@ -31,6 +33,12 @@ export const agents = pgTable(
     scheduleCursor: timestamp("schedule_cursor", {
       withTimezone: true,
     }),
+    // the next due time (UTC) of the current schedule, kept when the
+    // schedule is saved and advanced by the scheduler; null when manual.
+    // Never later than the true next due time, so none is missed.
+    nextDueAt: timestamp("next_due_at", {
+      withTimezone: true,
+    }),
     createdAt: timestamp("created_at", {
       withTimezone: true,
     })
@@ -39,6 +47,9 @@ export const agents = pgTable(
   },
   // the pair lets other tables prove an agent belongs to their account
   (table) => [
+    index("agents_next_due_at")
+      .on(table.nextDueAt)
+      .where(sql`${table.nextDueAt} is not null`),
     unique("agents_id_account").on(
       table.id,
       table.accountId

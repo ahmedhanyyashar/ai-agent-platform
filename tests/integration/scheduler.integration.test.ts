@@ -207,6 +207,60 @@ describe("batched scheduling", () => {
   })
 })
 
+describe("stored next due time", () => {
+  const nextDue = async () =>
+    (
+      await store.pool.query(
+        "select next_due_at from agents where id = $1",
+        [agentId]
+      )
+    ).rows[0].next_due_at as Date | null
+
+  it("is set when the schedule is saved, and a manual schedule clears it", async () => {
+    expect(await nextDue()).toEqual(due)
+    await setSchedule(store.db, accountId, agentId, {
+      kind: "manual",
+    })
+    expect(await nextDue()).toBeNull()
+  })
+
+  it("an agent that is not yet due is left alone, and a due one is advanced", async () => {
+    expect(await tick(store.db, after(-60))).toBe(0)
+    expect(await tick(store.db, after(1))).toBe(1)
+    expect(await nextDue()).toEqual(after(24 * 60))
+  })
+
+  it("a schedule saved in a zone is due at its local time across a clock change", async () => {
+    await changeTimezone(
+      store.db,
+      accountId,
+      "America/New_York"
+    )
+    // the day before the spring clock change of 2031, 09:00 local is 14:00 UTC
+    await store.pool.query(
+      "update agents set schedule_cursor = $1, next_due_at = $2",
+      ["2031-03-08T00:00:00Z", "2031-03-08T14:00:00Z"]
+    )
+    expect(
+      await tick(store.db, new Date("2031-03-08T14:01:00Z"))
+    ).toBe(1)
+    // the next day 09:00 local is 13:00 UTC
+    expect(await nextDue()).toEqual(
+      new Date("2031-03-09T13:00:00Z")
+    )
+    expect(
+      await tick(store.db, new Date("2031-03-09T12:59:00Z"))
+    ).toBe(0)
+    expect(
+      await tick(store.db, new Date("2031-03-09T13:01:00Z"))
+    ).toBe(1)
+    expect((await rows()).map((r) => r.due_at)).toEqual([
+      new Date("2031-03-08T14:00:00Z"),
+      new Date("2031-03-09T13:00:00Z"),
+    ])
+  })
+})
+
 describe("timezone change", () => {
   it("the schedule moves to the new zone as a new version and the next due time is its local time", async () => {
     const now = new Date("2030-06-01T00:00:00Z")

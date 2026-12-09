@@ -3,6 +3,7 @@ import { parseStoredSchedule } from "@/lib/contracts"
 import {
   createScheduledRun,
   getAccountTimezone,
+  listDueAgents,
   listDueTimesWithRuns,
   listScheduledAgents,
   lockAccount,
@@ -35,7 +36,8 @@ const skipReasons: Record<Condition, string> = {
 // Answers every due time that has passed since the
 // last tick: a queued run, or a skipped run with its reason; a due time
 // older than the missed-run window is recorded missed and never run later.
-// The scheduled agents are grouped by account. Up to
+// The agents whose stored next due time has come are found through an index
+// and grouped by account; each answered agent gets its next one. Up to
 // `schedulerAgentsPerBatch` agents of one account are claimed in one
 // transaction, their rows locked in one statement, and answered in it with
 // one run per due time, so two schedulers create no duplicate. Up to
@@ -51,7 +53,7 @@ export async function tick(
   } = {}
 ) {
   const agents = await withSystem(db, "worker", (scope) =>
-    listScheduledAgents(scope)
+    listDueAgents(scope, now)
   )
   const size =
     options.agentsPerBatch ??
@@ -163,13 +165,16 @@ function answerAccount(
         if (run?.status === "queued")
           await enqueueRun(db, scope.tx, run.id)
       }
-      if (due.length > 0) {
-        await setScheduleCursor(
-          scope,
-          agent.id,
-          due[due.length - 1]
-        )
-      }
+      const last =
+        due.length > 0 ? due[due.length - 1] : null
+      const schedule = parseStoredSchedule(version.schedule)
+      await setScheduleCursor(
+        scope,
+        agent.id,
+        last,
+        dueTimes(schedule, timezone, last ?? after, 1)[0] ??
+          null
+      )
       answered += due.length
     }
     return answered

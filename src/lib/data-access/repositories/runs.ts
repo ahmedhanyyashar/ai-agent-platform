@@ -422,14 +422,35 @@ export async function createScheduledRun(
   return row ?? null
 }
 
+// Every agent whose stored next due time has come, found through the index.
+export async function listDueAgents(
+  scope: SystemScope,
+  now: Date
+) {
+  return scope.tx
+    .select({
+      accountId: agents.accountId,
+      agentId: agents.id,
+    })
+    .from(agents)
+    .where(lte(agents.nextDueAt, now))
+}
+
+// Moves the cursor to the last answered due time (when there was one) and
+// stores the agent's next due time (null when none is left).
 export async function setScheduleCursor(
   scope: AccountScope,
   agentId: string,
-  cursor: Date
+  cursor: Date | null,
+  nextDue: Date | null
 ) {
   await scope.tx
     .update(agents)
-    .set({ scheduleCursor: cursor })
+    .set(
+      cursor
+        ? { scheduleCursor: cursor, nextDueAt: nextDue }
+        : { nextDueAt: nextDue }
+    )
     .where(
       and(
         eq(agents.accountId, scope.accountId),

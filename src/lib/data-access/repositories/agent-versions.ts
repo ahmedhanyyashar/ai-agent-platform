@@ -1,6 +1,7 @@
 import { and, asc, desc, eq } from "drizzle-orm"
 
 import type { Schedule } from "@/lib/contracts"
+import { dueTimes } from "@/lib/schedule"
 
 import type { AccountScope } from "../context"
 import { accounts, agents, agentVersions } from "../tables"
@@ -62,19 +63,33 @@ export async function saveAgentVersion(
             account?.timezone ??
             "UTC",
         }
-  await scope.tx.insert(agentVersions).values({
-    ...config,
-    schedule: JSON.stringify(schedule),
-    accountId: scope.accountId,
-    agentId: id,
-    version,
-  })
+  const [saved] = await scope.tx
+    .insert(agentVersions)
+    .values({
+      ...config,
+      schedule: JSON.stringify(schedule),
+      accountId: scope.accountId,
+      agentId: id,
+      version,
+    })
+    .returning({ createdAt: agentVersions.createdAt })
+  // the scheduler counts from the new version's creation
+  const nextDue =
+    schedule.kind === "manual"
+      ? undefined
+      : dueTimes(
+          schedule,
+          account?.timezone ?? "UTC",
+          saved.createdAt,
+          1
+        )[0]
   await scope.tx
     .update(agents)
     .set({
       name: config.name,
       image: config.image,
       currentVersion: version,
+      nextDueAt: nextDue ?? null,
     })
     .where(eq(agents.id, id))
   return { id, version }

@@ -1,4 +1,4 @@
-import { and, eq, inArray } from "drizzle-orm"
+import { and, eq, inArray, sql } from "drizzle-orm"
 
 import type { AccountScope } from "../context"
 import {
@@ -72,7 +72,13 @@ export async function setAgentStatus(
     .set(
       status === "paused"
         ? { status }
-        : { status, scheduleCursor: now }
+        : {
+            status,
+            scheduleCursor: now,
+            // a hint from before the next due time; the scheduler's next
+            // look at the agent stores the exact one
+            nextDueAt: sql`case when ${agents.nextDueAt} is null then null else ${now.toISOString()}::timestamptz end`,
+          }
     )
     .where(
       and(

@@ -58,6 +58,6 @@ test("a user disconnects an app and its agent needs a connection", async ({
 
   await page.goto(`/agents/${agentId}`)
   await expect(
-    page.getByText(/Needs connection/)
+    page.getByRole("main").getByText(/Needs connection/)
   ).toBeVisible()
 })

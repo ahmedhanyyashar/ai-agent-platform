@@ -23,6 +23,7 @@
     "test:watch": "vitest --project unit --project component",
     "test:integration": "vitest run --project integration",
     "test:e2e": "playwright test",
+    "audit:a11y": "playwright test accessibility.spec.ts --project=chromium",
     "check": "pnpm typecheck && pnpm lint && pnpm test && pnpm build",
     "prepare": "husky",
     "dev:worker": "node --watch --env-file-if-exists=.env --import tsx src/worker/main.ts",

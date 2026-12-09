@@ -1,9 +1,13 @@
+import { createOperatorSession } from "@/modules/operations"
+
 import { violations } from "../support/axe"
 import {
   addEvent,
+  db,
   demoAccountId,
   pool,
   seedAgent,
+  seedConnection,
   seedRunningRun,
 } from "../support/stack"
 import { expect, test } from "../support/test"
@@ -72,8 +76,48 @@ test("every surface and state passes the automated audit", async ({
     .click()
   await expect(page.getByRole("alertdialog")).toBeVisible()
   await audit("", "delete dialog")
+  await page.keyboard.press("Escape")
 
-  expect(found).toEqual([])
+  await page.goto(`/agents/${agentId}`)
+  await page.getByRole("tab", { name: "Setup" }).click()
+  await page
+    .getByRole("button", { name: "Pause agent" })
+    .click()
+  await expect(
+    page.getByText("Paused").first()
+  ).toBeVisible()
+  await audit("", "agent, paused")
+
+  await seedConnection(accountId, "github")
+  await page.goto("/apps")
+  await page
+    .getByRole("button", { name: "Disconnect GitHub" })
+    .click()
+  await expect(page.getByRole("alertdialog")).toBeVisible()
+  await audit("", "disconnect dialog")
+
+  await page.goto("/account")
+  await page
+    .getByRole("button", { name: "Delete account" })
+    .click()
+  await expect(page.getByRole("alertdialog")).toBeVisible()
+  await audit("", "delete account dialog")
+
+  // the operator console has its own session, made through the module
+  await page.context().addCookies([
+    {
+      name: "operator_session",
+      value: await createOperatorSession(db, "e2e:audit"),
+      url: "http://localhost:3000",
+    },
+  ])
+  await audit(
+    `/operator?q=${accountId}`,
+    "operator console"
+  )
+
+  // one list per surface and state, so a failure names where it is
+  expect(found.join("\n")).toBe("")
 })
 
 // The key journey works from the keyboard alone: reach the demo

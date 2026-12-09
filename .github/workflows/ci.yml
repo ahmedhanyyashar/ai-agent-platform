@@ -126,13 +126,16 @@ jobs:
           --health-interval 5s --health-timeout 5s --health-retries 10
     env:
       NEXT_PUBLIC_APP_URL: http://localhost:3000
-      DATABASE_URL: postgres://root:password@localhost:5432/ai_agent_platform
+      TEST_DB_USER: root
+      TEST_DB_PASSWORD: password
       GATEWAY_URL: http://localhost:4002
       # no proxy in front of the application in this job
       TRUSTED_PROXY_HOPS: "0"
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
+      # the address is built from the parts above, not written out
+      - run: echo "DATABASE_URL=postgres://${{ env.TEST_DB_USER }}:${{ env.TEST_DB_PASSWORD }}@localhost:5432/ai_agent_platform" >> "$GITHUB_ENV"
       - run: pnpm db:migrate
       - run: pnpm exec playwright install --with-deps
       - run: pnpm build

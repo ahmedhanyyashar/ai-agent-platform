@@ -9,17 +9,20 @@ Run on 2026-12-10 with `pnpm eval:briefing`. The pipeline runs the same command 
 
 ## Target
 
-100% of briefing statements traceable to a run record (NFR-21), on a fixed set of 20 run
+100% of briefing statements traceable to a run record (NFR-21), on a fixed set of 21 run
 histories.
 
 ## Method
 
-- Histories: `ops/evaluation/run-histories.json` (version 1): empty, in and out of the 24 hour
+- Histories: `ops/evaluation/run-histories.json` (version 2): empty, in and out of the 24 hour
   window, completed, failed with and without a reason, and skipped runs, one to three agents.
+  A skipped run is not an agent that ran; the briefing names skipped runs on their own line.
 - Path: each history is written as run records of its own account, then `summaryFor` builds the
   briefing at a fixed time.
 - Check: `ops/evaluation/briefing-trace.ts`, tested in `ops/evaluation/briefing-trace.test.ts`
-  with a faithful briefing and eight bad statements (invented failure, run not a record, changed
+  with a faithful briefing, four cases with a skipped run (the skipped line, "ran" for a skipped
+  run, "No agent ran" beside a run that worked, a skipped line naming a completed run) and eight
+  bad statements (invented failure, run not a record, changed
   reason, wrong agent count, count that leaves a run out, failure outside the window, unknown
   form, no run cited); each bad statement is untraced. A statement is traced when it cites runs
   of the record set and every claim in its text (agent count, agent name, reason, window) agrees
@@ -27,7 +30,7 @@ histories.
 
 ## Result
 
-32 of 32 statements traced (100%) against a target of 100%, over 20 histories.
+37 of 37 statements traced (100%) against a target of 100%, over 21 histories.
 
 ## Real service
 

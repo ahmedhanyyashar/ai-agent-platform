@@ -23,20 +23,20 @@ reference prompts.
   complete, the schedule is valid and of the stated kind, every skill names a catalog app and one
   of its actions, the skills cover exactly the apps the prompt needs, and the unsupported apps
   named are exactly those the catalog lacks.
-- The scripted model commits four faults, for p07 (no skills), p19 (an invented calendar skill),
-  p33 (blank instructions) and p41 (wrong schedule kind), so the rubric has something to reject.
+- The scripted model commits four faults, for p07 (no skills), p19 (the unsupported calendar
+  app left unnamed, which creation validation cannot repair), p33 (blank instructions) and p41
+  (wrong schedule kind), so the rubric has something to reject; all four fail it.
 
 ## Result
 
-47 of 50 prompts accepted (94%) against a target of 85%. The share per prompt is 1 or 0, as each
+46 of 50 prompts accepted (92%) against a target of 85%. The share per prompt is 1 or 0, as each
 prompt ran once.
 
 - p07: rejected, skills cover [], expected [notion].
 - p33: rejected, no draft (blank instructions fail the creation schema, so the session ends
   failed).
 - p41: rejected, schedule is manual, expected daily.
-- p19: accepted. The creation path removes the invented calendar skill and the draft already
-  names calendar as unsupported, so no structural edit remains.
+- p19: rejected, unsupported apps named [], expected [calendar].
 - The other 46 prompts: accepted.
 
 The full per-prompt table is printed by the command.

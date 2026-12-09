@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "currency": "USD",
+  "note": "Reference rates in USD per million tokens, one entry per model name. They are stand-ins for the provider's list price: replace them with the rates of the model named in MODEL_NAME before reading the figure as a cost.",
+  "models": {
+    "reference-small": {
+      "inputPerMillionUsd": 0.25,
+      "outputPerMillionUsd": 1.25
+    },
+    "reference-large": {
+      "inputPerMillionUsd": 3,
+      "outputPerMillionUsd": 15
+    }
+  }
+}

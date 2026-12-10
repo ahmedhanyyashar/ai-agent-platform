@@ -78,7 +78,7 @@ export function executeRun(
 
 // The run's dependencies as an aborted attempt sees them: it can neither
 // perform an action nor journal one, so an attempt that outlives its lease
-// or its time limit leaves no trace.
+// or its time limit leaves no trace. A call in flight is abandoned.
 function stoppable(deps: RuntimeDeps): RuntimeDeps {
   const { signal } = deps
   if (!signal) return deps
@@ -91,11 +91,11 @@ function stoppable(deps: RuntimeDeps): RuntimeDeps {
     gateway: {
       issueToken: async (id) => {
         live()
-        return deps.gateway.issueToken(id)
+        return deps.gateway.issueToken(id, signal)
       },
       perform: async (call) => {
         live()
-        return deps.gateway.perform(call)
+        return deps.gateway.perform(call, signal)
       },
     },
     journal: async (step, outcome) => {

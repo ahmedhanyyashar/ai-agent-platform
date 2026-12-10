@@ -233,6 +233,60 @@ describe("run execution", () => {
     expect(rows).toEqual([{ model: "mock-model-id" }])
   })
 
+  it("an attempt aborted at lease end cannot perform or journal and writes no outcome", async () => {
+    const queued = await requestRun(
+      store.db,
+      accountId,
+      agentId
+    )
+    if (!queued?.ok) throw new Error("not queued")
+    const run = await claimNext(store.db)
+    if (!run) throw new Error("not claimed")
+    const lease = new AbortController()
+    let performed = 0
+    const finished = executeClaimedRun(store.db, run, {
+      workerId: "w1",
+      log,
+      model: fakeModel([
+        { text: "", actions: [{ name: "fake.noop" }] },
+        { text: "", actions: [{ name: "fake.noop" }] },
+        { text: "done" },
+      ]),
+      signal: lease.signal,
+      gateway: {
+        issueToken: (id, signal) =>
+          client.issueToken(id, signal),
+        // the first call hangs until the lease ends, then is abandoned
+        // as the client's fetch is
+        perform: async (request, signal) => {
+          performed++
+          await new Promise<void>((_, reject) =>
+            signal?.addEventListener("abort", () =>
+              reject(new Error("aborted"))
+            )
+          )
+          return client.perform(request, signal)
+        },
+      },
+    })
+    await new Promise((r) => setTimeout(r, 300))
+    lease.abort()
+    expect(await finished).toBeNull()
+    // the action in flight was abandoned, no second one was tried,
+    // and nothing was journaled
+    expect(performed).toBe(1)
+    const after = await withAccount(
+      store.db,
+      accountId,
+      async (scope) => ({
+        run: await getRun(scope, run.id),
+        events: await listRunEvents(scope, run.id),
+      })
+    )
+    expect(after.run?.status).toBe("running")
+    expect(after.events).toEqual([])
+  })
+
   it("two step types can use two models: the action model asks, the answer model writes", async () => {
     const asker = fakeModel(
       [

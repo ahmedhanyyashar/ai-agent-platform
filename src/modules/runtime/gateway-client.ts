@@ -7,9 +7,14 @@ import {
 import { currentCorrelation } from "@/lib/telemetry"
 
 export type GatewayClient = {
-  issueToken(runId: string): Promise<string>
+  // a signal that aborts abandons the call in flight
+  issueToken(
+    runId: string,
+    signal?: AbortSignal
+  ): Promise<string>
   perform(
-    request: PerformActionRequest
+    request: PerformActionRequest,
+    signal?: AbortSignal
   ): Promise<PerformActionResponse>
 }
 
@@ -30,7 +35,7 @@ export function createGatewayClient(
   fetchImpl: typeof fetch = fetch
 ): GatewayClient {
   return {
-    async issueToken(runId) {
+    async issueToken(runId, signal) {
       const response = await fetchImpl(
         new URL("/run-tokens", baseUrl),
         {
@@ -40,6 +45,7 @@ export function createGatewayClient(
             authorization: `Bearer ${workerCredential}`,
           },
           body: JSON.stringify({ runId }),
+          signal,
         }
       )
       if (!response.ok) {
@@ -51,13 +57,14 @@ export function createGatewayClient(
         await response.json()
       ).runToken
     },
-    async perform(request) {
+    async perform(request, signal) {
       const response = await fetchImpl(
         new URL("/actions", baseUrl),
         {
           method: "POST",
           headers: correlationHeaders(),
           body: JSON.stringify(request),
+          signal,
         }
       )
       if (!response.ok) {

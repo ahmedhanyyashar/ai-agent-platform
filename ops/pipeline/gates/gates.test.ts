@@ -6,7 +6,45 @@ import {
   scanEndpoint,
   scanPrivateEndpoint,
 } from "./endpoint-scan"
+import { findUnpinnedImages } from "./image-scan"
 import { findSecrets, repositoryFiles } from "./secret-scan"
+
+describe("image scan", () => {
+  const pinned = "node:24-slim@sha256:" + "a".repeat(64)
+
+  it("fails on a FROM line without a digest", () => {
+    const file = [
+      "FROM node:24-slim AS base",
+      `FROM ${pinned} AS web`,
+      "FROM base AS build",
+    ].join("\n")
+    expect(
+      findUnpinnedImages("Dockerfile", file).map(
+        (f) => f.line
+      )
+    ).toEqual([1])
+  })
+
+  it("passes pinned images and earlier stages", () => {
+    const file = [
+      `FROM ${pinned} AS base`,
+      "FROM base AS build",
+      `FROM --platform=linux/amd64 ${pinned}`,
+    ].join("\n")
+    expect(findUnpinnedImages("Dockerfile", file)).toEqual(
+      []
+    )
+  })
+
+  it("passes the repository Dockerfile", () => {
+    expect(
+      findUnpinnedImages(
+        "Dockerfile",
+        readFileSync("Dockerfile", "utf8")
+      )
+    ).toEqual([])
+  })
+})
 
 describe("secret scan", () => {
   it("fails on a secret planted in source", () => {

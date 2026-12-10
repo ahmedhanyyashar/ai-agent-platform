@@ -38,6 +38,18 @@ function load(): Promise<Client> | null {
         autocapture: false,
         capture_pageview: false,
         capture_pageleave: false,
+        // paths carry ids; no event leaves with one
+        sanitize_properties: (props) => {
+          for (const key of [
+            "$current_url",
+            "$pathname",
+            "$referrer",
+          ]) {
+            if (typeof props[key] === "string")
+              props[key] = pagePath(props[key])
+          }
+          return props
+        },
         disable_surveys: true,
         advanced_disable_flags: true,
         disable_session_recording: !replay,
@@ -73,11 +85,7 @@ export function pagePath(pathname: string) {
 }
 
 export function trackPageview(pathname: string) {
-  const path = pagePath(pathname)
   void load()?.then((posthog) =>
-    posthog.capture("$pageview", {
-      $current_url: path,
-      $pathname: path,
-    })
+    posthog.capture("$pageview", { $pathname: pathname })
   )
 }

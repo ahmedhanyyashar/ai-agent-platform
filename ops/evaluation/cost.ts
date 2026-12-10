@@ -36,6 +36,22 @@ export function priceUsage(usage: Usage, rate: Rate) {
   )
 }
 
+// The price of a run from its usage records grouped by the model each
+// names: every group is priced at its own model's rate. A record with no
+// model name, or a model with no rate, is not priced.
+export function priceByModel(
+  usage: (Usage & { model: string | null })[],
+  rates: Record<string, Rate>
+) {
+  return usage.reduce((sum, row) => {
+    if (row.model === null)
+      throw new Error("usage record without a model name")
+    const rate = rates[row.model]
+    if (!rate) throw new Error(`no rate for ${row.model}`)
+    return sum + priceUsage(row, rate)
+  }, 0)
+}
+
 export type CostReport = {
   completed: number
   totalUsd: number

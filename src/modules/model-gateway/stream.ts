@@ -3,7 +3,7 @@ import { streamText, type LanguageModel } from "ai"
 import type { Database } from "@/lib/data-access"
 
 import { budgetFor, spentBudget } from "./budgets"
-import { meter } from "./metering"
+import { meter, modelName } from "./metering"
 import { conversation, redactMessages } from "./redaction"
 import { limitedSignal } from "./timeouts"
 import type { Message } from "./types"
@@ -29,6 +29,7 @@ export async function streamAnswer(
   ) {
     await meter(db, accountId, {
       purpose,
+      model: modelName(model),
       inputTokens: 0,
       outputTokens: 0,
       outcome: "budget",
@@ -45,6 +46,7 @@ export async function streamAnswer(
     onEnd: async (event) => {
       await meter(db, accountId, {
         purpose,
+        model: modelName(model),
         inputTokens: event.usage.inputTokens ?? 0,
         outputTokens: event.usage.outputTokens ?? 0,
         outcome: "ok",
@@ -54,6 +56,7 @@ export async function streamAnswer(
     onError: async () => {
       await meter(db, accountId, {
         purpose,
+        model: modelName(model),
         inputTokens: 0,
         outputTokens: 0,
         outcome: "transient",

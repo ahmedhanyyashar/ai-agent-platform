@@ -5,6 +5,7 @@ import { modelUsage } from "../tables"
 
 export type UsageInput = {
   purpose: string
+  model?: string | null
   runId?: string | null
   inputTokens: number
   outputTokens: number
@@ -18,6 +19,7 @@ export async function recordUsage(
   await scope.tx.insert(modelUsage).values({
     accountId: scope.accountId,
     purpose: input.purpose,
+    model: input.model ?? null,
     runId: input.runId ?? null,
     inputTokens: input.inputTokens,
     outputTokens: input.outputTokens,
@@ -43,6 +45,28 @@ export async function usageOfRun(
       )
     )
   return row
+}
+
+// The tokens the metering recorded for one run, one row per model named in
+// its records (a record from before the name was kept has none).
+export async function usageOfRunByModel(
+  scope: AccountScope,
+  runId: string
+) {
+  return scope.tx
+    .select({
+      model: modelUsage.model,
+      inputTokens: sql<number>`coalesce(sum(${modelUsage.inputTokens}), 0)::int`,
+      outputTokens: sql<number>`coalesce(sum(${modelUsage.outputTokens}), 0)::int`,
+    })
+    .from(modelUsage)
+    .where(
+      and(
+        eq(modelUsage.accountId, scope.accountId),
+        eq(modelUsage.runId, runId)
+      )
+    )
+    .groupBy(modelUsage.model)
 }
 
 // Tokens used by one run, or by the account since a time.

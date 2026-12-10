@@ -17,6 +17,8 @@ export const modelUsage = pgTable("model_usage", {
     .references(() => accounts.id),
   runId: uuid("run_id"),
   purpose: text("purpose").notNull(),
+  // the model that served the call; null on records from before it was kept
+  model: text("model"),
   inputTokens: integer("input_tokens").notNull().default(0),
   outputTokens: integer("output_tokens")
     .notNull()

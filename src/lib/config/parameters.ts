@@ -18,6 +18,14 @@ export const parameters = {
   agentsQuota: 3,
   runsQuotaPerMonth: 100,
   automaticRetriesPerRun: 1,
+  // The model of each step type, by model id: an action step is a call in
+  // which the model may ask for actions, an answer step writes the result.
+  // "default" is the model the deployment configures (MODEL_NAME), so both
+  // types use it until another id is set.
+  modelByStepType: {
+    action: "default",
+    answer: "default",
+  } as Record<"action" | "answer", string>,
   dashboardStatusWindowDays: 7,
   dashboardLatestResultsShown: 5,
   dashboardUpcomingRunsShown: 5,

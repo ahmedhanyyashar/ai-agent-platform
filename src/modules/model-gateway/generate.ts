@@ -13,7 +13,7 @@ import {
   type Budget,
 } from "./budgets"
 import { actionName, toolsFor } from "./calls"
-import { meter } from "./metering"
+import { meter, modelName } from "./metering"
 import { conversation, redactMessages } from "./redaction"
 import { limitedSignal } from "./timeouts"
 import type {
@@ -65,6 +65,7 @@ export async function generate(
   ) =>
     meter(db, accountId, {
       purpose,
+      model: modelName(model),
       runId,
       inputTokens: usage?.inputTokens ?? 0,
       outputTokens: usage?.outputTokens ?? 0,

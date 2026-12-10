@@ -19,7 +19,10 @@ export type FakeStep =
 
 const tools = (name: string) => name.replace(".", "__")
 
-export function fakeModel(steps: FakeStep[]) {
+export function fakeModel(
+  steps: FakeStep[],
+  modelId = "mock-model-id"
+) {
   const state = { calls: 0, seen: [] as string[] }
 
   async function next(options: {
@@ -66,6 +69,7 @@ export function fakeModel(steps: FakeStep[]) {
   }
 
   const model = new MockLanguageModelV4({
+    modelId,
     doGenerate: async (options) => {
       const { step, usage, calls } = await next(options)
       return {

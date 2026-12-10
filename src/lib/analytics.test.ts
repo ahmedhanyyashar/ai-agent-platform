@@ -87,4 +87,38 @@ describe("analytics", () => {
       pagePath("/runs/123e4567-e89b-12d3-a456-426614174000")
     ).toBe("/runs/:id")
   })
+
+  it("strips ids from every url property sent", async () => {
+    vi.stubEnv("NEXT_PUBLIC_POSTHOG_KEY", "phc_test")
+    const { track } = await load()
+    track("run_start")
+    await vi.waitFor(() =>
+      expect(posthog.init).toHaveBeenCalled()
+    )
+    const sanitize = posthog.init.mock.calls[0][1]
+      .sanitize_properties as (
+      p: Record<string, unknown>
+    ) => Record<string, unknown>
+    const id = "123e4567-e89b-12d3-a456-426614174000"
+    const keys = [
+      "$current_url",
+      "$pathname",
+      "$referrer",
+      "$initial_current_url",
+      "$initial_pathname",
+      "$initial_referrer",
+      "$session_entry_url",
+      "$session_entry_pathname",
+      "$session_entry_referrer",
+      "$prev_pageview_pathname",
+      "$external_click_url",
+    ]
+    const out = sanitize(
+      Object.fromEntries(
+        keys.map((k) => [k, `https://x.test/runs/${id}`])
+      )
+    )
+    for (const k of keys)
+      expect(out[k]).toBe("https://x.test/runs/:id")
+  })
 })

@@ -44,6 +44,14 @@ function load(): Promise<Client> | null {
             "$current_url",
             "$pathname",
             "$referrer",
+            "$initial_current_url",
+            "$initial_pathname",
+            "$initial_referrer",
+            "$session_entry_url",
+            "$session_entry_pathname",
+            "$session_entry_referrer",
+            "$prev_pageview_pathname",
+            "$external_click_url",
           ]) {
             if (typeof props[key] === "string")
               props[key] = pagePath(props[key])

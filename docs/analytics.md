@@ -20,7 +20,7 @@ Ids are stripped from every event path: the current URL, the path and the referr
 
 Because nothing is stored on the visitor's device, there is no consent banner.
 
-The PostHog project must have the cookieless server hash mode setting turned on (project settings, Web analytics). With it off, PostHog ignores every event this app sends.
+The PostHog project must have the cookieless server hash mode setting set to Stateless (project settings, Web analytics). With it off, PostHog ignores every event this app sends.
 
 ## Settings
 

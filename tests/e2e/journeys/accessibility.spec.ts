@@ -58,6 +58,11 @@ test("every surface and state passes the automated audit", async ({
     )
   }
 
+  await audit(
+    "/sign-in?reason=session_ended",
+    "sign-in, session ended"
+  )
+
   await page.goto("/sign-in")
   await page
     .getByRole("button", { name: "Try the demo" })
@@ -317,10 +322,81 @@ test("every surface and state passes the automated audit", async ({
   ).toBeVisible()
   await audit("", "chat, service not available")
 
-  // apps: the banner after a connection
+  // apps: the banner after a connection, without and with an agent
+  // that works again
   await page.goto("/apps?connected=github")
   await expect(page.getByText("Connected.")).toBeVisible()
   await audit("", "apps, connected banner")
+  const watcherId = await seedAgent(
+    accountId,
+    "Repo watcher",
+    [{ app: "github", actions: ["read_repo"] }]
+  )
+  await page.goto("/apps?connected=github")
+  await expect(
+    page.getByRole("link", { name: "Run it now" })
+  ).toBeVisible()
+  await audit("", "apps, agents work again")
+
+  // run: failed after a step worked
+  const partlyId = await seedRunningRun(
+    accountId,
+    watcherId
+  )
+  await addEvent(accountId, partlyId, 1, "mail.read_mail")
+  await pool.query(
+    `update runs set status = 'failed', ended_at = now(),
+       failure_reason = 'step_failed',
+       failure_explanation = 'The second step could not finish.'
+     where id = $1`,
+    [partlyId]
+  )
+  await page.goto(`/runs/${partlyId}`)
+  await expect(
+    page.getByText("Partly completed")
+  ).toBeVisible()
+  await audit("", "run, partly completed")
+
+  // agents: the menu of a card, then its delete confirmation
+  await page.goto("/agents")
+  await expect(async () => {
+    await page
+      .getByRole("button", {
+        name: "Menu for Inbox digest",
+      })
+      .click()
+    await expect(
+      page.getByRole("menuitem", { name: "Delete agent" })
+    ).toBeVisible({ timeout: 2_000 })
+  }).toPass()
+  await audit("", "agents, card menu open")
+  await page
+    .getByRole("menuitem", { name: "Delete agent" })
+    .click()
+  await expect(page.getByRole("alertdialog")).toBeVisible()
+  await audit("", "agents, delete confirmation")
+  await page.keyboard.press("Escape")
+
+  // agent setup: the leaving dialog, with unsaved edits
+  await page.goto(`/agents/${agentId}`)
+  await page.getByRole("tab", { name: "Setup" }).click()
+  await expect(async () => {
+    await page.getByLabel("Name").fill("Edited digest")
+    await page
+      .getByRole("link", { name: "Agents" })
+      .first()
+      .click()
+    await expect(page.getByRole("alertdialog")).toBeVisible(
+      {
+        timeout: 2_000,
+      }
+    )
+  }).toPass()
+  await audit("", "agent, leaving dialog")
+  await page.keyboard.press("Escape")
+
+  // create agent: the account holds three agents, the agents quota
+  await audit("/agents/new", "create agent, quota used")
 
   // the operator console has its own session, made through the module
   await page.context().addCookies([

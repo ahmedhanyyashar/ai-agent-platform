@@ -7,7 +7,7 @@ import { ResultSections } from "@/components/result-sections"
 import { RunStarter } from "@/components/run-starter"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
-import type { RunResult } from "@/lib/contracts"
+import type { RunEvent, RunResult } from "@/lib/contracts"
 
 export type RunOutcomeDetail = {
   agentId: string
@@ -24,10 +24,16 @@ export type RunOutcomeDetail = {
 export function RunOutcome({
   status,
   run,
+  events = [],
 }: {
   status: string | null
   run: RunOutcomeDetail | null
+  events?: RunEvent[]
 }) {
+  // a failed run with steps that worked is partly completed
+  const worked = events.filter(
+    (e) => e.outcome === "succeeded"
+  ).length
   const ended =
     status === "completed" ||
     status === "failed" ||
@@ -50,8 +56,18 @@ export function RunOutcome({
               aria-hidden="true"
               className="size-4 text-danger"
             />
-            What happened
+            {worked > 0
+              ? "Partly completed"
+              : "What happened"}
           </p>
+          {worked > 0 ? (
+            <p>
+              {worked === 1
+                ? "1 step worked."
+                : `${worked} steps worked.`}{" "}
+              The run then stopped, and no result was saved.
+            </p>
+          ) : null}
           <p>{run.failureExplanation}</p>
           <div>
             {run.failureReason === "connection_invalid" ? (

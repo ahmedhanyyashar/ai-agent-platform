@@ -1,5 +1,6 @@
 "use client"
 
+import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useEffect, useRef, useState } from "react"
 
@@ -57,7 +58,12 @@ type AppStatus = {
 
 // A prompt, one clarification question at a time, then the
 // draft for review. Nothing exists outside the session until it is saved.
-export function CreateAgent() {
+export function CreateAgent({
+  agentLimit = null,
+}: {
+  // the agents quota when it is already used, else null
+  agentLimit?: number | null
+}) {
   const router = useRouter()
   const [prompt, setPrompt] = useState("")
   const [session, setSession] = useState<Session | null>(
@@ -334,6 +340,25 @@ export function CreateAgent() {
             onClick={() => void discard()}
           >
             Discard
+          </Button>
+        </div>
+      </section>
+    )
+  }
+
+  if (agentLimit !== null) {
+    return (
+      <section className="flex flex-col gap-4">
+        <h1>Create agent</h1>
+        <Alert variant="warning">
+          <AlertDescription>
+            The agents quota is {agentLimit}. Delete an
+            agent to create another.
+          </AlertDescription>
+        </Alert>
+        <div>
+          <Button asChild>
+            <Link href="/agents">Go to your agents</Link>
           </Button>
         </div>
       </section>

@@ -9,6 +9,7 @@ import Link from "next/link"
 
 import { AgentMark } from "@/components/agent-mark"
 import { SectionView } from "@/components/result-sections"
+import { SectionError } from "@/components/section-error"
 import { StatusBadge } from "@/components/status-badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -58,13 +59,24 @@ export default async function DashboardPage() {
   const summary = await summaryFor(
     context.db,
     context.accountId
-  )
+  ).catch(() => null)
   const timeZone = await accountTimezone(
     context.db,
     context.accountId
   )
   const when = (iso: string) => formatTime(iso, timeZone)
   const title = <h1>{greeting(timeZone)}</h1>
+  // the summary could not load: each section shows its own banner
+  if (!summary) {
+    return (
+      <main className="flex flex-col gap-8">
+        {title}
+        <SectionError name="Needs you" />
+        <SectionError name="Latest results" />
+        <SectionError name="Coming up" />
+      </main>
+    )
+  }
   if (!summary.hasAgents) {
     return (
       <main className="flex flex-col gap-6">

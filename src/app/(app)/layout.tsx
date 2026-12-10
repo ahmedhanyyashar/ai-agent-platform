@@ -12,10 +12,13 @@ import { sessionCookie } from "@/server/session"
 export default async function AppLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  const context = await sessionContext(
-    (await cookies()).get(sessionCookie)?.value
-  )
-  if (!context) redirect("/sign-in")
+  const token = (await cookies()).get(sessionCookie)?.value
+  const context = await sessionContext(token)
+  // A cookie without a live session means the session ended
+  if (!context)
+    redirect(
+      token ? "/sign-in?reason=session_ended" : "/sign-in"
+    )
   const unviewed = await unviewedCount(
     context.db,
     context.accountId

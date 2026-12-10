@@ -1,7 +1,19 @@
+import type { Route } from "next"
+import { useRouter } from "next/navigation"
 import { useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
 
 import { PendingIcon } from "@/components/action-button"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button"
 import {
   Field,
@@ -64,6 +76,10 @@ export function AgentForm({
   const [invalid, setInvalid] = useState<string[]>([])
   const { run, busy, spinner } = usePendingAction()
   const form = useRef<HTMLFormElement>(null)
+  const router = useRouter()
+  const [leaving, setLeaving] = useState<string | null>(
+    null
+  )
   const dirty =
     JSON.stringify(values) !== JSON.stringify(initial)
 
@@ -74,6 +90,41 @@ export function AgentForm({
     window.addEventListener("beforeunload", warn)
     return () =>
       window.removeEventListener("beforeunload", warn)
+  }, [dirty])
+
+  // A link to another page of the app asks in a dialog first
+  useEffect(() => {
+    if (!dirty) return
+    const intercept = (event: MouseEvent) => {
+      if (
+        event.defaultPrevented ||
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey
+      )
+        return
+      const link = (event.target as Element).closest("a")
+      if (
+        !link ||
+        link.target ||
+        link.hasAttribute("download")
+      )
+        return
+      const url = new URL(link.href, window.location.href)
+      if (
+        url.origin !== window.location.origin ||
+        url.pathname === window.location.pathname
+      )
+        return
+      event.preventDefault()
+      event.stopPropagation()
+      setLeaving(url.pathname + url.search)
+    }
+    document.addEventListener("click", intercept, true)
+    return () =>
+      document.removeEventListener("click", intercept, true)
   }, [dirty])
 
   function focusFirst(fields: string[]) {
@@ -212,6 +263,38 @@ export function AgentForm({
           </Button>
         ) : null}
       </div>
+      <AlertDialog
+        open={leaving !== null}
+        onOpenChange={(open) => {
+          if (!open) setLeaving(null)
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              Leave without saving?
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              Your changes to this agent are not saved and
+              will be lost if you leave.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>
+              Keep editing
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                const target = leaving
+                setLeaving(null)
+                if (target) router.push(target as Route)
+              }}
+            >
+              Leave
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </form>
   )
 }

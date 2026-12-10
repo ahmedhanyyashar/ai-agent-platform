@@ -6,7 +6,7 @@ Rows: 12 capabilities, 103 FR, 21 NFR, 18 UX, 22 GDPR. Rows with a gap: 18.
 
 ## Rows with no code or no test
 
-Planned work with no code in this repository: operational readiness, provider and data protection sign-off, the release 1 review, the browsing sandbox and release 2 verification. A test file under is a recorded measurement, not an automated test.
+Planned work with no code in this repository: operational readiness, provider and data protection sign-off, the release 1 review, the browsing sandbox and release 2 verification. A document under `docs/evidence` listed as a test is a recorded measurement, not an automated test.
 
 | ID      | Requirement (start)                                                                         | Missing                      | Reason                                                                                              |
 | ------- | ------------------------------------------------------------------------------------------- | ---------------------------- | --------------------------------------------------------------------------------------------------- |

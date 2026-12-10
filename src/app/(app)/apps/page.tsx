@@ -1,7 +1,7 @@
 import { cookies } from "next/headers"
-import Link from "next/link"
 
 import { DisconnectApp } from "@/components/disconnect-app"
+import { RunStarter } from "@/components/run-starter"
 import {
   Alert,
   AlertDescription,
@@ -92,15 +92,24 @@ export default async function AppsPage({
         <Alert variant="success" role="status">
           <AlertDescription>
             {usedBy[connected]?.length
-              ? `Connected. ${usedBy[connected].join(", ")} can work again.`
+              ? `Connected. ${usedBy[connected]
+                  .map((agent) => agent.name)
+                  .join(", ")} can work again.`
               : "Connected."}
             {usedBy[connected]?.length ? (
-              <>
-                {" "}
-                <Link href="/agents" className="underline">
-                  Run it now
-                </Link>
-              </>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {usedBy[connected].map((agent) => (
+                  <RunStarter
+                    key={agent.id}
+                    agentId={agent.id}
+                    label={
+                      usedBy[connected].length === 1
+                        ? "Run it now"
+                        : `Run ${agent.name} now`
+                    }
+                  />
+                ))}
+              </div>
             ) : null}
           </AlertDescription>
         </Alert>
@@ -144,7 +153,10 @@ export default async function AppsPage({
               </ItemDescription>
               {usedBy[app.app]?.length ? (
                 <p className="text-xs text-muted-foreground">
-                  Used by: {usedBy[app.app].join(", ")}
+                  Used by:{" "}
+                  {usedBy[app.app]
+                    .map((agent) => agent.name)
+                    .join(", ")}
                 </p>
               ) : null}
             </ItemContent>

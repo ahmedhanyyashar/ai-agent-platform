@@ -93,13 +93,16 @@ export function versionsOf(
   )
 }
 
-// The names of the agents that use each app, by app.
+// The agents (id and name) that use each app, by app.
 export function agentsByApp(
   db: Database,
   accountId: string
 ) {
   return withAccount(db, accountId, async (scope) => {
-    const byApp: Record<string, string[]> = {}
+    const byApp: Record<
+      string,
+      { id: string; name: string }[]
+    > = {}
     for (const agent of await listAgentRows(scope)) {
       const configuration = await getAgentVersion(
         scope,
@@ -107,7 +110,10 @@ export function agentsByApp(
         agent.currentVersion
       )
       for (const skill of configuration?.skills ?? []) {
-        ;(byApp[skill.app] ??= []).push(agent.name)
+        ;(byApp[skill.app] ??= []).push({
+          id: agent.id,
+          name: agent.name,
+        })
       }
     }
     return byApp

@@ -33,7 +33,8 @@ export function AccountMenu({
   const router = useRouter()
   const { theme, setTheme } = useTheme()
   return (
-    <DropdownMenu>
+    // not modal: a modal menu hides the page while its links stay focusable
+    <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
         <button
           type="button"

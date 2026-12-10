@@ -57,6 +57,7 @@ describe("analytics", () => {
       cookieless_mode: "always",
       person_profiles: "never",
       autocapture: false,
+      request_batching: false,
       disable_session_recording: true,
     })
     expect(posthog.register).toHaveBeenCalledWith({

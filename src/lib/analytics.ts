@@ -65,6 +65,9 @@ function load(): Promise<Client> | null {
         autocapture: false,
         capture_pageview: false,
         capture_pageleave: false,
+        // send each event at once: a batch waits seconds and is lost when
+        // the page is left first
+        request_batching: false,
         // paths carry ids; no event leaves with one
         before_send: stripIds,
         disable_surveys: true,

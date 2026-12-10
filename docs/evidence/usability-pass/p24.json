@@ -1,0 +1,40 @@
+{
+  "id": "p24",
+  "model": "gemini-3.5-flash-lite",
+  "prompt": "Update our Salesforce opportunities from the sales chat every Friday.",
+  "expected": {
+    "apps": ["chat"],
+    "unsupported": ["salesforce"],
+    "schedule": "weekly"
+  },
+  "seconds": 2.452,
+  "status": "draft_ready",
+  "question": null,
+  "draft": {
+    "name": "Salesforce Opportunity Updater",
+    "image": null,
+    "skills": [
+      {
+        "app": "chat",
+        "actions": ["read_messages"]
+      }
+    ],
+    "schedule": {
+      "days": [4],
+      "kind": "weekly",
+      "time": "17:00"
+    },
+    "objective": "Extract opportunity updates from sales chat and apply them to Salesforce.",
+    "assumptions": [
+      "Sales chat contains all relevant opportunity updates for the week."
+    ],
+    "description": "Updates Salesforce opportunities based on sales chat messages every Friday.",
+    "instructions": "1. Read messages from the sales chat. 2. Identify updates regarding Salesforce opportunities. 3. Format the updates and prepare them for Salesforce entry.",
+    "outputFormat": "A summary report of the updates identified and applied.",
+    "unsupportedApps": ["salesforce"]
+  },
+  "rubric": {
+    "accepted": true,
+    "failures": []
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "p50",
+  "model": "gemini-3.1-flash-lite",
+  "prompt": "Review my LinkedIn messages and answer recruiters whenever I ask.",
+  "expected": {
+    "apps": [],
+    "unsupported": ["linkedin"],
+    "schedule": "manual"
+  },
+  "seconds": 15.937,
+  "status": "clarifying",
+  "question": {
+    "text": "Would you like me to review and draft responses for a specific message now, or are you looking for me to provide a general strategy for your communications?",
+    "options": [
+      "Review a specific message now",
+      "Provide general communication strategy"
+    ],
+    "number": 1,
+    "of": 5
+  },
+  "draft": null,
+  "rubric": null
+}

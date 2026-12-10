@@ -1,0 +1,40 @@
+{
+  "id": "p32",
+  "model": "gemini-3.5-flash-lite",
+  "prompt": "Search Notion for pages without an owner and tell me about them, once a month.",
+  "expected": {
+    "apps": ["notion"],
+    "unsupported": [],
+    "schedule": "monthly"
+  },
+  "seconds": 1.934,
+  "status": "draft_ready",
+  "question": null,
+  "draft": {
+    "name": "Notion Owner Auditor",
+    "image": null,
+    "skills": [
+      {
+        "app": "notion",
+        "actions": ["search_pages", "read_page"]
+      }
+    ],
+    "schedule": {
+      "day": 1,
+      "kind": "monthly",
+      "time": "09:00"
+    },
+    "objective": "Identify Notion pages without an owner assigned and list them.",
+    "assumptions": [
+      "The pages contain an owner property that can be checked via the Notion API."
+    ],
+    "description": "Searches Notion monthly for pages missing an owner property and reports them.",
+    "instructions": "Search Notion for pages, inspect their properties to find any pages that lack an owner, and summarize the findings.",
+    "outputFormat": "A list of page titles and links that do not have an owner.",
+    "unsupportedApps": []
+  },
+  "rubric": {
+    "accepted": true,
+    "failures": []
+  }
+}

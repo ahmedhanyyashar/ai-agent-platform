@@ -1,0 +1,25 @@
+{
+  "id": "p48",
+  "model": "gemini-3.1-flash-lite",
+  "prompt": "Tell the team in chat when a GitHub pull request has waited more than two days, every weekday afternoon.",
+  "expected": {
+    "apps": ["github", "chat"],
+    "unsupported": [],
+    "schedule": "weekly"
+  },
+  "seconds": 8.903,
+  "status": "clarifying",
+  "question": {
+    "text": "Which chat platform would you like to use to send these notifications (e.g., Slack, Microsoft Teams, Discord)?",
+    "options": [
+      "Slack",
+      "Microsoft Teams",
+      "Discord",
+      "Other"
+    ],
+    "number": 1,
+    "of": 5
+  },
+  "draft": null,
+  "rubric": null
+}

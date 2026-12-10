@@ -1,0 +1,45 @@
+{
+  "id": "p27",
+  "model": "gemini-3.5-flash-lite",
+  "prompt": "On the first of every month, list GitHub issues closed last month and append the count to a Notion page.",
+  "expected": {
+    "apps": ["github", "notion"],
+    "unsupported": [],
+    "schedule": "monthly"
+  },
+  "seconds": 1.897,
+  "status": "draft_ready",
+  "question": null,
+  "draft": {
+    "name": "GitHub Closed Issues Reporter",
+    "image": null,
+    "skills": [
+      {
+        "app": "github",
+        "actions": ["list_issues"]
+      },
+      {
+        "app": "notion",
+        "actions": ["append_to_page"]
+      }
+    ],
+    "schedule": {
+      "day": 1,
+      "kind": "monthly",
+      "time": "09:00"
+    },
+    "objective": "List GitHub issues closed last month and append the count to a Notion page.",
+    "assumptions": [
+      "The target Notion page exists and is accessible.",
+      "The GitHub repository is configured and accessible."
+    ],
+    "description": "Counts closed GitHub issues monthly and logs them to a Notion page.",
+    "instructions": "On the first of every month, fetch all closed GitHub issues from the previous month, count them, and append the total count to the designated Notion page.",
+    "outputFormat": "Notion page update containing the monthly closed issues count.",
+    "unsupportedApps": []
+  },
+  "rubric": {
+    "accepted": true,
+    "failures": []
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "p36",
+  "model": "gemini-3.5-flash-lite",
+  "prompt": "Collect chat questions about the product and append them to a Notion FAQ page on demand.",
+  "expected": {
+    "apps": ["chat", "notion"],
+    "unsupported": [],
+    "schedule": "manual"
+  },
+  "seconds": 0.885,
+  "status": "clarifying",
+  "question": {
+    "text": "Would you like to trigger this automation manually or automatically when specific chat questions are received?",
+    "options": [
+      "Manually on demand",
+      "Automatically when received"
+    ],
+    "number": 1,
+    "of": 5
+  },
+  "draft": null,
+  "rubric": null
+}

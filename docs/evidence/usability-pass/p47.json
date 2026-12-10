@@ -1,0 +1,24 @@
+{
+  "id": "p47",
+  "model": "gemini-3.1-flash-lite",
+  "prompt": "Every month, read the documents tagged finance and mail me a list of those that changed.",
+  "expected": {
+    "apps": ["documents", "mail"],
+    "unsupported": [],
+    "schedule": "monthly"
+  },
+  "seconds": 0.847,
+  "status": "clarifying",
+  "question": {
+    "text": "Which email address or communication platform should I send these reports to?",
+    "options": [
+      "Send to my registered account email",
+      "Send to a specific email address",
+      "Post to a Slack or Teams channel"
+    ],
+    "number": 1,
+    "of": 5
+  },
+  "draft": null,
+  "rubric": null
+}

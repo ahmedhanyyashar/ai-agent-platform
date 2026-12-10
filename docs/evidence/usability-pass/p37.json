@@ -1,0 +1,44 @@
+{
+  "id": "p37",
+  "model": "gemini-3.5-flash-lite",
+  "prompt": "Every weekday at 12 read the Slack random channel and pick the best joke for me.",
+  "expected": {
+    "apps": ["slack"],
+    "unsupported": [],
+    "schedule": "weekly"
+  },
+  "seconds": 2.289,
+  "status": "draft_ready",
+  "question": null,
+  "draft": {
+    "name": "Joke Picker Agent",
+    "image": null,
+    "skills": [
+      {
+        "app": "slack",
+        "actions": [
+          "list_channels",
+          "read_channel_messages"
+        ]
+      }
+    ],
+    "schedule": {
+      "days": [0, 1, 2, 3, 4],
+      "kind": "weekly",
+      "time": "12:00"
+    },
+    "objective": "Pick the best joke from the Slack random channel every weekday.",
+    "assumptions": [
+      "A Slack channel named 'random' exists and is accessible.",
+      "Messages in the random channel contain jokes."
+    ],
+    "description": "Reads the Slack random channel every weekday at noon and picks the best joke.",
+    "instructions": "1. Connect to Slack at 12:00 PM on weekdays. 2. Read messages from the random channel. 3. Evaluate the jokes and select the best one. 4. Output the selected joke.",
+    "outputFormat": "Text containing the selected joke.",
+    "unsupportedApps": []
+  },
+  "rubric": {
+    "accepted": true,
+    "failures": []
+  }
+}

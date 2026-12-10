@@ -1,0 +1,41 @@
+{
+  "id": "p33",
+  "model": "gemini-3.5-flash-lite",
+  "prompt": "Post a reminder in chat on the 15th of each month to submit expenses.",
+  "expected": {
+    "apps": ["chat"],
+    "unsupported": [],
+    "schedule": "monthly"
+  },
+  "seconds": 2.354,
+  "status": "draft_ready",
+  "question": null,
+  "draft": {
+    "name": "Expense Reminder Agent",
+    "image": null,
+    "skills": [
+      {
+        "app": "chat",
+        "actions": ["post_message"]
+      }
+    ],
+    "schedule": {
+      "day": 15,
+      "kind": "monthly",
+      "time": "09:00"
+    },
+    "objective": "Remind team members to submit their expenses every month.",
+    "assumptions": [
+      "The default chat channel should be used for the reminder.",
+      "9:00 AM is an appropriate time to send the reminder."
+    ],
+    "description": "An agent that posts a reminder in chat on the 15th of each month to submit expenses.",
+    "instructions": "On the 15th of every month, send a reminder message to the chat channel instructing everyone to submit their expenses.",
+    "outputFormat": "Text message in chat",
+    "unsupportedApps": []
+  },
+  "rubric": {
+    "accepted": true,
+    "failures": []
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "id": "p35",
+  "model": "gemini-3.5-flash-lite",
+  "prompt": "Send a thank-you mail to everyone who commented on our GitHub issues this week, on Fridays.",
+  "expected": {
+    "apps": ["github", "mail"],
+    "unsupported": [],
+    "schedule": "weekly"
+  },
+  "seconds": 2.482,
+  "status": "draft_ready",
+  "question": null,
+  "draft": {
+    "name": "GitHub Issue Comment Thank-You Bot",
+    "image": null,
+    "skills": [
+      {
+        "app": "github",
+        "actions": ["list_issues"]
+      },
+      {
+        "app": "mail",
+        "actions": ["send_mail"]
+      }
+    ],
+    "schedule": {
+      "days": [4],
+      "kind": "weekly",
+      "time": "17:00"
+    },
+    "objective": "Express gratitude to community members and contributors who left comments on GitHub issues over the past week by sending them a polite email.",
+    "assumptions": [
+      "User email addresses can be resolved from their GitHub usernames or profiles.",
+      "The week is defined from Monday to Friday."
+    ],
+    "description": "Sends thank-you emails to users who commented on GitHub issues during the week.",
+    "instructions": "1. Retrieve all GitHub issues updated or commented on during the current week. 2. Extract the usernames and email addresses of anyone who commented. 3. Compose and send a personalized thank-you mail to each commenter using the mail app.",
+    "outputFormat": "A summary log of all thank-you emails sent out, including recipient email and issue reference.",
+    "unsupportedApps": []
+  },
+  "rubric": {
+    "accepted": true,
+    "failures": []
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "p45",
+  "model": "gemini-3.1-flash-lite",
+  "prompt": "Check the weather and tell me whether to bring an umbrella each morning.",
+  "expected": {
+    "apps": [],
+    "unsupported": ["weather"],
+    "schedule": "daily"
+  },
+  "seconds": 1.075,
+  "status": "clarifying",
+  "question": {
+    "text": "For which city or location would you like me to check the weather?",
+    "options": [
+      "New York City",
+      "London",
+      "Tokyo",
+      "San Francisco",
+      "Berlin"
+    ],
+    "number": 1,
+    "of": 5
+  },
+  "draft": null,
+  "rubric": null
+}

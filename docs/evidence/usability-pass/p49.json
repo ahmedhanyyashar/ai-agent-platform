@@ -1,0 +1,23 @@
+{
+  "id": "p49",
+  "model": "gemini-3.1-flash-lite",
+  "prompt": "Search Notion for the word urgent daily and post the pages in the Slack alerts channel.",
+  "expected": {
+    "apps": ["notion", "slack"],
+    "unsupported": [],
+    "schedule": "daily"
+  },
+  "seconds": 0.896,
+  "status": "clarifying",
+  "question": {
+    "text": "Should I perform this task only once, or should I set it up as a recurring daily automation?",
+    "options": [
+      "Perform once now",
+      "Set up as a daily recurring task"
+    ],
+    "number": 1,
+    "of": 5
+  },
+  "draft": null,
+  "rubric": null
+}

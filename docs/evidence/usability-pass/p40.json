@@ -1,0 +1,23 @@
+{
+  "id": "p40",
+  "model": "gemini-3.1-flash-lite",
+  "prompt": "Read the Slack channel list and the quiet channels, and post a suggestion to archive them once.",
+  "expected": {
+    "apps": ["slack"],
+    "unsupported": [],
+    "schedule": "once"
+  },
+  "seconds": 4.98,
+  "status": "clarifying",
+  "question": {
+    "text": "Could you provide the list of Slack channels and the names of the quiet channels you would like me to evaluate?",
+    "options": [
+      "I will provide the channel list and quiet channel names now.",
+      "I am unable to provide that information."
+    ],
+    "number": 1,
+    "of": 5
+  },
+  "draft": null,
+  "rubric": null
+}

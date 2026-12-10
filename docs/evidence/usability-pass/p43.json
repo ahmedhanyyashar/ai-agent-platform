@@ -1,0 +1,23 @@
+{
+  "id": "p43",
+  "model": "gemini-3.1-flash-lite",
+  "prompt": "Read the Notion meeting page and post the decisions in Slack right after each Monday meeting.",
+  "expected": {
+    "apps": ["notion", "slack"],
+    "unsupported": [],
+    "schedule": "weekly"
+  },
+  "seconds": 0.911,
+  "status": "clarifying",
+  "question": {
+    "text": "Which Notion workspace and Slack channel or user should the automation be connected to?",
+    "options": [
+      "I have the URL to the Notion page and the Slack destination channel/user ID.",
+      "I need help setting up the integration between Notion and Slack."
+    ],
+    "number": 1,
+    "of": 5
+  },
+  "draft": null,
+  "rubric": null
+}

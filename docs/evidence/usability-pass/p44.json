@@ -1,0 +1,24 @@
+{
+  "id": "p44",
+  "model": "gemini-3.1-flash-lite",
+  "prompt": "Create a document with the week's highlights from mail and chat, Fridays at 16:00.",
+  "expected": {
+    "apps": ["mail", "chat", "documents"],
+    "unsupported": [],
+    "schedule": "weekly"
+  },
+  "seconds": 10.781,
+  "status": "clarifying",
+  "question": {
+    "text": "Which platform or communication tools would you like me to scan for highlights?",
+    "options": [
+      "Slack and Gmail",
+      "Microsoft Teams and Outlook",
+      "Other"
+    ],
+    "number": 1,
+    "of": 5
+  },
+  "draft": null,
+  "rubric": null
+}

@@ -1,0 +1,38 @@
+{
+  "id": "p26",
+  "model": "gemini-3.5-flash-lite",
+  "prompt": "Tweet the release notes whenever a pull request is merged.",
+  "expected": {
+    "apps": ["github"],
+    "unsupported": ["twitter"],
+    "schedule": "manual"
+  },
+  "seconds": 2.144,
+  "status": "draft_ready",
+  "question": null,
+  "draft": {
+    "name": "Release Notes Tweeter",
+    "image": null,
+    "skills": [
+      {
+        "app": "github",
+        "actions": ["list_pull_requests"]
+      }
+    ],
+    "schedule": {
+      "kind": "manual"
+    },
+    "objective": "Publish release notes to Twitter upon PR merge.",
+    "assumptions": [
+      "Pull requests contain appropriate descriptions or labels to generate release notes."
+    ],
+    "description": "Tweets the release notes automatically whenever a pull request is merged.",
+    "instructions": "Monitor GitHub for newly merged pull requests. When a PR is merged, extract the relevant release notes or PR summary and post them as a tweet.",
+    "outputFormat": "A published tweet containing the release notes.",
+    "unsupportedApps": ["twitter"]
+  },
+  "rubric": {
+    "accepted": true,
+    "failures": []
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "id": "p28",
+  "model": "gemini-3.5-flash-lite",
+  "prompt": "Summarise the Slack announcements channel into a document each Friday.",
+  "expected": {
+    "apps": ["slack", "documents"],
+    "unsupported": [],
+    "schedule": "weekly"
+  },
+  "seconds": 2.5,
+  "status": "draft_ready",
+  "question": null,
+  "draft": {
+    "name": "Slack Announcements Summarizer",
+    "image": null,
+    "skills": [
+      {
+        "app": "slack",
+        "actions": [
+          "list_channels",
+          "read_channel_messages"
+        ]
+      },
+      {
+        "app": "documents",
+        "actions": ["create_document"]
+      }
+    ],
+    "schedule": {
+      "days": [4],
+      "kind": "weekly",
+      "time": "17:00"
+    },
+    "objective": "Create a weekly summary document of all messages posted in the Slack announcements channel.",
+    "assumptions": [
+      "There is a Slack channel explicitly named announcements or similar.",
+      "Friday corresponds to day index 4 where Monday is 0."
+    ],
+    "description": "Summarizes the Slack announcements channel into a document every Friday.",
+    "instructions": "1. Read messages from the Slack announcements channel. 2. Summarize the key announcements and updates. 3. Create a new document containing the weekly summary.",
+    "outputFormat": "A written document containing bulleted summaries of weekly Slack announcements.",
+    "unsupportedApps": []
+  },
+  "rubric": {
+    "accepted": true,
+    "failures": []
+  }
+}

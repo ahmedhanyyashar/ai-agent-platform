@@ -1,0 +1,24 @@
+{
+  "id": "p38",
+  "model": "gemini-3.1-flash-lite",
+  "prompt": "Mail me a list of GitHub issues with no answer for three days, each morning.",
+  "expected": {
+    "apps": ["github", "mail"],
+    "unsupported": [],
+    "schedule": "daily"
+  },
+  "seconds": 0.674,
+  "status": "clarifying",
+  "question": {
+    "text": "Which GitHub repository would you like me to monitor for inactive issues?",
+    "options": [
+      "A specific repository URL",
+      "A list of repositories I manage",
+      "All repositories in my organization"
+    ],
+    "number": 1,
+    "of": 5
+  },
+  "draft": null,
+  "rubric": null
+}

@@ -1,0 +1,25 @@
+{
+  "id": "p34",
+  "model": "gemini-3.5-flash-lite",
+  "prompt": "Read documents added today and write a one-paragraph description of each, every evening.",
+  "expected": {
+    "apps": ["documents"],
+    "unsupported": [],
+    "schedule": "daily"
+  },
+  "seconds": 3.279,
+  "status": "clarifying",
+  "question": {
+    "text": "How would you like to receive the evening descriptions of today's documents?",
+    "options": [
+      "Email",
+      "Slack message",
+      "Text file saved to a folder",
+      "Directly in the chat"
+    ],
+    "number": 1,
+    "of": 5
+  },
+  "draft": null,
+  "rubric": null
+}

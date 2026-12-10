@@ -1,0 +1,23 @@
+{
+  "id": "p23",
+  "model": "gemini-3.5-flash-lite",
+  "prompt": "Every day read new Zendesk tickets and mail me the urgent ones.",
+  "expected": {
+    "apps": ["mail"],
+    "unsupported": ["zendesk"],
+    "schedule": "daily"
+  },
+  "seconds": 0.666,
+  "status": "clarifying",
+  "question": {
+    "text": "What email address should the urgent tickets be mailed to?",
+    "options": [
+      "My current account email",
+      "A different email address"
+    ],
+    "number": 1,
+    "of": 5
+  },
+  "draft": null,
+  "rubric": null
+}

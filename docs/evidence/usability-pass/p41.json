@@ -1,0 +1,25 @@
+{
+  "id": "p41",
+  "model": "gemini-3.1-flash-lite",
+  "prompt": "Each day at 6 read chat messages from the night shift and mail the summary to the day manager.",
+  "expected": {
+    "apps": ["chat", "mail"],
+    "unsupported": [],
+    "schedule": "daily"
+  },
+  "seconds": 3.904,
+  "status": "clarifying",
+  "question": {
+    "text": "Which platform or tool are the night shift chat messages stored in, and what is the email address of the day manager?",
+    "options": [
+      "Slack",
+      "Microsoft Teams",
+      "Discord",
+      "Other"
+    ],
+    "number": 1,
+    "of": 5
+  },
+  "draft": null,
+  "rubric": null
+}

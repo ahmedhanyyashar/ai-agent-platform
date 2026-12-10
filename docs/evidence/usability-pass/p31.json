@@ -1,0 +1,43 @@
+{
+  "id": "p31",
+  "model": "gemini-3.5-flash-lite",
+  "prompt": "List the pull requests that touch the billing code and comment a checklist on each, every weekday.",
+  "expected": {
+    "apps": ["github"],
+    "unsupported": [],
+    "schedule": "weekly"
+  },
+  "seconds": 2.129,
+  "status": "draft_ready",
+  "question": null,
+  "draft": {
+    "name": "Billing PR Checklist Agent",
+    "image": null,
+    "skills": [
+      {
+        "app": "github",
+        "actions": [
+          "list_pull_requests",
+          "comment_on_issue"
+        ]
+      }
+    ],
+    "schedule": {
+      "days": [0, 1, 2, 3, 4],
+      "kind": "weekly",
+      "time": "09:00"
+    },
+    "objective": "Identify pull requests related to billing code and add a review checklist comment to each of them.",
+    "assumptions": [
+      "Pull requests related to billing code can be identified by their title, file paths, or labels."
+    ],
+    "description": "Lists pull requests touching billing code and posts a checklist comment on each every weekday.",
+    "instructions": "1. List pull requests from GitHub. 2. Filter for those touching billing code. 3. Comment a review checklist on each identified pull request.",
+    "outputFormat": "Markdown text confirming the updated pull requests.",
+    "unsupportedApps": []
+  },
+  "rubric": {
+    "accepted": true,
+    "failures": []
+  }
+}

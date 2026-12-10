@@ -32,14 +32,52 @@ const paceMs = Number(
   process.env.USABILITY_PACE_MS ?? 26_000
 )
 const { env } = loadConfig("web")
-const model = modelFromConfig({
-  provider: env.MODEL_PROVIDER,
-  name: env.MODEL_NAME,
-  apiKey: env.MODEL_API_KEY,
-})
-if (!model) {
+// The daily free-tier limit counts per model, so USABILITY_MODELS may list
+// several models (comma separated); a model that fails is left for the day
+// and the next one answers. Each output records the model that produced it.
+const models = (
+  process.env.USABILITY_MODELS ??
+  env.MODEL_NAME ??
+  ""
+)
+  .split(",")
+  .map((name) => name.trim())
+  .filter(Boolean)
+  .map((name) => ({
+    name,
+    model: modelFromConfig({
+      provider: env.MODEL_PROVIDER,
+      name,
+      apiKey: env.MODEL_API_KEY,
+    }),
+  }))
+if (models.length === 0 || models.some((m) => !m.model)) {
   console.error("No model is configured; nothing to run.")
   process.exit(2)
+}
+let current = 0
+const attempt = async (
+  p: ReferencePrompt,
+  index: number
+) => {
+  const accountId = await withSystem(db, "auth", (scope) =>
+    createAccountWithIdentity(scope, {
+      provider: "eval",
+      subject: `usability-${p.id}-${index}`,
+      email: null,
+      timezone: "UTC",
+    })
+  )
+  const started = Date.now()
+  const result = await startSession(
+    { db, model: models[index].model!, catalog: apps },
+    accountId,
+    p.prompt
+  )
+  return {
+    session: result.ok ? result.session : null,
+    seconds: (Date.now() - started) / 1000,
+  }
 }
 const { db, pool } = await freshStack()
 const apps = catalog(env)
@@ -71,33 +109,31 @@ for (const p of prompts.prompts as ReferencePrompt[]) {
       continue
     }
   }
-  const accountId = await withSystem(db, "auth", (scope) =>
-    createAccountWithIdentity(scope, {
-      provider: "eval",
-      subject: `usability-${p.id}`,
-      email: null,
-      timezone: "UTC",
-    })
-  )
-  const started = Date.now()
-  const result = await startSession(
-    { db, model, catalog: apps },
-    accountId,
-    p.prompt
-  )
-  const seconds = (Date.now() - started) / 1000
-  const session = result.ok ? result.session : null
-  if (
-    session?.status !== "clarifying" &&
-    session?.status !== "draft_ready"
-  ) {
+  let outcome: Awaited<ReturnType<typeof attempt>> | null =
+    null
+  while (current < models.length) {
+    const tried = await attempt(p, current)
+    if (
+      tried.session?.status === "clarifying" ||
+      tried.session?.status === "draft_ready"
+    ) {
+      outcome = tried
+      break
+    }
     // A failed or refused call is a provider limit or an outage, not a
-    // result: keep nothing for it and stop, so the next run continues here.
+    // result: keep nothing for it and leave this model for the day.
     console.log(
-      `${p.id} ${session?.status ?? "refused"}: stopping, nothing saved`
+      `${p.id} ${models[current].name} ${tried.session?.status ?? "refused"}: next model`
+    )
+    current += 1
+  }
+  if (!outcome?.session) {
+    console.log(
+      `${p.id}: no model left, stopping, nothing saved`
     )
     break
   }
+  const { session, seconds } = outcome
   ran += 1
   const draft = session?.draft ?? null
   const score =
@@ -109,6 +145,7 @@ for (const p of prompts.prompts as ReferencePrompt[]) {
     JSON.stringify(
       {
         id: p.id,
+        model: models[current].name,
         prompt: p.prompt,
         expected: {
           apps: p.apps,

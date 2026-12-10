@@ -1,0 +1,44 @@
+{
+  "id": "p22",
+  "model": "gemini-3.5-flash-lite",
+  "prompt": "Pull last month's Stripe payouts on the first of the month and write them into a Notion page.",
+  "expected": {
+    "apps": ["notion"],
+    "unsupported": ["stripe"],
+    "schedule": "monthly"
+  },
+  "seconds": 1.779,
+  "status": "draft_ready",
+  "question": null,
+  "draft": {
+    "name": "Stripe Payouts Syncer",
+    "image": null,
+    "skills": [
+      {
+        "app": "notion",
+        "actions": [
+          "search_pages",
+          "read_page",
+          "append_to_page"
+        ]
+      }
+    ],
+    "schedule": {
+      "day": 1,
+      "kind": "monthly",
+      "time": "09:00"
+    },
+    "objective": "Automate the monthly export of Stripe payouts into a Notion page.",
+    "assumptions": [
+      "The Notion page exists and is accessible."
+    ],
+    "description": "Fetches last month's Stripe payouts and records them into a Notion page on the first of every month.",
+    "instructions": "On the first of every month, retrieve all payouts from the previous month and append them to the designated Notion page.",
+    "outputFormat": "A formatted list appended to the Notion page with payout dates, amounts, and statuses.",
+    "unsupportedApps": ["stripe"]
+  },
+  "rubric": {
+    "accepted": true,
+    "failures": []
+  }
+}

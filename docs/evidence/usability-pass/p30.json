@@ -1,0 +1,43 @@
+{
+  "id": "p30",
+  "model": "gemini-3.5-flash-lite",
+  "prompt": "Read mail from customers and post the complaints in the Slack support channel when I run you.",
+  "expected": {
+    "apps": ["mail", "slack"],
+    "unsupported": [],
+    "schedule": "manual"
+  },
+  "seconds": 2.021,
+  "status": "draft_ready",
+  "question": null,
+  "draft": {
+    "name": "Customer Complaint Forwarder",
+    "image": null,
+    "skills": [
+      {
+        "app": "mail",
+        "actions": ["read_mail"]
+      },
+      {
+        "app": "slack",
+        "actions": ["list_channels", "post_message"]
+      }
+    ],
+    "schedule": {
+      "kind": "manual"
+    },
+    "objective": "Identify customer complaints from incoming mail and forward them to Slack.",
+    "assumptions": [
+      "Customer complaints can be identified by keywords or context within the email body.",
+      "A Slack support channel exists and is accessible."
+    ],
+    "description": "Reads customer emails and posts complaints to the Slack support channel.",
+    "instructions": "1. Read unread mail using the mail app. 2. Filter emails to find those containing customer complaints. 3. Format the complaints clearly. 4. Post the formatted complaints to the designated Slack support channel.",
+    "outputFormat": "A list of posted complaints in the Slack channel with the sender email, subject, and summary.",
+    "unsupportedApps": []
+  },
+  "rubric": {
+    "accepted": true,
+    "failures": []
+  }
+}

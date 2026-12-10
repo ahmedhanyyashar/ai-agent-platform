@@ -1,0 +1,33 @@
+{
+  "id": "p21",
+  "model": "gemini-3.5-flash-lite",
+  "prompt": "Move finished Trello cards to done whenever I ask.",
+  "expected": {
+    "apps": [],
+    "unsupported": ["trello"],
+    "schedule": "manual"
+  },
+  "seconds": 1.931,
+  "status": "draft_ready",
+  "question": null,
+  "draft": {
+    "name": "Trello Card Mover",
+    "image": null,
+    "skills": [],
+    "schedule": {
+      "kind": "manual"
+    },
+    "objective": "Move finished Trello cards to the done list.",
+    "assumptions": [
+      "The user has a Trello board with finished and done lists."
+    ],
+    "description": "Moves finished Trello cards to the done list upon request.",
+    "instructions": "When requested, identify finished cards and move them to the done list.",
+    "outputFormat": "Confirmation message listing the moved cards.",
+    "unsupportedApps": ["trello"]
+  },
+  "rubric": {
+    "accepted": true,
+    "failures": []
+  }
+}

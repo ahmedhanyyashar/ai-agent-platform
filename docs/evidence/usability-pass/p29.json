@@ -1,0 +1,23 @@
+{
+  "id": "p29",
+  "model": "gemini-3.5-flash-lite",
+  "prompt": "Read the notes in Notion and mail the action items to me each day at 7.",
+  "expected": {
+    "apps": ["notion", "mail"],
+    "unsupported": [],
+    "schedule": "daily"
+  },
+  "seconds": 0.864,
+  "status": "clarifying",
+  "question": {
+    "text": "Which email address should I send the action items to?",
+    "options": [
+      "My primary email address",
+      "A different email address"
+    ],
+    "number": 1,
+    "of": 5
+  },
+  "draft": null,
+  "rubric": null
+}

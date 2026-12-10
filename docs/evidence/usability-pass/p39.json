@@ -1,0 +1,26 @@
+{
+  "id": "p39",
+  "model": "gemini-3.1-flash-lite",
+  "prompt": "Create a new document for each pull request merged today, daily at 19:00.",
+  "expected": {
+    "apps": ["github", "documents"],
+    "unsupported": [],
+    "schedule": "daily"
+  },
+  "seconds": 1.067,
+  "status": "clarifying",
+  "question": {
+    "text": "Where should these documents be created (e.g., Google Drive folder, Notion, GitHub Wiki)?",
+    "options": [
+      "Google Drive",
+      "Notion",
+      "GitHub Wiki",
+      "SharePoint",
+      "Dropbox"
+    ],
+    "number": 1,
+    "of": 5
+  },
+  "draft": null,
+  "rubric": null
+}

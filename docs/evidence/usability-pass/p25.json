@@ -1,0 +1,40 @@
+{
+  "id": "p25",
+  "model": "gemini-3.5-flash-lite",
+  "prompt": "Back up the documents folder to Dropbox once a week.",
+  "expected": {
+    "apps": ["documents"],
+    "unsupported": ["dropbox"],
+    "schedule": "weekly"
+  },
+  "seconds": 1.82,
+  "status": "draft_ready",
+  "question": null,
+  "draft": {
+    "name": "Documents Backup Agent",
+    "image": null,
+    "skills": [
+      {
+        "app": "documents",
+        "actions": ["list_documents", "read_document"]
+      }
+    ],
+    "schedule": {
+      "days": [0],
+      "kind": "weekly",
+      "time": "02:00"
+    },
+    "objective": "Back up documents to Dropbox weekly.",
+    "assumptions": [
+      "Dropbox is accessible via the environment."
+    ],
+    "description": "Backs up the documents folder to Dropbox once a week.",
+    "instructions": "List documents and back them up to Dropbox every week.",
+    "outputFormat": "Confirmation message of the backup status.",
+    "unsupportedApps": ["dropbox"]
+  },
+  "rubric": {
+    "accepted": true,
+    "failures": []
+  }
+}

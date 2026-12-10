@@ -1,0 +1,23 @@
+{
+  "id": "p46",
+  "model": "gemini-3.1-flash-lite",
+  "prompt": "Read the open issues of our GitHub repository one time and write a plan for the next release.",
+  "expected": {
+    "apps": ["github"],
+    "unsupported": [],
+    "schedule": "once"
+  },
+  "seconds": 2.244,
+  "status": "clarifying",
+  "question": {
+    "text": "Could you please provide the URL or the name of the GitHub repository you are referring to?",
+    "options": [
+      "https://github.com/",
+      "Provide repository name/owner"
+    ],
+    "number": 1,
+    "of": 5
+  },
+  "draft": null,
+  "rubric": null
+}

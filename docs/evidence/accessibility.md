@@ -9,7 +9,7 @@ Run on 2026-12-10 with `pnpm audit:a11y`. The pipeline runs the same command as 
 
 ## Target
 
-Zero WCAG 2.2 level AA failures on every surface (NFR-12).
+Zero WCAG 2.2 level AA failures on every surface.
 
 ## Engine
 
@@ -102,7 +102,7 @@ These states of the screens document are not audited, each with the input it nee
   above ran.
 - Screen-reader pass of J-1 to J-6 by a person (manual). Not run.
 
-NFR-12 asks for both manual passes, so NFR-12 is not yet evidenced in full. Axe finds only part of
+The accessibility requirement asks for both manual passes, so the accessibility requirement is not yet evidenced in full. Axe finds only part of
 the success criteria; criteria that need judgement (1.3.3, 1.4.5, 2.4.x order, 3.3.x) are covered
 only by those manual passes.
 

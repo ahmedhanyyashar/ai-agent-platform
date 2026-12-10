@@ -1,7 +1,7 @@
 import { agentInput } from "@/lib/contracts"
 import { validateSchedule } from "@/lib/schedule"
 
-// The structural rubric of NFR-19: a draft needs no structural edit when
+// The structural rubric of the draft quality requirement: a draft needs no structural edit when
 // its fields are complete and its skills match the apps the prompt needs.
 // Wording quality is not scored here; the real-service review does that.
 

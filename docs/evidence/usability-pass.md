@@ -6,7 +6,7 @@ The fixed scenarios are the 50 reference prompts in `ops/evaluation/draft-prompt
 
 ## Rule
 
-NFR-2: time from prompt submit to first question or draft, p95 20 s or less, normal load, prompt up to 1,000 characters. Rating: pass when the wait is 20 s or less; the reason also notes how usable the first question is.
+First-response wait: time from prompt submit to first question or draft, p95 20 s or less, normal load, prompt up to 1,000 characters. Rating: pass when the wait is 20 s or less; the reason also notes how usable the first question is.
 
 ## Scenarios p01 to p20 (20 of 50, configured model)
 
@@ -35,7 +35,7 @@ All 20 ended in a first question (no draft within the first call), so the wait m
 | p19      | [p19.json](usability-pass/p19.json) | 2.8 s  | pass   | Asks calendar and mail service.                                                                      |
 | p20      | [p20.json](usability-pass/p20.json) | 5.0 s  | pass   | Implementation question; Jira is not in the catalog and the question does not say so.                |
 
-Wait over the 20 runs: median 3.0 s, p95 5.2 s, maximum 10.9 s (one run each, so the p95 is indicative). NFR-2 holds on this sample.
+Wait over the 20 runs: median 3.0 s, p95 5.2 s, maximum 10.9 s (one run each, so the p95 is indicative). The first-response wait requirement holds on this sample.
 
 ## Scenarios p21 to p50 (30 of 50)
 
@@ -84,7 +84,7 @@ Run later with other models, because the configured model had no quota left: p21
 | p21 to p50 together                       | 30   | 2.0 s       | 10.8 s   | 15.9 s  | 0         | 30 of 30 |
 | All 50                                    | 50   | 2.4 s       | 10.8 s   | 15.9 s  | 0         | 50 of 50 |
 
-All 50 pass NFR-2 on the wait. One run per scenario, so every p95 is indicative. The p21 to p50 figures are not the configured model's timing; its figure is the first row. The slowest lighter-model runs (p50 15.9 s, p44 10.8 s, p48 8.9 s, all gemini-3.1-flash-lite) are the closest to 20 s; repeat them with the configured model.
+All 50 pass the first-response wait requirement. One run per scenario, so every p95 is indicative. The p21 to p50 figures are not the configured model's timing; its figure is the first row. The slowest lighter-model runs (p50 15.9 s, p44 10.8 s, p48 8.9 s, all gemini-3.1-flash-lite) are the closest to 20 s; repeat them with the configured model.
 
 ## Findings on the first questions
 
@@ -92,7 +92,7 @@ All 50 pass NFR-2 on the wait. One run per scenario, so every p95 is indicative.
 - p06 and p08 tell the user the model has no access, though the agent will have it.
 - p20 does not say Jira is outside the catalog.
 - p01 to p20: no scenario reached a draft in one call, so the draft rubric (`ops/evaluation/draft-rubric.ts`) scored none of them.
-- p21 to p50: 13 drafts, all accepted by the rubric (0 failures), each with the expected catalog apps. The 5 drafts for prompts naming an unsupported app (p21, p22, p24, p25, p26) state it. The model is not the configured one, so the NFR-19 share is not measured for the configured model.
+- p21 to p50: 13 drafts, all accepted by the rubric (0 failures), each with the expected catalog apps. The 5 drafts for prompts naming an unsupported app (p21, p22, p24, p25, p26) state it. The model is not the configured one, so the draft quality share is not measured for the configured model.
 - Unsupported apps in first questions: p20, p23 (Zendesk), p42 (Zapier, spreadsheet), p45 (weather) and p50 (LinkedIn) are asked as ordinary questions; none says the app is outside the catalog (5 of 5).
 - Questions that ask how to build: 11 of the 37 first questions (9 in p01 to p20; p36 and p43 in p21 to p50). p39, p42 and p44 ask for a platform where the catalog apps could be named.
 - Questions the agent could answer itself or that are off the task: p40 (channel list), p49 (prompt already says daily), p50 (strategy).

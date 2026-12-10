@@ -33,7 +33,7 @@ import { freshStack } from "./support/stack"
 // AI SDK mock model whose token usage is fixed per step type, then reads
 // the usage the product recorded for each run and prices it at the
 // configured rates. The usage is scripted, so the figure checks the
-// harness; it is not the NFR-16 figure. Run with `pnpm eval:cost`.
+// harness; it is not the cost figure. Run with `pnpm eval:cost`.
 const ceiling = parameters.costCeilingPerCompletedRunUsd
 const { db, pool } = await freshStack()
 const log = createLogger({}, "error", () => {})
@@ -216,7 +216,7 @@ for (const p of report.perAgent) {
   )
 }
 console.log(
-  `Average per completed run ${report.averageUsd.toFixed(6)} USD over ${report.completed} completed runs (${report.totalUsd.toFixed(6)} USD in all), ceiling ${ceiling} USD. Mock model with scripted usage: a harness check, not the NFR-16 figure.`
+  `Average per completed run ${report.averageUsd.toFixed(6)} USD over ${report.completed} completed runs (${report.totalUsd.toFixed(6)} USD in all), ceiling ${ceiling} USD. Mock model with scripted usage: a harness check, not the cost figure.`
 )
 await pool.end()
 process.exit(report.averageUsd <= ceiling ? 0 : 1)

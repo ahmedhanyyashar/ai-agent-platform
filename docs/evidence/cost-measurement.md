@@ -3,14 +3,14 @@
 **Development stack, fake reasoning service, not a measured figure for the real service.** The
 run used a scripted AI SDK mock model whose token usage is fixed per step type. The usage is
 scripted, so the figure below checks the harness (metering, pricing, averaging); it is not the
-NFR-16 figure.
+cost figure.
 
 Run on 2026-12-10 with `pnpm eval:cost`. The pipeline runs the same command as the `run-cost`
 stage in `ops/pipeline/stages.json`.
 
 ## Target
 
-An average variable cost of 0.004 USD or less per completed run (NFR-16), the ceiling in
+An average variable cost of 0.004 USD or less per completed run, the ceiling in
 `parameters.costCeilingPerCompletedRunUsd`.
 
 ## Method
@@ -59,4 +59,4 @@ answer step on the medium model is most of the difference.
 
 Not run. It needs a provider, a model name and a key (`MODEL_PROVIDER`, `MODEL_NAME`,
 `MODEL_API_KEY`), and the rates of that model in `ops/evaluation/model-rates.json`. Until then
-NFR-16 has no measured figure.
+The cost requirement has no measured figure.

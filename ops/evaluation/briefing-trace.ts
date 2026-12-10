@@ -1,4 +1,4 @@
-// The faithfulness check of NFR-21: every statement of a briefing must be
+// The faithfulness check of the briefing faithfulness requirement: every statement of a briefing must be
 // traceable to the run records it cites. A statement is traced when it has
 // a known form, cites at least one run of the record set, and every claim
 // in its text agrees with the cited records.

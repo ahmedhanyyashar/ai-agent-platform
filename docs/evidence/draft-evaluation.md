@@ -2,14 +2,14 @@
 
 **Development stack, fake reasoning service, not a measured figure for the real service.** The
 run used a scripted AI SDK mock model that returns a fixed draft per prompt. The accepted share
-below checks the harness; it is not the NFR-19 figure.
+below checks the harness; it is not the draft quality figure.
 
 Run on 2026-12-10 with `pnpm eval:drafts`. The pipeline runs the same command as the
 `draft-evaluation` stage in `ops/pipeline/stages.json`.
 
 ## Target
 
-85% or more of generated drafts need no structural edit (NFR-19), measured on a fixed set of 50
+85% or more of generated drafts need no structural edit, measured on a fixed set of 50
 reference prompts.
 
 ## Method
@@ -44,4 +44,4 @@ The full per-prompt table is printed by the command.
 ## Real service
 
 Not run. It needs the provider and its key (`MODEL_PROVIDER`, `MODEL_NAME`, `MODEL_API_KEY`). The
-rubric review of the real drafts is what settles NFR-19.
+rubric review of the real drafts is what settles the draft quality requirement.

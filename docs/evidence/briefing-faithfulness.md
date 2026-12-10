@@ -9,7 +9,7 @@ Run on 2026-12-10 with `pnpm eval:briefing`. The pipeline runs the same command 
 
 ## Target
 
-100% of briefing statements traceable to a run record (NFR-21), on a fixed set of 21 run
+100% of briefing statements traceable to a run record, on a fixed set of 21 run
 histories.
 
 ## Method

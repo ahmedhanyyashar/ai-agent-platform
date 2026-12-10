@@ -9,7 +9,7 @@ Run on 2026-12-10 with `CI=1 pnpm exec playwright test --project=chromium --proj
 ## Target
 
 The primary journeys pass on every supported browser and at 360 px width, with no horizontal
-scrolling (NFR-11, UX-18).
+scrolling.
 
 ## Projects
 
@@ -86,7 +86,7 @@ Not producible, with the missing input:
 
 ## Findings
 
-- NFR-11 names the latest two major versions of four major browsers. The matrix runs three engines
+- The browser support requirement names the latest two major versions of four major browsers. The matrix runs three engines
   (Chromium covers Chrome and Edge) at the version Playwright pins, not two versions of each. The
   target is not fully evidenced.
 - Creation, connections and chat now run on narrow, firefox and webkit; only narrow has a result.

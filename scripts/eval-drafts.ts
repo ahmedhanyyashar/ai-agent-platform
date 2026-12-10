@@ -19,7 +19,7 @@ import { freshStack } from "./support/stack"
 // Runs the creation path (`startSession`: clarify, then draft, then
 // validation) for each reference prompt against a scripted AI SDK mock
 // model, and scores each draft with the structural rubric. With the mock
-// the share checks the harness; it is not the NFR-19 figure. Run with
+// the share checks the harness; it is not the draft quality figure. Run with
 // `pnpm eval:drafts`.
 const target = 0.85
 const { db, pool } = await freshStack()
@@ -135,7 +135,7 @@ for (const r of rows) {
   )
 }
 console.log(
-  `Accepted ${scores.filter((s) => s.accepted).length} of ${scores.length} (${(share * 100).toFixed(0)}%), target ${target * 100}%. Mock model: a harness check, not the NFR-19 figure.`
+  `Accepted ${scores.filter((s) => s.accepted).length} of ${scores.length} (${(share * 100).toFixed(0)}%), target ${target * 100}%. Mock model: a harness check, not the draft quality figure.`
 )
 await pool.end()
 process.exit(share >= target ? 0 : 1)

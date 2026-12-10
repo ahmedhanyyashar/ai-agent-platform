@@ -1,4 +1,5 @@
 import { cookies } from "next/headers"
+import Link from "next/link"
 
 import { DisconnectApp } from "@/components/disconnect-app"
 import {
@@ -89,7 +90,19 @@ export default async function AppsPage({
       ) : null}
       {typeof connected === "string" ? (
         <Alert variant="success" role="status">
-          <AlertDescription>Connected.</AlertDescription>
+          <AlertDescription>
+            {usedBy[connected]?.length
+              ? `Connected. ${usedBy[connected].join(", ")} can work again.`
+              : "Connected."}
+            {usedBy[connected]?.length ? (
+              <>
+                {" "}
+                <Link href="/agents" className="underline">
+                  Run it now
+                </Link>
+              </>
+            ) : null}
+          </AlertDescription>
         </Alert>
       ) : null}
       <ItemGroup className="gap-3">

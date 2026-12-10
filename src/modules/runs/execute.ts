@@ -29,7 +29,7 @@ import {
 } from "@/modules/runtime"
 
 import { journalFor } from "./events"
-import { validateResult } from "./results"
+import { partialResult, validateResult } from "./results"
 
 // The run of a job, now running; null when it has ended and the job has
 // nothing left to do.
@@ -116,7 +116,9 @@ export function executeClaimedRun(
             )
           }
         )
+        const performed: string[] = []
         const running = executeRun(run, {
+          performed,
           gateway: deps.gateway,
           log,
           journal: journalFor(db, run),
@@ -196,11 +198,18 @@ export function executeClaimedRun(
                     reason: result.reason,
                   }
             )
-            if (row?.status === "completed" && stored) {
+            // a failed run keeps what its succeeded steps produced
+            const kept =
+              row?.status === "completed"
+                ? stored
+                : row?.status === "failed"
+                  ? partialResult(performed)
+                  : null
+            if (kept) {
               await insertResult(scope, {
                 runId: run.id,
                 accountId: run.accountId,
-                result: stored,
+                result: kept,
               })
             }
             return row

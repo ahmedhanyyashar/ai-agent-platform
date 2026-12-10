@@ -163,6 +163,51 @@ describe("RunView", () => {
     expect((await axe(container)).violations).toEqual([])
   })
 
+  it("a partly completed run shows the result it saved", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({
+          agentId: "a",
+          agentVersion: 3,
+          failureReason: "service_error",
+          failureExplanation: "A platform service stopped.",
+          result: {
+            sections: [
+              {
+                name: "Completed steps",
+                type: "list",
+                value: ["fake.noop: {}"],
+              },
+            ],
+            references: [],
+          },
+        }),
+      })
+    )
+    const { container } = render(
+      <RunView runId="r" timeZone="UTC" />
+    )
+    act(() =>
+      FakeSource.last.emit("run-event", {
+        ...event(1),
+        outcome: "succeeded",
+      })
+    )
+    act(() =>
+      FakeSource.last.emit("status", { status: "failed" })
+    )
+    expect(
+      await screen.findByText("Completed steps")
+    ).toBeVisible()
+    expect(screen.getByText("fake.noop: {}")).toBeVisible()
+    expect(
+      screen.queryByText(/no result was saved/)
+    ).toBeNull()
+    expect((await axe(container)).violations).toEqual([])
+  })
+
   it("a lost connection offers reconnecting instead of running again", async () => {
     vi.stubGlobal(
       "fetch",

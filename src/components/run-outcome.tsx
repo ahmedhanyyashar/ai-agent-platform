@@ -65,10 +65,15 @@ export function RunOutcome({
               {worked === 1
                 ? "1 step worked."
                 : `${worked} steps worked.`}{" "}
-              The run then stopped, and no result was saved.
+              {run.result
+                ? "The run then stopped. What it did is saved below."
+                : "The run then stopped, and no result was saved."}
             </p>
           ) : null}
           <p>{run.failureExplanation}</p>
+          {run.result ? (
+            <ResultSections result={run.result} />
+          ) : null}
           <div>
             {run.failureReason === "connection_invalid" ? (
               <Button asChild>

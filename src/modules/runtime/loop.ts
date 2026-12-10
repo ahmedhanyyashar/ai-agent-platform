@@ -33,6 +33,9 @@ export type RuntimeDeps = {
   stepModels?: Record<StepType, string>
   // aborted when the run ends or its time limit passes
   signal?: AbortSignal
+  // filled with one line per performed action, so a run that ends
+  // failed still tells what it did
+  performed?: string[]
   maxSteps?: number
 }
 
@@ -214,6 +217,11 @@ async function runUnder(
         // a refused one goes back to the model
         if (response.status === "failed") {
           return { ok: false, reason: response.reason }
+        }
+        if (response.status === "performed") {
+          deps.performed?.push(
+            `${request.name}: ${JSON.stringify(response.result)}`
+          )
         }
         messages.push({
           role: "user",

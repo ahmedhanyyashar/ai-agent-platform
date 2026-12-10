@@ -1,0 +1,23 @@
+{
+  "id": "p18",
+  "prompt": "Send me a mail with the open GitHub issues every morning.",
+  "expected": {
+    "apps": ["github", "mail"],
+    "unsupported": [],
+    "schedule": "daily"
+  },
+  "seconds": 4.658,
+  "status": "clarifying",
+  "question": {
+    "text": "Which repository do you want to monitor, and how would you prefer to set up this daily automation?",
+    "options": [
+      "GitHub Actions workflow (sends email via SMTP/SendGrid)",
+      "Python script using GitHub API to run locally or on a server",
+      "No-code integration (Zapier / Make) setup guide"
+    ],
+    "number": 1,
+    "of": 5
+  },
+  "draft": null,
+  "rubric": null
+}

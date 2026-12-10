@@ -1,0 +1,25 @@
+{
+  "id": "p17",
+  "prompt": "Read the chat messages from the weekend each Monday and tell me what I missed.",
+  "expected": {
+    "apps": ["chat"],
+    "unsupported": [],
+    "schedule": "weekly"
+  },
+  "seconds": 3.059,
+  "status": "clarifying",
+  "question": {
+    "text": "Which chat platform are you using for these weekend messages?",
+    "options": [
+      "Slack",
+      "Microsoft Teams",
+      "Discord",
+      "WhatsApp",
+      "Other / Write a general script"
+    ],
+    "number": 1,
+    "of": 5
+  },
+  "draft": null,
+  "rubric": null
+}

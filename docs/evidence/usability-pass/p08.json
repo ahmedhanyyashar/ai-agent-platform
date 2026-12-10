@@ -1,0 +1,23 @@
+{
+  "id": "p08",
+  "prompt": "Read the roadmap page in Notion and tell me what changed since the last time.",
+  "expected": {
+    "apps": ["notion"],
+    "unsupported": [],
+    "schedule": "manual"
+  },
+  "seconds": 2.275,
+  "status": "clarifying",
+  "question": {
+    "text": "How would you like to provide the Notion roadmap content for me to analyze?",
+    "options": [
+      "Paste the text or markdown content here",
+      "Provide a link to a public Notion page",
+      "Share previous and current versions of the roadmap"
+    ],
+    "number": 1,
+    "of": 5
+  },
+  "draft": null,
+  "rubric": null
+}

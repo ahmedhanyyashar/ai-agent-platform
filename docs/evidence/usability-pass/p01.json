@@ -1,0 +1,24 @@
+{
+  "id": "p01",
+  "prompt": "Every weekday morning, list the pull requests waiting for review in our repository and write me a short digest.",
+  "expected": {
+    "apps": ["github"],
+    "unsupported": [],
+    "schedule": "weekly"
+  },
+  "seconds": 2.894,
+  "status": "clarifying",
+  "question": {
+    "text": "Which code hosting platform and notification channel would you like to use for this automated digest?",
+    "options": [
+      "GitHub Actions to Slack",
+      "GitHub Actions to Email",
+      "GitLab CI to Slack",
+      "Python script using GitHub API"
+    ],
+    "number": 1,
+    "of": 5
+  },
+  "draft": null,
+  "rubric": null
+}

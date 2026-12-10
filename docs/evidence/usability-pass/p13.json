@@ -1,0 +1,24 @@
+{
+  "id": "p13",
+  "prompt": "List the documents in the shared folder every week and flag the ones nobody has opened for a month.",
+  "expected": {
+    "apps": ["documents"],
+    "unsupported": [],
+    "schedule": "weekly"
+  },
+  "seconds": 2.137,
+  "status": "clarifying",
+  "question": {
+    "text": "Which platform or tool would you like to use to implement this automation?",
+    "options": [
+      "Google Drive (Google Apps Script)",
+      "Microsoft SharePoint / OneDrive (Power Automate)",
+      "Local or Network Shared Folder (PowerShell / Python)",
+      "AWS S3 / Cloud Storage"
+    ],
+    "number": 1,
+    "of": 5
+  },
+  "draft": null,
+  "rubric": null
+}

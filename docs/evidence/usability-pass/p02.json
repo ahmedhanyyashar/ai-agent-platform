@@ -1,0 +1,24 @@
+{
+  "id": "p02",
+  "prompt": "Each day at 8, read the new issues in GitHub and sort them into bugs and requests.",
+  "expected": {
+    "apps": ["github"],
+    "unsupported": [],
+    "schedule": "daily"
+  },
+  "seconds": 2.245,
+  "status": "clarifying",
+  "question": {
+    "text": "How would you like this daily GitHub issue automation implemented?",
+    "options": [
+      "GitHub Action (YAML workflow)",
+      "Python script (using GitHub API)",
+      "Node.js script",
+      "No-code automation guide (Zapier / n8n)"
+    ],
+    "number": 1,
+    "of": 5
+  },
+  "draft": null,
+  "rubric": null
+}

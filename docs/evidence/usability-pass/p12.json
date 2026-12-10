@@ -1,0 +1,24 @@
+{
+  "id": "p12",
+  "prompt": "Read my unread mail on demand and summarise it in three lines.",
+  "expected": {
+    "apps": ["mail"],
+    "unsupported": [],
+    "schedule": "manual"
+  },
+  "seconds": 3.861,
+  "status": "clarifying",
+  "question": {
+    "text": "Which email provider or platform would you like to connect or use for reading your unread mail?",
+    "options": [
+      "Gmail",
+      "Outlook / Microsoft 365",
+      "iCloud Mail",
+      "Provide a script/code example"
+    ],
+    "number": 1,
+    "of": 5
+  },
+  "draft": null,
+  "rubric": null
+}

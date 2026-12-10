@@ -1,0 +1,24 @@
+{
+  "id": "p03",
+  "prompt": "When I ask, comment on stale GitHub issues asking whether they are still relevant.",
+  "expected": {
+    "apps": ["github"],
+    "unsupported": [],
+    "schedule": "manual"
+  },
+  "seconds": 2.958,
+  "status": "clarifying",
+  "question": {
+    "text": "How would you like to implement this stale issue commenter?",
+    "options": [
+      "GitHub Action workflow",
+      "Python script using GitHub API",
+      "Bash script using GitHub CLI (gh)",
+      "Probot / GitHub App bot"
+    ],
+    "number": 1,
+    "of": 5
+  },
+  "draft": null,
+  "rubric": null
+}

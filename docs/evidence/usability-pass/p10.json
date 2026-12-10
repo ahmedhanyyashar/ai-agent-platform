@@ -1,0 +1,25 @@
+{
+  "id": "p10",
+  "prompt": "Each morning read my mail and give me the five messages that need an answer first.",
+  "expected": {
+    "apps": ["mail"],
+    "unsupported": [],
+    "schedule": "daily"
+  },
+  "seconds": 10.924,
+  "status": "clarifying",
+  "question": {
+    "text": "Which email service or integration method would you like to use for this daily summary?",
+    "options": [
+      "Gmail API / Python script",
+      "Microsoft Outlook / Office 365",
+      "Zapier / Make workflow",
+      "Apple Shortcuts",
+      "General email client instructions"
+    ],
+    "number": 1,
+    "of": 5
+  },
+  "draft": null,
+  "rubric": null
+}

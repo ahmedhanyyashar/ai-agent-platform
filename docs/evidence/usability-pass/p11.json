@@ -1,0 +1,23 @@
+{
+  "id": "p11",
+  "prompt": "Draft and send a reminder mail to the team every Friday about the timesheets.",
+  "expected": {
+    "apps": ["mail"],
+    "unsupported": [],
+    "schedule": "weekly"
+  },
+  "seconds": 5.192,
+  "status": "clarifying",
+  "question": {
+    "text": "How would you like me to assist you with the Friday timesheet reminder?",
+    "options": [
+      "Provide a draft email template",
+      "Write an automation script (e.g., Python, Google Apps Script)",
+      "Provide instructions to schedule recurring emails in Outlook/Gmail"
+    ],
+    "number": 1,
+    "of": 5
+  },
+  "draft": null,
+  "rubric": null
+}

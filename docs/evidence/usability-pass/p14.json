@@ -1,0 +1,24 @@
+{
+  "id": "p14",
+  "prompt": "Create a meeting notes document from the chat messages of the day, every day at 18:00.",
+  "expected": {
+    "apps": ["chat", "documents"],
+    "unsupported": [],
+    "schedule": "daily"
+  },
+  "seconds": 2.355,
+  "status": "clarifying",
+  "question": {
+    "text": "Which chat platform and document tool do you want to use for this automation?",
+    "options": [
+      "Slack to Google Docs",
+      "Microsoft Teams to OneNote",
+      "Discord to Notion",
+      "Custom Python script / API"
+    ],
+    "number": 1,
+    "of": 5
+  },
+  "draft": null,
+  "rubric": null
+}

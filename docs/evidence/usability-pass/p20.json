@@ -1,0 +1,24 @@
+{
+  "id": "p20",
+  "prompt": "Look at the Jira board each week and post the blocked tickets in Slack.",
+  "expected": {
+    "apps": ["slack"],
+    "unsupported": ["jira"],
+    "schedule": "weekly"
+  },
+  "seconds": 4.982,
+  "status": "clarifying",
+  "question": {
+    "text": "How would you like to implement this automation?",
+    "options": [
+      "Jira native automation rule",
+      "Python script using Jira API and Slack Webhook",
+      "Zapier or Make integration",
+      "GitHub Actions workflow"
+    ],
+    "number": 1,
+    "of": 5
+  },
+  "draft": null,
+  "rubric": null
+}

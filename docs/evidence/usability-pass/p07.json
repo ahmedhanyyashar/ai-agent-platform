@@ -1,0 +1,24 @@
+{
+  "id": "p07",
+  "prompt": "Every Monday, search Notion for pages edited last week and append a recap to the team log page.",
+  "expected": {
+    "apps": ["notion"],
+    "unsupported": [],
+    "schedule": "weekly"
+  },
+  "seconds": 3.068,
+  "status": "clarifying",
+  "question": {
+    "text": "Which tool or platform would you like to use for this automation?",
+    "options": [
+      "Python script (Notion API)",
+      "Zapier",
+      "Make.com",
+      "GitHub Actions"
+    ],
+    "number": 1,
+    "of": 5
+  },
+  "draft": null,
+  "rubric": null
+}

@@ -1,0 +1,24 @@
+{
+  "id": "p09",
+  "prompt": "Daily at 17:00 append the day's open tasks from Notion to the end-of-day page.",
+  "expected": {
+    "apps": ["notion"],
+    "unsupported": [],
+    "schedule": "daily"
+  },
+  "seconds": 3.96,
+  "status": "clarifying",
+  "question": {
+    "text": "Which tool or platform would you like to use for this automation?",
+    "options": [
+      "Python script (Notion API)",
+      "Make / Zapier",
+      "GitHub Actions",
+      "Pipedream / Cloud Function"
+    ],
+    "number": 1,
+    "of": 5
+  },
+  "draft": null,
+  "rubric": null
+}

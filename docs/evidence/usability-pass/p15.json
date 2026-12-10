@@ -1,0 +1,23 @@
+{
+  "id": "p15",
+  "prompt": "Read the document called onboarding and answer a new hire's questions about it when I run you.",
+  "expected": {
+    "apps": ["documents"],
+    "unsupported": [],
+    "schedule": "manual"
+  },
+  "seconds": 3.562,
+  "status": "clarifying",
+  "question": {
+    "text": "Would you like to provide the text of the onboarding document now?",
+    "options": [
+      "Yes, I will paste the text",
+      "No, I will ask questions first",
+      "I want to upload/attach the document"
+    ],
+    "number": 1,
+    "of": 5
+  },
+  "draft": null,
+  "rubric": null
+}

@@ -1,0 +1,23 @@
+{
+  "id": "p06",
+  "prompt": "List my Slack channels once and tell me which ones have been quiet.",
+  "expected": {
+    "apps": ["slack"],
+    "unsupported": [],
+    "schedule": "manual"
+  },
+  "seconds": 3.413,
+  "status": "clarifying",
+  "question": {
+    "text": "I do not have access to your Slack workspace. How would you like to analyze your Slack channels?",
+    "options": [
+      "Write a Python script using Slack API",
+      "Guide me on how to check in Slack manually",
+      "Provide Slack API / bot setup instructions"
+    ],
+    "number": 1,
+    "of": 5
+  },
+  "draft": null,
+  "rubric": null
+}

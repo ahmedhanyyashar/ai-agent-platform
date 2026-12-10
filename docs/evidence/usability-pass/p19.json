@@ -1,0 +1,24 @@
+{
+  "id": "p19",
+  "prompt": "Check my calendar every morning and mail me the meetings of the day.",
+  "expected": {
+    "apps": ["mail"],
+    "unsupported": ["calendar"],
+    "schedule": "daily"
+  },
+  "seconds": 2.789,
+  "status": "clarifying",
+  "question": {
+    "text": "Which calendar and email service would you like to use for this automation?",
+    "options": [
+      "Google Calendar & Gmail",
+      "Microsoft Outlook",
+      "Apple Calendar & Mail",
+      "Python script using APIs"
+    ],
+    "number": 1,
+    "of": 5
+  },
+  "draft": null,
+  "rubric": null
+}

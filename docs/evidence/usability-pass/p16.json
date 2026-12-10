@@ -1,0 +1,24 @@
+{
+  "id": "p16",
+  "prompt": "Post good-morning messages with the day's priorities in chat at 09:00 daily.",
+  "expected": {
+    "apps": ["chat"],
+    "unsupported": [],
+    "schedule": "daily"
+  },
+  "seconds": 2.958,
+  "status": "clarifying",
+  "question": {
+    "text": "Which chat platform would you like to send the daily messages to?",
+    "options": [
+      "Slack",
+      "Microsoft Teams",
+      "Discord",
+      "Telegram"
+    ],
+    "number": 1,
+    "of": 5
+  },
+  "draft": null,
+  "rubric": null
+}

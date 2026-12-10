@@ -1,0 +1,24 @@
+{
+  "id": "p04",
+  "prompt": "Post a weekly summary of merged pull requests in our Slack engineering channel.",
+  "expected": {
+    "apps": ["github", "slack"],
+    "unsupported": [],
+    "schedule": "weekly"
+  },
+  "seconds": 2.38,
+  "status": "clarifying",
+  "question": {
+    "text": "Which git platform host do you use for your pull requests?",
+    "options": [
+      "GitHub",
+      "GitLab",
+      "Bitbucket",
+      "Azure DevOps"
+    ],
+    "number": 1,
+    "of": 5
+  },
+  "draft": null,
+  "rubric": null
+}

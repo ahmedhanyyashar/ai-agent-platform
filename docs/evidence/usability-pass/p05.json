@@ -1,0 +1,24 @@
+{
+  "id": "p05",
+  "prompt": "Read the messages in the Slack support channel every day and list the open questions.",
+  "expected": {
+    "apps": ["slack"],
+    "unsupported": [],
+    "schedule": "daily"
+  },
+  "seconds": 2.292,
+  "status": "clarifying",
+  "question": {
+    "text": "How would you like to implement this automated Slack summary task?",
+    "options": [
+      "Python script using Slack API and LLM",
+      "No-code tool (e.g., Zapier or Make)",
+      "Slack App / Custom Bot",
+      "Slack Workflow Builder"
+    ],
+    "number": 1,
+    "of": 5
+  },
+  "draft": null,
+  "rubric": null
+}

@@ -42,10 +42,12 @@ export function SchedulePicker({
   value,
   onChange,
   problems = [],
+  error,
 }: {
   value: Schedule
   onChange: (schedule: Schedule) => void
   problems?: string[]
+  error?: string
 }) {
   const [preview, setPreview] = useState<Preview | null>(
     null
@@ -71,11 +73,21 @@ export function SchedulePicker({
   }, [value])
 
   const time = "time" in value ? value.time : ""
-  const bad = (field: string) => problems.includes(field)
+  // a refused schedule marks the inputs that hold it
+  const bad = (field: string) =>
+    problems.includes(field) ||
+    problems.includes("schedule")
   const shown = value.kind === "manual" ? null : preview
 
   return (
-    <fieldset className="flex flex-col gap-3">
+    <fieldset
+      name="schedule"
+      tabIndex={-1}
+      aria-describedby={
+        error ? "schedule-error" : undefined
+      }
+      className="flex flex-col gap-3"
+    >
       <legend className="text-sm font-semibold">
         Schedule
       </legend>
@@ -199,6 +211,15 @@ export function SchedulePicker({
             ))}
           </ul>
         </div>
+      ) : null}
+      {error ? (
+        <p
+          id="schedule-error"
+          role="alert"
+          className="text-xs text-danger"
+        >
+          {error}
+        </p>
       ) : null}
       {shown && !shown.ok ? (
         <ul role="alert" className="text-xs text-danger">

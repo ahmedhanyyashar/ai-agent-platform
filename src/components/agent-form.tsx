@@ -74,6 +74,12 @@ export function AgentForm({
 }) {
   const [values, setValues] = useState(initial)
   const [invalid, setInvalid] = useState<string[]>([])
+  const [refused, setRefused] = useState<string[] | null>(
+    null
+  )
+  const [scheduleError, setScheduleError] = useState<
+    string | null
+  >(null)
   const { run, busy, spinner } = usePendingAction()
   const form = useRef<HTMLFormElement>(null)
   const router = useRouter()
@@ -127,12 +133,25 @@ export function AgentForm({
       document.removeEventListener("click", intercept, true)
   }, [dirty])
 
+  useEffect(() => {
+    if (refused) focusFirst(refused)
+  }, [refused])
+
   function focusFirst(fields: string[]) {
     const first = fields[0]
     if (first) {
-      form.current
-        ?.querySelector<HTMLElement>(`[name="${first}"]`)
-        ?.focus()
+      const target =
+        form.current?.querySelector<HTMLElement>(
+          `[name="${first}"]`
+        )
+      // the schedule is a group: focus the input it marked
+      const inner =
+        first === "schedule"
+          ? target?.querySelector<HTMLElement>(
+              '[aria-invalid="true"]'
+            )
+          : null
+      ;(inner ?? target)?.focus()
     }
   }
 
@@ -147,13 +166,22 @@ export function AgentForm({
       return
     }
     setInvalid([])
+    setScheduleError(null)
     await run(async () => {
       const result = await onSubmit(values)
       if (result?.fields?.length) {
         setInvalid(result.fields)
-        focusFirst(result.fields)
+        // the schedule's message shows beside it, not in a toast
+        if (result.fields.includes("schedule"))
+          setScheduleError(result.message ?? null)
+        // focus once the marked inputs have rendered
+        setRefused(result.fields)
       }
-      if (result?.message) toast.error(result.message)
+      if (
+        result?.message &&
+        !result.fields?.includes("schedule")
+      )
+        toast.error(result.message)
       else if (!result?.fields?.length)
         toast.success("Saved")
     })
@@ -213,6 +241,7 @@ export function AgentForm({
           setValues({ ...values, schedule })
         }
         problems={invalid}
+        error={scheduleError ?? undefined}
       />
       <h3>Skills</h3>
       <ul className="flex flex-col gap-2">

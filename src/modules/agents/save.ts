@@ -12,7 +12,12 @@ import { agentsQuotaMessage } from "@/modules/account"
 
 export type SaveResult =
   | { ok: true; id: string; version: number }
-  | { ok: false; reason: "invalid"; fields: string[] }
+  | {
+      ok: false
+      reason: "invalid"
+      fields: string[]
+      message?: string
+    }
   | { ok: false; reason: "quota"; message: string }
   | { ok: false; reason: "not_found" }
 
@@ -52,13 +57,16 @@ export async function saveAgent(
         }
       }
       // A schedule that cannot be kept is refused
-      if (
-        !validateSchedule(
-          rest.schedule,
-          await getAccountTimezone(scope)
-        ).ok
-      ) {
-        return "schedule" as const
+      const checked = validateSchedule(
+        rest.schedule,
+        await getAccountTimezone(scope)
+      )
+      if (!checked.ok) {
+        return {
+          schedule: checked.problems
+            .map((p) => p.message)
+            .join(" "),
+        }
       }
       return saveAgentVersion(scope, agentId, {
         ...rest,
@@ -66,11 +74,12 @@ export async function saveAgent(
       })
     }
   )
-  if (saved === "schedule") {
+  if (saved && "schedule" in saved) {
     return {
       ok: false,
       reason: "invalid",
       fields: ["schedule"],
+      message: saved.schedule,
     }
   }
   if (saved && "quota" in saved) {

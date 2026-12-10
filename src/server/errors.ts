@@ -24,7 +24,11 @@ export function unauthenticated() {
 // A refused save names the fields at fault.
 export function saveFailure(
   result:
-    | { reason: "invalid"; fields: string[] }
+    | {
+        reason: "invalid"
+        fields: string[]
+        message?: string
+      }
     | { reason: "quota"; message: string }
     | { reason: "not_found" }
 ) {
@@ -39,7 +43,9 @@ export function saveFailure(
     ? Response.json(
         {
           reason: "invalid_request",
-          message: `Required: ${result.fields.join(", ")}.`,
+          message:
+            result.message ??
+            `Required: ${result.fields.join(", ")}.`,
           details: { fields: result.fields },
         } satisfies ApiError,
         { status: 400 }

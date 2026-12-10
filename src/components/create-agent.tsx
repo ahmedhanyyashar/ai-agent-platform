@@ -26,6 +26,7 @@ import {
 } from "@/components/ui/radio-group"
 import { Spinner } from "@/components/ui/spinner"
 import { Textarea } from "@/components/ui/textarea"
+import { track } from "@/lib/analytics"
 import { templates } from "@/modules/creation/templates"
 
 import { AgentForm, type AgentValues } from "./agent-form"
@@ -224,6 +225,7 @@ export function CreateAgent({
               details?: { fields?: string[] }
             }
             if (response.ok && data.id) {
+              track("agent_save")
               router.push(`/agents/${data.id}`)
               return
             }
@@ -372,6 +374,7 @@ export function CreateAgent({
         className="flex flex-col gap-3"
         onSubmit={(e) => {
           e.preventDefault()
+          track("agent_create_submit")
           void call("/api/v1/creation-sessions", { prompt })
         }}
       >

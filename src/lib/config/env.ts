@@ -117,7 +117,14 @@ export function webEnv(source: Source = process.env) {
       GATEWAY_URL: z.url().optional(),
       ...modelSettings,
     },
-    client: { NEXT_PUBLIC_APP_URL: z.url() },
+    client: {
+      NEXT_PUBLIC_APP_URL: z.url(),
+      NEXT_PUBLIC_POSTHOG_KEY: z.string().min(1).optional(),
+      NEXT_PUBLIC_POSTHOG_HOST: z.url().optional(),
+      NEXT_PUBLIC_POSTHOG_REPLAY: z
+        .enum(["0", "1"])
+        .optional(),
+    },
     runtimeEnv: {
       LOG_LEVEL: source.LOG_LEVEL,
       DATABASE_URL: source.DATABASE_URL,
@@ -137,6 +144,12 @@ export function webEnv(source: Source = process.env) {
       GATEWAY_URL: source.GATEWAY_URL,
       ...modelSource(source),
       NEXT_PUBLIC_APP_URL: source.NEXT_PUBLIC_APP_URL,
+      NEXT_PUBLIC_POSTHOG_KEY:
+        source.NEXT_PUBLIC_POSTHOG_KEY,
+      NEXT_PUBLIC_POSTHOG_HOST:
+        source.NEXT_PUBLIC_POSTHOG_HOST,
+      NEXT_PUBLIC_POSTHOG_REPLAY:
+        source.NEXT_PUBLIC_POSTHOG_REPLAY,
     },
     emptyStringAsUndefined: true,
   })

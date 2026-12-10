@@ -1,9 +1,9 @@
+import { DemoEntry } from "@/components/demo-entry"
 import { ProviderButtons } from "@/components/provider-buttons"
 import {
   Alert,
   AlertDescription,
 } from "@/components/ui/alert"
-import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
 import { loadConfig } from "@/lib/config"
 import {
@@ -65,15 +65,7 @@ export default async function SignInPage({
       <div className="flex flex-col gap-3">
         {paused ? null : (
           <>
-            <form
-              action="/api/v1/auth/demo"
-              method="post"
-              className="grid"
-            >
-              <Button type="submit" size="lg">
-                Try the demo
-              </Button>
-            </form>
+            <DemoEntry />
             <p className="text-center text-xs text-muted-foreground">
               Sample mail, documents and chat. Deleted after
               24 hours.

@@ -39,6 +39,7 @@ Settings are in `.env` (the template is `.env.example`):
 - Sign-in providers: `AUTH_PROVIDERS` and `ALLOWED_IDENTITIES`. Without them only the demo sign-in is offered. `OPERATOR_IDENTITIES` lists who may sign in at `/operator`.
 - Reasoning service: `MODEL_PROVIDER` (`openai`, `anthropic` or `google`), `MODEL_NAME` and `MODEL_API_KEY`. The project is developed and measured with Gemini (`MODEL_PROVIDER=google`, `MODEL_NAME=gemini-3.5-flash`) on a free-tier key. Without all three, creating agents from a description, chat answers and runs of configured agents report that the service is unavailable. A call the provider refuses (for example a spent quota) is a failed model call, shown as a failure with a retry.
 - Apps: `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`, `SLACK_CLIENT_ID` and `SLACK_CLIENT_SECRET`, `NOTION_CLIENT_ID` and `NOTION_CLIENT_SECRET`. An app without its client settings is listed as not available; the sample apps need none.
+- Visitor analytics: `NEXT_PUBLIC_POSTHOG_KEY`, `NEXT_PUBLIC_POSTHOG_HOST` (default `https://eu.i.posthog.com`) and `NEXT_PUBLIC_POSTHOG_REPLAY` (`1` records sessions with all inputs and text masked). Without the key nothing is loaded or sent. They are read at build time. What is collected is in [docs/analytics.md](docs/analytics.md).
 
 Stop with Ctrl+C and `docker compose -f docker/compose.yaml down`.
 
@@ -70,6 +71,7 @@ pnpm test:e2e
 ## Documentation
 
 - [Architecture](docs/architecture.md): how the system is built, where code lives and the rules between folders.
+- [Analytics](docs/analytics.md): what visitor analytics collects, how to turn it off and how to check it.
 - [Known limitations](docs/known-limitations.md): what the product does not do yet.
 - [Evidence](docs/evidence): accessibility, browser matrix, cost, draft quality, briefing, load, recovery drills and the usability pass with the real model.
 - [Contributing](CONTRIBUTING.md): commands, naming, tests and commits.

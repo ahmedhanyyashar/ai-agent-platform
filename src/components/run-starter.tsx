@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation"
 import { toast } from "sonner"
 
 import { ActionButton } from "@/components/action-button"
+import { track } from "@/lib/analytics"
 
 // After starting a run the button stays disabled this long, so a quick
 // second click cannot queue a second request.
@@ -31,6 +32,7 @@ export function RunStarter({
         message?: string
       }
       if (response.ok && body.id) {
+        track("run_start")
         toast.success("Run started")
         router.push(`/runs/${body.id}`)
       } else {

@@ -16,6 +16,7 @@ import {
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { useRunEvents } from "@/hooks/use-run-events"
+import { track } from "@/lib/analytics"
 import type { RunResult } from "@/lib/contracts"
 
 type RunDetail = {
@@ -50,9 +51,18 @@ export function RunView({
   const [run, setRun] = useState<RunDetail | null>(null)
   const [following, setFollowing] = useState(true)
 
+  const seen = events.length > 0
+  useEffect(() => {
+    if (seen) track("run_steps_show")
+  }, [seen])
+
   // the run's details and result exist once it has ended
   useEffect(() => {
     if (!status || !terminal.includes(status)) return
+    track("run_finish", {
+      status: status as
+        "completed" | "failed" | "cancelled" | "skipped",
+    })
     // a failed fetch keeps what is shown
     void fetch(`/api/v1/runs/${runId}`)
       .then((r) =>

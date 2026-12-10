@@ -1,0 +1,89 @@
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest"
+
+const posthog = vi.hoisted(() => ({
+  init: vi.fn(),
+  register: vi.fn(),
+  capture: vi.fn(),
+}))
+vi.mock("posthog-js", () => ({ default: posthog }))
+
+async function load() {
+  vi.resetModules()
+  return import("./analytics")
+}
+
+describe("analytics", () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+  })
+  afterEach(() => {
+    vi.unstubAllEnvs()
+  })
+
+  it("does nothing without a key", async () => {
+    vi.stubEnv("NEXT_PUBLIC_POSTHOG_KEY", "")
+    const { track, trackPageview } = await load()
+    track("run_start")
+    trackPageview("/runs")
+    await new Promise((r) => setTimeout(r, 10))
+    expect(posthog.init).not.toHaveBeenCalled()
+    expect(posthog.capture).not.toHaveBeenCalled()
+  })
+
+  it("posts an event with the product property, in memory", async () => {
+    vi.stubEnv("NEXT_PUBLIC_POSTHOG_KEY", "phc_test")
+    vi.stubEnv(
+      "NEXT_PUBLIC_POSTHOG_HOST",
+      "http://localhost:9999"
+    )
+    const { track } = await load()
+    track("run_finish", { status: "completed" })
+    await vi.waitFor(() =>
+      expect(posthog.capture).toHaveBeenCalledWith(
+        "run_finish",
+        { status: "completed" }
+      )
+    )
+    const options = posthog.init.mock.calls[0][1]
+    expect(options).toMatchObject({
+      api_host: "http://localhost:9999",
+      persistence: "memory",
+      autocapture: false,
+      disable_session_recording: true,
+    })
+    expect(posthog.register).toHaveBeenCalledWith({
+      product: "ai-agent-platform",
+    })
+  })
+
+  it("masks everything when replay is on", async () => {
+    vi.stubEnv("NEXT_PUBLIC_POSTHOG_KEY", "phc_test")
+    vi.stubEnv("NEXT_PUBLIC_POSTHOG_REPLAY", "1")
+    const { track } = await load()
+    track("run_start")
+    await vi.waitFor(() =>
+      expect(posthog.init).toHaveBeenCalled()
+    )
+    expect(posthog.init.mock.calls[0][1]).toMatchObject({
+      disable_session_recording: false,
+      session_recording: {
+        maskAllInputs: true,
+        maskTextSelector: "*",
+      },
+    })
+  })
+
+  it("replaces ids in page paths", async () => {
+    const { pagePath } = await load()
+    expect(
+      pagePath("/runs/123e4567-e89b-12d3-a456-426614174000")
+    ).toBe("/runs/:id")
+  })
+})

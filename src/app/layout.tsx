@@ -2,6 +2,7 @@ import { GeistMono } from "geist/font/mono"
 import { GeistSans } from "geist/font/sans"
 import type { Metadata } from "next"
 
+import { AnalyticsPageviews } from "@/components/analytics-pageviews"
 import { ThemeProvider } from "@/components/theme-provider"
 import { Toaster } from "@/components/ui/sonner"
 import { TooltipProvider } from "@/components/ui/tooltip"
@@ -26,6 +27,7 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <body>
+        <AnalyticsPageviews />
         <ThemeProvider>
           <TooltipProvider>{children}</TooltipProvider>
           <Toaster position="bottom-left" />

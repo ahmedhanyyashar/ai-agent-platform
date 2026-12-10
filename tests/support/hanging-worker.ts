@@ -11,5 +11,7 @@ const boss = await openJobQueue(db, { supervise: true })
 await workRuns({
   boss,
   db,
+  // one run per process: a process fetches no more than it holds
+  runsPerFetch: 1,
   execute: () => new Promise(() => {}),
 })

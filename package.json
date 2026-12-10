@@ -26,6 +26,7 @@
     "audit:a11y": "playwright test accessibility.spec.ts --project=chromium",
     "eval:drafts": "docker compose -f docker/compose.test.yaml up -d --wait && tsx --env-file=.env.test scripts/eval-drafts.ts",
     "eval:cost": "docker compose -f docker/compose.test.yaml up -d --wait && tsx --env-file=.env.test scripts/eval-cost.ts",
+    "eval:usability": "docker compose -f docker/compose.test.yaml up -d --wait && tsx --env-file=.env --env-file=.env.test scripts/eval-usability.ts",
     "eval:briefing": "docker compose -f docker/compose.test.yaml up -d --wait && tsx --env-file=.env.test scripts/eval-briefing.ts",
     "check": "pnpm typecheck && pnpm lint && pnpm test && pnpm build",
     "prepare": "husky",

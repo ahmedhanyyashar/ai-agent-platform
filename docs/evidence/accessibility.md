@@ -20,8 +20,8 @@ and in the dark scheme. A failure is reported as `surface (scheme) rule: selecto
 
 ## Result
 
-0 failures against a target of 0, in 2 schemes for each of the 36 surface-states below (72 audits).
-The first run of the 36 found one failure, fixed before this result (see Fixes).
+0 failures against a target of 0, in 2 schemes for each of the 43 surface-states below (86 audits).
+The first runs found three failures, fixed before this result (see Fixes).
 
 | Surface or state                      | Route                  | Failures |
 | ------------------------------------- | ---------------------- | -------- |
@@ -61,6 +61,13 @@ The first run of the 36 found one failure, fixed before this result (see Fixes).
 | Chat, service not available           | `/agents/:id/chat`     | 0        |
 | Apps, connected banner                | `/apps?connected=`     | 0        |
 | Operator console                      | `/operator?q=:account` | 0        |
+| Sign-in, session ended                | `/sign-in?reason=`     | 0        |
+| Create agent, quota used              | `/agents/new`          | 0        |
+| Run, partly completed                 | `/runs/:id`            | 0        |
+| Agents, card menu open                | `/agents`              | 0        |
+| Agents, delete confirmation           | `/agents`              | 0        |
+| Agent, leaving dialog                 | `/agents/:id`, Setup   | 0        |
+| Apps, agents work again               | `/apps?connected=`     | 0        |
 
 The keyboard spec in the same file also passes: sign-in with Tab and Enter, the delete dialog opens
 with focus on "Keep agent", Escape closes it and returns focus to the button.
@@ -71,27 +78,20 @@ How the new states are produced: sign-in banners from the `reason` address param
 support count row; run states from seeded run rows and an aborted stream request; the create agent
 and draft review states from the creation route answered in the browser (`page.route`), because the
 stack has no reasoning service, so the screen is drawn from a scripted session and not from a model
-answer; chat from the stack's own answers; the apps banner from `?connected=`.
+answer; chat from the stack's own answers; the apps banner from `?connected=`, with and without an
+agent that uses the app; the quota state from the three agents of the account, which is the
+agents quota; partly completed from a failed run row with one succeeded event; the card menu and
+the leaving dialog by clicking.
 
 These states of the screens document are not audited, each with the input it needs:
 
-- Sign-in, session ended banner: the screen has no such banner yet (no code reads a session end
-  into the sign-in page).
 - Sign-in, provider refused by a real provider: needs an identity provider that answers a denied
   sign-in; the stack has none. The two refusal banners above use the same markup.
-- Create agent, agent limit before any typing: the screen shows the limit only as the error after
-  Continue (audited above); the screen before typing has no limit state.
-- Run, partly completed: the run statuses are queued, running, completed, failed, cancelled and
-  skipped; no partly completed status exists.
-- Agent, leaving guard dialog: the guard is the browser's own `beforeunload` prompt, which has no
-  page markup to audit.
 - Home loading: the skeleton of `loading.tsx` shows only while the server answers slowly; the stack
   has no input that holds a page render.
-- Home section error banners: the home page has no per-section banner; a render failure shows the
-  route error screen, which needs a failing database call in the page render.
-- Agent card menu: the agent card has no menu.
-- Apps, reconnected banner naming the agents that work again with Run it now: the page shows
-  "Connected." only; no banner names agents.
+- Home section error banners (Needs you, Latest results, Coming up): need a failing database call
+  in the page render; the stack cannot make one, so only the component test
+  `src/components/section-error.test.tsx` reaches them.
 - Chat, an answer from the reasoning service: needs a model that answers the question; the stack
   has none.
 
@@ -107,9 +107,18 @@ only by those manual passes.
 
 ## Fixes
 
-One failure found by the added states, fixed in `src/components/ui/button.tsx`:
+Three failures found by the added states. The first is fixed in `src/components/ui/button.tsx`:
 
 - `color-contrast: .hover\:bg-primary\/80`, light scheme, "Create agent, agent limit": the primary
   button, hovered by the pointer that had just clicked it, showed white text on `primary/80`, a
   lighter blue below 4.5:1. Hover now uses the darker `primary-hover` token, so the contrast rises
   on hover. Every primary button had the same hover, not only this state.
+
+The other two came from "Agents, card menu open", fixed at the component:
+
+- `color-contrast: div[data-variant="destructive"]`, dark scheme: the Delete agent item used the
+  `destructive` token, a button fill colour, as text. `src/components/ui/dropdown-menu.tsx` now
+  uses the `danger` token for the item text and icon, which holds contrast in both schemes.
+- `aria-hidden-focus: .group/sidebar-wrapper`, both schemes: the modal menu hid the whole page
+  while its links stayed focusable. `src/components/agent-card-menu.tsx` now opens the menu
+  non-modal (`modal={false}`); it still closes on Escape and on a click outside.

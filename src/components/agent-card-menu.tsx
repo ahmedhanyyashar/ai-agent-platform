@@ -70,7 +70,8 @@ export function AgentCardMenu({
 
   return (
     <>
-      <DropdownMenu>
+      {/* not modal: a modal menu hides the page while its links stay focusable */}
+      <DropdownMenu modal={false}>
         <DropdownMenuTrigger asChild>
           <Button
             type="button"

@@ -62,7 +62,7 @@ check is now scoped to the main region.
 | J-3 Review, edit and save a generated agent | `agents`, `draft` (assumptions, required field marked, save)  | Covered; the save answer is scripted; leaving with unsaved changes not walked |
 | J-4 Connect an app an agent needs           | `connections`, `connect` (demo refusal, approved return)      | Return banner covered; the approval at the app is not producible              |
 | J-5 Run an agent now and read the result    | `runs` (completes with events, events resume, failed run)     | Covered                                                                       |
-| J-6 Schedule an agent, run unattended       | `schedule` (editor, next due time, past date named)           | Editor covered; no spec shows a due run started by the worker                 |
+| J-6 Schedule an agent, run unattended       | `schedule` (editor, next due time, due run, past date named)  | Covered, including a due run started by the worker                            |
 
 Run on 2026-12-10: 25 tests passed on chromium (new: `draft` 4, `connect` 2, `schedule` 2). The new
 specs also passed on narrow (8 tests). `draft`, `connect` and `schedule` are in the primary pattern
@@ -78,9 +78,11 @@ Not producible, with the missing input:
 - J-4 authorization at the app: `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` (or Slack or Notion),
   and a non-demo account; with no client the Connect link is not offered, and a demo account is
   refused. The approved return is scripted at the start route.
-- J-6 due run: a spec that set a daily schedule, then moved `next_due_at` and `schedule_cursor`
-  into the past, saw no scheduled run within 45 seconds with the worker started by the config.
-  Cause not found; open.
+- J-6 due run: now covered. The earlier spec moved `next_due_at` and `schedule_cursor` back but not
+  the saved version. The scheduler answers only due times after the later of the cursor and the
+  version's creation time, so a schedule saved a moment ago never answers a time before that moment.
+  The worker and its scheduler loop (15 s) do start with the Playwright config. The spec now also
+  moves the version's `created_at` back and waits for the run with its `due_at`.
 
 ## Findings
 

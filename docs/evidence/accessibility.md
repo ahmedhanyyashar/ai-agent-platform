@@ -20,8 +20,8 @@ and in the dark scheme. A failure is reported as `surface (scheme) rule: selecto
 
 ## Result
 
-0 failures against a target of 0, in 2 schemes for each of the 43 surface-states below (86 audits).
-The first runs found three failures, fixed before this result (see Fixes).
+0 failures against a target of 0, in 2 schemes for each of the 44 surface-states below (88 audits).
+The first runs found four failures, fixed before this result (see Fixes).
 
 | Surface or state                      | Route                  | Failures |
 | ------------------------------------- | ---------------------- | -------- |
@@ -68,6 +68,7 @@ The first runs found three failures, fixed before this result (see Fixes).
 | Agents, delete confirmation           | `/agents`              | 0        |
 | Agent, leaving dialog                 | `/agents/:id`, Setup   | 0        |
 | Apps, agents work again               | `/apps?connected=`     | 0        |
+| Account menu open                     | `/agents`              | 0        |
 
 The keyboard spec in the same file also passes: sign-in with Tab and Enter, the delete dialog opens
 with focus on "Keep agent", Escape closes it and returns focus to the button.
@@ -81,7 +82,7 @@ stack has no reasoning service, so the screen is drawn from a scripted session a
 answer; chat from the stack's own answers; the apps banner from `?connected=`, with and without an
 agent that uses the app; the quota state from the three agents of the account, which is the
 agents quota; partly completed from a failed run row with one succeeded event; the card menu and
-the leaving dialog by clicking.
+the leaving dialog and the account menu by clicking.
 
 These states of the screens document are not audited, each with the input it needs:
 
@@ -107,7 +108,7 @@ only by those manual passes.
 
 ## Fixes
 
-Three failures found by the added states. The first is fixed in `src/components/ui/button.tsx`:
+Four failures found by the added states. The first is fixed in `src/components/ui/button.tsx`:
 
 - `color-contrast: .hover\:bg-primary\/80`, light scheme, "Create agent, agent limit": the primary
   button, hovered by the pointer that had just clicked it, showed white text on `primary/80`, a
@@ -122,3 +123,6 @@ The other two came from "Agents, card menu open", fixed at the component:
 - `aria-hidden-focus: .group/sidebar-wrapper`, both schemes: the modal menu hid the whole page
   while its links stayed focusable. `src/components/agent-card-menu.tsx` now opens the menu
   non-modal (`modal={false}`); it still closes on Escape and on a click outside.
+
+The fourth came from "Account menu open": the same `aria-hidden-focus: .group/sidebar-wrapper`,
+both schemes. `src/components/account-menu.tsx` now opens the menu non-modal as well.

@@ -3,7 +3,7 @@ import { defineConfig, devices } from "@playwright/test"
 // The whole set runs on chromium. The primary journeys also run on firefox,
 // webkit and at the narrow width, but only in CI (the CI variable is set).
 const primary =
-  /(sign-in|agents|dashboard|runs|layout|privacy|creation|connections|chat)\.spec\.ts/
+  /(sign-in|agents|dashboard|runs|layout|privacy|creation|draft|connections|connect|schedule|chat)\.spec\.ts/
 
 const ciProjects = [
   {

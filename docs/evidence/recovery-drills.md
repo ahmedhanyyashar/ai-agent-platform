@@ -16,29 +16,29 @@ Run on 2026-12-10 with `pnpm drills`.
 ## Worker crash during a run
 
 - A worker process took the run and was killed with the run running (heartbeat window 30 s).
-- A second worker took the run after 90.22 s and the run ended completed.
+- A second worker took the run after 69.20 s and the run ended completed.
 
 ## Lease expiry
 
 - The job's active-time limit was set to 20 s for the drill (deployed: 960 s) and restored afterwards.
-- 2 worker(s) held the job; it expired and was retried once (2 attempts in all); the run ended failed with reason service_error after 42.53 s.
+- 2 worker(s) held the job; it expired and was retried once (2 attempts in all); the run ended failed with reason service_error after 42.72 s.
 
 ## Lease expiry, one worker
 
 - The job's active-time limit was set to 20 s for the drill (deployed: 960 s) and restored afterwards.
-- 1 worker(s) held the job; it expired and was retried once (2 attempts in all); the run ended failed with reason service_error after 42.59 s.
+- 1 worker(s) held the job; it expired and was retried once (2 attempts in all); the run ended failed with reason service_error after 42.23 s.
 
 ## Every interrupted run reaches an end
 
 - 12 runs queued, 5 worker processes each held one; 5 runs were running when all 5 were killed.
-- Two replacement workers took the rest. Runs not yet ended after 85.41 s: 0.
+- Two replacement workers took the rest. Runs not yet ended after 82.91 s: 0.
 - Final states of every run in the database: completed 13, failed 2.
-- Limit in the target: every run ended within 20 minutes of starting; this drill ended all runs 85.41 s after the kill.
+- Limit in the target: every run ended within 20 minutes of starting; this drill ended all runs 82.91 s after the kill.
 
 ## Restore from a backup
 
-- Backup of 136 KiB (custom format) took 0.44 s.
-- Restore into a new, empty database took 0.65 s.
+- Backup of 137 KiB (custom format) took 0.39 s.
+- Restore into a new, empty database took 0.62 s.
 - Accounts, agents, runs and a checksum of every run and its state match between the source and the restored copy (15 accounts, 15 agents, 15 runs).
 - This is a dump and restore on one container. It shows the data survives a restore; it does not measure the managed store's backup, point-in-time recovery or the loss window.
 

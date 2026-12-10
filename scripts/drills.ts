@@ -2,6 +2,8 @@ import { spawn, spawnSync } from "node:child_process"
 import { mkdirSync, writeFileSync } from "node:fs"
 import { setTimeout as sleep } from "node:timers/promises"
 
+import { format, resolveConfig } from "prettier"
+
 import {
   createAccountWithIdentity,
   withSystem,
@@ -388,9 +390,15 @@ const lines = [
   "",
 ]
 mkdirSync("docs/evidence", { recursive: true })
+const reportFile = "docs/evidence/recovery-drills.md"
+// formatted as the repository formats markdown, so a rerun differs only in
+// its figures
 writeFileSync(
-  "docs/evidence/recovery-drills.md",
-  lines.join("\n")
+  reportFile,
+  await format(lines.join("\n"), {
+    ...(await resolveConfig(reportFile)),
+    filepath: reportFile,
+  })
 )
 log("report written to docs/evidence/recovery-drills.md")
 process.exit(results.every((r) => r.pass) ? 0 : 1)

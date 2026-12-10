@@ -77,3 +77,23 @@ export function validateResult(
   }
   return out
 }
+
+// What a failed run produced before it stopped: the results of its succeeded
+// steps, one list item each, cut to a readable length. Null when none worked.
+export function partialResult(
+  performed: string[]
+): RunResult | null {
+  if (performed.length === 0) return null
+  const cut = (text: string) =>
+    text.length > 300 ? `${text.slice(0, 300)}…` : text
+  return {
+    sections: [
+      {
+        name: "Completed steps",
+        type: "list",
+        value: performed.map(cut),
+      },
+    ],
+    references: [],
+  }
+}

@@ -32,8 +32,8 @@ function load(): Promise<Client> | null {
         api_host:
           process.env.NEXT_PUBLIC_POSTHOG_HOST ??
           "https://eu.i.posthog.com",
-        // nothing is written to cookies or local storage
-        persistence: "memory",
+        // no cookie, no storage; PostHog derives the visitor id on its server
+        cookieless_mode: "always",
         person_profiles: "never",
         autocapture: false,
         capture_pageview: false,

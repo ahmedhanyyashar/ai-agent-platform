@@ -4,19 +4,23 @@ The demo counts how far visitors get through its main journey. It uses PostHog, 
 
 ## What is collected
 
-- One page view per route change. Ids in the path are replaced by `:id`.
+- One page view per route change.
 - The events below, each with at most one property from a fixed list of values.
 - Every event carries the property `product` with the value `ai-agent-platform`.
 - The browser's standard request data that PostHog records with any event (user agent, screen size, referrer).
 
 ## What is not collected
 
-- No cookie and no local or session storage entry. The visitor id lives in memory and is gone on the next full page load, so events are counted, not followed from one visitor across page loads.
+- No cookie and no local or session storage entry. PostHog runs in cookieless server hash mode: the visitor id is derived on PostHog's server from request data and a rotating salt, so a funnel holds across full page loads and no id is kept on the device.
 - No identification of a person: no account id, email or name, and no person profiles.
 - No autocapture: clicks, form values and text typed are not read.
 - No session replay unless `NEXT_PUBLIC_POSTHOG_REPLAY=1`. When on, all inputs and all text are masked.
 
+Ids are stripped from every event path: the current URL, the path and the referrer of every event, page views included, carry `:id` in place of any id.
+
 Because nothing is stored on the visitor's device, there is no consent banner.
+
+The PostHog project must have the cookieless server hash mode setting turned on (project settings, Web analytics). With it off, PostHog ignores every event this app sends.
 
 ## Settings
 

@@ -54,7 +54,8 @@ describe("analytics", () => {
     const options = posthog.init.mock.calls[0][1]
     expect(options).toMatchObject({
       api_host: "http://localhost:9999",
-      persistence: "memory",
+      cookieless_mode: "always",
+      person_profiles: "never",
       autocapture: false,
       disable_session_recording: true,
     })

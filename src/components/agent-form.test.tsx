@@ -71,6 +71,47 @@ describe("AgentForm", () => {
     expect((await axe(container)).violations).toEqual([])
   })
 
+  it("a schedule the server refuses is marked, focused and explained beside it", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        Response.json({
+          ok: true,
+          timezone: "UTC",
+          times: [],
+        })
+      )
+    )
+    const onSubmit = vi.fn().mockResolvedValue({
+      fields: ["schedule"],
+      message: "That date and time are in the past.",
+    })
+    render(
+      <AgentForm
+        initial={{
+          ...initial,
+          objective: "Summarise",
+          schedule: {
+            kind: "once",
+            at: "2001-01-01T09:00",
+          },
+        }}
+        submitLabel="Save"
+        onSubmit={onSubmit}
+      />
+    )
+    fireEvent.click(screen.getByText("Save"))
+    const at = screen.getByLabelText("Date and time")
+    await vi.waitFor(() => expect(at).toHaveFocus())
+    expect(at).toHaveAttribute("aria-invalid", "true")
+    expect(
+      screen.getByText(
+        "That date and time are in the past."
+      )
+    ).toHaveAttribute("id", "schedule-error")
+    vi.unstubAllGlobals()
+  })
+
   it("asks in a dialog before a link leaves unsaved changes", async () => {
     render(
       <>

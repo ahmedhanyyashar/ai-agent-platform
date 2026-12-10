@@ -74,4 +74,16 @@ test("a schedule in the past is named as a problem in the editor", async ({
       hasText: "That date and time are in the past.",
     })
   ).toBeVisible()
+
+  // the server refuses the save: the field is marked, focused and the
+  // reason shows beside it
+  await page
+    .getByRole("button", { name: "Save changes" })
+    .click()
+  const at = page.getByLabel("Date and time")
+  await expect(at).toHaveAttribute("aria-invalid", "true")
+  await expect(at).toBeFocused()
+  await expect(page.locator("#schedule-error")).toHaveText(
+    "That date and time are in the past."
+  )
 })

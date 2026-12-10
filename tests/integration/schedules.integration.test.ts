@@ -135,6 +135,7 @@ describe("schedules", () => {
       ok: false,
       reason: "invalid",
       fields: ["schedule"],
+      message: "That date and time are in the past.",
     })
   })
 

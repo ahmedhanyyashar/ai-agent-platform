@@ -10,6 +10,14 @@ The platform is a web application with a run worker and an action gateway. Agent
 
 More views, including dark and phone, are in [docs/images](docs/images).
 
+## What runs where
+
+- Web application (Next.js, port 3000): screens, sign-in, agent creation, chat and the operator console. Drafts and chat answers come from the reasoning service (Gemini through the Vercel AI SDK, behind `src/modules/model-gateway`).
+- Run worker (port 4001): takes runs from the queue (pg-boss on PostgreSQL), runs the step loop, and keeps the saved partial result of a run that fails.
+- Action gateway (port 4002): the only holder of app credentials; checks the run token and permissions and journals every action.
+- PostgreSQL: accounts, agents, runs, results, the queue and the journal.
+- Staging runs the services at zero minimum instances on a shared-core database; the design is in [ops/infra](ops/infra/README.md).
+
 ## Run it locally
 
 You need Node.js, pnpm and Docker.
@@ -22,14 +30,14 @@ pnpm db:migrate
 pnpm dev
 ```
 
-`pnpm dev` first starts the database container if it is not running, then serves the web application on http://localhost:3000 and starts the worker (port 4001) and the gateway (port 4002). Open the sign-in page and choose Try the demo: the new demo account has three sample agents with their run history.
+`pnpm dev` first starts the database container if it is not running, then serves the web application on http://localhost:3000 and starts the worker (port 4001) and the gateway (port 4002). Open the sign-in page and choose Try the demo: the new demo account has three sample agents with their run history. Creating an agent from a description needs the reasoning service; the rest of the demo works without it.
 
 The database is needed before the first `pnpm db:migrate`, which is why the steps above start it; later sessions need only `pnpm dev`.
 
 Settings are in `.env` (the template is `.env.example`):
 
 - Sign-in providers: `AUTH_PROVIDERS` and `ALLOWED_IDENTITIES`. Without them only the demo sign-in is offered. `OPERATOR_IDENTITIES` lists who may sign in at `/operator`.
-- Reasoning service: `MODEL_PROVIDER` (`openai`, `anthropic` or `google`), `MODEL_NAME` and `MODEL_API_KEY`. Without all three, creating agents from a description, chat answers and runs of configured agents report that the service is unavailable.
+- Reasoning service: `MODEL_PROVIDER` (`openai`, `anthropic` or `google`), `MODEL_NAME` and `MODEL_API_KEY`. The project is developed and measured with Gemini (`MODEL_PROVIDER=google`, `MODEL_NAME=gemini-3.5-flash`) on a free-tier key. Without all three, creating agents from a description, chat answers and runs of configured agents report that the service is unavailable. A call the provider refuses (for example a spent quota) is a failed model call, shown as a failure with a retry.
 - Apps: `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`, `SLACK_CLIENT_ID` and `SLACK_CLIENT_SECRET`, `NOTION_CLIENT_ID` and `NOTION_CLIENT_SECRET`. An app without its client settings is listed as not available; the sample apps need none.
 
 Stop with Ctrl+C and `docker compose -f docker/compose.yaml down`.
@@ -62,5 +70,7 @@ pnpm test:e2e
 ## Documentation
 
 - [Architecture](docs/architecture.md): how the system is built, where code lives and the rules between folders.
+- [Known limitations](docs/known-limitations.md): what the product does not do yet.
+- [Evidence](docs/evidence): accessibility, browser matrix, cost, draft quality, briefing, load, recovery drills and the usability pass with the real model.
 - [Contributing](CONTRIBUTING.md): commands, naming, tests and commits.
 - `AGENTS.md` holds the working rules for coding agents.

@@ -55,17 +55,32 @@ check is now scoped to the main region.
 
 ## Journey to spec map
 
-| Journey                                     | Specs that cover it                                               | Coverage                                                 |
-| ------------------------------------------- | ----------------------------------------------------------------- | -------------------------------------------------------- |
-| J-1 Sign up, reach a dashboard              | `sign-in` (demo sign-in, guard, sign out), `dashboard`            | Demo path only; no identity-provider sign-up             |
-| J-2 Create an agent from a description      | `creation` (template without a reasoning service creates nothing) | Failure exit only; no clarification, draft or quota path |
-| J-3 Review, edit and save a generated agent | `agents` (edit, pause, resume, delete)                            | Edit of a saved agent; no draft review                   |
-| J-4 Connect an app an agent needs           | `connections` (disconnect, agent needs a connection)              | Disconnect only; no connect or authorization step        |
-| J-5 Run an agent now and read the result    | `runs` (completes with events, events resume, failed run)         | Covered                                                  |
-| J-6 Schedule an agent, run unattended       | `dashboard` sets a schedule through the API as setup              | No spec runs a due schedule or the schedule editor       |
+| Journey                                     | Specs that cover it                                           | Coverage                                                                      |
+| ------------------------------------------- | ------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| J-1 Sign up, reach a dashboard              | `sign-in` (demo sign-in, guard, sign out), `dashboard`        | Demo path only; no identity-provider sign-up (not producible)                 |
+| J-2 Create an agent from a description      | `creation`, `draft` (question, failed draft and retry, quota) | Covered; the sessions are scripted at the route (no reasoning service)        |
+| J-3 Review, edit and save a generated agent | `agents`, `draft` (assumptions, required field marked, save)  | Covered; the save answer is scripted; leaving with unsaved changes not walked |
+| J-4 Connect an app an agent needs           | `connections`, `connect` (demo refusal, approved return)      | Return banner covered; the approval at the app is not producible              |
+| J-5 Run an agent now and read the result    | `runs` (completes with events, events resume, failed run)     | Covered                                                                       |
+| J-6 Schedule an agent, run unattended       | `schedule` (editor, next due time, past date named)           | Editor covered; no spec shows a due run started by the worker                 |
 
-No journey is without a spec. Four are covered in part (see the Coverage column); none of the gaps
-is browser-specific.
+Run on 2026-12-10: 25 tests passed on chromium (new: `draft` 4, `connect` 2, `schedule` 2). The new
+specs also passed on narrow (8 tests). `draft`, `connect` and `schedule` are in the primary pattern
+and run on firefox and webkit in CI only.
+
+Not producible, with the missing input:
+
+- J-1 identity-provider sign-up: `AUTH_PROVIDERS` is not set on the stack, so no provider button
+  shows. It needs an HTTPS OpenID Connect issuer that the development server trusts (discovery runs
+  without insecure requests) and its client id and secret.
+- J-2 and J-3 with a real model: `MODEL_PROVIDER`, `MODEL_NAME` and `MODEL_API_KEY`; the sessions
+  are scripted instead, so the draft content is not evidence.
+- J-4 authorization at the app: `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` (or Slack or Notion),
+  and a non-demo account; with no client the Connect link is not offered, and a demo account is
+  refused. The approved return is scripted at the start route.
+- J-6 due run: a spec that set a daily schedule, then moved `next_due_at` and `schedule_cursor`
+  into the past, saw no scheduled run within 45 seconds with the worker started by the config.
+  Cause not found; open.
 
 ## Findings
 

@@ -1,7 +1,7 @@
 region      = "europe-west1"
 environment = "staging"
 
-database_tier         = "db-custom-2-7680"
+database_tier         = "db-f1-micro"
 database_version      = "POSTGRES_18"
 backup_retention_days = 7
 

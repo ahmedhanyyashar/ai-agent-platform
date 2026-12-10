@@ -12,7 +12,7 @@ resource "google_artifact_registry_repository" "images" {
     action = "KEEP"
 
     most_recent_versions {
-      keep_count = 20
+      keep_count = 5
     }
   }
 }

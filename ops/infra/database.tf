@@ -7,8 +7,12 @@ resource "google_sql_database_instance" "this" {
   settings {
     tier                        = var.database_tier
     edition                     = "ENTERPRISE"
-    availability_type           = "REGIONAL"
+    availability_type           = "ZONAL"
+    activation_policy           = var.database_activation_policy
+    disk_size                   = 10
+    disk_type                   = "PD_SSD"
     disk_autoresize             = true
+    disk_autoresize_limit       = 20
     deletion_protection_enabled = var.deletion_protection
 
     ip_configuration {
@@ -19,8 +23,7 @@ resource "google_sql_database_instance" "this" {
 
     backup_configuration {
       enabled                        = true
-      point_in_time_recovery_enabled = true
-      transaction_log_retention_days = var.backup_retention_days
+      point_in_time_recovery_enabled = false
 
       backup_retention_settings {
         retained_backups = var.backup_retention_days

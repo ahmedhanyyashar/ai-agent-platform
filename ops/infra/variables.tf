@@ -38,9 +38,20 @@ variable "database_version" {
   description = "Cloud SQL Postgres version."
 }
 
+variable "database_activation_policy" {
+  type        = string
+  description = "ALWAYS runs the database; NEVER stops it (storage is still billed)."
+  default     = "ALWAYS"
+
+  validation {
+    condition     = contains(["ALWAYS", "NEVER"], var.database_activation_policy)
+    error_message = "database_activation_policy is ALWAYS or NEVER."
+  }
+}
+
 variable "backup_retention_days" {
   type        = number
-  description = "Days of point-in-time recovery logs kept."
+  description = "Automated backups kept."
 }
 
 variable "web_max_instances" {

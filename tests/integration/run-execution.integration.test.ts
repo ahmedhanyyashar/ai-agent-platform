@@ -362,6 +362,44 @@ describe("run execution", () => {
     }
   })
 
+  it("a run that fails after a succeeded step keeps what the step produced, and it stays final", async () => {
+    await store.pool.query(
+      "update agent_versions set output_format = 'Summary: text'"
+    )
+    const { run } = await execute([
+      { text: "", actions: [{ name: "fake.noop" }] },
+      { text: "not json" },
+    ])
+    expect(run).toMatchObject({
+      status: "failed",
+      failureReason: "invalid_result",
+    })
+    const { rows } = await store.pool.query(
+      "select sections from results where run_id = $1",
+      [run?.id]
+    )
+    expect(rows).toHaveLength(1)
+    expect(rows[0].sections).toEqual([
+      {
+        name: "Completed steps",
+        type: "list",
+        value: [expect.stringMatching(/^fake\.noop: /)],
+      },
+    ])
+    await expect(
+      store.pool.query("update results set sections = '[]'")
+    ).rejects.toThrow(/result cannot be changed/)
+  })
+
+  it("a run that fails before any step worked stores no result", async () => {
+    const { run } = await execute(null)
+    expect(run?.status).toBe("failed")
+    const { rows } = await store.pool.query(
+      "select count(*)::int as n from results"
+    )
+    expect(rows[0].n).toBe(0)
+  })
+
   it("an app action whose credential is gone fails the run with connection_invalid", async () => {
     const saved = await saveAgent(store.db, accountId, {
       name: "GitHub agent",

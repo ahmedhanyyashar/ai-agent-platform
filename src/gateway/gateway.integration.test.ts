@@ -3,6 +3,7 @@ import { mkdtemp } from "node:fs/promises"
 import type { AddressInfo } from "node:net"
 import { tmpdir } from "node:os"
 import path from "node:path"
+import { setTimeout as delay } from "node:timers/promises"
 
 import {
   afterAll,
@@ -159,6 +160,48 @@ describe("action gateway", () => {
     expect((await act(foreign, "noop")).body.reason).toBe(
       "run is not active"
     )
+  })
+
+  it("an action whose caller disconnected before it started is neither performed nor journaled", async () => {
+    const t = await token(a)
+    const before = await events(a)
+    // Holding the runs table keeps the gateway's run lookup waiting,
+    // so the client leaves while the action has not started
+    const holder = await store.pool.connect()
+    const client = new AbortController()
+    try {
+      await holder.query("begin")
+      await holder.query(
+        "lock table runs in access exclusive mode"
+      )
+      const sent = fetch(`${url}/actions`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          runToken: t,
+          app: "fake",
+          action: "mutate",
+          arguments: {},
+          idempotencyKey: "k-abandoned",
+        }),
+        signal: client.signal,
+      }).catch(() => "aborted")
+      for (;;) {
+        const waiting = await store.pool.query(
+          "select 1 from pg_locks where relation = 'runs'::regclass and not granted"
+        )
+        if (waiting.rowCount) break
+        await delay(10)
+      }
+      client.abort()
+      expect(await sent).toBe("aborted")
+      await delay(200)
+    } finally {
+      await holder.query("commit")
+      holder.release()
+    }
+    await delay(300)
+    expect(await events(a)).toEqual(before)
   })
 
   it("a token request without the worker credential gets 401 and no token", async () => {

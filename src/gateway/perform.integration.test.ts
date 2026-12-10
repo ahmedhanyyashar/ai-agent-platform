@@ -1,5 +1,6 @@
 import { randomBytes } from "node:crypto"
 import type { AddressInfo } from "node:net"
+import { setTimeout as delay } from "node:timers/promises"
 
 import {
   afterAll,
@@ -35,6 +36,7 @@ const credential = canaries().token
 type Seen = { url: string; authorization: string | null }
 let seen: Seen[] = []
 let answer: () => Response = () => Response.json([])
+let duringPerform: (() => Promise<void>) | undefined
 const transport = (async (
   url: string,
   init?: RequestInit
@@ -45,6 +47,7 @@ const transport = (async (
       "authorization"
     ),
   })
+  await duringPerform?.()
   return answer()
 }) as unknown as typeof fetch
 
@@ -128,6 +131,7 @@ async function connect(
 beforeEach(async () => {
   await store.reset()
   seen = []
+  duringPerform = undefined
   answer = () => Response.json([])
   accountId = await withSystem(store.db, "auth", (scope) =>
     createAccountWithIdentity(scope, {
@@ -156,6 +160,36 @@ beforeEach(async () => {
 })
 
 describe("adapter perform path", () => {
+  it("an action already started finishes and is journaled when its caller disconnects", async () => {
+    await connect()
+    const client = new AbortController()
+    duringPerform = async () => {
+      client.abort()
+      await delay(200)
+    }
+    const { runToken } = await post("/run-tokens", {
+      runId,
+    })
+    const sent = await fetch(`${url}/actions`, {
+      method: "POST",
+      body: JSON.stringify({
+        runToken,
+        app: "github",
+        action: "list_issues",
+        arguments: { repository: "octo/repo" },
+        idempotencyKey: "k-started",
+      }),
+      signal: client.signal,
+    }).catch(() => "aborted")
+    expect(sent).toBe("aborted")
+    await delay(500)
+    expect(seen).toHaveLength(1)
+    expect(await events()).toEqual([
+      "github.list_issues:started",
+      "github.list_issues:succeeded",
+    ])
+  })
+
   it("reads the credential through the gateway identity, calls the app with it and never returns it", async () => {
     answer = () =>
       Response.json([

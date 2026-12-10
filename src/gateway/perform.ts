@@ -59,15 +59,21 @@ const refused = (
 
 // Checks the token, the run's state, the permission snapshot and the mode,
 // then calls the adapter. Every attempt on a live run is journaled with its
-// outcome, refusals included.
+// outcome, refusals included. A caller that disconnected (the signal is
+// aborted) before the action started has it neither performed nor journaled;
+// an action already started finishes and is journaled.
 export async function performAction(
   deps: GatewayDeps,
-  request: PerformActionRequest
+  request: PerformActionRequest,
+  signal?: AbortSignal
 ): Promise<PerformActionResponse> {
   const token = deps.tokens.verify(request.runToken)
   if (!token.ok) return refused(`token ${token.reason}`)
   const { runId, accountId } = token.claims
   const step = `${request.app}.${request.action}`
+
+  const abandoned = () => refused("caller disconnected")
+  if (signal?.aborted) return abandoned()
 
   const journal = (
     outcome: "started" | "succeeded" | "failed" | "refused"
@@ -93,6 +99,7 @@ export async function performAction(
   ) {
     return refused("run is not active")
   }
+  if (signal?.aborted) return abandoned()
 
   const adapter = adapters.find(
     (a) => a.app === request.app

@@ -67,6 +67,11 @@ export function createGatewayServer(
       })
       res.end(JSON.stringify(body))
     }
+    // the caller closing the connection before the answer is sent
+    const disconnected = new AbortController()
+    res.on("close", () => {
+      if (!res.writableEnded) disconnected.abort()
+    })
     const requestId =
       header(req.headers["x-request-id"]) ?? newRequestId()
     void withCorrelation(
@@ -91,7 +96,8 @@ export function createGatewayServer(
           }
           const response = await performAction(
             deps,
-            parsed.data
+            parsed.data,
+            disconnected.signal
           )
           log.info("action handled", {
             app: parsed.data.app,

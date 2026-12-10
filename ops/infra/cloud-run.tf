@@ -8,8 +8,8 @@ resource "google_cloud_run_v2_service" "backend" {
     service_account = google_service_account.backend.email
 
     scaling {
-      # the worker runs in this container; its scheduler loop must stay alive to answer due schedules
-      min_instance_count = 1
+      # the worker runs in this container: a schedule that comes due while no instance runs is answered after the next request wakes the backend
+      min_instance_count = 0
       max_instance_count = var.backend_max_instances
     }
 

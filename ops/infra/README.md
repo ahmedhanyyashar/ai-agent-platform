@@ -16,25 +16,25 @@ The gateway and worker service accepts only internal traffic and only the web se
 
 ## Cost and what the staging design gives up
 
-Staging is a lean demo design: Cloud SQL `db-f1-micro` (0.6 GiB, shared core), `ZONAL`, 10 GiB SSD (autoresize limit 20), point-in-time recovery off, 7 automated backups; web at zero minimum instances; the gateway and worker service at one minimum instance; the registry keeps 5 images. Prices are from the Google Cloud pricing pages read on 2026-12-10, in USD, for 730 h a month in europe-west1, before the Cloud Run free tier.
+Staging is a lean demo design: Cloud SQL `db-f1-micro` (0.6 GiB, shared core), `ZONAL`, 10 GiB SSD (autoresize limit 20), point-in-time recovery off, 7 automated backups; web and the gateway and worker service both at zero minimum instances; the registry keeps 5 images. Prices are from the Google Cloud pricing pages read on 2026-12-10, in USD, for 730 h a month in europe-west1, before the Cloud Run free tier.
 
-| Case                                                                                | Idle per month | Demo month (60 active hours per service, 100k requests) |
-| ----------------------------------------------------------------------------------- | -------------- | ------------------------------------------------------- |
-| Database always on (`database_activation_policy = "ALWAYS"`, default): final design | 16.9           | 25.8                                                    |
-| Database stopped (`NEVER`), backend still at one instance                           | 9.3            | 18.4 with the database running 60 h                     |
-| Database stopped and both services at zero (not what the code sets)                 | 2.7            | 12.4                                                    |
+| Case                                                                  | Idle per month | Demo month (60 active hours per service, 100k requests) |
+| --------------------------------------------------------------------- | -------------- | ------------------------------------------------------- |
+| Database stopped (`NEVER`) and both services at zero: the design      | 2.7            | 12.4 with the database running 60 h                     |
+| Database always on (`database_activation_policy = "ALWAYS"`, default) | 10.4           | 19.4                                                    |
+| For real users: database always on, backend at one instance           | 16.9           | 25.8                                                    |
 
 The base is 2.7 idle: storage 1.70, backups 0.24, registry 0.10, key 0.06, secrets 0.48. A running `db-f1-micro` adds 7.67 (0.63 for 60 hours). The backend's minimum instance adds 6.57 (0.0000025 USD per second over 2,628,000 s) and about 6.0 in a demo month, since 60 hours are already billed as active. The demo column adds Cloud Run active time of about 9.3 and 0.2 for registry and key.
 
-The final design is the first row: 16.9 a month idle and 25.8 in a demo month, so it is over 15 USD (about 6 USD less in a demo month if the Cloud Run free tier applies; not confirmed). Under 15 needs both services at zero and the database stopped, which leaves due scheduled runs unanswered (below).
+The design is the first row: 2.7 a month idle and 12.4 in a demo month, under 15 USD (less if the Cloud Run free tier applies; not confirmed). The cost is that due scheduled runs are answered only while an instance runs (below).
 
 What it gives up: no high availability and no SLA (shared core is for test and development), 0.6 GiB of memory, no point-in-time recovery (restore only to a daily backup), a cold start on the first web request, and a database stopped with `NEVER` must be set back to `ALWAYS` and applied before a demo. A stopped database still bills storage.
 
-### Why the backend keeps one instance
+### Scheduled runs and the zero minimum
 
-The gateway and the worker run in one container (the last line of the `Dockerfile` starts `dist/worker/main.mjs` in the background and the gateway in front). The worker starts `schedulerLoop` ([src/worker/main.ts](../../src/worker/main.ts) lines 40-48), which calls `tick(db)` every 15 s ([src/worker/scheduler-loop.ts](../../src/worker/scheduler-loop.ts) lines 23-28 and 43) and also drains the run queue (`workRuns`, main.ts lines 49-72). Only that loop answers a due schedule, so at zero instances a scheduled run waits until a request wakes the backend. The minimum stays 1 on the backend only.
+The gateway and the worker run in one container (the last line of the `Dockerfile` starts `dist/worker/main.mjs` in the background and the gateway in front). The worker starts `schedulerLoop` ([src/worker/main.ts](../../src/worker/main.ts) lines 40-48), which calls `tick(db)` every 15 s ([src/worker/scheduler-loop.ts](../../src/worker/scheduler-loop.ts) lines 23-28 and 43) and also drains the run queue (`workRuns`, main.ts lines 49-72). Only that loop answers a due schedule, so at zero instances a scheduled run waits until a request wakes the backend, then starts late. A schedule set during a demo fires on time while the backend is awake. For real users the backend takes a minimum of 1 with always-allocated CPU (`cpu_idle = false`, not priced here; the last table row shows the instance cost without it).
 
-Two limits remain. CPU is request-billed (`cloud-run.tf` sets no `cpu_idle`), so Cloud Run may throttle the container between requests and slow the loop; always-allocated CPU would cost more and was not priced. A stopped database also leaves the loop with nothing to do: each tick fails and is logged.
+A stopped database leaves the loop with nothing to do: each tick fails and is logged.
 
 ### Checks for `db-f1-micro`
 

@@ -30,6 +30,7 @@ What the product does not do yet, or does only in part. Each item is a stated bo
 ## Operations
 
 - The hosting provider, a staging environment and a load test at scale are not done. Scheduling with several instances is tested with two schedulers, not at scale.
+- The staging design runs both services at zero minimum instances and a stopped database between demos. A scheduled run that comes due while no instance runs starts after the next request wakes the backend, and the database must be started before a demo.
 - The privacy wording is provisional until it is reviewed.
 - The browser journeys and the full-surface accessibility audit (`pnpm test:e2e`) run on a developer machine on chromium only; the firefox, webkit and 360 px projects are added when the `CI` variable is set. The CI workflow does not run them, because they need the web application, the worker, the gateway and a migrated development database. The component-level accessibility checks do run in CI with the unit tests.
 - Webkit is supported, with a longer wait in end-to-end tests.

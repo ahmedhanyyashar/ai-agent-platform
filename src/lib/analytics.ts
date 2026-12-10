@@ -19,6 +19,33 @@ export type AnalyticsEvents = {
 
 type Client = typeof import("posthog-js").default
 
+type CaptureResult = import("posthog-js").CaptureResult
+
+const urlKeys = [
+  "$current_url",
+  "$pathname",
+  "$referrer",
+  "$initial_current_url",
+  "$initial_pathname",
+  "$initial_referrer",
+  "$session_entry_url",
+  "$session_entry_pathname",
+  "$session_entry_referrer",
+  "$prev_pageview_pathname",
+  "$external_click_url",
+]
+
+function stripIds(event: CaptureResult | null) {
+  const props = event?.properties
+  if (props) {
+    for (const key of urlKeys) {
+      if (typeof props[key] === "string")
+        props[key] = pagePath(props[key])
+    }
+  }
+  return event
+}
+
 let client: Promise<Client> | null = null
 
 function load(): Promise<Client> | null {
@@ -39,25 +66,7 @@ function load(): Promise<Client> | null {
         capture_pageview: false,
         capture_pageleave: false,
         // paths carry ids; no event leaves with one
-        sanitize_properties: (props) => {
-          for (const key of [
-            "$current_url",
-            "$pathname",
-            "$referrer",
-            "$initial_current_url",
-            "$initial_pathname",
-            "$initial_referrer",
-            "$session_entry_url",
-            "$session_entry_pathname",
-            "$session_entry_referrer",
-            "$prev_pageview_pathname",
-            "$external_click_url",
-          ]) {
-            if (typeof props[key] === "string")
-              props[key] = pagePath(props[key])
-          }
-          return props
-        },
+        before_send: stripIds,
         disable_surveys: true,
         advanced_disable_flags: true,
         disable_session_recording: !replay,

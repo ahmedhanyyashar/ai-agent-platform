@@ -95,10 +95,11 @@ describe("analytics", () => {
     await vi.waitFor(() =>
       expect(posthog.init).toHaveBeenCalled()
     )
-    const sanitize = posthog.init.mock.calls[0][1]
-      .sanitize_properties as (
-      p: Record<string, unknown>
-    ) => Record<string, unknown>
+    const beforeSend = posthog.init.mock.calls[0][1]
+      .before_send as (e: {
+      event: string
+      properties: Record<string, unknown>
+    }) => { properties: Record<string, unknown> }
     const id = "123e4567-e89b-12d3-a456-426614174000"
     const keys = [
       "$current_url",
@@ -113,12 +114,15 @@ describe("analytics", () => {
       "$prev_pageview_pathname",
       "$external_click_url",
     ]
-    const out = sanitize(
-      Object.fromEntries(
+    const out = beforeSend({
+      event: "$pageview",
+      properties: Object.fromEntries(
         keys.map((k) => [k, `https://x.test/runs/${id}`])
-      )
-    )
+      ),
+    })
     for (const k of keys)
-      expect(out[k]).toBe("https://x.test/runs/:id")
+      expect(out.properties[k]).toBe(
+        "https://x.test/runs/:id"
+      )
   })
 })

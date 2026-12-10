@@ -57,3 +57,10 @@ Leave `NEXT_PUBLIC_POSTHOG_KEY` unset (or remove it) and rebuild. The browser th
 2. Walk the journey and check that the host receives the events above in order, each with `product`.
 3. In the browser's storage panel, check that cookies, local storage and session storage are empty.
 4. Build without the key and check that the network panel shows no request to the host.
+
+Events are sent one request each, at once, not in a batch, so a page view is stored even when the next page load follows within a second.
+
+### End-to-end tests
+
+- posthog-js drops every event from a headless browser. A test that expects events must hide `navigator.webdriver` and `navigator.userAgentData` and set a user agent without `HeadlessChrome`.
+- A production start (`pnpm start`) refuses to run without `TRUSTED_PROXY_HOPS`. For a local start with no proxy in front, set `TRUSTED_PROXY_HOPS=0`.

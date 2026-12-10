@@ -49,8 +49,13 @@ const catalogApps: CatalogApps = apps.map((e) => ({
 }))
 mkdirSync(outDir, { recursive: true })
 
+// The free tier allows 20 requests a day per model and project, and one
+// scenario makes up to 2, so a run stops after this many scenarios.
+const maxScenarios = Number(process.env.USABILITY_MAX ?? 10)
+let ran = 0
 const rows: string[] = []
 for (const p of prompts.prompts as ReferencePrompt[]) {
+  if (ran >= maxScenarios) break
   // A scenario with a saved output from a real answer is not run again, so
   // a stopped run continues where it ended.
   const saved = `${outDir}/${p.id}.json`
@@ -82,6 +87,18 @@ for (const p of prompts.prompts as ReferencePrompt[]) {
   )
   const seconds = (Date.now() - started) / 1000
   const session = result.ok ? result.session : null
+  if (
+    session?.status !== "clarifying" &&
+    session?.status !== "draft_ready"
+  ) {
+    // A failed or refused call is a provider limit or an outage, not a
+    // result: keep nothing for it and stop, so the next run continues here.
+    console.log(
+      `${p.id} ${session?.status ?? "refused"}: stopping, nothing saved`
+    )
+    break
+  }
+  ran += 1
   const draft = session?.draft ?? null
   const score =
     session?.status === "draft_ready"

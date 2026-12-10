@@ -334,7 +334,7 @@ test("every surface and state passes the automated audit", async ({
   )
   await page.goto("/apps?connected=github")
   await expect(
-    page.getByRole("link", { name: "Run it now" })
+    page.getByRole("button", { name: "Run it now" })
   ).toBeVisible()
   await audit("", "apps, agents work again")
 
@@ -375,6 +375,22 @@ test("every surface and state passes the automated audit", async ({
     .click()
   await expect(page.getByRole("alertdialog")).toBeVisible()
   await audit("", "agents, delete confirmation")
+  await page.keyboard.press("Escape")
+
+  // the account menu, open
+  await expect(async () => {
+    const item = page.getByRole("menuitem", {
+      name: "Account",
+    })
+    if (!(await item.isVisible())) {
+      await page
+        .getByRole("button", { name: /^Account/ })
+        .first()
+        .click()
+    }
+    await expect(item).toBeVisible({ timeout: 2_000 })
+  }).toPass()
+  await audit("", "account menu open")
   await page.keyboard.press("Escape")
 
   // agent setup: the leaving dialog, with unsaved edits

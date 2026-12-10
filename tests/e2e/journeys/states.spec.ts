@@ -1,4 +1,9 @@
-import { demoAccountId, seedAgent } from "../support/stack"
+import {
+  demoAccountId,
+  pool,
+  seedAgent,
+  seedConnection,
+} from "../support/stack"
 import { expect, test } from "../support/test"
 
 // Unsaved edits ask before the visitor leaves, and an app that
@@ -13,9 +18,11 @@ test("a user is asked before leaving unsaved edits, and a reconnected app names 
   await expect(page).toHaveURL("/")
   const accountId = await demoAccountId()
   const agentId = await seedAgent(accountId, "Inbox digest")
-  await seedAgent(accountId, "Repo watcher", [
-    { app: "github", actions: ["read_repo"] },
-  ])
+  const watcherId = await seedAgent(
+    accountId,
+    "Repo watcher",
+    [{ app: "github", actions: ["read_repo"] }]
+  )
 
   await page.goto(`/agents/${agentId}`)
   await page.getByRole("tab", { name: "Setup" }).click()
@@ -46,12 +53,20 @@ test("a user is asked before leaving unsaved edits, and a reconnected app names 
   await page.getByRole("button", { name: "Leave" }).click()
   await expect(page).toHaveURL(/\/agents$/)
 
+  // the connection the visitor has just made
+  await seedConnection(accountId, "github")
   await page.goto("/apps?connected=github")
   await expect(
     page.getByText("Repo watcher can work again.")
   ).toBeVisible()
+  // the button starts a run of the named agent
   await page
-    .getByRole("link", { name: "Run it now" })
+    .getByRole("button", { name: "Run it now" })
     .click()
-  await expect(page).toHaveURL(/\/agents$/)
+  await expect(page).toHaveURL(/\/runs\/[0-9a-f-]{36}$/)
+  const { rows } = await pool.query(
+    "select agent_id from runs where id = $1",
+    [page.url().split("/").pop()]
+  )
+  expect(rows[0].agent_id).toBe(watcherId)
 })

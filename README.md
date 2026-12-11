@@ -6,9 +6,11 @@ The platform is a web application with a run worker and an action gateway. Agent
 
 ## Demo
 
-[The demo video](docs/demo/demo.webm) (65 seconds, WebM) walks sign-in, creating an agent from a description, the dashboard, agents, runs, results, notifications, apps and account. The creation steps replay saved model outputs from [the usability pass](docs/evidence/usability-pass.md), not a live model call: the first question is the saved `gemini-3.5-flash` output for prompt p01, and the draft is the saved `gemini-3.5-flash-lite` output for prompt p31, because the configured model produced no draft in that pass.
+![A walk through the app: sign in, create an agent from a description, then the dashboard, agents, runs, results, notifications, apps and account](docs/images/demo.gif)
 
-More views, including dark and phone, are in [docs/images](docs/images).
+[Demo as MP4](docs/images/demo.mp4) · [Screenshots](docs/images) (light, dark and phone)
+
+The creation steps replay saved model outputs from [the usability pass](docs/evidence/usability-pass.md), not a live model call.
 
 ## What runs where
 

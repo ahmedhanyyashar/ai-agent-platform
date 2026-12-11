@@ -1,5 +1,6 @@
 import { cookies } from "next/headers"
 
+import { AppIcon } from "@/components/app-icon"
 import { DisconnectApp } from "@/components/disconnect-app"
 import { RunStarter } from "@/components/run-starter"
 import {
@@ -120,7 +121,7 @@ export default async function AppsPage({
             <ItemMedia>
               <Avatar size="lg">
                 <AvatarFallback className="rounded-lg bg-card">
-                  {app.name.slice(0, 1)}
+                  <AppIcon app={app.app} name={app.name} />
                 </AvatarFallback>
               </Avatar>
             </ItemMedia>

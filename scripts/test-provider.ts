@@ -35,5 +35,5 @@ try {
     error instanceof Error ? error.message : String(error)
   ).replaceAll(env.MODEL_API_KEY ?? "\0", "[key]")
   console.error(`FAIL ${env.MODEL_NAME}: ${message}`)
-  process.exit(1)
+  process.exitCode = 1
 }

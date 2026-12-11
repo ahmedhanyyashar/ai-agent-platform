@@ -30,6 +30,10 @@ test("an approved connection returns with the banner and the agent works again",
   await page
     .getByRole("button", { name: "Try the demo" })
     .click()
+  // the demo account exists once the browser has left the sign-in page
+  await page.waitForURL(
+    (url) => url.pathname !== "/sign-in"
+  )
   const accountId = await demoAccountId()
   const agentId = await seedAgent(
     accountId,
@@ -46,9 +50,12 @@ test("an approved connection returns with the banner and the agent works again",
   await page.route(
     "**/api/v1/connections/start*",
     (route) =>
+      // a redirect status cannot be fulfilled in WebKit, so the page
+      // sends the browser on itself
       route.fulfill({
-        status: 302,
-        headers: { location: "/apps?connected=github" },
+        status: 200,
+        contentType: "text/html",
+        body: '<meta http-equiv="refresh" content="0;url=/apps?connected=github">',
       })
   )
   // with no app client the Connect link is not offered, so the start

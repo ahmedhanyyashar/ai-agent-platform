@@ -49,6 +49,7 @@ Root scripts.
 | `pnpm eval:drafts`   | Scores drafts of the 50 reference prompts (scripted mock model)                                  |
 | `pnpm eval:briefing` | Traces the briefing of 20 fixed run histories to run records                                     |
 | `pnpm eval:cost`     | Prices the metered usage of 6 fixed agents' runs (scripted mock model); exit 1 above the ceiling |
+| `pnpm test:provider` | One real model call with the configured key; PASS with latency or the provider error             |
 | `pnpm test:suites`   | Isolation, credential, adversarial and connector suites                                          |
 | `pnpm db:generate`   | Generates a migration from table changes                                                         |
 | `pnpm db:migrate`    | Applies migrations, including the hand-written ones                                              |

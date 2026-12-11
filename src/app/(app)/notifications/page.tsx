@@ -56,8 +56,8 @@ export default async function NotificationsPage() {
               variant="outline"
               className={
                 n.kind === "run_failed"
-                  ? "border-l-3 border-l-danger"
-                  : "border-l-3 border-l-warning"
+                  ? "border-danger"
+                  : "border-warning"
               }
             >
               <ItemContent>

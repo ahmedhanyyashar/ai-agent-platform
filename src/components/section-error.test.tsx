@@ -15,10 +15,10 @@ vi.mock("next/navigation", () => ({
 
 it("a section that could not load names itself and offers Try again", async () => {
   const { container } = render(
-    <SectionError name="Needs you" />
+    <SectionError name="Needs attention" />
   )
   expect(
-    screen.getByText("Needs you could not be loaded.")
+    screen.getByText("Needs attention could not be loaded.")
   ).toBeVisible()
   fireEvent.click(screen.getByText("Try again"))
   expect(refresh).toHaveBeenCalled()

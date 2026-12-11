@@ -71,7 +71,7 @@ export default async function DashboardPage() {
     return (
       <main className="flex flex-col gap-8">
         {title}
-        <SectionError name="Needs you" />
+        <SectionError name="Needs attention" />
         <SectionError name="Latest results" />
         <SectionError name="Coming up" />
       </main>
@@ -112,7 +112,7 @@ export default async function DashboardPage() {
         <div className="flex flex-col gap-8 lg:col-span-2">
           <section className="flex flex-col gap-3">
             <h2 className="flex items-center gap-2">
-              Needs you
+              Needs attention
               {summary.attention.length > 0 ? (
                 <span className="text-muted-foreground">
                   {summary.attention.length}
@@ -138,7 +138,7 @@ export default async function DashboardPage() {
                     <Item
                       key={`failed-${item.agentId}`}
                       variant="outline"
-                      className="border-l-3 border-l-danger"
+                      className="border-danger"
                     >
                       <ItemMedia variant="icon">
                         <CircleAlert className="text-danger" />
@@ -167,7 +167,7 @@ export default async function DashboardPage() {
                     <Item
                       key={`connect-${item.agentId}`}
                       variant="outline"
-                      className="border-l-3 border-l-warning"
+                      className="border-warning"
                     >
                       <ItemMedia variant="icon">
                         <Plug className="text-warning" />

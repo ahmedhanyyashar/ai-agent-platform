@@ -90,7 +90,7 @@ These states of the screens document are not audited, each with the input it nee
   sign-in; the stack has none. The two refusal banners above use the same markup.
 - Home loading: the skeleton of `loading.tsx` shows only while the server answers slowly; the stack
   has no input that holds a page render.
-- Home section error banners (Needs you, Latest results, Coming up): need a failing database call
+- Home section error banners (Needs attention, Latest results, Coming up): need a failing database call
   in the page render; the stack cannot make one, so only the component test
   `src/components/section-error.test.tsx` reaches them.
 - Chat, an answer from the reasoning service: needs a model that answers the question; the stack

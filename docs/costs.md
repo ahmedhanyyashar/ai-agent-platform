@@ -71,7 +71,7 @@ Provider gcp, region europe-west1, terraform input, 83 resources. Prices dated 2
 ### Rerun
 
 ```
-tools cost report ../../../../AppData/Local/Temp/claude/s/196850771569/scratchpad/aap-plan2.json --out docs/costs.md
+tools cost report <stack-file> --out docs/costs.md
 ```
 
 <!-- tools-cost:end -->

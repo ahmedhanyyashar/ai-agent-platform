@@ -19,7 +19,11 @@ describe("register", () => {
       "http://localhost:3000"
     )
     vi.spyOn(console, "error").mockImplementation(() => {})
-    await expect(register()).rejects.toThrow(/environment/i)
+    const exit = vi
+      .spyOn(process, "exit")
+      .mockImplementation((() => undefined) as never)
+    await register()
+    expect(exit).toHaveBeenCalledWith(1)
   })
 
   it("UX: the build does not need the settings", async () => {

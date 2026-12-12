@@ -9,7 +9,9 @@ import { describe, expect, it, vi } from "vitest"
 import { ErrorState } from "./error-state"
 
 function Broken(): never {
-  throw new Error("render failed")
+  throw Object.assign(new Error("render failed"), {
+    digest: "abc123",
+  })
 }
 
 describe("ErrorState", () => {
@@ -36,11 +38,15 @@ describe("ErrorState", () => {
       </Boundary>
     )
     expect(screen.getByRole("alert")).toHaveTextContent(
-      "Something went wrong on our side. Try again."
+      "the page could not be shown"
     )
     expect(
       screen.getByRole("link", { name: "Back to home" })
     ).toHaveAttribute("href", "/")
+    expect(
+      screen.getByRole("link", { name: "Sign in" })
+    ).toHaveAttribute("href", "/sign-in")
+    expect(screen.getByText("abc123")).toBeInTheDocument()
     fireEvent.click(
       screen.getByRole("button", { name: "Try again" })
     )

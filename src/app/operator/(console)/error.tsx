@@ -7,5 +7,5 @@ export default function OperatorError(props: {
   error: unknown
   retry: () => void
 }) {
-  return <ErrorState {...props} home="/operator" />
+  return <ErrorState {...props} area="operator" />
 }

@@ -36,6 +36,8 @@ pnpm dev
 
 The database is needed before the first `pnpm db:migrate`, which is why the steps above start it; later sessions need only `pnpm dev`.
 
+A production start (`pnpm build`, then `pnpm start`) needs `TRUSTED_PROXY_HOPS` in `.env`: the number of proxies in front of the web application. Set `TRUSTED_PROXY_HOPS=0` for a local start with none. Without it the server stops at start and names the setting.
+
 Settings are in `.env` (the template is `.env.example`):
 
 - Sign-in providers: `AUTH_PROVIDERS` and `ALLOWED_IDENTITIES`. Without them only the demo sign-in is offered. `OPERATOR_IDENTITIES` lists who may sign in at `/operator`.

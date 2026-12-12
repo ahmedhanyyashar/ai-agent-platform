@@ -82,7 +82,7 @@ const proxyHops = z.coerce.number().int().min(0).max(5)
 const requiredProxyHops = z.coerce
   .number({
     error:
-      "TRUSTED_PROXY_HOPS must be set in production: the number of proxies in front of the web application that append to x-forwarded-for (0 for none)",
+      "TRUSTED_PROXY_HOPS must be set in production: the number of proxies in front of the web application that append to x-forwarded-for (0 for none; set TRUSTED_PROXY_HOPS=0 for a local start, see .env.example)",
   })
   .int()
   .min(0)

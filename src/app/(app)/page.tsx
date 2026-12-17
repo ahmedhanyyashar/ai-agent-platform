@@ -31,7 +31,11 @@ import {
 } from "@/components/ui/item"
 import { formatTime } from "@/lib/time"
 import { accountTimezone } from "@/modules/account"
-import { summaryFor } from "@/modules/dashboard"
+import { catalog } from "@/modules/adapters"
+import {
+  appDisplayNames,
+  summaryFor,
+} from "@/modules/dashboard"
 import { sessionContext } from "@/server/context"
 import { sessionCookie } from "@/server/session"
 
@@ -56,6 +60,7 @@ export default async function DashboardPage() {
     (await cookies()).get(sessionCookie)?.value
   )
   if (!context) return null
+  const entries = catalog()
   const summary = await summaryFor(
     context.db,
     context.accountId
@@ -181,11 +186,18 @@ export default async function DashboardPage() {
                           >
                             {item.agentName}
                           </Link>{" "}
-                          needs {item.apps.join(", ")}
+                          needs{" "}
+                          {appDisplayNames(
+                            item.apps,
+                            entries
+                          ).join(", ")}
                         </ItemTitle>
                         <ItemDescription>
                           It will not run until{" "}
-                          {item.apps.join(", ")}{" "}
+                          {appDisplayNames(
+                            item.apps,
+                            entries
+                          ).join(", ")}{" "}
                           {item.apps.length === 1
                             ? "is"
                             : "are"}{" "}
@@ -195,7 +207,11 @@ export default async function DashboardPage() {
                       <ItemActions>
                         <Button asChild size="sm">
                           <Link href="/apps">
-                            Connect {item.apps.join(", ")}
+                            Connect{" "}
+                            {appDisplayNames(
+                              item.apps,
+                              entries
+                            ).join(", ")}
                           </Link>
                         </Button>
                       </ItemActions>

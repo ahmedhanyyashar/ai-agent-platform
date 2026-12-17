@@ -52,7 +52,7 @@ test("the dashboard summarises the runs of the account", async ({
   await page.goto("/")
   // the main region only: the dev server can leave a hidden copy of the page
   const main = page.getByRole("main")
-  await expect(main.getByText(/needs github/)).toBeVisible()
+  await expect(main.getByText(/needs GitHub/)).toBeVisible()
   await expect(
     main.getByRole("link", { name: "Needs GitHub" })
   ).toHaveAttribute("href", `/agents/${needy}`)

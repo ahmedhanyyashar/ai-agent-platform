@@ -28,7 +28,10 @@ const vault = openVault({
 const workerCredential = (
   await vault.key(env.WORKER_CREDENTIAL_KEY_ID)
 ).toString("base64url")
-const { db, pool } = createDatabase(env.DATABASE_URL)
+const { db, pool } = createDatabase(
+  env.DATABASE_URL,
+  env.DATABASE_POOL_MAX
+)
 const health = createHealthServer().listen(env.PORT)
 const stop = new AbortController()
 
@@ -42,7 +45,10 @@ const scheduling = schedulerLoop({
   signal: stop.signal,
   purge: () => purgeDeleted(db, vault),
   onError: (error) =>
-    log.error("scheduler failed", { error: String(error) }),
+    log.error("scheduler failed; retrying with backoff", {
+      error: String(error),
+    }),
+  onRecovered: () => log.info("scheduler recovered"),
   onGaps: (gaps) =>
     log.error("schedule reconciliation gaps", { gaps }),
 })

@@ -8,8 +8,8 @@ resource "google_cloud_run_v2_service" "backend" {
     service_account = google_service_account.backend.email
 
     scaling {
-      # the worker runs in this container: a schedule that comes due while no instance runs is answered after the next request wakes the backend
-      min_instance_count = 0
+      # the worker runs in this container and ticks every 15 s: one instance always runs, with CPU between requests (cpu_idle = false below)
+      min_instance_count = 1
       max_instance_count = var.backend_max_instances
     }
 
@@ -24,6 +24,15 @@ resource "google_cloud_run_v2_service" "backend" {
 
     containers {
       image = var.backend_image
+
+      resources {
+        # instance-based billing: the scheduler tick needs CPU between requests
+        cpu_idle = false
+        limits = {
+          cpu    = "1"
+          memory = "512Mi"
+        }
+      }
 
       dynamic "env" {
         for_each = local.vault_environment

@@ -78,6 +78,14 @@ export function CreateAgent({
   const hydrated = useHydrated()
   const [apps, setApps] = useState<AppStatus[]>([])
   const abort = useRef<AbortController | null>(null)
+  const promptField = useRef<HTMLTextAreaElement>(null)
+
+  // A value typed before hydration is in the field but not in the state:
+  // take it into the state once, so React does not put the field back.
+  useEffect(() => {
+    const typed = promptField.current?.value
+    if (typed) setPrompt(typed)
+  }, [])
 
   useEffect(() => {
     if (session?.status !== "draft_ready") return
@@ -385,6 +393,7 @@ export function CreateAgent({
         </Label>
         <Textarea
           id="prompt"
+          ref={promptField}
           value={prompt}
           placeholder="Describe the chore, including when it should run"
           onChange={(e) => setPrompt(e.target.value)}

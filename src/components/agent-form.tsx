@@ -38,6 +38,18 @@ export type AgentValues = {
   skills: { app: string; actions: string[] }[]
 }
 
+type TextField = keyof Omit<
+  AgentValues,
+  "skills" | "schedule"
+>
+const textFields: TextField[] = [
+  "name",
+  "description",
+  "objective",
+  "instructions",
+  "outputFormat",
+]
+
 export type SubmitResult = {
   fields?: string[]
   message?: string
@@ -85,6 +97,24 @@ export function AgentForm({
   const { run, busy, spinner } = usePendingAction()
   const form = useRef<HTMLFormElement>(null)
   const router = useRouter()
+
+  // Values typed before hydration are in the fields but not in the state:
+  // take them into the state once, so React does not put the fields back.
+  useEffect(() => {
+    const elements = form.current?.elements
+    if (!elements) return
+    // read now: React puts the fields back before a queued update runs
+    const typed: Partial<Record<TextField, string>> = {}
+    for (const name of textFields) {
+      const element = elements.namedItem(name)
+      if (
+        element instanceof HTMLInputElement ||
+        element instanceof HTMLTextAreaElement
+      )
+        typed[name] = element.value
+    }
+    setValues((current) => ({ ...current, ...typed }))
+  }, [])
   const [leaving, setLeaving] = useState<string | null>(
     null
   )

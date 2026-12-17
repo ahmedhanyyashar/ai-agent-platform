@@ -2,7 +2,7 @@
 
 import { useChat } from "@ai-sdk/react"
 import { DefaultChatTransport } from "ai"
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 
 import { AgentMark } from "@/components/agent-mark"
 import {
@@ -63,6 +63,14 @@ export function ChatThread({
   const [loaded, setLoaded] = useState(false)
   const [text, setText] = useState("")
   const [sent, setSent] = useState("")
+  const messageField = useRef<HTMLInputElement>(null)
+
+  // A value typed before hydration is in the field but not in the state:
+  // take it into the state once, so React does not put the field back.
+  useEffect(() => {
+    const typed = messageField.current?.value
+    if (typed) setText(typed)
+  }, [])
   const transport = useMemo(
     () =>
       new DefaultChatTransport({
@@ -226,6 +234,7 @@ export function ChatThread({
         <Label htmlFor="chat-message">Message</Label>
         <Input
           id="chat-message"
+          ref={messageField}
           value={text}
           onChange={(e) => setText(e.target.value)}
         />

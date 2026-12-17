@@ -82,4 +82,19 @@ describe("loadConfig", () => {
       }).env.PORT
     ).toBe(4002)
   })
+
+  it("sizes the connection pools by configuration with defaults that fit db-f1-micro", () => {
+    expect(
+      loadConfig("web", valid).env.DATABASE_POOL_MAX
+    ).toBe(3)
+    expect(
+      loadConfig("migrate", valid).env.JOB_QUEUE_POOL_MAX
+    ).toBe(2)
+    expect(
+      loadConfig("worker", {
+        ...worker,
+        DATABASE_POOL_MAX: "5",
+      }).env.DATABASE_POOL_MAX
+    ).toBe(5)
+  })
 })

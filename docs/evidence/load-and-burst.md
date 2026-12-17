@@ -22,11 +22,11 @@ the interpretation of the figures is in [load-and-burst-analysis.md](load-and-bu
 
 ## Figures against targets
 
-| Target                                                                | Figure                                          | Result  |
-| --------------------------------------------------------------------- | ----------------------------------------------- | ------- |
-| At least 99% of scheduled runs start within 60 s of due time          | 17.2% (1715 of 10000)                           | NOT MET |
-| Dashboard content within 2 s, 95th percentile, 1,000 concurrent users | 1.66 s after the burst; 4.77 s during the burst | NOT MET |
-| Both targets hold at the planned scale                                | punctuality NOT MET, dashboard NOT MET          | NOT MET |
+| Target                                                                                                                                                               | Figure                                          | Result  |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- | ------- |
+| At least 99% of scheduled runs start within 60 s of due time, at up to 4800 runs a minute per worker process (the 10000-run burst needs at least 3 worker processes) | 17.2% (1715 of 10000, one worker process)       | NOT MET |
+| Dashboard content within 2 s, 95th percentile, 1,000 concurrent users                                                                                                | 1.66 s after the burst; 4.77 s during the burst | NOT MET |
+| Both targets hold at the planned scale                                                                                                                               | punctuality NOT MET, dashboard NOT MET          | NOT MET |
 
 ## Claim lag (due time to the run being claimed by a worker)
 

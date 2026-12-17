@@ -50,4 +50,4 @@ Verdict: the design, not host load, sets the rate: one worker process creates an
 
 Capacity measured: about 80 runs per second per process on this host, so the 99% within 60 s target holds for a burst of about 4800 runs a minute per process (about 5000 accounts due in one minute), not 10000.
 
-Proposed change, not made (the target table is not edited here): either state the target as 99% within 60 s at up to 4800 runs due in one minute per worker process, with the 10000-run burst needing at least 3 processes, or keep the target and add worker processes before launch. A second, separate measure for the dashboard (web process apart from the burst) is needed before its 2 s target during the burst can be judged.
+The target is stated as 99% within 60 s at up to 4800 runs a minute per worker process; the 10000-run burst is served by at least 3 worker processes. The single-process 10000-run figures above are results against the 10000-run burst on one process. The load test ran one worker process; a run with 3 worker processes and the dashboard measured with the web process apart from the burst are not measured.

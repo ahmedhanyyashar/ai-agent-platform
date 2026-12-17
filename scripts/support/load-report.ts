@@ -96,7 +96,7 @@ export function buildLoadReport(f: LoadFigures): string {
     "",
     "| Target | Figure | Result |",
     "| --- | --- | --- |",
-    `| At least 99% of scheduled runs start within 60 s of due time | ${(share * 100).toFixed(1)}% (${onTime} of ${f.agents}) | ${verdict(punctualOk)} |`,
+    `| At least 99% of scheduled runs start within 60 s of due time, at up to 4800 runs a minute per worker process (the 10000-run burst needs at least 3 worker processes) |${(share * 100).toFixed(1)}% (${onTime} of ${f.agents}) | ${verdict(punctualOk)} |`,
     `| Dashboard content within 2 s, 95th percentile, 1,000 concurrent users | ${seconds(f.dashboardAfter.p95)} s after the burst; ${during1 ? seconds(during1.p95) + " s during the burst" : "not measured during the burst"} | ${verdict(dashAll)} |`,
     `| Both targets hold at the planned scale | punctuality ${verdict(punctualOk)}, dashboard ${verdict(dashAll)} | ${verdict(punctualOk && dashAll)} |`,
     "",

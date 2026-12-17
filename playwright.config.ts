@@ -30,6 +30,11 @@ const ciProjects = [
 // The journeys run against the development stack: the web application, the
 // worker and the gateway on the development database (docker/compose.yaml,
 // migrated). A server that is already running is reused.
+//
+// The specs expect no reasoning service: the web application and the worker
+// start with an empty key (an environment value wins over the .env file), so
+// a real key in .env does not change what the journeys see.
+const noModel = { MODEL_API_KEY: "" }
 export default defineConfig({
   testDir: "tests/e2e",
   testMatch: "**/*.spec.ts",
@@ -54,6 +59,7 @@ export default defineConfig({
       command: "next dev",
       // no proxy in front of the application, as in CI
       env: {
+        ...noModel,
         TRUSTED_PROXY_HOPS:
           process.env.TRUSTED_PROXY_HOPS ?? "0",
       },
@@ -64,6 +70,7 @@ export default defineConfig({
     {
       command:
         "tsx --env-file-if-exists=.env src/worker/main.ts",
+      env: noModel,
       url: "http://localhost:4001/health",
       reuseExistingServer: true,
     },

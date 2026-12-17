@@ -24,3 +24,12 @@ later run, check it against the new figures and add a dated section instead of e
 - Dashboard p95 during the burst stays at 4.87 s with 337 of 1000 reads failed: the burst still loads the one database host while the reads run. The target was met only in the first run, when the burst was slower.
 - Each worker queue client takes one run at a time and fetches on the queue polling interval, so a worker handles about 1.6 runs per second for runs of 1000 ms. Reaching the planning peak of about 170 starts per second needs a different per-worker concurrency or far more workers; the capacity model needs this measured figure.
 - A failed target is reported as it is; nothing was tuned to pass.
+
+## Run of 2026-12-17
+
+Rerun on the same script, scale and code as the last run above, on the development stack.
+
+- Punctuality moved from 0.0% to 17.2% (1715 of 10000 within 60 s); the target of 99% is still not met.
+- Median due time to run created 41.30 s (was 79.37 s); median claim lag 92.27 s (was 146.71 s); 70.4 runs started per second (was 47.3); burst finished after 145.61 s (was 216.19 s).
+- Dashboard p95 after the burst 1.66 s (target 2 s, met in that phase); during the burst 4.77 s (target not met).
+- The code did not change between the two runs, so the difference is host load on the shared machine. Single-host figures vary this much between runs; they cannot be read as a deployed result.

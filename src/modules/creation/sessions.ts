@@ -128,7 +128,10 @@ async function advance(
       purpose: "clarify",
       accountId,
       messages: [
-        { role: "system", content: clarifyPrompt },
+        {
+          role: "system",
+          content: clarifyPrompt(deps.catalog),
+        },
         ...transcript,
       ],
       timeoutMs: callTimeoutMs,

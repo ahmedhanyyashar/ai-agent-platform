@@ -4,7 +4,8 @@
 the development database (`docker/compose.yaml`). They show how the built screens behave, not how
 the deployed service behaves.
 
-Run on 2026-12-10 with `CI=1 pnpm exec playwright test --project=chromium --project=narrow`.
+Run on 2026-12-17 with `CI=1 pnpm exec playwright test --project=chromium --project=narrow --project=firefox --project=webkit`,
+all four projects on this machine (Playwright's Chromium 1255, Firefox 1572 and WebKit 2388).
 
 ## Target
 
@@ -13,35 +14,39 @@ scrolling.
 
 ## Projects
 
-| Project  | Engine and size            | Where it runs          |
-| -------- | -------------------------- | ---------------------- |
-| chromium | Chromium, desktop          | Locally and in CI      |
-| narrow   | Chromium, 360 x 740, touch | Locally and in CI      |
-| firefox  | Firefox, desktop           | In CI, not run locally |
-| webkit   | WebKit (Safari), desktop   | In CI, not run locally |
+| Project  | Engine and size            | Where it runs     |
+| -------- | -------------------------- | ----------------- |
+| chromium | Chromium, desktop          | Locally and in CI |
+| narrow   | Chromium, 360 x 740, touch | Locally and in CI |
+| firefox  | Firefox, desktop           | Locally and in CI |
+| webkit   | WebKit (Safari), desktop   | Locally and in CI |
 
-Firefox and webkit are not run on the development machine by decision. `playwright.config.ts`
-lists both, plus the narrow project, when `CI` is set, and the `journeys` job in
-`.github/workflows/ci.yml` installs the browsers and runs `pnpm test:e2e` with CI set. This was
-read, not run. No result for firefox or webkit exists in this report.
+`playwright.config.ts` lists firefox, webkit and narrow when `CI` is set, so the local run sets it.
+The `journeys` job in `.github/workflows/ci.yml` installs the browsers and runs `pnpm test:e2e`
+with CI set.
 
 ## Results
 
 The narrow, firefox and webkit projects run the primary specs: sign-in, agents, dashboard, runs,
-layout, privacy, creation, connections and chat. Chromium runs the whole set. 16 tests passed on
-chromium and 11 on narrow, 27 in all, 0 failed, 0 skipped.
+layout, privacy, creation, draft, connections, connect, schedule and chat. Chromium runs the whole
+set. 82 tests passed: 25 on chromium, 19 on narrow, 19 on firefox, 19 on webkit; 0 failed, 0
+skipped. The first full run failed 1 test on firefox and 6 on webkit; the causes are under
+Findings and were fixed in the specs.
 
-| Spec (tests)                                                | chromium | narrow | firefox | webkit  |
-| ----------------------------------------------------------- | -------- | ------ | ------- | ------- |
-| Sign in with the demo, guard, sign out (`sign-in`)          | pass     | pass   | CI only | CI only |
-| Edit, pause, resume, delete an agent (`agents`)             | pass     | pass   | CI only | CI only |
-| Dashboard summary (`dashboard`)                             | pass     | pass   | CI only | CI only |
-| Run completes, events resume, failed run (`runs`, 3)        | pass     | pass   | CI only | CI only |
-| No surface scrolls horizontally (`layout`)                  | pass     | pass   | CI only | CI only |
-| Privacy and terms without signing in (`privacy`)            | pass     | pass   | CI only | CI only |
-| Template without a reasoning service (`creation`)           | pass     | pass   | CI only | CI only |
-| Disconnect an app, agent needs a connection (`connections`) | pass     | pass   | CI only | CI only |
-| Chat declines a write, reports a missing service (`chat`)   | pass     | pass   | CI only | CI only |
+| Spec (tests)                                                | chromium | narrow | firefox | webkit |
+| ----------------------------------------------------------- | -------- | ------ | ------- | ------ |
+| Sign in with the demo, guard, sign out (`sign-in`)          | pass     | pass   | pass    | pass   |
+| Edit, pause, resume, delete an agent (`agents`)             | pass     | pass   | pass    | pass   |
+| Dashboard summary (`dashboard`)                             | pass     | pass   | pass    | pass   |
+| Run completes, events resume, failed run (`runs`, 3)        | pass     | pass   | pass    | pass   |
+| No surface scrolls horizontally (`layout`)                  | pass     | pass   | pass    | pass   |
+| Privacy and terms without signing in (`privacy`)            | pass     | pass   | pass    | pass   |
+| Template without a reasoning service (`creation`)           | pass     | pass   | pass    | pass   |
+| Draft review (`draft`, 4)                                   | pass     | pass   | pass    | pass   |
+| Disconnect an app, agent needs a connection (`connections`) | pass     | pass   | pass    | pass   |
+| Connect return banners (`connect`, 2)                       | pass     | pass   | pass    | pass   |
+| Schedule editor and due run (`schedule`, 2)                 | pass     | pass   | pass    | pass   |
+| Chat declines a write, reports a missing service (`chat`)   | pass     | pass   | pass    | pass   |
 
 Chromium also passed the specs outside the primary set: accessibility (2), account-deletion,
 operator, suspension. These do not run on the other projects.
@@ -64,9 +69,7 @@ check is now scoped to the main region.
 | J-5 Run an agent now and read the result    | `runs` (completes with events, events resume, failed run)     | Covered                                                                       |
 | J-6 Schedule an agent, run unattended       | `schedule` (editor, next due time, due run, past date named)  | Covered, including a due run started by the worker                            |
 
-Run on 2026-12-10: 25 tests passed on chromium (new: `draft` 4, `connect` 2, `schedule` 2). The new
-specs also passed on narrow (8 tests). `draft`, `connect` and `schedule` are in the primary pattern
-and run on firefox and webkit in CI only.
+Run on 2026-12-17: `draft` (4), `connect` (2) and `schedule` (2) passed on all four projects.
 
 Not producible, with the missing input:
 
@@ -89,10 +92,18 @@ Not producible, with the missing input:
 - The browser support requirement names the latest two major versions of four major browsers. The matrix runs three engines
   (Chromium covers Chrome and Edge) at the version Playwright pins, not two versions of each. The
   target is not fully evidenced.
-- Creation, connections and chat now run on narrow, firefox and webkit; only narrow has a result.
-- Firefox and webkit results are open until the CI `journeys` job has run.
+- The first firefox and webkit run failed 7 tests, all in how the specs waited, not in the screens:
+  `chat`, `connections`, `creation`, `connect` and `schedule` went on before the demo sign-in had
+  finished, so on webkit the next page load cut the sign-in short (no session, or no demo account
+  yet); they now wait for the sign-in to land on `/`. The `draft` specs filled and submitted the
+  form before the page had hydrated, which on webkit submitted it natively; they now wait for the
+  network to be idle first. `connections` navigated while the refresh after a disconnect was still
+  running; it now waits for idle. A real visitor who submits the creation form before hydration on
+  a slow connection could meet the same native submit; this was not changed.
 
 ## Not run
 
-- Firefox and webkit, locally (by decision; they run in CI).
-- Real devices and browser versions older than the one Playwright pins.
+- Real devices, other device sizes than 360 x 740 and browser versions older than the one
+  Playwright pins: they need the devices or the older builds.
+- Browsers outside Playwright's three engines (Chrome and Edge as installed products): not
+  installed as test targets here.

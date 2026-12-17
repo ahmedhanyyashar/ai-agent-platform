@@ -4,7 +4,8 @@
 the development database (`docker/compose.yaml`), signed in with the demo account. It shows how
 the built screens behave, not how the deployed service behaves.
 
-Run on 2026-12-10 with `pnpm audit:a11y`. The pipeline runs the same command as the
+Rerun on 2026-12-17 with `pnpm audit:a11y`: 0 failures on all 88 audits, and the keyboard spec
+passed (2 tests, 1.9 min). The pipeline runs the same command as the
 `accessibility` stage in `ops/pipeline/stages.json`, and CI runs it with the other journeys.
 
 ## Target

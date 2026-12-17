@@ -86,6 +86,7 @@ test("a schedule in the past is named as a problem in the editor", async ({
   await page
     .getByRole("button", { name: "Try the demo" })
     .click()
+  await expect(page).toHaveURL("/")
   const accountId = await demoAccountId()
   const agentId = await seedAgent(
     accountId,

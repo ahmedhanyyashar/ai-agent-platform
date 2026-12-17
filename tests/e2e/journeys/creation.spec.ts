@@ -10,6 +10,7 @@ test("a template without a reasoning service says so and creates nothing", async
   await page
     .getByRole("button", { name: "Try the demo" })
     .click()
+  await expect(page).toHaveURL("/")
   await page.goto("/agents/new")
   await page
     .getByRole("button", { name: "Inbox digest" })

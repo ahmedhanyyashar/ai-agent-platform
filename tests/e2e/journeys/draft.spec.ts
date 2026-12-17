@@ -79,6 +79,9 @@ async function script(page: Page, failFirst = false) {
 
 async function reachDraft(page: Page) {
   await page.goto("/agents/new")
+  // the form submits natively until the page has hydrated, which is slow on
+  // webkit against the development server
+  await page.waitForLoadState("networkidle")
   await page
     .getByLabel("What should the agent do?")
     .fill("Summarise my open issues")

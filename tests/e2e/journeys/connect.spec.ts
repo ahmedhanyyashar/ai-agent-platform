@@ -12,6 +12,7 @@ test("a demo account that connects an app returns with the reason", async ({
   await page
     .getByRole("button", { name: "Try the demo" })
     .click()
+  await expect(page).toHaveURL("/")
   await page.goto("/api/v1/connections/start?app=github")
   await expect(page).toHaveURL(/\/apps\?failed=demo/)
   await expect(

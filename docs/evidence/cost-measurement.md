@@ -5,7 +5,7 @@ run used a scripted AI SDK mock model whose token usage is fixed per step type. 
 scripted, so the figure below checks the harness (metering, pricing, averaging); it is not the
 cost figure.
 
-Run on 2026-12-10 with `pnpm eval:cost`. The pipeline runs the same command as the `run-cost`
+Run on 2026-12-10 and rerun on 2026-12-17 with the same figures, with `pnpm eval:cost`. The pipeline runs the same command as the `run-cost`
 stage in `ops/pipeline/stages.json`.
 
 ## Target

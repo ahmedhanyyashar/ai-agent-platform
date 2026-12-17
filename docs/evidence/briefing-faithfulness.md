@@ -4,7 +4,7 @@
 briefing is computed from run records by the dashboard read model and calls no model, so no mock
 model took part; the figure below is for fixed histories in a throwaway database.
 
-Run on 2026-12-10 with `pnpm eval:briefing`. The pipeline runs the same command as the
+Run on 2026-12-10 and rerun on 2026-12-17 with the same figures, with `pnpm eval:briefing`. The pipeline runs the same command as the
 `briefing-faithfulness` stage in `ops/pipeline/stages.json`.
 
 ## Target

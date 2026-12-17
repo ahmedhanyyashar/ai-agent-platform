@@ -4,7 +4,7 @@
 run used a scripted AI SDK mock model that returns a fixed draft per prompt. The accepted share
 below checks the harness; it is not the draft quality figure.
 
-Run on 2026-12-10 with `pnpm eval:drafts`. The pipeline runs the same command as the
+Run on 2026-12-10 and rerun on 2026-12-17 with the same figures, with `pnpm eval:drafts`. The pipeline runs the same command as the
 `draft-evaluation` stage in `ops/pipeline/stages.json`.
 
 ## Target

@@ -98,10 +98,12 @@ export function track<N extends keyof AnalyticsEvents>(
 
 // Route paths carry ids; the path sent has them replaced.
 export function pagePath(pathname: string) {
-  return pathname.replace(
-    /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi,
-    ":id"
-  )
+  return pathname
+    .replace(
+      /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi,
+      ":id"
+    )
+    .replace(/\/\d+(?=[/?#]|$)/g, "/:id")
 }
 
 export function trackPageview(pathname: string) {

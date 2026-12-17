@@ -101,7 +101,6 @@ describe("analytics", () => {
       event: string
       properties: Record<string, unknown>
     }) => { properties: Record<string, unknown> }
-    const id = "123e4567-e89b-12d3-a456-426614174000"
     const keys = [
       "$current_url",
       "$pathname",
@@ -115,15 +114,35 @@ describe("analytics", () => {
       "$prev_pageview_pathname",
       "$external_click_url",
     ]
-    const out = beforeSend({
-      event: "$pageview",
-      properties: Object.fromEntries(
-        keys.map((k) => [k, `https://x.test/runs/${id}`])
-      ),
-    })
-    for (const k of keys)
-      expect(out.properties[k]).toBe(
-        "https://x.test/runs/:id"
-      )
+    const cases = [
+      [
+        "https://x.test/runs/123e4567-e89b-12d3-a456-426614174000",
+        "https://x.test/runs/:id",
+      ],
+      [
+        "https://x.test/agents/42/runs/7",
+        "https://x.test/agents/:id/runs/:id",
+      ],
+      ["/runs/42?tab=steps", "/runs/:id?tab=steps"],
+      ["/runs/42#top", "/runs/:id#top"],
+    ]
+    for (const [input, expected] of cases) {
+      const out = beforeSend({
+        event: "$pageview",
+        properties: Object.fromEntries(
+          keys.map((k) => [k, input])
+        ),
+      })
+      for (const k of keys)
+        expect(out.properties[k], k).toBe(expected)
+    }
+  })
+
+  it("keeps paths without ids", async () => {
+    const { pagePath } = await load()
+    expect(pagePath("/agents/new")).toBe("/agents/new")
+    expect(pagePath("https://x.test/v2/runs")).toBe(
+      "https://x.test/v2/runs"
+    )
   })
 })

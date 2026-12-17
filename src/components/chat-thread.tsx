@@ -31,6 +31,7 @@ import {
   MessageScrollerViewport,
 } from "@/components/ui/message-scroller"
 import { Spinner } from "@/components/ui/spinner"
+import { useHydrated } from "@/hooks/use-hydrated"
 
 const examples = [
   "What did your last run do?",
@@ -58,6 +59,7 @@ export function ChatThread({
 }: {
   agentId: string
 }) {
+  const hydrated = useHydrated()
   const [loaded, setLoaded] = useState(false)
   const [text, setText] = useState("")
   const [sent, setSent] = useState("")
@@ -230,7 +232,7 @@ export function ChatThread({
         <div>
           <Button
             type="submit"
-            disabled={busy || !text.trim()}
+            disabled={!hydrated || busy || !text.trim()}
           >
             {error ? "Retry" : "Send"}
           </Button>

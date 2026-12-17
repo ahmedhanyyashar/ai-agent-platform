@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
+import { useHydrated } from "@/hooks/use-hydrated"
 import { usePendingAction } from "@/hooks/use-pending-action"
 import type { Schedule } from "@/lib/contracts"
 
@@ -72,6 +73,7 @@ export function AgentForm({
   onSubmit: (values: AgentValues) => Promise<SubmitResult>
   onDiscard?: () => void
 }) {
+  const hydrated = useHydrated()
   const [values, setValues] = useState(initial)
   const [invalid, setInvalid] = useState<string[]>([])
   const [refused, setRefused] = useState<string[] | null>(
@@ -276,7 +278,7 @@ export function AgentForm({
       <div className="flex gap-2">
         <Button
           type="submit"
-          disabled={busy}
+          disabled={!hydrated || busy}
           aria-busy={busy}
         >
           <PendingIcon show={spinner} />

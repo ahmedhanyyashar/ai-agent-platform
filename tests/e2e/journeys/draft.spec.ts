@@ -79,15 +79,18 @@ async function script(page: Page, failFirst = false) {
 
 async function reachDraft(page: Page) {
   await page.goto("/agents/new")
-  // the form submits natively until the page has hydrated, which is slow on
-  // webkit against the development server
-  await page.waitForLoadState("networkidle")
-  await page
-    .getByLabel("What should the agent do?")
-    .fill("Summarise my open issues")
-  await page
-    .getByRole("button", { name: "Continue" })
-    .click()
+  const submit = page.getByRole("button", {
+    name: "Continue",
+  })
+  // the field is controlled: a fill before hydration is put back to the old
+  // value, which leaves the button disabled, so the fill is repeated
+  await expect(async () => {
+    await page
+      .getByLabel("What should the agent do?")
+      .fill("Summarise my open issues")
+    await expect(submit).toBeEnabled({ timeout: 2_000 })
+  }).toPass()
+  await submit.click()
   await expect(
     page.getByRole("heading", {
       name: "Question 1 of at most 3",

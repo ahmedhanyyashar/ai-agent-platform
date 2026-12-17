@@ -19,6 +19,7 @@ import {
   FieldError,
   FieldLabel,
 } from "@/components/ui/field"
+import { useHydrated } from "@/hooks/use-hydrated"
 import { usePendingAction } from "@/hooks/use-pending-action"
 
 const zones = ["UTC", ...Intl.supportedValuesOf("timeZone")]
@@ -31,6 +32,7 @@ export function TimezoneForm({
   timezone: string
 }) {
   const router = useRouter()
+  const hydrated = useHydrated()
   const [value, setValue] = useState(timezone)
   const { run, busy, spinner } = usePendingAction()
   const [status, setStatus] = useState<
@@ -96,7 +98,7 @@ export function TimezoneForm({
       <div>
         <Button
           type="submit"
-          disabled={busy}
+          disabled={!hydrated || busy}
           aria-busy={busy}
         >
           <PendingIcon show={spinner} />

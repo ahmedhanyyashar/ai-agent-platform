@@ -26,6 +26,7 @@ import {
 } from "@/components/ui/radio-group"
 import { Spinner } from "@/components/ui/spinner"
 import { Textarea } from "@/components/ui/textarea"
+import { useHydrated } from "@/hooks/use-hydrated"
 import { track } from "@/lib/analytics"
 import { templates } from "@/modules/creation/templates"
 
@@ -74,6 +75,7 @@ export function CreateAgent({
   const [choice, setChoice] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const hydrated = useHydrated()
   const [apps, setApps] = useState<AppStatus[]>([])
   const abort = useRef<AbortController | null>(null)
 
@@ -393,7 +395,7 @@ export function CreateAgent({
         <div className="flex gap-2">
           <Button
             type="submit"
-            disabled={busy || !prompt.trim()}
+            disabled={!hydrated || busy || !prompt.trim()}
           >
             Continue
           </Button>

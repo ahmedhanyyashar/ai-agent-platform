@@ -82,14 +82,9 @@ async function reachDraft(page: Page) {
   const submit = page.getByRole("button", {
     name: "Continue",
   })
-  // the field is controlled: a fill before hydration is put back to the old
-  // value, which leaves the button disabled, so the fill is repeated
-  await expect(async () => {
-    await page
-      .getByLabel("What should the agent do?")
-      .fill("Summarise my open issues")
-    await expect(submit).toBeEnabled({ timeout: 2_000 })
-  }).toPass()
+  await page
+    .getByLabel("What should the agent do?")
+    .fill("Summarise my open issues")
   await submit.click()
   await expect(
     page.getByRole("heading", {

@@ -22,11 +22,11 @@ export type Template = {
 export const templates: Template[] = [
   {
     id: "inbox-digest",
-    name: "Inbox digest",
+    name: "Inbox summary",
     prompt:
       "Every weekday morning, read my inbox and summarise what needs my attention.",
     reference: {
-      name: "Inbox digest",
+      name: "Inbox summary",
       description: "A short morning summary of the inbox.",
       objective:
         "Tell me what in my inbox needs attention.",
@@ -62,11 +62,11 @@ export const templates: Template[] = [
   },
   {
     id: "channel-digest",
-    name: "Channel digest",
+    name: "Channel catch-up",
     prompt:
       "Each afternoon, summarise the team chat channel and list anything I should reply to.",
     reference: {
-      name: "Channel digest",
+      name: "Channel catch-up",
       description: "A summary of the team channel.",
       objective:
         "Keep me up to date with the team channel.",

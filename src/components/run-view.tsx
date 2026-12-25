@@ -49,7 +49,11 @@ export function RunView({
   const { events, status, live, interrupted } =
     useRunEvents(runId)
   const [run, setRun] = useState<RunDetail | null>(null)
-  const [following, setFollowing] = useState(true)
+  // the number of events on screen while the viewer holds the updates
+  const [held, setHeld] = useState<number | null>(null)
+  // a run that ends shows everything, held or not
+  const shown =
+    live && held !== null ? events.slice(0, held) : events
 
   const seen = events.length > 0
   useEffect(() => {
@@ -157,21 +161,24 @@ export function RunView({
               type="button"
               variant="outline"
               size="sm"
-              aria-pressed={!following}
-              onClick={() => setFollowing(!following)}
+              onClick={() =>
+                setHeld(
+                  held === null ? events.length : null
+                )
+              }
             >
-              {following
-                ? "Stop auto-scroll"
-                : "Resume auto-scroll"}
+              {held === null
+                ? "Pause updates"
+                : "Resume updates"}
             </Button>
           ) : null}
         </div>
         <Card>
           <CardContent>
             <EventTimeline
-              events={events}
+              events={shown}
               timeZone={timeZone}
-              follow={following && live}
+              follow={held === null && live}
               status={status}
             />
           </CardContent>

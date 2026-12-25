@@ -82,17 +82,21 @@ describe("RunView", () => {
     expect(screen.getAllByText(/fake\./)).toHaveLength(2)
   })
 
-  it("the viewer can stop and resume auto-scroll", () => {
+  it("the viewer can pause and resume the updates", () => {
     render(<RunView runId="r" timeZone="UTC" />)
-    const toggle = screen.getByRole("button", {
-      name: "Stop auto-scroll",
-    })
-    fireEvent.click(toggle)
-    expect(
-      screen.getByRole("button", {
-        name: "Resume auto-scroll",
-      })
-    ).toHaveAttribute("aria-pressed", "true")
+    const source = FakeSource.last
+    act(() => source.emit("run-event", event(1)))
+    fireEvent.click(
+      screen.getByRole("button", { name: "Pause updates" })
+    )
+    act(() =>
+      source.emit("run-event", event(2, "fake.next"))
+    )
+    expect(screen.getAllByText(/fake\./)).toHaveLength(1)
+    fireEvent.click(
+      screen.getByRole("button", { name: "Resume updates" })
+    )
+    expect(screen.getAllByText(/fake\./)).toHaveLength(2)
   })
 
   it("a failed run shows its explanation and one primary action", async () => {

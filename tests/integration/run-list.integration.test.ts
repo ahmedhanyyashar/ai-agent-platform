@@ -84,12 +84,16 @@ describe("cancel and list", () => {
 
   it("the list filters by status and shows start cause and version, and groups consecutive skips", async () => {
     await requestRun(store.db, accountId, agentId)
+    // Half a day from the present, so no due time is ever recent enough
+    // at the tick to count as anything but missed.
+    const day = 86_400_000
     await setSchedule(store.db, accountId, agentId, {
       kind: "daily",
-      time: "09:00",
+      time: new Date(Date.now() + day / 2)
+        .toISOString()
+        .slice(11, 16),
     })
     await pauseAgent(store.db, accountId, agentId)
-    const day = 86_400_000
     const now = new Date(Date.now() + 3 * day)
     await tick(store.db, now)
     const all = await listRunEntries(store.db, accountId)

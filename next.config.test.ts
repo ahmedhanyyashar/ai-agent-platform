@@ -14,6 +14,7 @@ describe("next.config headers", () => {
       expect.arrayContaining([
         "X-Content-Type-Options",
         "X-Frame-Options",
+        "Content-Security-Policy",
         "Referrer-Policy",
         "Permissions-Policy",
         "Strict-Transport-Security",

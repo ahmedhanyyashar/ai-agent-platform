@@ -76,9 +76,9 @@ function answerFor(format: string) {
 describe("templates", () => {
   it("four templates are offered", () => {
     expect(templates.map((t) => t.name)).toEqual([
-      "Inbox digest",
+      "Inbox summary",
       "Meeting notes",
-      "Channel digest",
+      "Channel catch-up",
       "Weekly report",
     ])
   })

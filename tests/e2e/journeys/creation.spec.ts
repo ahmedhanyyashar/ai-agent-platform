@@ -13,7 +13,7 @@ test("a template without a reasoning service says so and creates nothing", async
   await expect(page).toHaveURL("/")
   await page.goto("/agents/new")
   await page
-    .getByRole("button", { name: "Inbox digest" })
+    .getByRole("button", { name: "Inbox summary" })
     .click()
   await expect(page.locator("#prompt")).not.toHaveValue("")
   // the page alerts, not the route announcer the dev server adds
@@ -27,6 +27,6 @@ test("a template without a reasoning service says so and creates nothing", async
   // the sample workspace has "Morning inbox digest"; no agent is named
   // after the template
   await expect(
-    page.getByText("Inbox digest", { exact: true })
+    page.getByText("Inbox summary", { exact: true })
   ).toHaveCount(0)
 })

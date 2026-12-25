@@ -30,6 +30,9 @@ What the product does not do yet, or does only in part. Each item is a stated bo
 
 ## Operations
 
+- One worker process starts about 80 runs a second, so 99% of due runs start within 60 seconds only up to 4800 runs a minute per process. A burst of 10000 runs on one process starts 17.2% within 60 seconds; it needs at least 3 worker processes ([load and burst analysis](evidence/load-and-burst-analysis.md)).
+- During that 10000-run burst the dashboard answers at a p95 of 4.77 seconds against a target of 2 seconds; after the burst it is 1.66 seconds.
+
 - The hosting provider, a staging environment and a load test at scale are not done. Scheduling with several instances is tested with two schedulers, not at scale.
 - The staging design runs the web service at zero minimum instances and the gateway and worker service at one always-running instance with CPU always allocated, about 60 USD a month with the database on (see [ops/infra](../ops/infra/README.md)). A stopped database (`database_activation_policy = "NEVER"`) must be started before a demo; while it is down, scheduled runs wait and the scheduler retries with a growing pause up to 2 minutes.
 - The privacy wording is provisional until it is reviewed.

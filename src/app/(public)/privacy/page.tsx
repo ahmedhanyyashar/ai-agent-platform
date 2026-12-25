@@ -47,6 +47,8 @@ export default function PrivacyPage() {
         cancels running work and removes all your agents,
         runs, results, chats and stored app access within{" "}
         {parameters.expiredDataPurgeDelayHours} hours.
+        Backup copies age out within{" "}
+        {parameters.accountDeletionDeadlineDays} days.
       </p>
 
       <h2>Terms</h2>

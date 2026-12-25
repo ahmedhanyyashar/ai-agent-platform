@@ -1,3 +1,5 @@
+This estimate predates the always-on backend: it counts the backend for 60 active hours, while the staging design keeps one instance running all month. The current figures, about 60 USD a month idle and 64 in a demo month, are in [ops/infra](../ops/infra/README.md#cost-and-what-the-staging-design-gives-up).
+
 <!-- tools-cost:start -->
 
 ## Monthly cost estimate

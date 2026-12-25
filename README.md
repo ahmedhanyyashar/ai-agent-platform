@@ -18,7 +18,7 @@ The creation steps replay saved model outputs from [the usability pass](docs/evi
 - Run worker (port 4001): takes runs from the queue (pg-boss on PostgreSQL), runs the step loop, and keeps the saved partial result of a run that fails.
 - Action gateway (port 4002): the only holder of app credentials; checks the run token and permissions and journals every action.
 - PostgreSQL: accounts, agents, runs, results, the queue and the journal.
-- Staging runs the web service at zero minimum instances and the backend at one always-running instance, on a shared-core database; the design is in [ops/infra](ops/infra/README.md).
+- No hosted copy exists. The staging design, not yet deployed, runs the web service at zero minimum instances and the backend at one always-running instance, on a shared-core database; see [ops/infra](ops/infra/README.md).
 
 ## Run it locally
 

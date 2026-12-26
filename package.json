@@ -12,8 +12,6 @@
     "dev": "concurrently -k -n web,worker,gateway \"next dev\" \"pnpm dev:worker\" \"pnpm dev:gateway\"",
     "build": "next build && pnpm build:services",
     "start": "next start",
-    "tokens": "node scripts/theme.mjs",
-    "tokens:check": "node scripts/theme.mjs --check",
     "typecheck": "next typegen && tsc --noEmit",
     "lint": "eslint",
     "lint:fix": "eslint --fix",

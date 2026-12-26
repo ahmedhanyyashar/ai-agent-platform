@@ -5,4 +5,3 @@ pnpm-lock.yaml
 infra/node_modules
 dist
 drizzle/migrations/meta
-src/app/theme.css

@@ -4,7 +4,6 @@ import path from "node:path"
 import { percentile, seconds } from "./stack"
 
 export const REPORT_FILE = "load-and-burst.md"
-export const ANALYSIS_FILE = "load-and-burst-analysis.md"
 
 export type DashboardFigures = {
   label: string
@@ -49,10 +48,7 @@ export type LoadFigures = {
 
 const verdict = (ok: boolean) => (ok ? "met" : "NOT MET")
 
-/**
- * The report holds measured text only. Interpretation is written by hand in
- * ANALYSIS_FILE, which no script writes; the report links to it.
- */
+/** The report holds measured text only, with no interpretation. */
 export function buildLoadReport(f: LoadFigures): string {
   const onTime = f.lags.filter(
     (l) => l <= f.targets.punctualityLimitMs
@@ -76,8 +72,7 @@ export function buildLoadReport(f: LoadFigures): string {
     "the dashboard reads, so these figures show how the code behaves under the planned load on a",
     "single host. They are not evidence that the deployed service meets its targets.",
     "",
-    `Run on ${f.date} with \`pnpm load:test\`. This file is generated and rewritten by every run;`,
-    `the interpretation of the figures is in [${ANALYSIS_FILE}](${ANALYSIS_FILE}).`,
+    `Run on ${f.date} with \`pnpm load:test\`. This file is generated and rewritten by every run.`,
     "",
     "## Setup",
     "",
@@ -120,7 +115,7 @@ export function buildLoadReport(f: LoadFigures): string {
     "",
     `- Measured: the median run was created ${medianCreated} s after its due time, before any worker could claim it.`,
     `- Measured: ${(f.throughput / f.workerCount).toFixed(2)} runs per second per worker, for runs of ${f.runMs} ms.`,
-    `- A failed target is reported as it is. What the figures mean is in [${ANALYSIS_FILE}](${ANALYSIS_FILE}).`,
+    "- A failed target is reported as it is.",
     "",
     "## Dashboard latency",
     "",
@@ -139,7 +134,6 @@ export function buildLoadReport(f: LoadFigures): string {
   return lines.join("\n")
 }
 
-/** Writes the report only; the analysis file next to it is never touched. */
 export function writeLoadReport(
   dir: string,
   f: LoadFigures

@@ -11,7 +11,6 @@ import path from "node:path"
 import { afterEach, describe, expect, it } from "vitest"
 
 import {
-  ANALYSIS_FILE,
   buildLoadReport,
   REPORT_FILE,
   writeLoadReport,
@@ -59,7 +58,7 @@ const figures: LoadFigures = {
   timeline: ["+10s no runs yet"],
 }
 
-const handWritten =
+const stale =
   "Hand-written reading: the connection cap is the likely limit."
 
 const dirs: string[] = []
@@ -69,29 +68,25 @@ afterEach(() => {
 })
 
 describe("load report", () => {
-  it("never writes interpretation and leaves the analysis file as it is", () => {
+  it("rewrites the report with measured text only", () => {
     const dir = mkdtempSync(
       path.join(tmpdir(), "load-report-")
     )
     dirs.push(dir)
     mkdirSync(dir, { recursive: true })
-    const analysis = path.join(dir, ANALYSIS_FILE)
-    writeFileSync(analysis, handWritten)
     // a report that an earlier run or a hand edit filled with interpretation
     writeFileSync(
       path.join(dir, REPORT_FILE),
-      `## Findings\n\n${handWritten}`
+      `## Findings\n\n${stale}`
     )
 
     writeLoadReport(dir, figures)
 
-    expect(readFileSync(analysis, "utf8")).toBe(handWritten)
     const report = readFileSync(
       path.join(dir, REPORT_FILE),
       "utf8"
     )
-    expect(report).not.toContain(handWritten)
-    expect(report).toContain(`](${ANALYSIS_FILE})`)
+    expect(report).not.toContain(stale)
   })
 
   it("labels the generated findings as measured", () => {

@@ -10,7 +10,7 @@ The platform is a web application with a run worker and an action gateway. Agent
 
 [Demo as MP4](docs/images/demo.mp4) · [Screenshots](docs/images) (light, dark and phone)
 
-The creation steps replay saved model outputs from [the usability pass](docs/evidence/usability-pass.md), not a live model call.
+The creation steps replay [saved outputs of a real model](tests/fixtures/usability-pass), not a live model call.
 
 ## What runs where
 
@@ -143,6 +143,5 @@ pnpm test:e2e
 
 - [Architecture](docs/architecture.md): how the system is built, where code lives and the rules between folders.
 - [Known limitations](docs/known-limitations.md): what the product does not do yet.
-- [Evidence](docs/evidence): accessibility, browser matrix, cost, draft quality, briefing, load, recovery drills and the usability pass with the real model.
 - [Contributing](CONTRIBUTING.md): commands, naming, tests and commits.
 - `AGENTS.md` holds the working rules for coding agents.

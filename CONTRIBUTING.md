@@ -57,7 +57,7 @@ Root scripts.
 | `pnpm check`         | typecheck, lint, test and build in that order                                                    |
 | `pnpm scan:secrets`  | Fails on a credential pattern in source or configuration                                         |
 
-Reports that a script writes under `docs/evidence/` (`load-and-burst.md`, `recovery-drills.md`) are never hand-edited; interpretation goes in a sibling `-analysis.md` file that no script writes.
+Scripts write their reports under `.reports/`, which is not committed.
 
 ## Naming and IDs
 

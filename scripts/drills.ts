@@ -389,8 +389,8 @@ const lines = [
   "- Backup and restore on the managed store, including the time to restore and the data loss window.",
   "",
 ]
-mkdirSync("docs/evidence", { recursive: true })
-const reportFile = "docs/evidence/recovery-drills.md"
+mkdirSync(".reports/drills", { recursive: true })
+const reportFile = ".reports/drills/recovery-drills.md"
 // formatted as the repository formats markdown, so a rerun differs only in
 // its figures
 writeFileSync(
@@ -400,5 +400,5 @@ writeFileSync(
     filepath: reportFile,
   })
 )
-log("report written to docs/evidence/recovery-drills.md")
+log("report written to .reports/drills/recovery-drills.md")
 process.exit(results.every((r) => r.pass) ? 0 : 1)

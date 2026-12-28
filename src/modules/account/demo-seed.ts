@@ -61,7 +61,7 @@ type Section = {
 
 type SeedRun = {
   agent: (typeof agentsToSeed)[number]["key"]
-  status: "completed" | "failed" | "running"
+  status: "completed" | "failed"
   hoursAgo: number
   scheduled?: boolean
   steps: string[]
@@ -163,18 +163,12 @@ const sampleRuns: SeedRun[] = [
         "Access to an app stopped working during this run.",
     },
   },
-  {
-    agent: "report",
-    status: "running",
-    hoursAgo: 0.01,
-    steps: ["chat.read_messages", "chat.read_messages"],
-  },
 ]
 
 const hours = 3_600_000
 
 // The sample workspace of a new demo account: three agents with their
-// run history (completed, failed and running), their results and the
+// finished run history (completed and failed), their results and the
 // notification of the failed run. Times are relative to `now`.
 export async function seedDemoWorkspace(
   db: Database,
@@ -220,7 +214,6 @@ export async function seedDemoWorkspace(
           at: new Date(at.getTime() + i * 3000),
         })
       }
-      if (r.status === "running") continue
       const ended = new Date(at.getTime() + 40_000)
       await tx
         .update(runs)

@@ -99,9 +99,9 @@ describe("sample workspace and demo accounts", () => {
     ).toBe(1)
     expect(
       await q(
-        "select count(*)::int n from runs where account_id = $1 and status = 'running'"
+        "select count(*)::int n from runs where account_id = $1 and status in ('queued', 'running')"
       )
-    ).toBe(1)
+    ).toBe(0)
     expect(
       await q(
         "select count(*)::int n from notifications where account_id = $1"

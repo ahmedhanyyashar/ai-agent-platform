@@ -6,6 +6,7 @@ import {
 import type { ZodType } from "zod"
 
 import type { Database } from "@/lib/data-access"
+import { createLogger } from "@/lib/telemetry"
 
 import {
   budgetFor,
@@ -47,6 +48,8 @@ export type GenerateResult =
       ok: false
       reason: "transient" | "invalid_output" | "budget"
     }
+
+const log = createLogger({ module: "model-gateway" })
 
 // The single path to a reasoning service, any AI SDK language
 // model. Prompts are redacted, budgets are checked before each call, a
@@ -115,6 +118,15 @@ export async function generate(
       const invalid =
         request.expect !== undefined &&
         isInvalidOutput(error)
+      // the error's name and status only: its text can hold the prompt
+      log.warn("model call failed", {
+        purpose,
+        runId,
+        error:
+          error instanceof Error ? error.name : "unknown",
+        status: (error as { statusCode?: number })
+          .statusCode,
+      })
       await record(invalid ? "invalid" : "transient")
       last = invalid ? "invalid_output" : "transient"
       continue

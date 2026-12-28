@@ -4,6 +4,7 @@ import {
   describe,
   expect,
   it,
+  vi,
 } from "vitest"
 import { z } from "zod"
 
@@ -85,11 +86,16 @@ describe("model gateway", () => {
       { fail: "unavailable" },
       { text: "ok" },
     ])
+    const write = vi.spyOn(process.stdout, "write")
     const result = await generate(
       { db: store.db, model: provider },
       base()
     )
     expect(result.ok).toBe(true)
+    const logged = write.mock.calls.join("")
+    write.mockRestore()
+    expect(logged).toContain("model call failed")
+    expect(logged).not.toContain("unavailable")
     expect((await usage()).map(([o]) => o)).toEqual([
       "transient",
       "ok",

@@ -43,6 +43,7 @@ The choices that shape the product, with the reason for each. Structure and modu
 ## Model and apps
 
 - **One model gateway for every model call.** It meters per run and account, applies budgets, redacts known secrets, treats timeouts as transient and hides the provider. The model layer is the Vercel AI SDK.
+- **Demo accounts are answered by a script** that stands in for the model. A free provider's limits and outages would otherwise fail the first thing a visitor tries.
 - **Target capabilities, not a provider.** Hosting needs a relational store with failover and point-in-time restore, secret and key management, autoscaled compute, encrypted backups and static delivery; the provider is chosen against those.
 - **The first real adapter is GitHub over OAuth**, then Slack and Notion. A conformance kit checks every adapter against the contract. Sample apps use the same contract with seeded data and no credentials, which is why "Try the demo" works without any connection.
 

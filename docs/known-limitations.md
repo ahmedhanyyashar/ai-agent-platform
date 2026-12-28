@@ -7,6 +7,7 @@ What the product does not do yet, or does only in part. Each item is a stated bo
 - Automated tests use a scripted reasoning service. The real model (Gemini, `gemini-3.5-flash`) was run only for the first question or draft of creation on the 50 reference prompts: 20 with the configured model, 30 with `gemini-3.5-flash-lite` and `gemini-3.1-flash-lite`. Answering the first question through to a draft, the draft wording, chat answers and run results with the real model are not checked beyond manual use.
 - The configured model often asks how to build the automation (script, Zapier) rather than what the agent should do, and does not say when a named app is outside the catalog.
 - The model call uses a free-tier Gemini key. The free tier may use prompts to improve the provider's products, so real users' data should not go through it. Its daily quota is small (the usability pass got HTTP 429 after 20 calls); a spent quota fails the call (after the gateway's retries), so creation, chat and runs fail until the quota resets.
+- A demo account is answered by a script: it reads the sample apps and lists what it read, does not follow the agent's instructions, performs no write action, and drafts one of the four templates whatever the description says.
 - A global daily run cap stops new runs before the key's daily allowance is spent. Its value stays unset until the key's limit is known.
 - Model output is not deterministic: the product guarantees the structure of a result and the permissions of a run, not its truth.
 

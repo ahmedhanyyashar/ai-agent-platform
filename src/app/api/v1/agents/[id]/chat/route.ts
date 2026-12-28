@@ -79,7 +79,7 @@ export const POST = withRequestContext(
       )
     }
     const result = await streamMessage(
-      chatDeps(),
+      await chatDeps(context.accountId),
       context.accountId,
       id,
       text

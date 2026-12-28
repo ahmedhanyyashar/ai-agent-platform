@@ -4,6 +4,7 @@ import { closeJobSenders, openJobQueue } from "@/lib/jobs"
 import { openVault } from "@/lib/secrets"
 import { createLogger, startMetrics } from "@/lib/telemetry"
 import { purgeDeleted } from "@/modules/account"
+import { demoModel } from "@/modules/demo-model"
 import { modelFromConfig } from "@/modules/model-gateway"
 
 import { createHealthServer } from "./health"
@@ -67,6 +68,10 @@ await workRuns({
       name: env.MODEL_NAME,
       apiKey: env.MODEL_API_KEY,
     }),
+    demoModel:
+      env.DEMO_REPLIES === "scripted"
+        ? demoModel()
+        : undefined,
     // a model of another id comes from the same provider and key
     modelFor: (id) =>
       modelFromConfig({

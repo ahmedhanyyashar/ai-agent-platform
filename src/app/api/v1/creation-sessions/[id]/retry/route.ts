@@ -18,7 +18,7 @@ export const POST = withRequestContext(
     const context = await requestContext(request)
     if (!context) return unauthenticated()
     const { id } = await ctx.params
-    const deps = creationDeps()
+    const deps = await creationDeps(context.accountId)
     if (!deps) return noModelService()
     const session = z.uuid().safeParse(id).success
       ? await retry(deps, context.accountId, id)

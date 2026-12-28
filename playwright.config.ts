@@ -34,7 +34,10 @@ const ciProjects = [
 // The specs expect no reasoning service: the web application and the worker
 // start with an empty key (an environment value wins over the .env file), so
 // a real key in .env does not change what the journeys see.
-const noModel = { MODEL_API_KEY: "" }
+const noModel = {
+  MODEL_API_KEY: "",
+  DEMO_REPLIES: "live",
+}
 export default defineConfig({
   testDir: "tests/e2e",
   testMatch: "**/*.spec.ts",

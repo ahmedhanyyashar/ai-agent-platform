@@ -30,7 +30,7 @@ A modular monolith for the user-facing parts, a separate run worker and a separa
 - `src/modules/account`: sign-in, sessions, demo accounts, time zone, plans, suspension and the account deletion pipeline.
 - `src/modules/agents`, `creation`, `chat`: agents and their versions, guided creation, and chat with an agent's read-only runs.
 - `src/modules/runs`: guards, run requests, the scheduler tick, claiming and failing a job's run, results and retention.
-- `src/modules/runtime`: one run's step loop. `model-gateway`: see above.
+- `src/modules/runtime`: one run's step loop. `model-gateway`: see above. `demo-model`: the scripted model of demo accounts.
 - `src/modules/adapters`, `connections`: app adapters and the connection lifecycle. `dashboard`: read models and notifications. `operations`: the operator console.
 - `src/lib/data-access`: the only code that talks to the store: tables, repositories, account and system scopes. A new table needs a table file, a migration in `drizzle/migrations` with its grants and policies, and a repository.
 - `src/lib/jobs`: the run queue. `config`: environment and parameters. `contracts`: shared shapes and the error model. `schedule`, `secrets` and `telemetry`: scheduling maths, the secret store and structured logs and metrics. `code-tour`: cuts the excerpts of the guide's code tour from the source by text anchors; its steps are in `src/components/code-tour`. `tour`: the guided tour over marked elements on driver.js; its steps and screens are in `src/components/tour`.

@@ -1,8 +1,13 @@
 import type { LanguageModel } from "ai"
 
 import { loadConfig } from "@/lib/config"
+import {
+  isDemoAccount,
+  withAccount,
+} from "@/lib/data-access"
 import { catalog } from "@/modules/adapters"
 import type { CreationDeps } from "@/modules/creation"
+import { demoModel } from "@/modules/demo-model"
 import { modelFromConfig } from "@/modules/model-gateway"
 
 import { getDatabase } from "./context"
@@ -21,9 +26,21 @@ export function resetModel() {
   override = null
 }
 
-function currentModel() {
+const scripted = demoModel()
+
+async function currentModel(accountId: string) {
   if (override !== null) return override
   const { env } = loadConfig("web")
+  if (
+    env.DEMO_REPLIES === "scripted" &&
+    (await withAccount(
+      getDatabase(),
+      accountId,
+      isDemoAccount
+    ))
+  ) {
+    return scripted
+  }
   configured ??= modelFromConfig({
     provider: env.MODEL_PROVIDER,
     name: env.MODEL_NAME,
@@ -32,8 +49,10 @@ function currentModel() {
   return configured
 }
 
-export function creationDeps(): CreationDeps | null {
-  const model = currentModel()
+export async function creationDeps(
+  accountId: string
+): Promise<CreationDeps | null> {
+  const model = await currentModel(accountId)
   return model
     ? { db: getDatabase(), model, catalog: catalog() }
     : null
@@ -41,10 +60,10 @@ export function creationDeps(): CreationDeps | null {
 
 // The chat answers with the same reasoning service; without one only the
 // declines and the thread work.
-export function chatDeps() {
+export async function chatDeps(accountId: string) {
   return {
     db: getDatabase(),
-    model: currentModel(),
+    model: await currentModel(accountId),
     catalog: catalog(),
   }
 }

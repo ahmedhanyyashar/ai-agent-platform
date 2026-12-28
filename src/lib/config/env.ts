@@ -17,11 +17,16 @@ const modelSettings = {
     .optional(),
   MODEL_NAME: z.string().min(1).optional(),
   MODEL_API_KEY: z.string().min(1).optional(),
+  // demo accounts are answered by a script, or by the service above
+  DEMO_REPLIES: z
+    .enum(["scripted", "live"])
+    .default("scripted"),
 }
 const modelSource = (source: Source) => ({
   MODEL_PROVIDER: source.MODEL_PROVIDER,
   MODEL_NAME: source.MODEL_NAME,
   MODEL_API_KEY: source.MODEL_API_KEY,
+  DEMO_REPLIES: source.DEMO_REPLIES,
 })
 // Connections one process may hold. The database's limit is shared by every
 // process: db-f1-micro allows 25, so the defaults (3 for the pg pool, 2 for

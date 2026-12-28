@@ -40,6 +40,8 @@ const methods = ["GET", "POST", "PUT", "PATCH", "DELETE"]
 const open = (path: string) =>
   path === "/api" ||
   path.startsWith("/api/v1/auth/") ||
+  // searches the public guide, which holds no account's data
+  path === "/api/guide-search" ||
   path === "/api/v1/operator/sign-out"
 const operator = (path: string) =>
   path.startsWith("/api/v1/operator/") && !open(path)

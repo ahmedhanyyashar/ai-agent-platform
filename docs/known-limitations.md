@@ -37,6 +37,7 @@ Measured on the development stack, not on a deployed service.
 
 - No teams, sharing or shared workspaces; one account owns its agents.
 - No event or webhook triggers, no notifications outside the product, no restoring of earlier versions, no undo of actions and no per-action approval: saving an agent is its authorization.
+- The tour and the user guide have had no screen reader pass and no first-time user test. The guide, its code tour included, is public: it shows excerpts of the source to anyone who can open the site.
 - English only. The web interface works down to 360 pixels wide; there are no native apps.
 - No payments or published plans.
 

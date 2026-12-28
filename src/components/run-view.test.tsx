@@ -268,4 +268,29 @@ describe("RunView cancel", () => {
       screen.queryByRole("button", { name: "Cancel run" })
     ).toBeNull()
   })
+
+  it("a finished run holds no place for a cancel button, one watched to its end does", () => {
+    const place = () => document.querySelector(".min-w-32")
+    const { unmount } = render(
+      <RunView runId="r" timeZone="UTC" />
+    )
+    act(() =>
+      FakeSource.last.emit("status", {
+        status: "completed",
+      })
+    )
+    expect(place()).toBeNull()
+    unmount()
+
+    render(<RunView runId="r" timeZone="UTC" />)
+    act(() =>
+      FakeSource.last.emit("status", { status: "running" })
+    )
+    act(() =>
+      FakeSource.last.emit("status", {
+        status: "completed",
+      })
+    )
+    expect(place()).not.toBeNull()
+  })
 })

@@ -79,6 +79,10 @@ export function RunView({
   }, [runId, status])
 
   const active = status === "queued" || status === "running"
+  // the cancel button's place is held while a run watched live ends, so the
+  // page does not jump; a run that was already over needs no place for it
+  const [watched, setWatched] = useState(false)
+  if (active && !watched) setWatched(true)
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-3">
@@ -120,28 +124,30 @@ export function RunView({
                 .join(" · ")}
             </p>
           </div>
-          <div className="flex min-h-8 min-w-32 justify-end">
-            {active ? (
-              <ActionButton
-                key="cancel"
-                variant="outline"
-                onAction={async () => {
-                  const response = await fetch(
-                    `/api/v1/runs/${runId}/cancel`,
-                    { method: "POST" }
-                  )
-                  if (response.ok)
-                    toast.success("Run cancelled")
-                  else
-                    toast.error(
-                      "The run could not be cancelled."
+          {active || watched || !status ? (
+            <div className="flex min-h-8 min-w-32 justify-end">
+              {active ? (
+                <ActionButton
+                  key="cancel"
+                  variant="outline"
+                  onAction={async () => {
+                    const response = await fetch(
+                      `/api/v1/runs/${runId}/cancel`,
+                      { method: "POST" }
                     )
-                }}
-              >
-                Cancel run
-              </ActionButton>
-            ) : null}
-          </div>
+                    if (response.ok)
+                      toast.success("Run cancelled")
+                    else
+                      toast.error(
+                        "The run could not be cancelled."
+                      )
+                  }}
+                >
+                  Cancel run
+                </ActionButton>
+              ) : null}
+            </div>
+          ) : null}
         </div>
       </div>
       <RunOutcome

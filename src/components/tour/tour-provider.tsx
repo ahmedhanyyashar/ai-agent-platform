@@ -24,6 +24,17 @@ export function useStartTour() {
   return useContext(StartTour)
 }
 
+// The control that started the tour may be gone by its end; a keyboard user
+// then continues from the page heading, not from the top of the document.
+function focusHeading() {
+  if (document.activeElement !== document.body) return
+  const heading =
+    document.querySelector<HTMLElement>("main h1")
+  if (!heading) return
+  heading.tabIndex = -1
+  heading.focus({ preventScroll: true })
+}
+
 export function TourProvider({
   children,
 }: {
@@ -53,11 +64,13 @@ export function TourProvider({
     tour.current = runTour(steps, {
       currentPath: current.current,
       navigate: (path) => router.push(path as Route),
+      prefetch: (path) => router.prefetch(path as Route),
       animate: !window.matchMedia(
         "(prefers-reduced-motion: reduce)"
       ).matches,
       onEnd: () => {
         tour.current = null
+        requestAnimationFrame(focusHeading)
       },
     })
   }, [router])

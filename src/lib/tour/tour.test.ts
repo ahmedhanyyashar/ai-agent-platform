@@ -39,6 +39,7 @@ describe("guided tour", () => {
     runTour([step("/"), step("/a"), step("/a")], {
       currentPath,
       navigate,
+      prefetch: () => {},
       animate: false,
       onEnd: () => {},
     })

@@ -7,6 +7,7 @@ import { StatusBadge } from "@/components/status-badge"
 import { Button } from "@/components/ui/button"
 import {
   Empty,
+  EmptyContent,
   EmptyDescription,
   EmptyHeader,
   EmptyTitle,
@@ -95,9 +96,20 @@ export default async function RunsPage({
                 : "No runs yet"}
             </EmptyTitle>
             <EmptyDescription>
-              Runs appear here once an agent has run.
+              {status.success
+                ? "No run has this status."
+                : "A run is one go of an agent, with its steps and result."}
             </EmptyDescription>
           </EmptyHeader>
+          <EmptyContent>
+            <Button asChild variant="outline">
+              {status.success ? (
+                <Link href="/runs">Show all runs</Link>
+              ) : (
+                <Link href="/agents">Run an agent</Link>
+              )}
+            </Button>
+          </EmptyContent>
         </Empty>
       ) : (
         <ItemGroup className="gap-0 rounded-xl border">

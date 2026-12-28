@@ -13,6 +13,8 @@ export type TourStep = {
 export type TourOptions = {
   currentPath: string
   navigate: (path: string) => void
+  // loads a page ahead of the step that needs it
+  prefetch: (path: string) => void
   animate: boolean
   onEnd: () => void
 }
@@ -33,7 +35,13 @@ const waitMs = 5000
 
 export function runTour(
   steps: TourStep[],
-  { currentPath, navigate, animate, onEnd }: TourOptions
+  {
+    currentPath,
+    navigate,
+    prefetch,
+    animate,
+    onEnd,
+  }: TourOptions
 ): Tour {
   let path = currentPath
 
@@ -53,6 +61,7 @@ export function runTour(
       },
     })),
     animate,
+    duration: 320,
     smoothScroll: animate,
     waitForElement: waitMs,
     disableActiveInteraction: true,
@@ -76,7 +85,9 @@ export function runTour(
     },
     // the library marks the highlighted element as a disclosure button, which
     // ARIA does not allow on a plain section (WCAG 4.1.2)
-    onHighlighted: (element) => {
+    onHighlighted: (element, _step, { index = 0 }) => {
+      const next = steps[index + 1]
+      if (next && next.path !== path) prefetch(next.path)
       for (const name of disclosure)
         element?.removeAttribute(name)
     },

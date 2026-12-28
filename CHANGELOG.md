@@ -14,6 +14,7 @@ All notable changes are listed here, newest first. The format follows [Keep a Ch
 - App adapters for GitHub, Slack and Notion, plus sample mail, documents and chat apps, and a conformance kit for new adapters.
 - Dashboard, notifications, agent chat and plan usage limits.
 - A five-step tour of the app, offered once on the home page and replayed from the account menu.
+- Empty screens name what belongs there and offer the next step.
 - Operator console with suspension, reinstatement and an audit trail.
 - Account deletion and automatic retention of finished runs.
 - A privacy notice, a terms page, and accessibility checks at WCAG 2.2 AA in light and dark.

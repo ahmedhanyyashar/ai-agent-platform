@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
   Empty,
+  EmptyContent,
   EmptyDescription,
   EmptyHeader,
   EmptyTitle,
@@ -47,6 +48,11 @@ export default async function NotificationsPage() {
               here until you view them.
             </EmptyDescription>
           </EmptyHeader>
+          <EmptyContent>
+            <Button asChild variant="outline">
+              <Link href="/runs">See all runs</Link>
+            </Button>
+          </EmptyContent>
         </Empty>
       ) : (
         <ItemGroup className="gap-2">

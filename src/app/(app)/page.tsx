@@ -92,7 +92,8 @@ export default async function DashboardPage() {
           <EmptyHeader>
             <EmptyTitle>No agents yet</EmptyTitle>
             <EmptyDescription>
-              Describe a chore and an agent does it.
+              Describe a chore and an agent does it, or
+              start from a template.
             </EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
@@ -239,9 +240,17 @@ export default async function DashboardPage() {
                 <EmptyHeader>
                   <EmptyTitle>No results yet</EmptyTitle>
                   <EmptyDescription>
-                    Results appear here after an agent runs.
+                    Open an agent and choose Run now to see
+                    its result here.
                   </EmptyDescription>
                 </EmptyHeader>
+                <EmptyContent>
+                  <Button asChild variant="outline">
+                    <Link href="/agents">
+                      See your agents
+                    </Link>
+                  </Button>
+                </EmptyContent>
               </Empty>
             ) : (
               <div className="flex flex-col gap-3">

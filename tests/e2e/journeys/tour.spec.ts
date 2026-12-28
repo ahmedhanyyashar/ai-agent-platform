@@ -1,4 +1,8 @@
 import { violations } from "../support/axe"
+import {
+  demoAccountId,
+  emptyWorkspace,
+} from "../support/stack"
 import { expect, test } from "../support/test"
 
 const card = ".driver-popover.app-tour"
@@ -104,4 +108,84 @@ test("ends when the visitor navigates back", async ({
   await expect(page).toHaveURL(/\/agents\/new$/)
   await page.goBack()
   await expect(page.locator(card)).toHaveCount(0)
+})
+
+test("leaves a keyboard user on the page heading", async ({
+  page,
+}) => {
+  await page
+    .getByRole("button", { name: "Take the tour" })
+    .focus()
+  await page.keyboard.press("Enter")
+  const dialog = page.getByRole("dialog", {
+    name: "Your results",
+  })
+  await expect(
+    dialog.getByRole("button", { name: "Next" })
+  ).toBeFocused()
+  // the arrow keys act once the highlight has settled
+  await expect(
+    page.locator(".driver-active-element")
+  ).not.toHaveAttribute("aria-expanded")
+  await page.keyboard.press("ArrowRight")
+  await expect(
+    page.getByRole("dialog", { name: "Describe a chore" })
+  ).toBeVisible()
+  await page.keyboard.press("Escape")
+  await expect(
+    page.getByRole("heading", { level: 1 })
+  ).toBeFocused()
+})
+
+test("is accessible in the dark, narrow and without motion", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 740 })
+  await page.emulateMedia({
+    colorScheme: "dark",
+    reducedMotion: "reduce",
+  })
+  await page.reload()
+  await page
+    .getByRole("button", { name: "Take the tour" })
+    .click()
+  const dialog = page.getByRole("dialog", {
+    name: "Your results",
+  })
+  await expect(dialog).toBeVisible()
+  await expect(
+    page.locator(".driver-active-element")
+  ).not.toHaveAttribute("aria-expanded")
+  await expect(
+    page.locator("body.driver-fade")
+  ).toHaveCount(0)
+  expect(await violations(page)).toEqual([])
+})
+
+test("every empty screen offers a next step", async ({
+  page,
+}) => {
+  await emptyWorkspace(await demoAccountId())
+  for (const [url, action] of [
+    ["/", "Create agent"],
+    ["/agents", "Create agent"],
+    ["/runs", "Run an agent"],
+    ["/runs?status=failed", "Show all runs"],
+    ["/notifications", "See all runs"],
+  ] as const) {
+    await page.goto(url)
+    await expect(
+      page
+        .getByRole("main")
+        .getByRole("link", { name: action })
+    ).toBeVisible()
+    expect(await violations(page)).toEqual([])
+  }
+  await page.goto("/")
+  await page
+    .getByRole("button", { name: "Take the tour" })
+    .click()
+  await expect(
+    page.getByRole("dialog", { name: "Describe a chore" })
+  ).toContainText("1 of 2")
 })

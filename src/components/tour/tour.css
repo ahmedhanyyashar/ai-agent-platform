@@ -53,9 +53,37 @@
   outline-offset: 2px;
 }
 
-.app-tour .driver-popover-close-btn,
-.app-tour .driver-popover-close-btn:hover {
+.app-tour .driver-popover-close-btn {
+  top: 8px;
+  right: 8px;
+  width: 32px;
+  height: 32px;
+  font-size: 20px;
   color: var(--muted-foreground);
+  border-radius: calc(var(--radius) * 0.8);
+  transition:
+    background var(--motion),
+    color var(--motion);
+}
+.app-tour .driver-popover-close-btn:hover {
+  color: var(--foreground);
+  background: var(--muted);
+}
+
+/* Each card rises into place. */
+.driver-fade .driver-popover.app-tour {
+  animation: app-tour-in var(--motion-enter) both;
+}
+@keyframes app-tour-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* A quick page load keeps the card steady; only a slow one dims it. */
+.driver-popover.app-tour.driver-popover-waiting > * {
+  transition-delay: 400ms;
 }
 
 .app-tour .driver-popover-arrow-side-left {

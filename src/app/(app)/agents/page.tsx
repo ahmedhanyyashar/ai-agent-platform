@@ -49,7 +49,8 @@ export default async function AgentsPage() {
           <EmptyHeader>
             <EmptyTitle>No agents yet</EmptyTitle>
             <EmptyDescription>
-              Describe a chore and an agent does it.
+              An agent does a chore you describe, by hand or
+              on a schedule.
             </EmptyDescription>
           </EmptyHeader>
           <EmptyContent>

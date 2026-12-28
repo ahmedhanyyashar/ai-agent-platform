@@ -149,7 +149,14 @@ export function RunView({
         run={run}
         events={events}
       />
-      <section className="flex flex-col gap-2">
+      <section
+        className="flex flex-col gap-2"
+        data-tour={
+          run && events.length > 0
+            ? "run-events"
+            : undefined
+        }
+      >
         <div className="flex min-h-7 items-center justify-between gap-4">
           <h2 className="text-xs text-muted-foreground">
             {live

@@ -393,6 +393,7 @@ export function CreateAgent({
         </Label>
         <Textarea
           id="prompt"
+          data-tour="describe"
           ref={promptField}
           value={prompt}
           placeholder="Describe the chore, including when it should run"

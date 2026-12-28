@@ -81,6 +81,8 @@ export default async function AppsPage({
           failed as AuthorizationFailure
         ]
       : null
+  // the tour points at an app that works, not at one this setup lacks
+  const tourApp = apps.find((app) => app.sample) ?? apps[0]
   return (
     <main className="flex flex-col gap-6">
       <h1>Apps</h1>
@@ -117,7 +119,11 @@ export default async function AppsPage({
       ) : null}
       <ItemGroup className="gap-3">
         {apps.map((app) => (
-          <Item key={app.app} variant="outline">
+          <Item
+            key={app.app}
+            variant="outline"
+            data-tour={app === tourApp ? "apps" : undefined}
+          >
             <ItemMedia>
               <Avatar size="lg">
                 <AvatarFallback className="rounded-lg bg-card">

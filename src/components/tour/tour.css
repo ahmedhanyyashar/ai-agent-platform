@@ -1,0 +1,79 @@
+/* The tour card on the theme tokens. */
+.driver-popover.app-tour {
+  max-width: min(320px, calc(100vw - 24px));
+  padding: 16px;
+  color: var(--popover-foreground);
+  background: var(--popover);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-overlay);
+  font-family: var(--font-sans);
+}
+
+.app-tour .driver-popover-title {
+  padding-right: 24px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.app-tour .driver-popover-description,
+.app-tour .driver-popover-progress-text {
+  color: var(--muted-foreground);
+}
+
+.app-tour .driver-popover-footer-btn,
+.app-tour .driver-popover-footer-btn:hover,
+.app-tour .driver-popover-footer-btn:focus-visible {
+  padding: 6px 12px;
+  font-size: 13px;
+  color: var(--foreground);
+  background: var(--popover);
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) * 0.8);
+  text-shadow: none;
+}
+
+.app-tour .driver-popover-footer-btn:hover {
+  background: var(--muted);
+}
+
+.app-tour .driver-popover-next-btn,
+.app-tour .driver-popover-next-btn:focus-visible {
+  color: var(--primary-foreground);
+  background: var(--primary);
+  border-color: var(--primary);
+}
+
+.app-tour .driver-popover-next-btn:hover {
+  background: var(--primary-hover);
+}
+
+.app-tour button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.app-tour .driver-popover-close-btn,
+.app-tour .driver-popover-close-btn:hover {
+  color: var(--muted-foreground);
+}
+
+.app-tour .driver-popover-arrow-side-left {
+  border-left-color: var(--popover);
+}
+.app-tour .driver-popover-arrow-side-right {
+  border-right-color: var(--popover);
+}
+.app-tour .driver-popover-arrow-side-top {
+  border-top-color: var(--popover);
+}
+.app-tour .driver-popover-arrow-side-bottom {
+  border-bottom-color: var(--popover);
+}
+
+/* A ring marks the highlighted element: the dimming alone is faint on a dark
+   page. */
+.driver-active .driver-active-element {
+  outline: 2px solid var(--ring);
+  outline-offset: 6px;
+}

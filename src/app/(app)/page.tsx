@@ -11,6 +11,7 @@ import { AgentMark } from "@/components/agent-mark"
 import { SectionView } from "@/components/result-sections"
 import { SectionError } from "@/components/section-error"
 import { StatusBadge } from "@/components/status-badge"
+import { TourInvite } from "@/components/tour/tour-invite"
 import { Button } from "@/components/ui/button"
 import {
   Empty,
@@ -86,6 +87,7 @@ export default async function DashboardPage() {
     return (
       <main className="flex flex-col gap-6">
         {title}
+        <TourInvite />
         <Empty className="border">
           <EmptyHeader>
             <EmptyTitle>No agents yet</EmptyTitle>
@@ -113,6 +115,7 @@ export default async function DashboardPage() {
             .join(" ")}
         </p>
       </div>
+      <TourInvite />
       <div className="grid gap-8 lg:grid-cols-3">
         <div className="flex flex-col gap-8 lg:col-span-2">
           <section className="flex flex-col gap-3">
@@ -232,7 +235,7 @@ export default async function DashboardPage() {
               </Link>
             </div>
             {summary.latestResults.length === 0 ? (
-              <Empty className="border">
+              <Empty className="border" data-tour="results">
                 <EmptyHeader>
                   <EmptyTitle>No results yet</EmptyTitle>
                   <EmptyDescription>
@@ -242,9 +245,12 @@ export default async function DashboardPage() {
               </Empty>
             ) : (
               <div className="flex flex-col gap-3">
-                {summary.latestResults.map((r) => (
+                {summary.latestResults.map((r, index) => (
                   <article
                     key={r.runId}
+                    data-tour={
+                      index === 0 ? "results" : undefined
+                    }
                     className="flex flex-col gap-4 rounded-lg border p-4"
                   >
                     <div className="flex items-center gap-3">

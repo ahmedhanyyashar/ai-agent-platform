@@ -33,7 +33,7 @@ A modular monolith for the user-facing parts, a separate run worker and a separa
 - `src/modules/runtime`: one run's step loop. `model-gateway`: see above.
 - `src/modules/adapters`, `connections`: app adapters and the connection lifecycle. `dashboard`: read models and notifications. `operations`: the operator console.
 - `src/lib/data-access`: the only code that talks to the store: tables, repositories, account and system scopes. A new table needs a table file, a migration in `drizzle/migrations` with its grants and policies, and a repository.
-- `src/lib/jobs`: the run queue. `config`: environment and parameters. `contracts`: shared shapes and the error model. `schedule`, `secrets` and `telemetry`: scheduling maths, the secret store and structured logs and metrics.
+- `src/lib/jobs`: the run queue. `config`: environment and parameters. `contracts`: shared shapes and the error model. `schedule`, `secrets` and `telemetry`: scheduling maths, the secret store and structured logs and metrics. `tour`: the guided tour over marked elements on driver.js; its steps and screens are in `src/components/tour`.
 - `scripts/migrate.ts`: applies migrations and installs the queue's schema. `ops`: environment definitions and pipeline gates. `tests`: integration tests, support code and browser journeys.
 
 ## Rules between folders

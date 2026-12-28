@@ -5,6 +5,7 @@ import { useTheme } from "next-themes"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 
+import { useStartTour } from "@/components/tour/tour-provider"
 import {
   Avatar,
   AvatarFallback,
@@ -31,6 +32,7 @@ export function AccountMenu({
   compact?: boolean
 }) {
   const router = useRouter()
+  const startTour = useStartTour()
   const { theme, setTheme } = useTheme()
   return (
     // not modal: a modal menu hides the page while its links stay focusable
@@ -66,6 +68,9 @@ export function AccountMenu({
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
           <Link href="/privacy">Privacy and terms</Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem onSelect={startTour}>
+          Take the tour
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
           <Link href="/privacy#help">Help</Link>

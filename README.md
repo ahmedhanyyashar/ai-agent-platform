@@ -60,7 +60,7 @@ The demo counts how far visitors get through its main journey. It uses PostHog, 
 
 ### What is not collected
 
-- No cookie and no local or session storage entry. PostHog runs in cookieless server hash mode: the visitor id is derived on PostHog's server from request data and a rotating salt, so a funnel holds across full page loads and no id is kept on the device.
+- No cookie and no local or session storage entry from analytics. PostHog runs in cookieless server hash mode: the visitor id is derived on PostHog's server from request data and a rotating salt, so a funnel holds across full page loads and no id is kept on the device.
 - No identification of a person: no account id, email or name, and no person profiles.
 - No autocapture: clicks, form values and text typed are not read.
 - No session replay unless `NEXT_PUBLIC_POSTHOG_REPLAY=1`. When on, all inputs and all text are masked.
@@ -104,7 +104,7 @@ Leave `NEXT_PUBLIC_POSTHOG_KEY` unset (or remove it) and rebuild. The browser th
 
 1. Build with a test key and a host that records requests, for example `NEXT_PUBLIC_POSTHOG_KEY=phc_test NEXT_PUBLIC_POSTHOG_HOST=http://localhost:9999 pnpm build`.
 2. Walk the journey and check that the host receives the events above in order, each with `product`.
-3. In the browser's storage panel, check that cookies, local storage and session storage are empty.
+3. In the browser's storage panel, check that analytics wrote no cookie, local storage or session storage entry.
 4. Build without the key and check that the network panel shows no request to the host.
 
 Events are sent one request each, at once, not in a batch, so a page view is stored even when the next page load follows within a second.

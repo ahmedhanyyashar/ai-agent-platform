@@ -29,7 +29,10 @@ describe("the user guide", () => {
       pages: string[]
     }
     expect(
-      meta.pages.map((p) => `${p}.mdx`).sort()
+      meta.pages
+        .filter((p) => !p.startsWith("---"))
+        .map((p) => `${p}.mdx`)
+        .sort()
     ).toEqual([...pages].sort())
   })
 

@@ -4,6 +4,8 @@ import { Sparkles } from "lucide-react"
 
 import { guideSource } from "@/lib/guide"
 
+import "./guide.css"
+
 // The guide is public, so it can be read before signing in. The theme comes
 // from the root layout.
 export default function GuideLayout({

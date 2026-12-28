@@ -16,6 +16,7 @@ All notable changes are listed here, newest first. The format follows [Keep a Ch
 - A five-step tour of the app, offered once on the home page and replayed from the account menu.
 - Empty screens name what belongs there and offer the next step.
 - A searchable user guide at /guide, one short page for each main task, open without signing in.
+- A code tour in the guide that follows one run through the source, from the button to the result.
 - Operator console with suspension, reinstatement and an audit trail.
 - Account deletion and automatic retention of finished runs.
 - A privacy notice, a terms page, and accessibility checks at WCAG 2.2 AA in light and dark.

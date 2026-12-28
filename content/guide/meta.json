@@ -9,6 +9,8 @@
     "apps",
     "change-pause-delete",
     "ask-an-agent",
-    "account-and-limits"
+    "account-and-limits",
+    "---For developers---",
+    "code-tour"
   ]
 }

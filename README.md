@@ -142,6 +142,7 @@ pnpm test:e2e
 ## Documentation
 
 - [Architecture](docs/architecture.md): how the system is built, where code lives and the rules between folders.
+- [User guide](content/guide): how to use the product, served at `/guide`.
 - [Known limitations](docs/known-limitations.md): what the product does not do yet.
 - [Contributing](CONTRIBUTING.md): commands, naming, tests and commits.
 - `AGENTS.md` holds the working rules for coding agents.

@@ -1,6 +1,7 @@
 "use client"
 
 import { UserRound } from "lucide-react"
+import type { Route } from "next"
 import { useTheme } from "next-themes"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
@@ -73,7 +74,7 @@ export function AccountMenu({
           Take the tour
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
-          <Link href="/privacy#help">Help</Link>
+          <Link href={"/guide" as Route}>Help</Link>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuLabel>Theme</DropdownMenuLabel>

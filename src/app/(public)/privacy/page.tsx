@@ -1,3 +1,4 @@
+import type { Route } from "next"
 import Link from "next/link"
 
 import { parameters } from "@/lib/config"
@@ -68,7 +69,9 @@ export default function PrivacyPage() {
       <p>
         Plans carry limits on agents and runs, and the plan
         and account page shows your usage. To remove your
-        data, delete your account from that page.
+        data, delete your account from that page. The{" "}
+        <Link href={"/guide" as Route}>user guide</Link>{" "}
+        covers the rest.
       </p>
 
       <p>

@@ -1,3 +1,4 @@
+import { createMDX } from "fumadocs-mdx/next"
 import type { NextConfig } from "next"
 
 export const securityHeaders = [
@@ -33,4 +34,4 @@ const nextConfig: NextConfig = {
     ]),
 }
 
-export default nextConfig
+export default createMDX()(nextConfig)

@@ -23,7 +23,7 @@ A modular monolith for the user-facing parts, a separate run worker and a separa
 
 ## Codemap
 
-- `src/app`: pages and route handlers under `api/v1`. The signed-in area is `(app)`, sign-in and legal pages are `(public)`, the operator console is `operator`. A new screen or endpoint starts here and calls a module; no SQL and no business rule lives here.
+- `src/app`: pages and route handlers under `api/v1`. The signed-in area is `(app)`, the public user guide is `guide` (its pages are in `content/guide`), sign-in and legal pages are `(public)`, the operator console is `operator`. A new screen or endpoint starts here and calls a module; no SQL and no business rule lives here.
 - `src/proxy.ts`: runs before every `/api` route and refuses cross-site state-changing requests.
 - `src/server`: what route handlers share: request context, session cookies, error answers, the sign-in rate limit and the live streams.
 - `src/components`: screen components over the stock shadcn/ui set in `components/ui`.

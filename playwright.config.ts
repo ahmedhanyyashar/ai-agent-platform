@@ -42,7 +42,10 @@ export default defineConfig({
   workers: 1,
   retries: 0,
   // a cold development build is slow on webkit
-  expect: { timeout: 10_000 },
+  // the development server compiles a page or route on its first request,
+  // which on a busy machine takes longer than the usual waits
+  timeout: 60_000,
+  expect: { timeout: 20_000 },
   reporter: process.env.CI
     ? [["list"], ["html", { open: "never" }]]
     : [["list"]],

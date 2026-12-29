@@ -1,9 +1,11 @@
+import { DemoOperatorEntry } from "@/components/demo-operator-entry"
 import { ProviderButtons } from "@/components/provider-buttons"
 import {
   Alert,
   AlertDescription,
 } from "@/components/ui/alert"
 import { loadConfig } from "@/lib/config"
+import { demoOperatorEnabled } from "@/server/demo-operator"
 
 const messages: Record<string, string> = {
   failed: "Sign-in did not complete. You can try again.",
@@ -25,6 +27,7 @@ export default async function OperatorSignInPage({
     <main className="mx-auto flex max-w-md flex-col gap-4 p-6">
       <h1>Operator console</h1>
       <ProviderButtons providers={providers} operator />
+      {demoOperatorEnabled() ? <DemoOperatorEntry /> : null}
       {message ? (
         <Alert variant="destructive">
           <AlertDescription>{message}</AlertDescription>

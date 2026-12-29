@@ -26,6 +26,7 @@ import {
 } from "@/components/ui/radio-group"
 import { Spinner } from "@/components/ui/spinner"
 import { Textarea } from "@/components/ui/textarea"
+import { useHydrated } from "@/hooks/use-hydrated"
 import { track } from "@/lib/analytics"
 import { templates } from "@/modules/creation/templates"
 
@@ -74,8 +75,17 @@ export function CreateAgent({
   const [choice, setChoice] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const hydrated = useHydrated()
   const [apps, setApps] = useState<AppStatus[]>([])
   const abort = useRef<AbortController | null>(null)
+  const promptField = useRef<HTMLTextAreaElement>(null)
+
+  // A value typed before hydration is in the field but not in the state:
+  // take it into the state once, so React does not put the field back.
+  useEffect(() => {
+    const typed = promptField.current?.value
+    if (typed) setPrompt(typed)
+  }, [])
 
   useEffect(() => {
     if (session?.status !== "draft_ready") return
@@ -383,6 +393,8 @@ export function CreateAgent({
         </Label>
         <Textarea
           id="prompt"
+          data-tour="describe"
+          ref={promptField}
           value={prompt}
           placeholder="Describe the chore, including when it should run"
           onChange={(e) => setPrompt(e.target.value)}
@@ -393,7 +405,7 @@ export function CreateAgent({
         <div className="flex gap-2">
           <Button
             type="submit"
-            disabled={busy || !prompt.trim()}
+            disabled={!hydrated || busy || !prompt.trim()}
           >
             Continue
           </Button>

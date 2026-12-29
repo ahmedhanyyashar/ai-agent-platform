@@ -28,10 +28,12 @@ export const runQueueOptions = {
 // The schema, the queues and the account role's right to add jobs. Runs in
 // the migration step, as the owner; no deployable installs or migrates it.
 export async function installJobQueue(
-  connectionString: string
+  connectionString: string,
+  max = 2
 ) {
   const boss = new PgBoss({
     connectionString,
+    max,
     supervise: false,
     schedule: false,
     registerInstance: false,

@@ -49,7 +49,11 @@ export function RunView({
   const { events, status, live, interrupted } =
     useRunEvents(runId)
   const [run, setRun] = useState<RunDetail | null>(null)
-  const [following, setFollowing] = useState(true)
+  // the number of events on screen while the viewer holds the updates
+  const [held, setHeld] = useState<number | null>(null)
+  // a run that ends shows everything, held or not
+  const shown =
+    live && held !== null ? events.slice(0, held) : events
 
   const seen = events.length > 0
   useEffect(() => {
@@ -75,6 +79,10 @@ export function RunView({
   }, [runId, status])
 
   const active = status === "queued" || status === "running"
+  // the cancel button's place is held while a run watched live ends, so the
+  // page does not jump; a run that was already over needs no place for it
+  const [watched, setWatched] = useState(false)
+  if (active && !watched) setWatched(true)
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-3">
@@ -116,28 +124,30 @@ export function RunView({
                 .join(" · ")}
             </p>
           </div>
-          <div className="flex min-h-8 min-w-32 justify-end">
-            {active ? (
-              <ActionButton
-                key="cancel"
-                variant="outline"
-                onAction={async () => {
-                  const response = await fetch(
-                    `/api/v1/runs/${runId}/cancel`,
-                    { method: "POST" }
-                  )
-                  if (response.ok)
-                    toast.success("Run cancelled")
-                  else
-                    toast.error(
-                      "The run could not be cancelled."
+          {active || watched || !status ? (
+            <div className="flex min-h-8 min-w-32 justify-end">
+              {active ? (
+                <ActionButton
+                  key="cancel"
+                  variant="outline"
+                  onAction={async () => {
+                    const response = await fetch(
+                      `/api/v1/runs/${runId}/cancel`,
+                      { method: "POST" }
                     )
-                }}
-              >
-                Cancel run
-              </ActionButton>
-            ) : null}
-          </div>
+                    if (response.ok)
+                      toast.success("Run cancelled")
+                    else
+                      toast.error(
+                        "The run could not be cancelled."
+                      )
+                  }}
+                >
+                  Cancel run
+                </ActionButton>
+              ) : null}
+            </div>
+          ) : null}
         </div>
       </div>
       <RunOutcome
@@ -145,7 +155,14 @@ export function RunView({
         run={run}
         events={events}
       />
-      <section className="flex flex-col gap-2">
+      <section
+        className="flex flex-col gap-2"
+        data-tour={
+          run && events.length > 0
+            ? "run-events"
+            : undefined
+        }
+      >
         <div className="flex min-h-7 items-center justify-between gap-4">
           <h2 className="text-xs text-muted-foreground">
             {live
@@ -157,21 +174,24 @@ export function RunView({
               type="button"
               variant="outline"
               size="sm"
-              aria-pressed={!following}
-              onClick={() => setFollowing(!following)}
+              onClick={() =>
+                setHeld(
+                  held === null ? events.length : null
+                )
+              }
             >
-              {following
-                ? "Stop auto-scroll"
-                : "Resume auto-scroll"}
+              {held === null
+                ? "Pause updates"
+                : "Resume updates"}
             </Button>
           ) : null}
         </div>
         <Card>
           <CardContent>
             <EventTimeline
-              events={events}
+              events={shown}
               timeZone={timeZone}
-              follow={following && live}
+              follow={held === null && live}
               status={status}
             />
           </CardContent>

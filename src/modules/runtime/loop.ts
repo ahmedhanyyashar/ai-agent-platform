@@ -43,7 +43,9 @@ export type RuntimeResult =
   | { ok: true; output?: string }
   | { ok: false; reason: ReasonCode }
 
-const modelTimeoutMs = 8_000
+// Nobody waits on a single call of a run, whose own limit is in minutes, so a
+// slow answer is given time rather than failing the run
+const modelTimeoutMs = 60_000
 
 export type StepType = "action" | "answer"
 

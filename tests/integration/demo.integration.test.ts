@@ -25,6 +25,7 @@ import { catalog } from "@/modules/adapters"
 import { saveAgent } from "@/modules/agents"
 import { listApps } from "@/modules/connections"
 import { validateDraft } from "@/modules/creation"
+import { demoModel, demoNote } from "@/modules/demo-model"
 import {
   executeClaimedRun,
   requestRun,
@@ -99,9 +100,9 @@ describe("sample workspace and demo accounts", () => {
     ).toBe(1)
     expect(
       await q(
-        "select count(*)::int n from runs where account_id = $1 and status = 'running'"
+        "select count(*)::int n from runs where account_id = $1 and status in ('queued', 'running')"
       )
-    ).toBe(1)
+    ).toBe(0)
     expect(
       await q(
         "select count(*)::int n from notifications where account_id = $1"
@@ -243,6 +244,44 @@ describe("sample workspace and demo accounts", () => {
         ])
       }
     )
+  })
+
+  it("with no reasoning service, every sample agent of a demo account runs on the script and completes", async () => {
+    const { accountId } = await startDemoSession()
+    const { rows } = await store.pool.query<{ id: string }>(
+      "select id from agents where account_id = $1",
+      [accountId]
+    )
+    for (const agent of rows) {
+      const queued = await requestRun(
+        store.db,
+        accountId,
+        agent.id
+      )
+      expect(queued).toMatchObject({ ok: true })
+      const run = await claimNext(store.db)
+      const finished = await executeClaimedRun(
+        store.db,
+        run!,
+        {
+          workerId: "w1",
+          gateway: client,
+          log,
+          demoModel: demoModel(),
+        }
+      )
+      expect(finished?.status).toBe("completed")
+      await withAccount(
+        store.db,
+        accountId,
+        async (scope) => {
+          const result = await getResult(scope, run!.id)
+          expect(
+            JSON.stringify(result?.sections)
+          ).toContain(demoNote)
+        }
+      )
+    }
   })
 
   it("an address past its demo sign-ins an hour is refused plainly, others are not, and only a hash of the address is kept", async () => {

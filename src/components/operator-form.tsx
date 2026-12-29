@@ -10,6 +10,7 @@ import {
   FieldLabel,
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { useHydrated } from "@/hooks/use-hydrated"
 
 // An operator action that asks for its fields (a reason at least)
 // and posts them as JSON.
@@ -25,6 +26,7 @@ export function OperatorForm({
   fixed?: Record<string, unknown>
 }) {
   const router = useRouter()
+  const hydrated = useHydrated()
   const [failure, setFailure] = useState<string | null>(
     null
   )
@@ -75,7 +77,9 @@ export function OperatorForm({
       ))}
       {failure ? <FieldError>{failure}</FieldError> : null}
       <div>
-        <Button type="submit">{submit}</Button>
+        <Button type="submit" disabled={!hydrated}>
+          {submit}
+        </Button>
       </div>
     </form>
   )

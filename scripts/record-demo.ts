@@ -8,7 +8,7 @@
 //
 // The video is written to <video-folder>/demo.webm and the screenshots to
 // docs/images. The creation steps are scripted at the route with outputs saved
-// in docs/evidence/usability-pass, so no model is called.
+// in tests/fixtures/usability-pass, so no model is called.
 import {
   copyFileSync,
   mkdirSync,
@@ -26,11 +26,11 @@ import {
 
 const BASE = "http://localhost:3000"
 const OUT = "docs/images"
-const EVIDENCE = "docs/evidence/usability-pass"
+const FIXTURES = "tests/fixtures/usability-pass"
 
 function saved(name: string) {
   return JSON.parse(
-    readFileSync(join(EVIDENCE, `${name}.json`), "utf8")
+    readFileSync(join(FIXTURES, `${name}.json`), "utf8")
   )
 }
 

@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
+import { useHydrated } from "@/hooks/use-hydrated"
 import { usePendingAction } from "@/hooks/use-pending-action"
 import type { Schedule } from "@/lib/contracts"
 
@@ -36,6 +37,18 @@ export type AgentValues = {
   schedule: Schedule
   skills: { app: string; actions: string[] }[]
 }
+
+type TextField = keyof Omit<
+  AgentValues,
+  "skills" | "schedule"
+>
+const textFields: TextField[] = [
+  "name",
+  "description",
+  "objective",
+  "instructions",
+  "outputFormat",
+]
 
 export type SubmitResult = {
   fields?: string[]
@@ -72,6 +85,7 @@ export function AgentForm({
   onSubmit: (values: AgentValues) => Promise<SubmitResult>
   onDiscard?: () => void
 }) {
+  const hydrated = useHydrated()
   const [values, setValues] = useState(initial)
   const [invalid, setInvalid] = useState<string[]>([])
   const [refused, setRefused] = useState<string[] | null>(
@@ -83,6 +97,24 @@ export function AgentForm({
   const { run, busy, spinner } = usePendingAction()
   const form = useRef<HTMLFormElement>(null)
   const router = useRouter()
+
+  // Values typed before hydration are in the fields but not in the state:
+  // take them into the state once, so React does not put the fields back.
+  useEffect(() => {
+    const elements = form.current?.elements
+    if (!elements) return
+    // read now: React puts the fields back before a queued update runs
+    const typed: Partial<Record<TextField, string>> = {}
+    for (const name of textFields) {
+      const element = elements.namedItem(name)
+      if (
+        element instanceof HTMLInputElement ||
+        element instanceof HTMLTextAreaElement
+      )
+        typed[name] = element.value
+    }
+    setValues((current) => ({ ...current, ...typed }))
+  }, [])
   const [leaving, setLeaving] = useState<string | null>(
     null
   )
@@ -276,7 +308,7 @@ export function AgentForm({
       <div className="flex gap-2">
         <Button
           type="submit"
-          disabled={busy}
+          disabled={!hydrated || busy}
           aria-busy={busy}
         >
           <PendingIcon show={spinner} />

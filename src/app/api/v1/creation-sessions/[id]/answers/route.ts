@@ -33,7 +33,7 @@ export const POST = withRequestContext(
         "An answer is needed."
       )
     }
-    const deps = creationDeps()
+    const deps = await creationDeps(context.accountId)
     if (!deps) return noModelService()
     const session = await answer(
       deps,

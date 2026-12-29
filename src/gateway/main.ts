@@ -17,7 +17,10 @@ const vault = openVault({
   keyId: env.KEY_ID,
   identity: "gateway",
 })
-const { db, pool } = createDatabase(env.DATABASE_URL)
+const { db, pool } = createDatabase(
+  env.DATABASE_URL,
+  env.DATABASE_POOL_MAX
+)
 const server = createGatewayServer(log, {
   db,
   tokens: tokenAuthority(

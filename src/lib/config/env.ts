@@ -17,12 +17,23 @@ const modelSettings = {
     .optional(),
   MODEL_NAME: z.string().min(1).optional(),
   MODEL_API_KEY: z.string().min(1).optional(),
+  // demo accounts are answered by a script, or by the service above
+  DEMO_REPLIES: z
+    .enum(["scripted", "live"])
+    .default("scripted"),
 }
 const modelSource = (source: Source) => ({
   MODEL_PROVIDER: source.MODEL_PROVIDER,
   MODEL_NAME: source.MODEL_NAME,
   MODEL_API_KEY: source.MODEL_API_KEY,
+  DEMO_REPLIES: source.DEMO_REPLIES,
 })
+// Connections one process may hold. The database's limit is shared by every
+// process: db-f1-micro allows 25, so the defaults (3 for the pg pool, 2 for
+// pg-boss during installation) keep one backend instance, three web instances
+// and a migration under it. See ops/infra/README.md.
+const poolMax = (fallback: number) =>
+  z.coerce.number().int().min(1).max(50).default(fallback)
 const telemetryEndpoint = z.url().optional()
 const secretsBackend = z
   .enum(["local", "provider"])
@@ -96,6 +107,7 @@ export function webEnv(source: Source = process.env) {
     server: {
       LOG_LEVEL: logLevel,
       DATABASE_URL: databaseUrl,
+      DATABASE_POOL_MAX: poolMax(3),
       TELEMETRY_ENDPOINT: telemetryEndpoint,
       SECRETS_BACKEND: secretsBackend,
       KEY_ID: keyId("local-1"),
@@ -103,6 +115,8 @@ export function webEnv(source: Source = process.env) {
       ALLOWED_IDENTITIES: allowedIdentities,
       // identities that may sign in to the operator console
       OPERATOR_IDENTITIES: allowedIdentities,
+      // one-click operator sign-in of a local demo run (`pnpm demo`)
+      DEMO_OPERATOR: z.enum(["0", "1"]).default("0"),
       TRUSTED_PROXY_HOPS:
         source.NODE_ENV === "production"
           ? requiredProxyHops
@@ -128,12 +142,14 @@ export function webEnv(source: Source = process.env) {
     runtimeEnv: {
       LOG_LEVEL: source.LOG_LEVEL,
       DATABASE_URL: source.DATABASE_URL,
+      DATABASE_POOL_MAX: source.DATABASE_POOL_MAX,
       TELEMETRY_ENDPOINT: source.TELEMETRY_ENDPOINT,
       SECRETS_BACKEND: source.SECRETS_BACKEND,
       KEY_ID: source.KEY_ID,
       AUTH_PROVIDERS: source.AUTH_PROVIDERS,
       ALLOWED_IDENTITIES: source.ALLOWED_IDENTITIES,
       OPERATOR_IDENTITIES: source.OPERATOR_IDENTITIES,
+      DEMO_OPERATOR: source.DEMO_OPERATOR,
       TRUSTED_PROXY_HOPS: source.TRUSTED_PROXY_HOPS,
       GITHUB_CLIENT_ID: source.GITHUB_CLIENT_ID,
       GITHUB_CLIENT_SECRET: source.GITHUB_CLIENT_SECRET,
@@ -160,6 +176,7 @@ export function workerEnv(source: Source = process.env) {
     server: {
       LOG_LEVEL: logLevel,
       DATABASE_URL: databaseUrl,
+      DATABASE_POOL_MAX: poolMax(3),
       GATEWAY_URL: z.url(),
       TELEMETRY_ENDPOINT: telemetryEndpoint,
       WORKER_ID: z
@@ -181,6 +198,7 @@ export function workerEnv(source: Source = process.env) {
       ...modelSource(source),
       LOG_LEVEL: source.LOG_LEVEL,
       DATABASE_URL: source.DATABASE_URL,
+      DATABASE_POOL_MAX: source.DATABASE_POOL_MAX,
       GATEWAY_URL: source.GATEWAY_URL,
       TELEMETRY_ENDPOINT: source.TELEMETRY_ENDPOINT,
       WORKER_ID: source.WORKER_ID,
@@ -200,6 +218,7 @@ export function gatewayEnv(source: Source = process.env) {
       LOG_LEVEL: logLevel,
       PORT: port(4002),
       DATABASE_URL: databaseUrl,
+      DATABASE_POOL_MAX: poolMax(3),
       TELEMETRY_ENDPOINT: telemetryEndpoint,
       SECRETS_BACKEND: secretsBackend,
       KEY_ID: keyId("local-1"),
@@ -218,6 +237,7 @@ export function gatewayEnv(source: Source = process.env) {
       LOG_LEVEL: source.LOG_LEVEL,
       PORT: source.PORT,
       DATABASE_URL: source.DATABASE_URL,
+      DATABASE_POOL_MAX: source.DATABASE_POOL_MAX,
       TELEMETRY_ENDPOINT: source.TELEMETRY_ENDPOINT,
       SECRETS_BACKEND: source.SECRETS_BACKEND,
       KEY_ID: source.KEY_ID,
@@ -232,9 +252,17 @@ export function gatewayEnv(source: Source = process.env) {
 // Command-line tools that only reach the store (migrations).
 export function migrateEnv(source: Source = process.env) {
   return createEnv({
-    server: { DATABASE_URL: databaseUrl },
+    server: {
+      DATABASE_URL: databaseUrl,
+      DATABASE_POOL_MAX: poolMax(3),
+      JOB_QUEUE_POOL_MAX: poolMax(2),
+    },
     client: {},
-    runtimeEnv: { DATABASE_URL: source.DATABASE_URL },
+    runtimeEnv: {
+      DATABASE_URL: source.DATABASE_URL,
+      DATABASE_POOL_MAX: source.DATABASE_POOL_MAX,
+      JOB_QUEUE_POOL_MAX: source.JOB_QUEUE_POOL_MAX,
+    },
     emptyStringAsUndefined: true,
   })
 }

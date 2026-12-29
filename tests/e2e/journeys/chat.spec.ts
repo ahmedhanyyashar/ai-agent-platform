@@ -11,6 +11,7 @@ test("chat declines a write request and reports a missing service for a question
   await page
     .getByRole("button", { name: "Try the demo" })
     .click()
+  await expect(page).toHaveURL("/")
   const agentId = await seedAgent(
     await demoAccountId(),
     "Inbox digest"

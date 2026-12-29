@@ -1,4 +1,5 @@
 import { DemoEntry } from "@/components/demo-entry"
+import { DemoOperatorEntry } from "@/components/demo-operator-entry"
 import { ProviderButtons } from "@/components/provider-buttons"
 import {
   Alert,
@@ -14,6 +15,7 @@ import {
   type SignInReason,
 } from "@/modules/account"
 import { getDatabase } from "@/server/context"
+import { demoOperatorEnabled } from "@/server/demo-operator"
 
 export default async function SignInPage({
   searchParams,
@@ -79,6 +81,9 @@ export default async function SignInPage({
             ) : null}
           </>
         )}
+        {demoOperatorEnabled() ? (
+          <DemoOperatorEntry />
+        ) : null}
         <ProviderButtons providers={providers} />
       </div>
     </main>

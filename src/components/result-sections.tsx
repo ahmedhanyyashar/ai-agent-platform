@@ -85,32 +85,40 @@ function Body({ section }: { section: ResultSection }) {
           long={section.value.rows.length > collapsedLines}
           label={section.name}
         >
-          <table>
-            <thead>
-              <tr>
-                {section.value.columns.map((c) => (
-                  <th
-                    key={c}
-                    scope="col"
-                    className="pr-4 text-left"
-                  >
-                    {c}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {section.value.rows.map((row, i) => (
-                <tr key={i}>
-                  {row.map((cell, j) => (
-                    <td key={j} className="pr-4">
-                      {cell}
-                    </td>
+          {/* a wide table scrolls in its own box, by keyboard too */}
+          <div
+            className="overflow-x-auto"
+            role="region"
+            aria-label={section.name}
+            tabIndex={0}
+          >
+            <table>
+              <thead>
+                <tr>
+                  {section.value.columns.map((c) => (
+                    <th
+                      key={c}
+                      scope="col"
+                      className="pr-4 text-left"
+                    >
+                      {c}
+                    </th>
                   ))}
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {section.value.rows.map((row, i) => (
+                  <tr key={i}>
+                    {row.map((cell, j) => (
+                      <td key={j} className="pr-4">
+                        {cell}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </Collapsible>
       )
     case "links":

@@ -103,7 +103,10 @@ export default async function AgentPage({
               </p>
             </div>
           </div>
-          <div className="flex flex-wrap items-start gap-2">
+          <div
+            className="flex flex-wrap items-start gap-2"
+            data-tour="run-now"
+          >
             <RunStarter agentId={agentId} />
           </div>
         </div>

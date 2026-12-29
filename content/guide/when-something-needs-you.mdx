@@ -1,0 +1,22 @@
+---
+title: Fix what needs you
+description: Failed runs, lost app access, skipped runs and limits.
+---
+
+Home lists what needs you, and the bell opens the same items as notifications. An item stays until you view it.
+
+## A run failed
+
+The run page says what happened. If some steps worked before it stopped, it shows **Partly completed** and keeps what was saved.
+
+| Message                                            | What to do                                            |
+| -------------------------------------------------- | ----------------------------------------------------- |
+| Access to an app stopped working during this run   | Choose **Reconnect the app**, then run again          |
+| The run took longer than the time limit            | Narrow what the agent has to read, then **Run again** |
+| The agent produced a result in the wrong format    | Simplify the output format, then **Run again**        |
+| An app refused or failed an action                 | **Run again**; if it repeats, reconnect the app       |
+| A platform service was unavailable during this run | **Run again** later                                   |
+
+## A run was skipped
+
+A scheduled run is skipped, and listed with the reason, when the agent is paused, an app it needs is not connected, an earlier run is still going or a limit is reached. A due time that passed long ago is recorded as missed and is not run late.

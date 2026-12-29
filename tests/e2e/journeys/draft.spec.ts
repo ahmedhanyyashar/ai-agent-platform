@@ -79,12 +79,13 @@ async function script(page: Page, failFirst = false) {
 
 async function reachDraft(page: Page) {
   await page.goto("/agents/new")
+  const submit = page.getByRole("button", {
+    name: "Continue",
+  })
   await page
     .getByLabel("What should the agent do?")
     .fill("Summarise my open issues")
-  await page
-    .getByRole("button", { name: "Continue" })
-    .click()
+  await submit.click()
   await expect(
     page.getByRole("heading", {
       name: "Question 1 of at most 3",

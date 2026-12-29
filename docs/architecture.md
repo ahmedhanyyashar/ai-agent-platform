@@ -23,17 +23,17 @@ A modular monolith for the user-facing parts, a separate run worker and a separa
 
 ## Codemap
 
-- `src/app`: pages and route handlers under `api/v1`. The signed-in area is `(app)`, sign-in and legal pages are `(public)`, the operator console is `operator`. A new screen or endpoint starts here and calls a module; no SQL and no business rule lives here.
+- `src/app`: pages and route handlers under `api/v1`. The signed-in area is `(app)`, the public user guide is `guide` (its pages are in `content/guide`), sign-in and legal pages are `(public)`, the operator console is `operator`. A new screen or endpoint starts here and calls a module; no SQL and no business rule lives here.
 - `src/proxy.ts`: runs before every `/api` route and refuses cross-site state-changing requests.
 - `src/server`: what route handlers share: request context, session cookies, error answers, the sign-in rate limit and the live streams.
 - `src/components`: screen components over the stock shadcn/ui set in `components/ui`.
 - `src/modules/account`: sign-in, sessions, demo accounts, time zone, plans, suspension and the account deletion pipeline.
 - `src/modules/agents`, `creation`, `chat`: agents and their versions, guided creation, and chat with an agent's read-only runs.
 - `src/modules/runs`: guards, run requests, the scheduler tick, claiming and failing a job's run, results and retention.
-- `src/modules/runtime`: one run's step loop. `model-gateway`: see above.
+- `src/modules/runtime`: one run's step loop. `model-gateway`: see above. `demo-model`: the scripted model of demo accounts.
 - `src/modules/adapters`, `connections`: app adapters and the connection lifecycle. `dashboard`: read models and notifications. `operations`: the operator console.
 - `src/lib/data-access`: the only code that talks to the store: tables, repositories, account and system scopes. A new table needs a table file, a migration in `drizzle/migrations` with its grants and policies, and a repository.
-- `src/lib/jobs`: the run queue. `config`: environment and parameters. `contracts`: shared shapes and the error model. `schedule`, `secrets` and `telemetry`: scheduling maths, the secret store and structured logs and metrics.
+- `src/lib/jobs`: the run queue. `config`: environment and parameters. `contracts`: shared shapes and the error model. `schedule`, `secrets` and `telemetry`: scheduling maths, the secret store and structured logs and metrics. `code-tour`: cuts the excerpts of the guide's code tour from the source by text anchors; its steps are in `src/components/code-tour`. `tour`: the guided tour over marked elements on driver.js; its steps and screens are in `src/components/tour`.
 - `scripts/migrate.ts`: applies migrations and installs the queue's schema. `ops`: environment definitions and pipeline gates. `tests`: integration tests, support code and browser journeys.
 
 ## Rules between folders

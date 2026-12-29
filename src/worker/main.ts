@@ -4,6 +4,7 @@ import { closeJobSenders, openJobQueue } from "@/lib/jobs"
 import { openVault } from "@/lib/secrets"
 import { createLogger, startMetrics } from "@/lib/telemetry"
 import { purgeDeleted } from "@/modules/account"
+import { demoModel } from "@/modules/demo-model"
 import { modelFromConfig } from "@/modules/model-gateway"
 
 import { createHealthServer } from "./health"
@@ -28,7 +29,10 @@ const vault = openVault({
 const workerCredential = (
   await vault.key(env.WORKER_CREDENTIAL_KEY_ID)
 ).toString("base64url")
-const { db, pool } = createDatabase(env.DATABASE_URL)
+const { db, pool } = createDatabase(
+  env.DATABASE_URL,
+  env.DATABASE_POOL_MAX
+)
 const health = createHealthServer().listen(env.PORT)
 const stop = new AbortController()
 
@@ -42,7 +46,10 @@ const scheduling = schedulerLoop({
   signal: stop.signal,
   purge: () => purgeDeleted(db, vault),
   onError: (error) =>
-    log.error("scheduler failed", { error: String(error) }),
+    log.error("scheduler failed; retrying with backoff", {
+      error: String(error),
+    }),
+  onRecovered: () => log.info("scheduler recovered"),
   onGaps: (gaps) =>
     log.error("schedule reconciliation gaps", { gaps }),
 })
@@ -61,6 +68,10 @@ await workRuns({
       name: env.MODEL_NAME,
       apiKey: env.MODEL_API_KEY,
     }),
+    demoModel:
+      env.DEMO_REPLIES === "scripted"
+        ? demoModel()
+        : undefined,
     // a model of another id comes from the same provider and key
     modelFor: (id) =>
       modelFromConfig({

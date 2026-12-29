@@ -1,4 +1,5 @@
 import { Sparkles } from "lucide-react"
+import type { Route } from "next"
 import Link from "next/link"
 
 // The public page: the wordmark, one column on the page background and a
@@ -23,7 +24,7 @@ export default function PublicLayout({
       <div className="flex-1">{children}</div>
       <footer className="mt-12 flex gap-4 text-xs">
         <Link href="/privacy">Privacy and terms</Link>
-        <Link href="/privacy#help">Help</Link>
+        <Link href={"/guide" as Route}>Help</Link>
       </footer>
     </div>
   )

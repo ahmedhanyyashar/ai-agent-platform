@@ -25,7 +25,7 @@ export const POST = withRequestContext(async (request) => {
       "Describe what the agent should do."
     )
   }
-  const deps = creationDeps()
+  const deps = await creationDeps(context.accountId)
   if (!deps) return noModelService()
   const result = await startSession(
     deps,

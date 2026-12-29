@@ -255,7 +255,7 @@ await read.pool.end()
 
 const throughput = rows.length / (lastStart / 1000)
 
-writeLoadReport("docs/evidence", {
+writeLoadReport(".reports/load-test", {
   date: new Date().toISOString().slice(0, 10),
   agents,
   workerCount,
@@ -282,5 +282,7 @@ writeLoadReport("docs/evidence", {
   dashboardAfter,
   timeline,
 })
-log("report written to docs/evidence/load-and-burst.md")
+log(
+  "report written to .reports/load-test/load-and-burst.md"
+)
 process.exit(0)

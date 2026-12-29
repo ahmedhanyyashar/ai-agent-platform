@@ -17,6 +17,7 @@ test("a user disconnects an app and its agent needs a connection", async ({
   await page
     .getByRole("button", { name: "Try the demo" })
     .click()
+  await expect(page).toHaveURL("/")
   const accountId = await demoAccountId()
   await seedConnection(accountId, "github")
   const agentId = await seedAgent(
@@ -56,6 +57,8 @@ test("a user disconnects an app and its agent needs a connection", async ({
   )
   expect(rows[0].n).toBe(0)
 
+  // let the refresh after the disconnect finish before leaving the page
+  await page.waitForLoadState("networkidle")
   await page.goto(`/agents/${agentId}`)
   // The accessibility tree holds the text once. While the page streams in,
   // React keeps a hidden copy of it in a template element for a moment, so

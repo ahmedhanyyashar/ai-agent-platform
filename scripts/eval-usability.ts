@@ -25,9 +25,9 @@ import { freshStack } from "./support/stack"
 // Runs the creation path (`startSession`) once for each fixed reference
 // prompt against the configured real model (MODEL_PROVIDER, MODEL_NAME,
 // MODEL_API_KEY) and saves each output with its wait time under
-// docs/evidence/usability-pass/. The key is never printed or written.
+// .reports/usability-pass/. The key is never printed or written.
 // Run with `pnpm eval:usability`.
-const outDir = "docs/evidence/usability-pass"
+const outDir = ".reports/usability-pass"
 const paceMs = Number(
   process.env.USABILITY_PACE_MS ?? 26_000
 )

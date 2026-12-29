@@ -2,7 +2,7 @@
 
 import { useChat } from "@ai-sdk/react"
 import { DefaultChatTransport } from "ai"
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 
 import { AgentMark } from "@/components/agent-mark"
 import {
@@ -31,6 +31,7 @@ import {
   MessageScrollerViewport,
 } from "@/components/ui/message-scroller"
 import { Spinner } from "@/components/ui/spinner"
+import { useHydrated } from "@/hooks/use-hydrated"
 
 const examples = [
   "What did your last run do?",
@@ -58,9 +59,18 @@ export function ChatThread({
 }: {
   agentId: string
 }) {
+  const hydrated = useHydrated()
   const [loaded, setLoaded] = useState(false)
   const [text, setText] = useState("")
   const [sent, setSent] = useState("")
+  const messageField = useRef<HTMLInputElement>(null)
+
+  // A value typed before hydration is in the field but not in the state:
+  // take it into the state once, so React does not put the field back.
+  useEffect(() => {
+    const typed = messageField.current?.value
+    if (typed) setText(typed)
+  }, [])
   const transport = useMemo(
     () =>
       new DefaultChatTransport({
@@ -178,13 +188,15 @@ export function ChatThread({
                                     ? "You: "
                                     : "Agent: "}
                                 </span>
-                                {m.parts
-                                  .map((p) =>
-                                    p.type === "text"
-                                      ? p.text
-                                      : ""
-                                  )
-                                  .join("")}
+                                <span className="whitespace-pre-wrap">
+                                  {m.parts
+                                    .map((p) =>
+                                      p.type === "text"
+                                        ? p.text
+                                        : ""
+                                    )
+                                    .join("")}
+                                </span>
                               </BubbleContent>
                             </Bubble>
                           </MessageContent>
@@ -224,13 +236,14 @@ export function ChatThread({
         <Label htmlFor="chat-message">Message</Label>
         <Input
           id="chat-message"
+          ref={messageField}
           value={text}
           onChange={(e) => setText(e.target.value)}
         />
         <div>
           <Button
             type="submit"
-            disabled={busy || !text.trim()}
+            disabled={!hydrated || busy || !text.trim()}
           >
             {error ? "Retry" : "Send"}
           </Button>

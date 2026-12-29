@@ -8,7 +8,9 @@ import {
   getRunConfiguration,
   getRunForGateway,
   insertResult,
+  isDemoAccount,
   startRun,
+  withAccount,
   withSystem,
   type Database,
   type RunRow,
@@ -70,6 +72,8 @@ export function executeClaimedRun(
     // the model of an id other than "default"; see the step type models
     modelFor?: (id: string) => LanguageModel | undefined
     stepModels?: Record<"action" | "answer", string>
+    // answers the runs of demo accounts in place of the models above
+    demoModel?: LanguageModel
     timeLimitMs?: number
     // aborted when the job's lease ends: the attempt then stops and writes
     // nothing, since the retry takes the run over
@@ -96,6 +100,16 @@ export function executeClaimedRun(
           "worker",
           (scope) => getRunConfiguration(scope, run)
         )
+        const demo =
+          deps.demoModel &&
+          (await withAccount(
+            db,
+            run.accountId,
+            isDemoAccount
+          ))
+            ? deps.demoModel
+            : undefined
+        const model = demo ?? deps.model
         // A chat read-only run answers into the thread instead
         const reading = run.mode === "read_only"
         const opening = reading
@@ -124,10 +138,8 @@ export function executeClaimedRun(
           journal: journalFor(db, run),
           config,
           opening,
-          model: deps.model
-            ? { db, model: deps.model }
-            : undefined,
-          modelFor: deps.modelFor,
+          model: model ? { db, model } : undefined,
+          modelFor: demo ? () => demo : deps.modelFor,
           stepModels: deps.stepModels,
           signal: abort.signal,
         })

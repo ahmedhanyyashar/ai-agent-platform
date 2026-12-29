@@ -1,0 +1,7 @@
+/* The app's primary colour is for filled buttons. As text on the dark theme
+   the guide uses the link colour, which keeps its contrast. */
+.dark #nd-docs-layout,
+.dark #nd-sidebar,
+.dark #nd-sidebar-mobile {
+  --color-fd-primary: var(--link);
+}

@@ -50,9 +50,7 @@ test.describe("runs", () => {
     ).toBeVisible()
     await page.goto("/runs?status=failed")
     await expect(
-      page.getByText(
-        "Runs appear here once an agent has run."
-      )
+      page.getByText("No run has this status.")
     ).toBeVisible()
   })
 

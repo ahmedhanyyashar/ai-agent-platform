@@ -91,7 +91,9 @@ export async function emptyWorkspace(accountId: string) {
 
 // Demo sign-ins are limited per address and hour, and sign-in requests per
 // address and window, so every journey starts without the demo accounts and
-// the sign-in counts earlier journeys made.
+// the sign-in counts earlier journeys made. The server may still be writing
+// for the journey before, so the accounts and agents are locked first: a late
+// write waits for the delete and then finds no row to refer to.
 export async function clearDemoAccounts() {
   const { rows } = await pool.query<{ t: string }>(
     `select table_name as t from information_schema.columns
@@ -100,13 +102,28 @@ export async function clearDemoAccounts() {
   const others = rows
     .map((r) => r.t)
     .filter((t) => !first.includes(t))
-  for (const table of [...first, ...others]) {
-    await pool.query(
-      `delete from ${table} where account_id in (select id from accounts where demo)`
+  const demo = "select id from accounts where demo"
+  const client = await pool.connect()
+  try {
+    await client.query("begin")
+    await client.query(`${demo} for update`)
+    await client.query(
+      `select id from agents where account_id in (${demo}) for update`
     )
+    for (const table of [...first, ...others]) {
+      await client.query(
+        `delete from ${table} where account_id in (${demo})`
+      )
+    }
+    await client.query("delete from accounts where demo")
+    await client.query("delete from sign_in_limits")
+    await client.query("commit")
+  } catch (error) {
+    await client.query("rollback")
+    throw error
+  } finally {
+    client.release()
   }
-  await pool.query("delete from accounts where demo")
-  await pool.query("delete from sign_in_limits")
 }
 
 // A connection of the account with its credential in the development vault.

@@ -16,7 +16,8 @@ let database: Database | undefined
 
 export function getDatabase() {
   database ??= createDatabase(
-    loadConfig("web").env.DATABASE_URL
+    loadConfig("web").env.DATABASE_URL,
+    loadConfig("web").env.DATABASE_POOL_MAX
   ).db
   return database
 }

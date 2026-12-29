@@ -15,9 +15,15 @@ export type Executor = PgDatabase<
 const connectionTimeoutMs = 5_000
 const queryTimeoutMs = 30_000
 
-export function createDatabase(connectionString: string) {
+// `max` is the most connections this process holds; the database allows few
+// (25 on db-f1-micro), shared by every process.
+export function createDatabase(
+  connectionString: string,
+  max = 3
+) {
   const pool = new Pool({
     connectionString,
+    max,
     connectionTimeoutMillis: connectionTimeoutMs,
     query_timeout: queryTimeoutMs,
   })

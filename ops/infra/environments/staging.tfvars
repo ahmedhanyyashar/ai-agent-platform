@@ -6,7 +6,7 @@ database_version      = "POSTGRES_18"
 backup_retention_days = 7
 
 web_max_instances     = 3
-backend_max_instances = 3
+backend_max_instances = 1
 
 credential_prefix = "staging-credential-"
 

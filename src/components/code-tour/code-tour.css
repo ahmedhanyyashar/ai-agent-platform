@@ -1,0 +1,23 @@
+/* The syntax colours, one set for each theme. */
+.code-tour {
+  --ch-0: light;
+  --ch-1: #59636e;
+  --ch-2: #0550ae;
+  --ch-3: #953800;
+  --ch-4: var(--foreground);
+  --ch-5: #6639ba;
+  --ch-6: #116329;
+  --ch-7: #a40e26;
+  --ch-8: #0a3069;
+  --ch-16: var(--card);
+}
+.dark .code-tour {
+  --ch-0: dark;
+  --ch-1: #9198a1;
+  --ch-2: #79c0ff;
+  --ch-3: #ffa657;
+  --ch-5: #d2a8ff;
+  --ch-6: #7ee787;
+  --ch-7: #ff7b72;
+  --ch-8: #a5d6ff;
+}

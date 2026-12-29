@@ -188,13 +188,15 @@ export function ChatThread({
                                     ? "You: "
                                     : "Agent: "}
                                 </span>
-                                {m.parts
-                                  .map((p) =>
-                                    p.type === "text"
-                                      ? p.text
-                                      : ""
-                                  )
-                                  .join("")}
+                                <span className="whitespace-pre-wrap">
+                                  {m.parts
+                                    .map((p) =>
+                                      p.type === "text"
+                                        ? p.text
+                                        : ""
+                                    )
+                                    .join("")}
+                                </span>
                               </BubbleContent>
                             </Bubble>
                           </MessageContent>

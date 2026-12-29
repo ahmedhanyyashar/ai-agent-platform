@@ -24,6 +24,16 @@ The creation steps replay [saved outputs of a real model](tests/fixtures/usabili
 
 You need Node.js, pnpm and Docker.
 
+For the demo, one command after `pnpm install`:
+
+```sh
+pnpm demo
+```
+
+It creates `.env` from the template if there is none, starts the database, applies the migrations, runs the three services and prints the addresses. The sign-in page then offers both roles without a password: Try the demo for an account holder, and Open the operator console for the operator. The operator button exists only in this run: it needs `DEMO_OPERATOR=1`, a development server and a localhost address. Ctrl+C stops the services; `docker compose -f docker/compose.yaml stop` stops the database and keeps its data.
+
+To set up and run by hand:
+
 ```sh
 cp .env.example .env
 docker compose -f docker/compose.yaml up -d --wait

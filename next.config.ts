@@ -28,6 +28,9 @@ const nextConfig: NextConfig = {
   // lets another build, such as the end-to-end tests, use its own directory
   distDir: process.env.NEXT_DIST_DIR ?? ".next",
   typedRoutes: true,
+  // the development badge covers the account button in a demo run
+  devIndicators:
+    process.env.DEMO_OPERATOR === "1" ? false : undefined,
   headers: () =>
     Promise.resolve([
       { source: "/:path*", headers: securityHeaders },

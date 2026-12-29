@@ -8,6 +8,7 @@
     "node": ">=24"
   },
   "scripts": {
+    "demo": "tsx scripts/demo.ts",
     "predev": "docker compose -f docker/compose.yaml up -d --wait",
     "dev": "concurrently -k -n web,worker,gateway \"next dev\" \"pnpm dev:worker\" \"pnpm dev:gateway\"",
     "build": "next build && pnpm build:services",

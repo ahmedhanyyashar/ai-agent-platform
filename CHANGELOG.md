@@ -18,6 +18,7 @@ All notable changes are listed here, newest first. The format follows [Keep a Ch
 - A searchable user guide at /guide, one short page for each main task, open without signing in.
 - A code tour in the guide that follows one run through the source, from the button to the result.
 - Demo accounts get scripted replies, so the demo works without the reasoning service and costs nothing.
+- `pnpm demo` starts the local demo in one command, with a one-click operator sign-in that works only there.
 - Operator console with suspension, reinstatement and an audit trail.
 - Account deletion and automatic retention of finished runs.
 - A privacy notice, a terms page, and accessibility checks at WCAG 2.2 AA in light and dark.

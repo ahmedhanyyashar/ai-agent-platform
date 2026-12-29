@@ -115,6 +115,8 @@ export function webEnv(source: Source = process.env) {
       ALLOWED_IDENTITIES: allowedIdentities,
       // identities that may sign in to the operator console
       OPERATOR_IDENTITIES: allowedIdentities,
+      // one-click operator sign-in of a local demo run (`pnpm demo`)
+      DEMO_OPERATOR: z.enum(["0", "1"]).default("0"),
       TRUSTED_PROXY_HOPS:
         source.NODE_ENV === "production"
           ? requiredProxyHops
@@ -147,6 +149,7 @@ export function webEnv(source: Source = process.env) {
       AUTH_PROVIDERS: source.AUTH_PROVIDERS,
       ALLOWED_IDENTITIES: source.ALLOWED_IDENTITIES,
       OPERATOR_IDENTITIES: source.OPERATOR_IDENTITIES,
+      DEMO_OPERATOR: source.DEMO_OPERATOR,
       TRUSTED_PROXY_HOPS: source.TRUSTED_PROXY_HOPS,
       GITHUB_CLIENT_ID: source.GITHUB_CLIENT_ID,
       GITHUB_CLIENT_SECRET: source.GITHUB_CLIENT_SECRET,
